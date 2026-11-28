@@ -15,7 +15,10 @@ var show_name := true             # the game's name over the road (the second ge
 var card_text := ""               # a chapter card under the first shot ("" = none)
 var _over := false
 
+var _still: TextureRect          # the last frame of what came before (the time jump), dissolved off (Stage 4)
+
 func _ready() -> void:
+	_hold_last_frame()
 	cards = CineCards.new()
 	add_child(cards)
 	cards.skip_pressed.connect(skip)
@@ -28,6 +31,26 @@ func _ready() -> void:
 	Sfx.music_for("theme", "menu", 2.0)
 	_run()
 
+## The picture on screen as this scene begins (the time jump's last frame), held over the first shot to dissolve.
+## Only for the second generation, which always follows the time jump; nothing is held in a headless run.
+func _hold_last_frame() -> void:
+	if gen != 2 or only_shot > 0 or DisplayServer.get_name() == "headless":
+		return
+	var tex := get_viewport().get_texture()
+	var img: Image = tex.get_image() if tex != null else null
+	if img == null or img.is_empty():
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 69
+	add_child(layer)
+	_still = TextureRect.new()
+	_still.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_still.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_still.stretch_mode = TextureRect.STRETCH_SCALE
+	_still.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_still.texture = ImageTexture.create_from_image(img)
+	layer.add_child(_still)
+
 func _run() -> void:
 	if only_shot > 0:
 		cards.veil.color.a = 0.0
@@ -36,7 +59,14 @@ func _run() -> void:
 			cards.logo.modulate.a = 1.0
 		return
 	road.shot(1)
-	cards.fade(0.0, 1.6)
+	if _still:
+		# the years' last picture dissolves into the road with the knight on it (it was a dip through black)
+		cards.veil.color.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(_still, "modulate:a", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
+		tw.tween_callback(_still.queue_free)
+	else:
+		cards.fade(0.0, 1.6)
 	if not await _w(2.4):
 		return
 	var line := line_scene if line_scene != "" else "gen2_arrive_" + str(Game.profile.get("body", "m"))

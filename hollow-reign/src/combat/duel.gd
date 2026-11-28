@@ -1289,7 +1289,15 @@ func _begin_finisher(d: Dictionary) -> void:
 		var eye := Color(str(foe.rig.get("eye", "#ffb060")))
 		sparks(foe_rig.chest_point(), Vector3(0, 1, 0.5), 60, eye, 8.0)
 		foe_rig.flash(1.0)
-		foe_rig.die(-1.0 if str(d.get("dir", "L")).contains("L") else 1.0)
+		if "forgotten_monarch" in [str(foe.get("id", "")), str(foe.get("base", ""))] and foe_rig is FighterRig:
+			# the long rigid cloak cannot lie on the floor: he goes down on his knees, bowed (as the Aftermath finds him)
+			var down := CineSeat.make(foe_rig)
+			down.kneel = true
+			down.amount = 0.0
+			create_tween().tween_property(down, "amount", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+			create_tween().tween_property(down, "slump", 1.0, 1.4).set_delay(0.3)
+		else:
+			foe_rig.die(-1.0 if str(d.get("dir", "L")).contains("L") else 1.0)
 		if foe_rig.eye_light:
 			create_tween().tween_property(foe_rig.eye_light, "light_energy", 0.0, 1.5)
 		shake(0.8)

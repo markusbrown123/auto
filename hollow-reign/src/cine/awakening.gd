@@ -542,6 +542,9 @@ func _to_door() -> void:
 	# it notices: the housing's lamp catches as the knight passes
 	create_tween().tween_property(self, "_flicker", 0.55, 0.4)
 	Sfx.play("crack", -18.0, 1.6)
+	# (the same camera turns with the knight onto the door: from front right, the hand on the bars and the lamp over
+	# them in the picture; the old view from behind on the right had the wall racks across the knight)
+	cam.move(Vector3(1.65, 1.5, -4.35), Vector3(-0.1, 1.35, Chamber.DOOR_Z + 0.4), 2.2, 44.0)
 	await _walk_to(at_door, 0.5)
 	if _over:
 		return
@@ -549,8 +552,6 @@ func _to_door() -> void:
 	cam.let_go()
 	cam.avoid = false
 	# the door does not answer: the lamp over it stays red, the bars knock in their brackets
-	var door_view := at_door + Vector3(1.3, 1.45, 1.9)
-	cam.move(door_view, Vector3(-0.2, 1.7, Chamber.DOOR_Z), 1.6, 46.0)
 	_face_to(Vector3(0.1, 0, Chamber.DOOR_Z), 0.4)
 	await _wait(0.5)
 	if _over:

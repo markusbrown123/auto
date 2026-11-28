@@ -36,10 +36,15 @@ Stage 3 is split: 3A (route, streaming, continuous explore; running), 3B (foe en
   before the restart and read correctly in `awakening_m`; after it: the walk to the door is now seen from beside the
   door (riding behind, the camera went into the machinery and a third of the frame was black), and HeirReturn cuts to
   the knight's sword side for the take (the move passed behind the knight's back) and is shot from the passage on the
-  way out (the camera rode close behind in the passage). Still not right: the dip to black between the time jump and
-  the Arrival (main.gd's swap); the cradle's bronze rails cross the seated forebear in the Prologue's last shots; the
-  Approach's first shot (gen 3) passes a roadside post that fills a third of the frame; the knight is lit dimly on the
-  walk to the door.
+  way out (the camera rode close behind in the passage); the time jump into the second Arrival dissolves from its last
+  frame (it dipped through black); the Approach rides nearer the road's middle (a roadside post filled a third of the
+  frame). Owner's direction (script pass): on "I remember dying here. But it wasn't me." a white flash shows the
+  forebear for under a second, sat broken at the cradle's foot in the alarm's red light (`_memory_flash`); the knight
+  hauls at the door's lock bar with the free hand before the device beside it flickers (`_try_w`), and follows the
+  Witness with their eyes while it talks and moves; Orren's new lines have plain business (a look down the knight's
+  kit and one beckon; the care-of-a-blade line said to the blade in his hands) and a speaking rhythm when a line has
+  no recording. Still not right: the cradle's bronze rails cross the seated forebear in the Prologue's last shots;
+  the knight is lit dimly on the walk to the door; in the dusk Arrival the knight reads as a silhouette.
 - **Asked of other owners**: the Monarch's death in `duel.gd` (kneel instead of `die()`); the Witness's halo size in close
   shots (`witness_drone.gd`; the Awakening halves it locally); the Forge tab still shows the hall, not the workshop.
 

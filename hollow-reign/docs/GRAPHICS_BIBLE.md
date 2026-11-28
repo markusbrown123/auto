@@ -411,3 +411,53 @@ already loads):
 **Dev flags**: `--nodress` (the route exactly as Stage 3A built it), `--dressbare` (masonry without dressing),
 `--dresscam=x,y,z,yaw,pitch` (a still camera, for views the road camera never turns to), and with `--routecost` the
 log prints each section's kit and dressing triangles and build time.
+
+**Kept clear of Stage 3B** (added when its encounters landed): `blocked()` reads `CourtRoute.ENCOUNTERS` by name (posts,
+patrol beats, `out` paths, meeting points with their 8 m duel ring) and also keeps out of the gate passage's barricade
+(`RouteKit.barricade`, 5.4 m wide at (0, -165.4)) and the ground its pieces are thrown onto when it gives way, the
+dormant guardian's seat behind it, and the stair-foot guard post (x 12.4..15.8, z -89..-93.8). The dressing builds no
+barricade or colossus in the passage: those are Stage 3B's (`route_life.gd`, `route_kit.gd`). The yard's stake
+barricade at the barbican is its own thing, and the kneeling colossus dressed in the ward is Stage 3A's prop at
+(-13.5, -224), not the gate's guardian.
+
+**Cost** (software renderer, 1280×720, `marketing/stage3c/tools/stops.sh before|after`, logs in `marketing/stage3c/before`
+and `after`; `before` is `--nodress`, i.e. the route as Stage 3A built it but with Stage 3B's people standing in it).
+Draws / primitives / video memory 2.5 s after arriving:
+
+| stop | before | after | change |
+|---|---|---|---|
+| 1 Breach | 260 / 572k / 199 MB | 339 / 637k / 213 MB | +79 / +65k / +14 |
+| 2 yard | 199 / 379k / 197 | 260 / 438k / 212 | +61 / +60k / +15 |
+| 3 barbican | 148 / 264k / 194 | 200 / 303k / 204 | +52 / +39k / +10 |
+| 4 winch yard | 193 / 328k / 182 | 245 / 379k / 190 | +52 / +51k / +9 |
+| 5 inner gate | 178 / 310k / 184 | 224 / 355k / 187 | +46 / +45k / +3 |
+| 6 chapel | 131 / 257k / 157 | 162 / 309k / 165 | +31 / +52k / +8 |
+| 7 ward | 80 / 277k / 157 | 108 / 327k / 164 | +28 / +50k / +7 |
+
+The dressing itself is small (3.6k-17.6k triangles a section, 3.1k for the keep's face; the `DRESS` lines of a
+`--routecost` log); the rest of the rise is most likely the court-mode masonry (towers of 12 sides, merlons, buttresses)
+drawn again in the shadow passes, since walls, towers and crenels cast (not split out exactly).
+**Stop 1 is over the 550k line before any dressing**: Stage 3A measured it at 357k; the five foes Stage 3B stands in
+the place (~32k-triangle models, all casting shadows, all in the mesh dump at the breach) account for most of the rise to 572k. Mesh dump:
+`--screen=routewalk --from=0 --meshes`. If the budget matters there, the cheapest win is the foes' shadows or a
+distance cut on them, not the walls.
+
+**Captures** (`marketing/stage3c/`): `before/` and `after/stopN_02.5.png`, `_11.0.png` (each stop on arrival and as the
+way on is offered; `after_v1/` is the first after pass, which still had the box walls' crenels floating ~5 m above
+their walls: `a.y` counted twice, fixed); clips at 960x540, 30 fps, two-pass to under 3 MB with a `_sheet.jpg`:
+`clips/courtyard_walk_hill` (the first 75 s: from the hillside door down the causeway toward the outer wall), `clips/courtyard_walk_gate` (the
+inner gate, the murder hole's room and back), `clips/courtyard_walk_ward` (the chapel court and the ward to the
+Sentinel). Tools: `marketing/stage3c/tools/` (stops, walk cost, recording, encoding).
+
+**What still looks cheap** (judged on those captures):
+- The masonry is one shader pattern on boxes and prisms: at a distance the keep's face and the inner walls read as a
+  regular brick wallpaper. No real geometry breaks the silhouette except merlons and buttresses; corners are hard.
+- Stage 3A's far-future props (`fu_pylon` white slabs with cyan seams, `fu_wall` shards, the ward's colossus) are clean
+  pale plastic next to weathered stone; they need the stone's dirt and age, or fewer of them on the surface.
+- Ivy is leaf cards on two grids: up close a dotted pattern on a flat card, not a mass with depth.
+- The breach's heaped stone and the outcrops (`Highland._crag_mesh`) are low faceted lumps with moss on top.
+- Paving is better (worn, cracked, grass in joints, puddles) but the slabs are still one size on a straight grid, and
+  the puddles read as dark patches rather than water under an overcast sky.
+- Light is flat overcast; the two braziers and the rooms' lamps barely show in the software captures. No contact
+  shadows or ambient occlusion pulls the props down onto the ground; small props look placed.
+- The banners are flat cards; the keep's lancets are dark rectangles.

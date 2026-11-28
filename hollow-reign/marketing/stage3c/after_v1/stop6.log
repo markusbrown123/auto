@@ -1,0 +1,3 @@
+ROUTECOST stop 7 at (0.0, 8.0, -206.0): draws=108 primitives=326599 objects=384 video_mem=164.4MB
+render t=2.5 draw_calls=108 primitives=326601 objects=384 video_mem=164.4MB nodes=532
+render t=11.0 draw_calls=117 primitives=327773 objects=514 video_mem=164.4MB nodes=532

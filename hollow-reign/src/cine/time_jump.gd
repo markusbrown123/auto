@@ -80,7 +80,9 @@ func _run() -> void:
 	road.cam.move(v[0] + Vector3(0.3, 0.5, -1.6), v[1] + Vector3(0.0, 1.5, 0.0), 9.0)
 	if not await _w(3.6):
 		return
-	await cards.fade(1.0, 0.5)
+	if to_gen != 2:
+		await cards.fade(1.0, 0.5)
+	# (Stage 4: into the second generation's Arrival there is no dip to black: it dissolves from this last frame)
 	_end()
 
 ## Keeps the frame on screen as a still, so the place can change under it and show through as the still fades.
@@ -116,5 +118,6 @@ func _end() -> void:
 	if _over:
 		return
 	_over = true
-	cards.veil.color = Color(0.01, 0.01, 0.012, 1.0)
+	if to_gen != 2:
+		cards.veil.color = Color(0.01, 0.01, 0.012, 1.0)
 	finished.emit()

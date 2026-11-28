@@ -77,7 +77,7 @@
 • t_sfx
 • t_free_combat
 • t_block_rules
-3949 passed, 0 failed
+3950 passed, 0 failed
 == equipment
 • t_data
 • t_sources
@@ -144,7 +144,7 @@ generations: PASS
 secrets: PASS
 == armory
   ok    the journey is saved before browsing
-  ok    the save file exists (4592 bytes)
+  ok    the save file exists (4593 bytes)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -372,12 +372,6 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
-ERROR: Parameter "material" is null.
-   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
-ERROR: Parameter "material" is null.
-   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
-ERROR: Parameter "material" is null.
-   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
   ok    leaving the armoury restores the equipped knight
   ok    browsing and previewing left the profile untouched
   ok    and the save file byte-identical
@@ -399,7 +393,7 @@ ERROR: Parameter "material" is null.
   ok    the saved journey has the new weapon
   ok    Upgrade opens the forge on that item
   ok    every equipment slot has a tile (11)
-  ok    the knight's stage is in the middle and clear of every panel and tile ([P: (432.0, 99.0), S: (415.0, 967.0)], [])
+  ok    the knight's stage is in the middle and clear of every panel and tile ([P: (432.0, 99.0), S: (415.0, 969.0)], [])
   ok    a piece Orren sells reads as for sale and offers the way to his counter (a_worn_boots)
   ok    which opens the shop with that piece in the middle
   ok    and nothing was bought on the way
@@ -489,8 +483,6 @@ ERROR: Parameter "material" is null.
   ok    an affordable piece offers Buy
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
-ERROR: Attempting to use an uninitialized RID
-   at: get_or_null (./core/templates/rid_owner.h:257)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -591,7 +583,7 @@ ERROR: Parameter "material" is null.
   ok    the victory screen has its three columns
   ok    what was salvaged is shown ({ "m_iron": 4, "m_core": 1 })
   ok    and what Orren can now sell (["w_ashen_great"])
-  ok    a new piece is revealed with Compare and Inspect (["s_tower", "a_ash_chest", "a_ash_helm", "a_ash_boots"])
+  ok    a new piece is revealed with Compare and Inspect (["s_tower", "a_ash_chest"])
   ok    everything worn has its mastery bar
   ok    a tap finishes the count: +300 into a purse of 500
   ok    Continue moves on
@@ -1071,6 +1063,8 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Attempting to use an uninitialized RID
+   at: get_or_null (./core/templates/rid_owner.h:257)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -1127,6 +1121,8 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Attempting to use an uninitialized RID
+   at: get_or_null (./core/templates/rid_owner.h:257)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -1255,6 +1251,8 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Attempting to use an uninitialized RID
+   at: get_or_null (./core/templates/rid_owner.h:257)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -1325,6 +1323,8 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Attempting to use an uninitialized RID
+   at: get_or_null (./core/templates/rid_owner.h:257)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -1783,9 +1783,19 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
   ok    new journey: the chamber leads out into the Courtyard, on the hillside road
   ok    the walk begins at the door the chamber's passage comes out of (Stage 1's hand-off point)
-  ok    the knight walks down the road at the road's pace (2.27 m in 2 s)
+  ok    the knight walks down the road at the road's pace (2.32 m in 2 s)
   ok    new journey: the walk ends on the first stop, in the same place (nothing rebuilt)
   ok    the opening is remembered as seen
   ok    new journey: no loading screen on the way to the first stop
@@ -1833,6 +1843,16 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
   ok    continue: goes to the save, and replays neither opening nor chamber
   ok    duel scene vs hollow_soldier (3s sim time)
   ok    duel scene vs banneret (3s sim time)
@@ -1853,7 +1873,7 @@ ERROR: Parameter "material" is null.
   ok    duel scene vs glacier_brute (8s sim time)
   ok    duel scene vs soul_eater (4s sim time)
   ok    duel scene vs husk (4s sim time)
-  ok    duel scene vs oath_eater (9s sim time)
+  ok    duel scene vs oath_eater (8s sim time)
   ok    duel scene vs throne_guard (6s sim time)
   ok    duel scene vs kingsblade (4s sim time)
   ok    duel scene vs crownless (4s sim time)
@@ -1863,7 +1883,7 @@ ERROR: Parameter "material" is null.
   ok    duel scene vs veil_dancer (3s sim time)
   ok    duel scene vs bell_ringer (12s sim time)
   ok    duel scene vs censer_adept (7s sim time)
-  ok    duel scene vs crypt_crawler (6s sim time)
+  ok    duel scene vs crypt_crawler (5s sim time)
   ok    duel scene vs tomb_mummer (3s sim time)
   ok    duel scene vs cinder_whelp (8s sim time)
   ok    duel scene vs brood_keeper (13s sim time)
@@ -1873,11 +1893,11 @@ ERROR: Parameter "material" is null.
   ok    duel scene vs name_thief (4s sim time)
   ok    duel scene vs the_unburied (13s sim time)
   ok    duel scene vs herald (6s sim time)
-  ok    duel scene vs throne_colossus (13s sim time)
+  ok    duel scene vs throne_colossus (12s sim time)
   ok    duel scene vs ashen_sentinel (18s sim time)
   ok    duel scene vs hollow_executioner (21s sim time)
   ok    duel scene vs crimson_widow (12s sim time)
-  ok    duel scene vs cathedral_beast (20s sim time)
+  ok    duel scene vs cathedral_beast (21s sim time)
   ok    duel scene vs gravewarden (27s sim time)
   ok    duel scene vs frostbound_king (32s sim time)
   ok    duel scene vs forgotten_monarch (43s sim time)
@@ -1898,8 +1918,8 @@ ERROR: Parameter "material" is null.
   ok    duel scene vs pale_huntsman (12s sim time)
   ok    duel scene vs cinder_wyrm (27s sim time)
   ok    duel scene vs rimewyrm (27s sim time)
-  ok    duel scene vs azhurion (49s sim time)
-  ok    duel scene vs devourer (32s sim time)
+  ok    duel scene vs azhurion (48s sim time)
+  ok    duel scene vs devourer (31s sim time)
   ok    defeat is reported
   ok    defeat: the picture has faded to black before the result is reported
   ok    death screen: one layer over the picture
@@ -1918,7 +1938,7 @@ ERROR: Parameter "material" is null.
   ok    road: only the one that was hidden is moved, and outward
   ok    road: at the gate passage the Rampart Breaker stands clear of the knight
   ok    shrine: a stepped stele with the ring in its head, turned from stone (20 pieces, not a box)
-  ok    road: the choices are up 3.6 s after arriving, while the remark is still being made
+  ok    road: the choices are up 3.8 s after arriving, while the remark is still being made
   ok    road: the remark takes no touches and sits above the cards
   ok    road: a remark still being made is not yet counted as heard
   ok    road: choosing a way ends the remark, and it will be said another time
@@ -1979,7 +1999,7 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
-  ok    continuous: Retry stands the knight at the checkpoint's anchor
+  ok    continuous: Retry stands the knight at the checkpoint's anchor (true @Node@35479:<Node#4781892444914> 5 (0.0, 6.2, -184.0))
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -2047,7 +2067,17 @@ ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
-  ok    hand-off: the knight walks out of the hillside door onto the causeway (no Approach, no white) (@Node@36679:<Node#5003704015518>, (0.09272, -0.01364, 53.21841))
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    hand-off: the knight walks out of the hillside door onto the causeway (no Approach, no white) (@Node@36941:<Node#5052576046679>, (0.046627, -0.036686, 54.60118))
   ok    hand-off: the Witness comes out with the knight
   ok    hand-off: the shield is back on the arm outside
   ok    in place: the road opens at the barbican
@@ -2056,7 +2086,7 @@ ERROR: Parameter "material" is null.
   ok    in place: nobody was stood in view ([])
   ok    in place: the banneret steps out from under the banner to meet the knight
   ok    in place: the duel is fought in the road's own place (no arena of its own, the road held under it)
-  ok    in place: the duel's knight stands where the road's knight stood (0.04 m)
+  ok    in place: the duel's knight stands where the road's knight stood (0.03 m)
   ok    in place: no separate arena is built
   ok    in place: won, and the victory is shown over the place
   ok    in place: the same road screen carries on after it (nothing rebuilt)
@@ -2088,7 +2118,7 @@ ERROR: Parameter "material" is null.
   ok    in place: from a checkpoint before him, he stands again
   ok    Sentinel: at a phase change the knight is in front of the camera and in the frame (19 degrees off its aim)
   ok    after the Sentinel falls the camera stays within 3.0 m of the knight, 40 s on (it used to climb away)
-  ok    after the fall, sentinel speaking: shot 'victory_fallen', 2.2 m from the knight
+  ok    after the fall, sentinel speaking: shot 'victory_fallen', 2.3 m from the knight
   ok    after the fall, player speaking: shot 'victory_knight', 2.2 m from the knight
   ok    after the fall, archivist speaking: shot 'victory_record', 2.1 m from the knight
   ok    after the fall, lyra speaking: shot 'victory_record', 2.1 m from the knight
@@ -2165,6 +2195,16 @@ ERROR: Parameter "material" is null.
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
   ok    then the Inheritance Engine
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -2264,7 +2304,7 @@ ERROR: Parameter "material" is null.
   ok    two of three is enough for the Throne; the Deep is sealed
   ok    the last meeting: three phases, the hall with its machinery showing, his lines, a seal of 5
   ok    phase three: the seal is on the HUD, the engines are lit, the phase is named
-  ok    he is ended by breaking what restores him (4 seal events, stood up again 0 times)
+  ok    he is ended by breaking what restores him (5 seal events, stood up again 0 times)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -2347,6 +2387,16 @@ ERROR: Parameter "material" is null.
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
   ok    then the Inheritance Engine
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -2444,7 +2494,7 @@ ERROR: Parameter "material" is null.
   ok    two of three is enough for the Throne; the Deep is sealed
   ok    the last meeting: three phases, the hall with its machinery showing, his lines, a seal of 6
   ok    phase three: the seal is on the HUD, the engines are lit, the phase is named
-  ok    he is ended by breaking what restores him (5 seal events, stood up again 0 times)
+  ok    he is ended by breaking what restores him (6 seal events, stood up again 0 times)
 ERROR: Parameter "material" is null.
    at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
 ERROR: Parameter "material" is null.
@@ -2526,6 +2576,7 @@ ERROR: Parameter "material" is null.
   ok    and its Kept carries the migrated save's own shield
   ok    save/load migrated, in Generation III: the save read back is the save written
 campaign: PASS
+ERROR: 1 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:169)
 == touch
@@ -2540,7 +2591,7 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
   ok    the pause button answers a second finger while the shield is held (1)
   ok    the sword in the block is in plain view from the chamber camera (blocked by: [])
   ok    the TAKE UP YOUR SWORD ring is on screen
-  ok    a finger on the ring takes up the sword (under it: @Button@292:<Button#237548603665>)
+  ok    a finger on the ring takes up the sword (under it: @Button@346:<Button#254141270569>)
 touch:PASS
 == cine playback
    at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
@@ -2549,11 +2600,11 @@ touch:PASS
   ok    a missing clip is reported and nothing is shown
   ok    paused for 1.2 s mid-telegraph: clock, health and state unchanged
   clips played: 34  ["idle", "a_tele", "a_parry", "open", "counter", "idle", "b_tele", "b_hit", "idle", "a_tele", "a_dodge", "open", "counter", "idle", "b_tele", "b_hit", "idle", "a_tele", "a_parry", "open", "counter", "idle", "b_tele", "b_block", "idle", "a_tele", "a_parry", "op
-  frames inspected 1262, black 0, longest identical run 5 frames, worst frame 1758 ms
+  frames inspected 3046, black 0, longest identical run 6 frames, worst frame 1184 ms
   branches 38, not pre-armed 1, stalls 0, peak decoders 9
-  branch to next new frame (ms): median 265, 90th pct 962, max 1841  (one 30 fps frame is 33 ms)
-  inputs 11, touch-to-acknowledgement median 3.31 ms, max 115.12 ms
-  video frame is 30 fps; identical consecutive screen frames, longest run: 5 (at ~60 fps screen refresh, 2 is expected)
+  branch to next new frame (ms): median 128, 90th pct 393, max 1253  (one 30 fps frame is 33 ms)
+  inputs 11, touch-to-acknowledgement median 1.01 ms, max 33.71 ms
+  video frame is 30 fps; identical consecutive screen frames, longest run: 6 (at ~60 fps screen refresh, 2 is expected)
   result won=true  hp 126/160  stats { "parries": 4, "dodges": 1, "blocks": 1, "hits_taken": 2, "counters": 5, "early": 0, "wrong": 1, "exchanges": 8 }
   memory: peak static 189 MB, video memory 56 MB (desktop, software renderer)
   ok    the scripted duel is won
@@ -2565,6 +2616,4 @@ touch:PASS
   ok    the duel ended on the finish
   ok    health reflects exactly the blows taken
 cine playback: PASS
-     at: cleanup (core/object/object.cpp:2641)
-   at: clear (core/io/resource.cpp:810)
-TEST EXIT 0
+rc=0

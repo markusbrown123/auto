@@ -461,3 +461,6 @@ Sentinel). Tools: `marketing/stage3c/tools/` (stops, walk cost, recording, encod
 - Light is flat overcast; the two braziers and the rooms' lamps barely show in the software captures. No contact
   shadows or ambient occlusion pulls the props down onto the ground; small props look placed.
 - The banners are flat cards; the keep's lancets are dark rectangles.
+- The hillside door (`after/door_05.0.png`, a still camera from the causeway) reads as a masonry gatehouse set against
+  the hill rather than a portal cut into rock: the hill round it is the coarse faceted height field, its carved roundel
+  reads like a vent, and there is no rock overhang or rubble fan to seat it.

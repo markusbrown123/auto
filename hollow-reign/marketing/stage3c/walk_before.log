@@ -1,0 +1,8 @@
+ROUTECOST walk at (0.1, 0.0, 53.7) (section 0): draws=192 primitives=327168 objects=192 video_mem=191.5MB
+ROUTECOST walk at (0.2, 0.0, 51.4) (section 0): draws=189 primitives=327084 objects=189 video_mem=191.5MB
+ROUTECOST walk at (0.2, 0.1, 49.2) (section 0): draws=189 primitives=327084 objects=189 video_mem=191.5MB
+ROUTECOST walk at (0.3, 0.1, 46.9) (section 0): draws=189 primitives=327084 objects=189 video_mem=191.5MB
+ROUTECOST walk at (0.4, 0.1, 44.7) (section 0): draws=189 primitives=335436 objects=189 video_mem=191.5MB
+ROUTECOST walk at (0.5, 0.2, 42.5) (section 0): draws=188 primitives=333420 objects=188 video_mem=191.5MB
+ROUTECOST walk at (0.7, 0.2, 40.2) (section 0): draws=190 primitives=336180 objects=190 video_mem=191.5MB
+ROUTECOST walk at (1.0, 0.3, 38.0) (section 0): draws=190 primitives=336180 objects=190 video_mem=191.5MB

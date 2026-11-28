@@ -16,7 +16,6 @@ var mode := "Work"                 # or "Patterns"
 var sel := ""
 var ore_pick := ""                 # the region ore chosen for the second ore tier
 var stage: ItemStage
-var room: KnightStage              # Orren's workshop behind the bench, as in the shop
 var track_btn := {}                # track ("" for the level of a shield or armour piece) -> Button
 
 var _list: VBoxContainer
@@ -34,11 +33,9 @@ func _init(sanctuary: Node, focus: String = "") -> void:
 
 func _ready() -> void:
 	UI.full(self)
-	host.backdrop.studio(true, -1.0, int(Game.settings.get("quality", 2)) > 0)
-	room = KnightStage.new(host.backdrop, "forge")
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var scrim := UI.full(ColorRect.new())
-	scrim.color = Color(0.01, 0.01, 0.014, 0.5)
+	scrim.color = Color(0.01, 0.01, 0.014, 0.74)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim.offset_left = -40
 	scrim.offset_right = 40
@@ -97,10 +94,6 @@ func _ready() -> void:
 
 func leave() -> void:
 	ItemModel.clear()
-	if room:
-		room.close()
-		room = null
-		host.backdrop.studio(false)
 
 func on_profile() -> void:
 	refresh()

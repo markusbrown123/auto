@@ -6,3 +6,109 @@ ROUTECOST walk at (0.4, 0.1, 44.7) (section 0): draws=189 primitives=335436 obje
 ROUTECOST walk at (0.5, 0.2, 42.5) (section 0): draws=188 primitives=333420 objects=188 video_mem=191.5MB
 ROUTECOST walk at (0.7, 0.2, 40.2) (section 0): draws=190 primitives=336180 objects=190 video_mem=191.5MB
 ROUTECOST walk at (1.0, 0.3, 38.0) (section 0): draws=190 primitives=336180 objects=190 video_mem=191.5MB
+ROUTECOST walk at (1.2, 0.3, 35.8) (section 0): draws=190 primitives=333934 objects=190 video_mem=191.5MB
+ROUTECOST walk at (1.4, 0.3, 33.6) (section 0): draws=190 primitives=333934 objects=190 video_mem=191.5MB
+ROUTECOST walk at (1.6, 0.4, 31.3) (section 0): draws=190 primitives=336770 objects=190 video_mem=191.5MB
+ROUTECOST walk at (2.1, 0.4, 29.1) (section 0): draws=190 primitives=336770 objects=190 video_mem=191.5MB
+ROUTECOST walk at (2.7, 0.5, 27.0) (section 0): draws=190 primitives=336770 objects=190 video_mem=191.5MB
+ROUTECOST walk at (3.2, 0.5, 24.8) (section 0): draws=190 primitives=338228 objects=190 video_mem=191.5MB
+ROUTECOST walk at (3.8, 0.6, 22.6) (section 0): draws=190 primitives=338822 objects=190 video_mem=191.5MB
+ROUTECOST walk at (4.4, 0.6, 20.5) (section 0): draws=190 primitives=338822 objects=190 video_mem=191.5MB
+ROUTECOST walk at (4.9, 0.7, 18.3) (section 0): draws=191 primitives=341223 objects=191 video_mem=191.5MB
+ROUTECOST walk at (5.5, 0.7, 16.2) (section 0): draws=193 primitives=346025 objects=193 video_mem=191.5MB
+ROUTECOST walk at (6.1, 0.7, 14.0) (section 0): draws=191 primitives=329357 objects=191 video_mem=191.5MB
+ROUTECOST walk at (6.8, 0.8, 11.8) (section 0): draws=192 primitives=334947 objects=192 video_mem=191.5MB
+ROUTECOST walk at (7.4, 0.8, 9.7) (section 0): draws=192 primitives=334947 objects=192 video_mem=191.5MB
+ROUTECOST walk at (8.0, 0.9, 7.5) (section 0): draws=192 primitives=334947 objects=192 video_mem=191.5MB
+ROUTECOST walk at (8.6, 0.9, 5.4) (section 0): draws=193 primitives=337299 objects=193 video_mem=191.5MB
+ROUTECOST walk at (9.1, 1.0, 3.2) (section 0): draws=193 primitives=337299 objects=193 video_mem=191.5MB
+ROUTECOST walk at (9.3, 1.1, 1.0) (section 0): draws=194 primitives=339700 objects=194 video_mem=191.5MB
+ROUTECOST walk at (9.6, 1.1, -1.3) (section 0): draws=195 primitives=341114 objects=195 video_mem=191.5MB
+ROUTECOST walk at (9.8, 1.2, -3.5) (section 0): draws=190 primitives=341114 objects=190 video_mem=191.5MB
+ROUTECOST walk at (10.0, 1.2, -5.7) (section 0): draws=192 primitives=356960 objects=192 video_mem=191.5MB
+ROUTECOST walk at (10.3, 1.3, -7.9) (section 0): draws=201 primitives=363862 objects=201 video_mem=191.5MB
+ROUTECOST walk at (10.4, 1.3, -10.2) (section 0): draws=206 primitives=368708 objects=206 video_mem=191.5MB
+ROUTECOST walk at (10.0, 1.4, -12.4) (section 0): draws=209 primitives=390465 objects=209 video_mem=191.5MB
+ROUTECOST walk at (9.6, 1.5, -14.6) (section 0): draws=209 primitives=390465 objects=209 video_mem=191.5MB
+ROUTECOST walk at (9.1, 1.6, -16.7) (section 0): draws=209 primitives=393313 objects=209 video_mem=191.5MB
+ROUTECOST walk at (8.6, 1.7, -18.9) (section 0): draws=209 primitives=393313 objects=209 video_mem=191.5MB
+ROUTECOST walk at (8.2, 1.8, -21.1) (section 0): draws=209 primitives=385139 objects=209 video_mem=191.5MB
+ROUTECOST walk at (7.6, 2.0, -23.3) (section 0): draws=193 primitives=384223 objects=193 video_mem=191.5MB
+ROUTECOST walk at (6.8, 2.1, -25.4) (section 0): draws=197 primitives=382909 objects=197 video_mem=191.5MB
+ROUTECOST walk at (6.1, 2.3, -27.5) (section 0): draws=199 primitives=383257 objects=199 video_mem=191.5MB
+ROUTECOST walk at (5.3, 2.4, -29.6) (section 0): draws=203 primitives=387665 objects=203 video_mem=191.5MB
+ROUTECOST walk at (4.9, 2.5, -31.8) (section 0): draws=208 primitives=399886 objects=208 video_mem=191.5MB
+ROUTECOST walk at (4.7, 2.6, -34.0) (section 0): draws=217 primitives=400470 objects=217 video_mem=191.5MB
+ROUTECOST walk at (4.6, 2.7, -36.2) (section 0): draws=216 primitives=400982 objects=216 video_mem=191.5MB
+ROUTECOST walk at (4.5, 2.7, -38.5) (section 0): draws=220 primitives=401294 objects=220 video_mem=191.5MB
+ROUTECOST walk at (4.5, 2.7, -40.7) (section 0): draws=207 primitives=400502 objects=207 video_mem=191.5MB
+ROUTECOST walk at (4.5, 2.8, -42.9) (section 0): draws=209 primitives=405346 objects=209 video_mem=191.5MB
+ROUTECOST walk at (4.4, 2.8, -45.2) (section 0): draws=208 primitives=410328 objects=208 video_mem=191.5MB
+ROUTECOST walk at (4.4, 2.8, -47.4) (section 0): draws=225 primitives=422652 objects=225 video_mem=191.5MB
+ROUTECOST walk at (4.3, 2.9, -49.7) (section 0): draws=230 primitives=422892 objects=230 video_mem=191.5MB
+ROUTECOST walk at (4.0, 2.9, -51.9) (section 0): draws=217 primitives=423829 objects=217 video_mem=191.5MB
+ROUTECOST walk at (3.4, 2.9, -54.0) (section 0): draws=214 primitives=431532 objects=214 video_mem=191.5MB
+ROUTECOST walk at (2.8, 2.9, -56.0) (section 0): draws=229 primitives=449004 objects=229 video_mem=191.5MB
+ROUTECOST walk at (2.2, 3.0, -58.1) (section 0): draws=225 primitives=450968 objects=225 video_mem=191.5MB
+ROUTECOST walk at (1.5, 3.0, -60.2) (section 0): draws=218 primitives=430446 objects=218 video_mem=191.5MB
+ROUTECOST walk at (0.8, 3.0, -62.3) (section 1): draws=215 primitives=437320 objects=215 video_mem=191.5MB
+ROUTECOST walk at (0.4, 3.0, -64.5) (section 1): draws=221 primitives=439796 objects=221 video_mem=191.5MB
+ROUTECOST walk at (0.1, 3.0, -66.8) (section 1): draws=248 primitives=538966 objects=248 video_mem=191.8MB
+ROUTECOST stop 1 at (0.0, 3.0, -68.0): draws=258 primitives=580984 objects=522 video_mem=207.1MB
+ROUTEWALK stop 1: taking The Breach (fight)
+ROUTECOST walk at (0.0, 3.0, -68.9) (section 1): draws=244 primitives=574334 objects=244 video_mem=207.1MB
+ROUTECOST walk at (0.0, 3.0, -71.1) (section 1): draws=245 primitives=575406 objects=245 video_mem=207.1MB
+ROUTECOST walk at (0.0, 3.0, -73.4) (section 1): draws=236 primitives=550554 objects=236 video_mem=207.1MB
+ROUTECOST walk at (0.0, 3.2, -75.6) (section 1): draws=229 primitives=466127 objects=229 video_mem=207.1MB
+ROUTECOST walk at (0.0, 3.7, -77.8) (section 1): draws=224 primitives=475667 objects=224 video_mem=207.1MB
+ROUTECOST walk at (0.0, 3.3, -80.0) (section 1): draws=203 primitives=461681 objects=203 video_mem=207.1MB
+ROUTECOST walk at (0.0, 3.2, -82.2) (section 1): draws=235 primitives=497530 objects=235 video_mem=207.1MB
+ROUTECOST walk at (-0.2, 3.2, -84.4) (section 1): draws=233 primitives=456842 objects=233 video_mem=207.1MB
+ROUTECOST walk at (-0.4, 3.2, -86.7) (section 1): draws=229 primitives=433808 objects=229 video_mem=207.1MB
+ROUTECOST walk at (-0.4, 3.2, -88.9) (section 1): draws=223 primitives=413404 objects=223 video_mem=207.1MB
+ROUTECOST walk at (-0.1, 3.2, -91.1) (section 1): draws=219 primitives=398728 objects=219 video_mem=207.1MB
+ROUTECOST stop 2 at (0.0, 3.2, -92.0): draws=203 primitives=381323 objects=475 video_mem=207.1MB
+ROUTEWALK stop 2: taking The Guardhouse (treasure)
+ROUTECOST walk at (-0.6, 3.2, -93.1) (section 1): draws=193 primitives=378192 objects=193 video_mem=207.1MB
+ROUTECOST walk at (-1.7, 3.2, -95.0) (section 1): draws=164 primitives=369382 objects=164 video_mem=207.1MB
+ROUTECOST walk at (-2.7, 3.2, -97.0) (section 1): draws=153 primitives=348489 objects=153 video_mem=207.1MB
+ROUTECOST walk at (-4.3, 3.2, -98.7) (section 1): draws=117 primitives=253893 objects=117 video_mem=207.1MB
+ROUTECOST walk at (-5.9, 3.2, -100.2) (section 1): draws=104 primitives=242165 objects=104 video_mem=207.1MB
+ROUTECOST walk at (-7.8, 3.2, -101.1) (section 1): draws=71 primitives=219706 objects=71 video_mem=207.1MB
+ROUTECOST walk at (-10.1, 3.2, -101.0) (section 1): draws=98 primitives=259281 objects=98 video_mem=207.1MB
+ROUTECOST walk at (-12.3, 3.2, -101.0) (section 1): draws=85 primitives=220566 objects=85 video_mem=207.1MB
+ROUTECOST walk at (-10.7, 3.2, -101.0) (section 1): draws=84 primitives=219918 objects=84 video_mem=207.9MB
+ROUTECOST walk at (-8.5, 3.2, -101.1) (section 1): draws=69 primitives=220804 objects=69 video_mem=207.9MB
+ROUTECOST walk at (-6.5, 3.2, -101.9) (section 1): draws=52 primitives=99198 objects=52 video_mem=207.9MB
+ROUTECOST walk at (-5.1, 3.2, -103.6) (section 1): draws=127 primitives=288737 objects=127 video_mem=207.9MB
+ROUTECOST walk at (-3.7, 3.2, -105.4) (section 1): draws=195 primitives=386689 objects=195 video_mem=207.9MB
+ROUTECOST walk at (-2.6, 3.5, -107.3) (section 1): draws=133 primitives=329453 objects=133 video_mem=207.9MB
+ROUTECOST walk at (-1.5, 3.9, -109.2) (section 1): draws=128 primitives=313135 objects=128 video_mem=207.9MB
+ROUTECOST walk at (-0.6, 4.3, -111.2) (section 2): draws=119 primitives=263877 objects=119 video_mem=207.9MB
+ROUTECOST walk at (0.0, 4.5, -113.4) (section 2): draws=119 primitives=256489 objects=119 video_mem=207.9MB
+ROUTECOST walk at (0.0, 4.5, -115.6) (section 2): draws=130 primitives=261717 objects=130 video_mem=207.9MB
+ROUTECOST stop 3 at (0.0, 4.5, -116.5): draws=144 primitives=267379 objects=420 video_mem=207.9MB
+ROUTEWALK stop 3: taking The Barbican (fight)
+ROUTECOST walk at (0.0, 4.5, -117.8) (section 2): draws=136 primitives=266811 objects=136 video_mem=207.9MB
+ROUTECOST walk at (0.0, 4.5, -120.1) (section 2): draws=127 primitives=288585 objects=127 video_mem=207.9MB
+ROUTECOST walk at (0.0, 4.5, -122.3) (section 2): draws=118 primitives=272033 objects=118 video_mem=207.9MB
+ROUTECOST walk at (0.0, 4.5, -124.6) (section 2): draws=106 primitives=200937 objects=106 video_mem=207.9MB
+ROUTECOST walk at (0.0, 4.5, -126.8) (section 2): draws=106 primitives=220120 objects=106 video_mem=207.9MB
+ROUTECOST walk at (0.0, 4.7, -129.0) (section 2): draws=85 primitives=133358 objects=85 video_mem=207.9MB
+ROUTECOST walk at (0.0, 4.9, -131.3) (section 2): draws=105 primitives=205715 objects=105 video_mem=207.9MB
+ROUTECOST walk at (0.0, 5.1, -133.5) (section 2): draws=109 primitives=209975 objects=109 video_mem=207.9MB
+ROUTECOST walk at (0.0, 5.4, -135.7) (section 2): draws=106 primitives=206371 objects=106 video_mem=207.9MB
+ROUTECOST walk at (0.0, 5.5, -138.0) (section 3): draws=89 primitives=134124 objects=89 video_mem=207.5MB
+ROUTECOST walk at (0.0, 5.5, -140.2) (section 3): draws=179 primitives=331699 objects=179 video_mem=207.5MB
+ROUTECOST stop 4 at (0.0, 5.5, -141.0): draws=196 primitives=328531 objects=420 video_mem=207.5MB
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+ROUTECOST walk at (-1.1, 5.5, -141.7) (section 3): draws=176 primitives=322265 objects=176 video_mem=207.5MB
+ROUTECOST walk at (-3.0, 5.5, -143.0) (section 3): draws=120 primitives=221006 objects=120 video_mem=207.5MB
+ROUTECOST walk at (-4.9, 5.5, -144.2) (section 3): draws=115 primitives=216764 objects=115 video_mem=207.5MB
+ROUTECOST walk at (-4.4, 5.5, -145.0) (section 3): draws=81 primitives=181327 objects=81 video_mem=207.5MB
+ROUTECOST walk at (-2.3, 5.5, -145.5) (section 3): draws=77 primitives=156371 objects=77 video_mem=207.5MB
+ROUTECOST walk at (-0.2, 5.5, -146.2) (section 3): draws=92 primitives=275627 objects=92 video_mem=207.5MB
+ROUTECOST walk at (0.0, 5.5, -148.4) (section 3): draws=151 primitives=358303 objects=151 video_mem=207.5MB
+ROUTECOST walk at (0.0, 5.5, -150.7) (section 3): draws=148 primitives=357211 objects=148 video_mem=207.5MB
+ROUTECOST stop 5 at (0.0, 5.5, -152.0): draws=156 primitives=350475 objects=368 video_mem=207.5MB
+ROUTEWALK stop 5 reached; walked 235 m

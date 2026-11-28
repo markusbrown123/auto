@@ -434,6 +434,13 @@ Draws / primitives / video memory 2.5 s after arriving:
 | 6 chapel | 131 / 257k / 157 | 162 / 309k / 165 | +31 / +52k / +8 |
 | 7 ward | 80 / 277k / 157 | 108 / 327k / 164 | +28 / +50k / +7 |
 
+Walking (`marketing/stage3c/tools/walk.sh`, 1280x720, fixed 10 fps, a sample every 2 s of game time; the same 104
+samples from the hillside door to stop 5, `walk_before.log` / `walk_after.log`): before 52-248 draws (mean 175),
+99k-575k primitives (mean 343k), 192-208 MB; after 68-338 draws (mean 228), 133k-653k (mean 386k), 195-214 MB. So
+about +53 draws, +43k primitives (+13%) and +3-6 MB on the walk; 3 samples over 550k before, 6 after, all at the breach
+(see below). The after walk was measured before two late fixes (the box walls' crenels put back on their walls, an 80 m
+draw distance on the keep gate's statues); neither adds triangles. Stops 6-7 were measured at the stops only.
+
 The dressing itself is small (3.6k-17.6k triangles a section, 3.1k for the keep's face; the `DRESS` lines of a
 `--routecost` log); the rest of the rise is most likely the court-mode masonry (towers of 12 sides, merlons, buttresses)
 drawn again in the shadow passes, since walls, towers and crenels cast (not split out exactly).

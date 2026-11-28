@@ -45,8 +45,15 @@ Stage 3 is split: 3A (route, streaming, continuous explore; running), 3B (foe en
   kit and one beckon; the care-of-a-blade line said to the blade in his hands) and a speaking rhythm when a line has
   no recording. Still not right: the cradle's bronze rails cross the seated forebear in the Prologue's last shots;
   the knight is lit dimly on the walk to the door; in the dusk Arrival the knight reads as a silhouette.
-- **Asked of other owners**: the Monarch's death in `duel.gd` (kneel instead of `die()`); the Witness's halo size in close
-  shots (`witness_drone.gd`; the Awakening halves it locally); the Forge tab still shows the hall, not the workshop.
+- **Asked of other owners, and what was done**:
+  - The Monarch's death in `duel.gd`: applied. He kneels and bows (`CineSeat`) instead of `die()`. Not yet seen in a
+    render: the final boss is outside Phone Test 03.
+  - The Witness's halo in close shots (`witness_drone.gd`): not applied. The Awakening halves it locally; a global cap
+    would also change every duel and the road, unchecked.
+  - The Forge tab in the workshop: tried and reverted. The bench panels cover nearly the whole room, and with the
+    studio light and room up the forge sequence lit the knight flat grey and left a black floor round its anvil
+    (`ForgeSeq` builds its own anvil at `SPOT`, outside the room's floor). The workshop is the Shop tab's room. To do
+    it properly, `ForgeSeq` should use the workshop's own anvil and lighting.
 
 ## Owner directive for Phone Test 03 (2026-11-28, evening)
 Priorities: finish the castle environments and continuous traversal; finish the awakening room, sword pickup and get-up;

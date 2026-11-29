@@ -149,7 +149,9 @@ func _run() -> void:
 	cam.follow = null
 	# (held on where he stands, SEAL + (-4.3, 0, 3.4): the earlier aim, a point 2 m up and less than half a metre from
 	# the camera, tipped it straight up at the dark roof for the rest of the exchange)
-	cam.move(hero.position + Vector3(-1.1, 0.6, 0.8), SEAL + Vector3(-4.3, 1.8, 3.4), 6.0)
+	# (PT03: drawing back to the knight's side as he comes: he stops at hero + (-1.3, 0, 1.5), and from
+	# hero + (-1.1, 0.6, 0.8) he walked into the lens, a frame of red cloak)
+	cam.move(hero.position + Vector3(0.7, 0.65, 1.5), SEAL + Vector3(-4.3, 1.8, 3.4), 6.0)
 	if not await _spoken():
 		return
 	await walk(monarch, hero.position + Vector3(-1.3, 0, 1.5), 1.3).finished

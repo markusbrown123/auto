@@ -868,7 +868,7 @@ func _duel_station(calm: bool) -> Array:
 	var a: Vector3 = rig.global_position
 	var b: Vector3 = foe.global_position
 	var mid := (a + b) * 0.5
-	mid.y = 0.0
+	mid.y = minf(a.y, b.y)      # (the ground they stand on: a duel fought where it was met is not at the world's floor)
 	var far := Vector3(0, 0, -1)
 	if cam != null:
 		far = mid - cam.global_position

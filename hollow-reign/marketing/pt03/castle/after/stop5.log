@@ -1,0 +1,45 @@
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+ROUTECOST stop 6 at (0.0, 6.2, -184.0): draws=159 primitives=287038 objects=359 video_mem=164.6MB
+render t=2.5 draw_calls=159 primitives=287038 objects=359 video_mem=164.6MB nodes=538
+meshes: 218 visible, 292489 triangles at full detail
+    32943  ashen_sentinel.glb::ArrayMesh_segni/tripo_node_e1961693-9dda-4e37-aba0-76f707d2d550 shadows=0
+    22699  m_under.res/part_under shadows=0
+     9771  env_banner.glb::ArrayMesh_7upbi/tripo_node_c0344e26-a23a-4067-877a-66caa5ff02de shadows=0
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=0
+     8860  m_crownless_legs.res/part_legs shadows=1
+     7341  m_crownless_shoulders.res/part_shoulders shadows=1
+     6863  m_crownless_arms.res/part_arms shadows=1
+     5896  Section4/Ground shadows=0
+     5602  w_ashen_great.glb::ArrayMesh_2lnfh/tripo_node_33be9d82-3f3b-49bc-b847-70f0777ca44f shadows=0
+     4938  wayfarer_h__hilt0.glb::ArrayMesh_rjgtk/wayfarer_h__hilt0 shadows=1
+     4788  Dress/@MeshInstance3D@65 shadows=0
+     4538  m_crownless_chest.res/part_chest shadows=1
+     4474  env_fu_colossus.glb::ArrayMesh_cikk1/tripo_node_7b2c59d3-94cd-47de-bfbf-e184a5e02500 shadows=1
+     4474  env_fu_colossus.glb::ArrayMesh_cikk1/tripo_node_7b2c59d3-94cd-47de-bfbf-e184a5e02500 shadows=0
+     4255  m_crownless_helm.res/part_helm shadows=1
+     4224  @Node3D@260/@MeshInstance3D@261 shadows=1
+texture memory 106.0 MB, buffer memory 24.7 MB, video memory 164.6 MB
+render t=11.0 draw_calls=178 primitives=288982 objects=941 video_mem=164.6MB nodes=538
+meshes: 218 visible, 292463 triangles at full detail
+    32943  ashen_sentinel.glb::ArrayMesh_segni/tripo_node_e1961693-9dda-4e37-aba0-76f707d2d550 shadows=0
+    22699  m_under.res/part_under shadows=0
+     9771  env_banner.glb::ArrayMesh_7upbi/tripo_node_c0344e26-a23a-4067-877a-66caa5ff02de shadows=0
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=0
+     8860  m_crownless_legs.res/part_legs shadows=1
+     7341  m_crownless_shoulders.res/part_shoulders shadows=1
+     6863  m_crownless_arms.res/part_arms shadows=1
+     5896  Section4/Ground shadows=0
+     5602  w_ashen_great.glb::ArrayMesh_2lnfh/tripo_node_33be9d82-3f3b-49bc-b847-70f0777ca44f shadows=0
+     4938  wayfarer_h__hilt0.glb::ArrayMesh_rjgtk/wayfarer_h__hilt0 shadows=1
+     4788  Dress/@MeshInstance3D@65 shadows=0
+     4538  m_crownless_chest.res/part_chest shadows=1
+     4474  env_fu_colossus.glb::ArrayMesh_cikk1/tripo_node_7b2c59d3-94cd-47de-bfbf-e184a5e02500 shadows=1
+     4474  env_fu_colossus.glb::ArrayMesh_cikk1/tripo_node_7b2c59d3-94cd-47de-bfbf-e184a5e02500 shadows=0
+     4255  m_crownless_helm.res/part_helm shadows=1
+     4224  @Node3D@235/@MeshInstance3D@236 shadows=1
+texture memory 106.0 MB, buffer memory 24.7 MB, video memory 164.6 MB
+ERROR: 4 resources still in use at exit (run with --verbose for details).

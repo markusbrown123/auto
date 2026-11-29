@@ -115,8 +115,14 @@ func stand(st: int, now: bool = false) -> void:
 		f.ground = CourtRoute.ground_y
 		f.footsteps = false
 		if str(e.how) == "wake" or bool(e.get("seated", false)):
+			# sat on its seat (CineSeat: the library's sit clip only bends the trunk, and the figure stood up beside
+			# its own bench in the captures)
 			_seat(st, f, at)
-			f.hold("sit_idle", 0.0)
+			var sit := CineSeat.make(f, 0.46 * f.scale.y)
+			sit.back = 0.2
+			sit.spread = 0.2
+			sit.slump = 0.25
+			f.set_meta("sit", sit)
 			f.time_scale = 0.35
 		elif bool(e.get("vigil", false)):
 			_vigil(st, f)
@@ -134,7 +140,7 @@ func stand(st: int, now: bool = false) -> void:
 
 ## What a figure on the road costs to draw (Stage 3B's foes are ~32k-triangle models): one that is not in the
 ## picture is not drawn at all (a margin round the frame, so nothing is drawn late at its edge); one far from the lens
-## casts no shadow (the sun's shadows end at 34 m and are a few pixels wide well before that); the meshes' own LODs
+## casts no shadow (the sun's shadows end at 30 m and are a few pixels wide well before that); the meshes' own LODs
 ## do the rest. `shown` is whether it may be seen at all (built, and stood out of sight). Never while it is met.
 const SHADOW_M := 20.0
 const CULL_PAD := 2.5
@@ -346,15 +352,17 @@ func _face(f: Node3D, p: Vector3, secs: float) -> void:
 	tw.tween_property(f, "rotation:y", f.rotation.y + wrapf(to - f.rotation.y, -PI, PI), secs).set_trans(Tween.TRANS_SINE)
 	await tw.finished
 
-## Up off what it sat on (sit_exit, slowed), and into its own stance.
+## Up off what it sat on: the head comes up, then it stands, and into its own stance.
 func _rise(f: CineActor) -> void:
-	f.time_scale = 0.8
-	if SkinDriver.has_clip("sit_exit"):
-		f.hold("sit_exit", 0.5)
-		await get_tree().create_timer(maxf(SkinDriver.clip_length("sit_exit") / 0.8 - 0.5, 0.6)).timeout
-	f.release(0.6)
 	f.time_scale = 1.0
-	await get_tree().create_timer(0.6).timeout
+	var sit = f.get_meta("sit", null)
+	if sit is CineSeat and is_instance_valid(sit):
+		var cs: CineSeat = sit
+		await cs.create_tween().tween_property(cs, "slump", 0.0, 0.5).set_trans(Tween.TRANS_SINE).finished
+		await cs.create_tween().tween_property(cs, "amount", 0.0, 1.1 * maxf(f.scale.y, 1.0)).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).finished
+		cs.queue_free()
+		f.remove_meta("sit")
+	await get_tree().create_timer(0.4).timeout
 
 ## The foe of stop `st` comes to fight as itself, from where it is to `at` (the duel's opening place), facing `knight`
 ## (a Node3D: the knight, still walking up). Returns when it is there, in guard.

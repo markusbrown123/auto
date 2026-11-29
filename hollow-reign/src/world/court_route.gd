@@ -373,7 +373,7 @@ func setup(at: Vector3) -> void:
 	arena.mat_dark = Look.flat(Color(arena.theme.stone).darkened(0.3), 1.0)
 	arena.set_meta("future_look", "courtyard")
 	arena._environment()
-	arena.sun.directional_shadow_max_distance = 34.0      # (was 40: the breach drew over the 550k line; beyond ~30 m a
+	arena.sun.directional_shadow_max_distance = 30.0      # (was 40, as the duels' own arenas: the breach drew over the 550k line; beyond 30 m a
 	# shadow is a few pixels on a phone, and every wall in that ring was drawn a second time for it)
 	arena.env.fog_density = 0.0028
 	far = Node3D.new()
@@ -1105,8 +1105,10 @@ func _outer(n: Node3D, k: Future.Kit) -> void:
 	_occluder(n, Vector3(14.0, 7.5, -76.5), Vector3(19, 9, 1.2))
 	await _prop(n, "rubble", 2.6, Vector3(-3.9, 3.0, -78.6), 30.0, 0.1, 1)
 	await _prop(n, "rubble", 2.2, Vector3(4.2, 3.0, -78.0), 200.0, 0.1, 1)
-	await _prop(n, "rubble", 1.5, Vector3(-2.6, 3.0, -75.4), 120.0, 0.1, 1)
-	await _prop(n, "rubble", 1.2, Vector3(2.8, 3.2, -81.2), 280.0, 0.1, 1)
+	# (the two low heaps cast no shadow: 9.6k triangles each drawn again for a shadow a hand high, at the breach, which
+	# was over the 550k line)
+	await _prop(n, "rubble", 1.5, Vector3(-2.6, 3.0, -75.4), 120.0, 0.1, 0)
+	await _prop(n, "rubble", 1.2, Vector3(2.8, 3.2, -81.2), 280.0, 0.1, 0)
 	await _prop(n, "rubble", 1.1, Vector3(-9.0, 3.2, -85.0), 110.0, 0.1)
 	await _prop(n, "rubble", 1.4, Vector3(9.5, 3.2, -103.0), 300.0, 0.1)
 	# the yard's west wall, and the east curtain the wall-walk runs on

@@ -29,11 +29,12 @@ hidden = [r for r in rows if not r['shown']]
 off = [r for r in rows if r['shown'] and not (0 <= r['sx'] <= r['vw'] and 0 <= r['sy'] <= r['vh'])]
 far = [r for r in rows if r['shown'] and r['k'] and math.dist(r['d'][::2], r['k'][::2]) > 6.0]
 walls = [r for r in rows if r['shown'] and r['wall']]
-inst = []
+inst = {}
 for r in rows:
-    if not inst or inst[-1][0] != r['iid']:
-        inst.append([r['iid'], T(r), T(r), r['shown']])
-    inst[-1][2] = T(r)
+    i = inst.setdefault(r['iid'], [r['iid'], T(r), T(r), 0, 0])
+    i[2] = T(r)
+    i[3 if r['shown'] else 4] += 1
+inst = list(inst.values())
 # pops: per instance, consecutive samples
 pops = []
 last = {}
@@ -62,7 +63,10 @@ def spans(lst, gap=0.6):
     return out
 print(f"samples {n}, {T(rows[-1]):.0f} s, instances {len(inst)}")
 for i in inst:
-    print(f"  drone {i[0]}: {i[1]:.1f}-{i[2]:.1f} s")
+    print(f"  drone {i[0]}: {i[1]:.1f}-{i[2]:.1f} s, {i[3]} samples shown, {i[4]} hidden")
+# per shown drone, its height over the knight's feet (a duel fought on the road is not at the world's floor)
+lows = [r for r in rows if r['shown'] and r['k'] and r['d'][1] < r['k'][1] + 0.4]
+print(f"shown below the knight's knees: {len(lows)}")
 print(f"hidden samples {len(hidden)}; shown but off screen {len(off)} ({100*len(off)/max(1,n-len(hidden)):.1f}%); >6 m from knight {len(far)}; behind a wall from the knight's head {len(walls)}")
 for name, lst in (("off screen", off), ("far", far), ("wall", walls)):
     for s in spans(lst)[:25]:

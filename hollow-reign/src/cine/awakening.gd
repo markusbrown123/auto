@@ -446,28 +446,33 @@ func _light_blade(time: float) -> void:
 ## The shot the sword is offered in: over the knight's shoulder to the holder, close enough that the blade is the
 ## brightest line in the picture (Stage 4: from further back it read as a thin dark line in the dark room).
 ## PT03: first, close on the sword itself as its light comes up (the blade the full height of the frame, the
-## steel catching the key), then the over-the-shoulder shot it is offered in.
+## steel catching the key), then a slow pull back to the shot it is offered in.
 func _sword_insert() -> void:
+	var f := _sword_frames()
+	cam.cut(f[0], f[1], 36.0)
+	cam.move(f[0] + (f[1] - f[0]).normalized() * 0.18 + Vector3(0, 0.05, 0), f[1] + Vector3(0, 0.04, 0), 3.2)
+	await _wait(3.0)
+	if not _over and not _taken:
+		cam.move(f[2], f[3], 3.0, 50.0)
+
+## The sword offered: from in front of the holder, a little to the cradle's side, the whole blade and its hilt in the
+## middle of the picture with the room behind (PT03: over the knight's shoulder the back filled a third of the frame
+## and the sword was a small line 5 m off).
+func _frame_sword() -> void:
+	var f := _sword_frames()
+	cam.cut(f[2], f[3], 50.0)
+	cam.move(f[2] + (f[3] - f[2]).normalized() * 0.15, f[3], 6.0)
+
+## [insert camera, insert look, offer camera, offer look]
+func _sword_frames() -> Array:
 	var face := Basis(Vector3.UP, deg_to_rad(Chamber.HOLDER_YAW))
 	var front := face * Vector3(0, 0, 1)
 	var side := face * Vector3(1, 0, 0)
 	var point: Vector3 = (_rack.get_node("SwordPoint") as Node3D).global_position
-	var mid := point.lerp(_hilt_top, 0.55)
-	var at := mid + front * 1.25 - side * 0.3 + Vector3(0, 0.12, 0)
-	cam.cut(at, mid, 36.0)
-	cam.move(at + (mid - at).normalized() * 0.18 + Vector3(0, 0.05, 0), mid + Vector3(0, 0.04, 0), 3.2)
-	await _wait(3.0)
-	if not _over and not _taken:
-		_frame_sword()
-
-func _frame_sword() -> void:
-	# (PT03: nearer the knight's shoulder and longer in the lens: from 2 m behind the knight the sword was a small
-	# line 5 m off)
-	var mid := (_rack.get_node("SwordPoint") as Node3D).global_position.lerp(_hilt_top, 0.6)
-	var ots := _over_shoulder(knight.position + Vector3(0, 1.66, 0), mid, 1.4, -1.0)
-	var look: Vector3 = mid
-	cam.cut(ots[0], look, 30.0)
-	cam.move(ots[0] + (mid - ots[0]).normalized() * 0.3, look, 6.0)
+	var mid := point.lerp(_hilt_top, 0.6)
+	return [mid + front * 1.35 - side * 0.3 + Vector3(0, 0.12, 0), mid,
+		mid + front * 1.7 + side * 0.5 + Vector3(0, 0.22, 0), mid + Vector3(0, 0.12, 0)]      # (the knight stands off to its left;
+		# far enough that the point and the ring over the hilt are both in the frame: tests/touch.gd)
 
 ## The shot the knight gets up in.
 func _getup_shot() -> void:

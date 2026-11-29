@@ -1827,7 +1827,7 @@ func _meet_cam_tick(dt: float) -> void:
 	var big := maxf(f.scale.y, 1.0)
 	# (one bigger than a man is looked up at: the lens comes down to the knight's shoulder and back, to keep all of them)
 	var low := clampf((big - 1.1) / 0.35, 0.0, 1.0)
-	var eye := rig.position - dir * (3.1 + far + 0.6 * low) + side * (1.15 + 0.15 * low) + Vector3(0, 1.7 + 0.4 * far - 0.55 * low, 0)
+	var eye := rig.position - dir * (3.1 + far + 0.6 * low) + side * (1.15 + 0.85 * low) + Vector3(0, 1.7 + 0.4 * far - 0.45 * low, 0)
 	var clear := CamFollow.clear_from(rig, [head, rig.position + Vector3(0, 1.1, 0)], eye, 0.9)
 	eye = head.lerp(eye, clear)
 	var look := rig.position.lerp(f.global_position, 0.6) + Vector3(0, 1.2 * big, 0)

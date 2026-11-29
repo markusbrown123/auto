@@ -43,7 +43,7 @@ func _draw() -> void:
 		if turning:
 			# the small crown, still, breathing a little; a thin ring round it whose gap travels while there is work
 			var glow := 0.82 + 0.18 * sin(_a * 1.6)
-			draw_texture_rect(_logo, _crown_rect(c + Vector2(0, s * 0.02), s * 0.56), false, Color(glow, glow, glow))
+			draw_texture_rect(_logo, _crown_rect(c + Vector2(0, s * 0.03), s * 0.66), false, Color(glow, glow, glow))
 			var g2 := 0.9
 			var st := -PI * 0.5 + _a
 			draw_arc(c, s * 0.47, st, st + TAU - g2, 56, Color(color, 0.75), maxf(1.0, s * 0.018), true)

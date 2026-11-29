@@ -13,7 +13,7 @@ const WIDE := ["Armory", "Shop", "Blacksmith"]  # tabs that use the whole width 
 const GOOD := Color("#8fb37a")
 const BAD := Color("#c2574a")
 const CAM_POS := Vector3(2.5, 1.45, 3.4)
-const CAM_LOOK := Vector3(1.15, 1.05, 0)
+const CAM_LOOK := Vector3(1.55, 1.05, 0)      # the knight stands in the open space left of the panel, clear of it (PT03)
 
 var backdrop: Backdrop
 var layer: CanvasLayer
@@ -232,7 +232,7 @@ func show_tab(t: String) -> void:
 			holder.remove_child(c)
 			c.queue_free()
 	_panel.visible = not WIDE.has(t)
-	backdrop.knight_yaw = PI * 0.92
+	backdrop.knight_yaw = PI * 1.06         # three-quarters to the camera, so the shield arm does not reach under the panel
 	backdrop.turn_knight(0.0)
 	if t != "Armory":
 		backdrop.move_camera(CAM_POS, CAM_LOOK, bool(Game.settings.reduce_motion))

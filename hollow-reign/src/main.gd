@@ -529,11 +529,11 @@ func show_approach() -> void:
 	if Explore.continuous() and int(Game.run.stage) == 0:
 		# the continuous Courtyard: out of the door on the hillside and down the road to the first stop, in one take
 		Explore.arrive = {"intro": true}
-		_swap(_explore(), 0.5, FADE_WHITE)
+		_cross_then(func(): _swap(_explore(), 0.0), 1.0)    # a dissolve from the chamber's last frame, not a white swap
 		return
 	var ap := Approach.new()
 	ap.finished.connect(func(): _approach_done(ap))
-	_swap(ap, 0.5, FADE_WHITE)
+	_cross_then(func(): _swap(ap, 0.0), 1.0)
 
 func _approach_done(ap: Approach) -> void:
 	if ap != current:

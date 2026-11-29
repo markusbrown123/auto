@@ -133,10 +133,13 @@ func _logo() -> void:
 	crown.texture = load("res://assets/ui/logo_crown.png")
 	crown.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	crown.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	crown.custom_minimum_size = Vector2(0, 170)
+	# the full menu (a journey exists) needs the height: the crown and the name are smaller there, so New Legacy
+	# stays on screen at a phone's height
+	var full := entries().size() > 4
+	crown.custom_minimum_size = Vector2(0, 104 if full else 170)
 	crown.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(crown)
-	var t := UI.label("HOLLOW REIGN", 64, UI.BONE, "title")
+	var t := UI.label("HOLLOW REIGN", 54 if full else 64, UI.BONE, "title")
 	t.add_theme_constant_override("outline_size", 0)
 	menu.add_child(t)
 	menu.add_child(UI.ornament(470, UI.GOLD_DIM.lightened(0.15)))

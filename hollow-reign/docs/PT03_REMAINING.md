@@ -1,0 +1,59 @@
+# Phone Test 03: what remains (living list; newest state at the top of each section)
+
+Resume here. Each item: what, where, how it is verified. Done items move to the bottom with their commit.
+
+## In flight (check first after a break)
+- QC stills along the Courtyard (fixed cameras, `--camat`): runs A (winch yard) B (barbican) C (gatehouse ruin, colossus,
+  chapel) D/E (the breach, stop 1). Script: scratchpad `qcshoot.sh`; output scratchpad `qc/`.
+- Fable agent: capture speed (`tools/film.sh` PREVIEW mode, `tools/mac_bench.sh`); results to come.
+- Fable agent: automated geometry check (`src/dev/qc_check.gd`, `--qccheck`, report `docs/qc_geometry.md`).
+- Films waiting on the render lock: `door_m` (door, male), Armory stills (both bodies).
+
+## 1. Visual QC report and fixes (owner asked: numbered screenshots, problems shown, fix every issue)
+- [ ] Publish the numbered QC report (artifact) from the stills and film frames, by location and scene.
+- [ ] Winch chain ends in the air at the inner gate's jamb: fix ready in scratchpad `fix_chains.py` (chain and beam into
+      an iron-lined hole in the wall over the gate). Apply after the "before" stills (runs A, B) are captured.
+- [ ] Barbican chain swags float 0.35 m off the wall: staples, same script.
+- [ ] Gatehouse-ruin chains at y 19.55 (x ±2.2, ±5..6.4, z -197/-198): check whether anything holds their tops (run C).
+- [ ] Floating/sunk props and unattached ends from the geometry check.
+- [ ] Sword carried trailing horizontally behind her after the pickup (awakening, female, ~17-18 s of `awake_f`).
+- [ ] Scabbard (new, a5dc6f4): verify on both bodies at the hip, at the winch, in the Armory.
+- [ ] Winch-gate arrival after Continue: the yard camera (eae87df + a5dc6f4); verify with `--screen=explore --stage=5
+      --shortcut --body=f` (660 frames).
+- [ ] The Monarch's after-blow shot aimed at his face (a5dc6f4): verify with `--screen=gen2fall --won --auto` 1500 frames.
+
+## 2. Environment and memory (prioritised together)
+- [ ] Video memory on the road up to 265 MB (software renderer) against a 150 MB budget: find the largest textures and
+      meshes (`--shots ... --meshes` prints the heaviest), cut without visible loss.
+- [ ] The hillside door (still a gatehouse against the hill), faceted rubble, the keep's lancet windows.
+- [ ] Far puddles pale at a grazing angle; ivy reads as a pattern beyond ~15 m; the Breaker dark in the yard.
+
+## 3. Animation, interactions, cinematics
+- [ ] Get-up is one clip with no weight on the cradle's edge; fingers close by code.
+- [ ] Witness sometimes hidden behind the foe in road fights; a dodged blow passes through empty space.
+- [ ] Armory idle sword seen nearly edge-on.
+- [ ] Door haul dim; Generation I knight pale grey in the throne fights.
+
+## 4. Audio and music
+- [ ] Owner runs on the Mac: `cd ~/Developer/auto && git pull --rebase --autostash && python3 hollow-reign/tools/sfx_cut.py docs/sfx_picks_3.tsv`
+      then install the cuts (stagger, finisher, death, bell, crack, thump, shield_heavy, shield_scrape, step_water,
+      roar, breath/effort/pain for both bodies) and wire breaths/efforts subtly (new code: when the knight exerts).
+- [x] Generation I throne cue and three stings in the game (116a966). Unheard.
+
+## 5. Story flow (Chapter I only; no later chapters)
+- [ ] One pass over the opening → Sentinel → sanctuary for continuity: lines, transitions, music hand-offs.
+
+## 6. Final verification (only at the end)
+- [ ] `tools/check.sh` (empty = clean), `tools/test.sh` (all PASS; last full run passed on 2026-11-29 evening).
+- [ ] Full filmed playthroughs at normal speed: male and female, opening and road (deaths, retries, quit/Continue,
+      shop, equip persistence). Review, fix, re-check only what changed.
+- [ ] `docs/IPHONE_BUILD_3.md`: fill CHECK_TESTS / CHECK_OPEN_F / CHECK_ROAD_F; list today's changes; final commit.
+
+## Owner decisions still open
+- Orren's voice, by ear (listening pack: marketing/pt03/orren_check/).
+- Sound packs: the Mac command above.
+
+## Done today (2026-11-29)
+- Orren verified in game (0b71490); Archivist lines fixed; steel finish; sky below the horizon; Witness framing;
+  Second Fall and heir's return framing and the heir's exit dissolve (c39e31e); scabbard; Generation I music and stings;
+  spending log reconciled (a3fba0e); render-worker tooling for later (746390c, not in use tonight).

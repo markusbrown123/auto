@@ -287,3 +287,9 @@ about 25-50 credits) and the female knight (55 lines, about 13-26 credits) are N
   male companion, light machine shimmer: Holden, Julian, Landon; female knight: regal, composed, low-middle: Isabella,
   Helena, Livia). Balance 618.66 -> **614.52 = 4.14 credits**. Inworld voices (about 2 credits a take) not used: over the
   approval. Transcripts correct. Job ids in marketing/audition/review_round2/jobs.json.
+- Round 3 (owner approved up to **2 credits**): `tools/review_audition3.py`, Qwen Audio TTS with delivery instructions
+  and two Seed Audio described-voice takes. Balance 614.52 -> **610.30 = 4.22 credits: 2.22 OVER the approval.** Cause:
+  the Seed Audio price was checked with a one-line prompt (0.4) but it charges by length; the two full takes cost 1.5 and
+  1.9. Qwen takes 0.06-0.07 each (13 takes plus a 0.01 test). Lesson: price the exact text with `generate cost` before
+  running. 12 Qwen takes failed with no charge ("Voice preset is not available for Qwen Audio": Archie, Karen, Linda,
+  Ginger). Reported to the owner.

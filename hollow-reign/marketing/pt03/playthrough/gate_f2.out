@@ -74,3 +74,11 @@ CAMLOG knight (-1.6, 5.5, -148.5) yaw -25 camyaw -31 side 1.00 clear 1.00 pull 0
 CAMLOG knight (-1.5, 5.5, -148.7) yaw -24 camyaw -30 side 1.00 clear 1.00 pull 1.00 eye (-2.7, 7.2, -144.9) lens (-3.2, 7.1, -144.7) snap false
 CAMLOG knight (-1.4, 5.5, -148.9) yaw -24 camyaw -28 side 1.00 clear 1.00 pull 1.00 eye (-2.5, 7.2, -145.1) lens (-3.0, 7.1, -144.8) snap false
 CAMLOG knight (-1.3, 5.5, -149.1) yaw -24 camyaw -27 side 1.00 clear 1.00 pull 1.00 eye (-2.4, 7.2, -145.3) lens (-2.8, 7.1, -145.0) snap false
+CAMLOG knight (-1.2, 5.5, -149.3) yaw -24 camyaw -26 side 1.00 clear 1.00 pull 1.00 eye (-2.2, 7.2, -145.5) lens (-2.6, 7.1, -145.2) snap false
+CAMLOG knight (-1.1, 5.5, -149.5) yaw -24 camyaw -26 side 1.00 clear 1.00 pull 1.00 eye (-2.1, 7.2, -145.7) lens (-2.4, 7.1, -145.4) snap false
+CAMLOG knight (-1.0, 5.5, -149.7) yaw -24 camyaw -25 side 1.00 clear 1.00 pull 1.00 eye (-2.0, 7.2, -145.9) lens (-2.3, 7.1, -145.5) snap false
+CAMLOG knight (-0.9, 5.5, -149.9) yaw -24 camyaw -25 side 1.00 clear 1.00 pull 1.00 eye (-1.9, 7.2, -146.1) lens (-2.2, 7.1, -145.7) snap false
+CAMLOG knight (-0.8, 5.5, -150.1) yaw -24 camyaw -25 side 1.00 clear 1.00 pull 1.00 eye (-1.8, 7.2, -146.3) lens (-2.1, 7.1, -145.9) snap false
+CAMLOG knight (-0.7, 5.5, -150.3) yaw -24 camyaw -25 side 1.00 clear 1.00 pull 1.00 eye (-1.7, 7.2, -146.5) lens (-1.9, 7.1, -146.1) snap false
+CAMLOG knight (-0.7, 5.5, -150.5) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1.00 eye (-1.6, 7.2, -146.7) lens (-1.8, 7.1, -146.3) snap false
+CAMLOG knight (-0.6, 5.5, -150.7) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1.00 eye (-1.5, 7.2, -146.9) lens (-1.7, 7.1, -146.5) snap false

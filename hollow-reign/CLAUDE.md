@@ -51,3 +51,12 @@ Original premium iOS sword-combat game in **Godot 4.6** (GDScript, Mobile render
   verification only.
 - Renders are serialised: `flock -o /tmp/hr_render.lock`. Lightweight work (code, checks, audio, reviews) runs
   alongside within memory and disk limits.
+
+## Engine direction (owner, 2026-11-29)
+- Finish Phone Test 03 in Godot. Afterwards a separate Unreal Engine 5 prototype (awakening chamber, both knights, sword
+  pickup, castle traversal, one playable fight) is compared with the Godot build on graphics, animation, gameplay and
+  real iPhone performance; if clearly better, Chapter I moves to Unreal. Plan and inventory: `docs/UNREAL_MIGRATION.md`.
+- Never delete or overwrite the Godot project. Preserve original high-resolution models, textures, animation sources,
+  audio masters, and all story, dialogue, shot timings, combat rules, equipment statistics and world layout data.
+- Until the comparison, avoid deep Godot-only polish that would be discarded (engine-specific shader tricks, renderer
+  workarounds); prefer fixes that live in data, layout, timing and assets.

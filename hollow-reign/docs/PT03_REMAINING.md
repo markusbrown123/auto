@@ -23,6 +23,11 @@ Resume here. Each item: what, where, how it is verified. Done items move to the 
 - [ ] The Monarch's after-blow shot aimed at his face (a5dc6f4): verify with `--screen=gen2fall --won --auto` 1500 frames.
 
 ## 2. Environment and memory (prioritised together)
+- [ ] Lead: the 18 ground textures (assets/textures/floor_*.jpg and *_n.png) are imported LOSSLESS with NO mipmaps
+      (compress/mode=0, mipmaps/generate=false; frozen in 6d6b1f8), unlike the other ~1,500 (VRAM compressed + mipmaps).
+      Uncompressed RGBA in video memory (~4 MB each at 1024 px) and no mipmaps (shimmer, pale far ground/puddles). Fix
+      by re-importing them through Godot with VRAM compression and mipmaps (never hand-edit .import); measure memory
+      and look at distant paving before/after. Also 14 assets/video/stills and 2 icons are lossless (UI: probably fine).
 - [ ] Video memory on the road up to 265 MB (software renderer) against a 150 MB budget: find the largest textures and
       meshes (`--shots ... --meshes` prints the heaviest), cut without visible loss.
 - [ ] The hillside door (still a gatehouse against the hill), faceted rubble, the keep's lancet windows.

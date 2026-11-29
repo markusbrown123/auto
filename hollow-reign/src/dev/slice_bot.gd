@@ -1049,6 +1049,7 @@ func _resume() -> void:
 
 func _end() -> void:
 	_meter_report()
+	say("camera sight lines given up with obstacles untested: %d; too big to test: %s" % [CamFollow.cut_short, str(CamFollow.too_big.keys())])
 	var keys: Array = _audit.keys()
 	keys.sort()
 	say("SLICE RUN ENDED at step '%s'. fights %d, defeats %d, taps missed %d, stuck %d, longest held frame %.1f s, assist %s, audit notes %d" % [_step, fights, deaths, _missed, _stuck, _black_max, str(_assist), keys.size()])

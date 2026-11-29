@@ -1600,6 +1600,9 @@ func _route_cam() -> void:
 	backdrop.cam_fov = 48.0
 	backdrop.cam_speed = 2.4
 	var clear := CamFollow.clear_from(rig, pts, eye, 0.9)
+	# the lens has width: a wall grazing beside it filled half the frame though the line to the head was open (PT03 road)
+	var lens := b * Vector3(0.35, 0, 0)
+	clear = minf(clear, minf(CamFollow.clear_from(rig, [head], eye + lens, 0.9), CamFollow.clear_from(rig, [head], eye - lens, 0.9)))
 	_cam_pull = lerpf(_cam_pull, clear, 0.5 if clear < _cam_pull else 0.03)
 	eye = head.lerp(eye, _cam_pull)
 	if _cam_pull < 0.98:

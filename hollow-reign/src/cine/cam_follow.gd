@@ -101,7 +101,9 @@ func _clear_at(head: Vector3, chest: Vector3, base: Vector3, swing: float) -> bo
 # ---------------------------------------------------------------- the test, for any camera
 static var _tri := {}          # mesh RID -> TriangleMesh (null: not tested, too big)
 const MAX_FACES := 60000       # meshes with more triangles than this are not tested (built once each: a hitch)
-const MAX_TESTS := 8           # meshes tested exactly per sight line
+const MAX_TESTS := 8           # meshes tested exactly per sight line (nearest first)
+static var cut_short := 0      # sight lines given up with candidates still untested (dev: the slice bot reports it)
+static var too_big := {}       # names of meshes passed over as too big to test, seen on a sight line (dev: reported)
 
 ## The share (0..1) of the way from the figure's head to `eye` that the camera can stand at and still see every one of
 ## `points` (head, chest) with nothing drawn in between; 1 when nothing blocks. `min_dist`: metres from the head it is
@@ -132,11 +134,11 @@ static func _first_hit(figure: Node3D, a: Vector3, b: Vector3) -> float:
 	var w := figure.get_world_3d()
 	if w == null:
 		return -1.0
-	var best := -1.0
-	var tested := 0
+	# the candidates are taken nearest first (where the line enters their bounds): instances_cull_ray gives them in no
+	# order, and in a crowded place (the gate passage, the winch) the wall that mattered could be the ninth (PT03 road)
+	var cands: Array = []
+	var span := maxf(a.distance_to(b), 0.0001)
 	for id: int in RenderingServer.instances_cull_ray(a, b, w.scenario):
-		if tested >= MAX_TESTS:
-			break
 		var o := instance_from_id(id)
 		var mi := o as MeshInstance3D
 		if mi == null or mi.mesh == null or not mi.is_visible_in_tree():
@@ -151,7 +153,25 @@ static func _first_hit(figure: Node3D, a: Vector3, b: Vector3) -> float:
 			continue
 		var key := mi.mesh.get_rid()
 		if _tri.has(key) and _tri[key] == null:
+			too_big[mi.name] = true
 			continue
+		var wb: AABB = mi.global_transform * bb
+		var enter := 0.0
+		if not wb.has_point(a):
+			var e = wb.intersects_segment(a, b)
+			enter = (a.distance_to(e) / span) if e != null else 0.0
+		cands.append([enter, mi])
+	cands.sort_custom(func(x: Array, y: Array) -> bool: return x[0] < y[0])
+	var best := -1.0
+	var tested := 0
+	for c: Array in cands:
+		if best >= 0.0 and float(c[0]) >= best:
+			break         # (everything further on starts beyond the hit already found)
+		if tested >= MAX_TESTS:
+			cut_short += 1
+			break
+		var mi: MeshInstance3D = c[1]
+		var key := mi.mesh.get_rid()
 		var tm: TriangleMesh = _tri.get(key)
 		if tm == null:
 			var faces := 0
@@ -162,6 +182,7 @@ static func _first_hit(figure: Node3D, a: Vector3, b: Vector3) -> float:
 			tm = mi.mesh.generate_triangle_mesh() if faces <= MAX_FACES else null
 			_tri[key] = tm      # (a mesh too big to test, a whole terrain, is remembered as untested and passed over)
 			if tm == null:
+				too_big[mi.name] = true
 				continue
 		tested += 1
 		var inv := mi.global_transform.affine_inverse()

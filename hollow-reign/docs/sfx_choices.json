@@ -1,7 +1,35 @@
-{"source": "owner's picks on https://claude.ai/artifact/BMi4fNVJ7DnzySengZewUp (db sfx/owner, 2026-11-29T03:50Z)",
- "slots": {"amb_chamber": "new2", "amb_courtyard_wind": "new2", "amb_fire": "new1", "armor": "pack", "block": "pack",
-  "body_fall": "pack", "clash": "pack", "draw": "pack", "guard_break": {"redo": "last one was good"}, "hit_armor": "pack",
-  "hit_flesh": "pack", "jingle": "pack", "loot": "pack", "parry": "pack", "parry_perfect": "pack", "rattle": "keep",
-  "rustle": "pack", "sheath": "pack", "shield_hit": "pack", "step_grass": "pack", "step_metal": "pack", "step_stone": "pack",
-  "ui_back": "pack", "ui_confirm": {"redo": "not so retro game like"}, "ui_tap": "pack", "whoosh_heavy": "pack",
-  "whoosh_light": "pack", "whoosh_med": "pack"}}
+{
+ "source": "owner's picks on https://claude.ai/artifact/BMi4fNVJ7DnzySengZewUp (db sfx/owner, 2026-11-29T03:50Z)",
+ "slots": {
+  "amb_chamber": "new2",
+  "amb_courtyard_wind": "new2",
+  "amb_fire": "new1",
+  "armor": "pack",
+  "block": "pack",
+  "body_fall": "pack",
+  "clash": "pack",
+  "draw": "pack",
+  "guard_break": {
+   "redo": "last one was good"
+  },
+  "hit_armor": "pack",
+  "hit_flesh": "pack",
+  "jingle": "pack",
+  "loot": "pack",
+  "parry": "pack",
+  "parry_perfect": "pack",
+  "rattle": "keep",
+  "rustle": "pack",
+  "sheath": "pack",
+  "shield_hit": "pack",
+  "step_grass": "pack",
+  "step_metal": "pack",
+  "step_stone": "pack",
+  "ui_back": "pack",
+  "ui_confirm": "round 2 take 2 (small metal tap), 0.45 s, soft tail, 3 dB under the old confirm",
+  "ui_tap": "pack",
+  "whoosh_heavy": "pack",
+  "whoosh_light": "pack",
+  "whoosh_med": "pack"
+ }
+}

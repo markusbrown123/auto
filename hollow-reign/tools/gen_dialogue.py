@@ -89,6 +89,16 @@ scene("gen1_seal",
  ("monarch", "Enough. Seal the hall.", "cold"),
  ("monarch", "You have done nothing but leave this burden to another.", "almost pity"),
  (FB, "Then another will come better prepared.", "failing, certain"), once=False, new=True)
+# PT03 (owner's review, section 4: "doesn't make sense why she just sits down there ... why is it 20 years in future"): the
+# narrator says what the kneeling is, and what the years were for. Text only until recorded in the narrator's voice.
+# The first of the house is one fixed knight now (a man: Generations.FIRST_BODY), so these say "he"; the heir is not yet
+# chosen when they are heard, so the child is "that child".
+scene("gen1_kneel",
+ (N, "He could not defeat the Monarch. So he chose what his defeat would leave behind.", "grave, plain; no rise"),
+ (N, "He knelt, and sealed all he had learned inside the machine, to wait for an heir.", "quieter; a breath after 'knelt'"), once=False, new=True)
+scene("gen1_years",
+ (N, "He left a child. For twenty-two years that child was hidden, and trained, and told the truth.", "measured; each 'and' a step"),
+ (N, "Now the child is grown, and climbs the same road, to take up the sword he left.", "near whisper on 'the sword he left'"), once=False, new=True)
 scene("gen1_close_m", (N, "His name disappeared from the royal histories.", "elegiac"), (N, "But not from those of his house.", "near whisper"), once=False, new=True)
 scene("gen1_close_f", (N, "Her name disappeared from the royal histories.", "elegiac"), (N, "But not from those of her house.", "near whisper"), once=False, new=True)
 scene("gen2_arrive_m", (P, "I know where you died, Father. I would know why.", "low, to the gate"), once=False, new=True)

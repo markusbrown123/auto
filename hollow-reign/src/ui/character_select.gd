@@ -2,6 +2,11 @@ class_name CharacterSelect
 extends Control
 ## Who wakes. Both knights stand in the scene behind the menu; the camera travels from one to the other,
 ## a drag turns the one in view. The two are the same in every number: the choice is a body and a voice.
+##
+## PT03: in a new legacy this is asked in the awakening chamber, not on the menu (`host` = the Awakening scene, and
+## `only` = "body" or "blade": one step at a time, where the story reaches it). There the knight is the one in the
+## cradle and the blade is the one standing in the holder: nothing is drawn here but the words, and the host moves
+## its own camera (select_frame), swaps who lies there (select_body) and what stands in the holder (select_weapon).
 
 signal closed
 signal confirmed(heraldry: String, body: String, knight_name: String)
@@ -18,6 +23,11 @@ const BLADE_TURN := 0.9
 var body := "m"
 var heraldry := "#3d0f0f"
 var backdrop: Backdrop
+var host: Node                    # the scene this is asked in (see above); null: the menu's backdrop
+var only := ""                    # "body" | "blade": one step only (with a host); "": both, with Back between them
+var index := 0                    # which of the basic swords is in view
+var _swipe := 0.0
+const W_HOST := 470.0             # the column's width over a scene (the picture is the point there)
 var rigs := {}
 var _turn := {"m": 0.0, "f": 0.0}
 var _v: VBoxContainer
@@ -67,6 +77,10 @@ func _hold_weapon() -> void:
 	if _held == weapon:
 		return
 	_held = weapon
+	if host:
+		host.select_weapon(weapon)
+		return
+	_push_in()
 	for b: String in rigs:
 		var rig: FighterRig = rigs[b]
 		if is_instance_valid(rig):
@@ -81,14 +95,34 @@ func _room(extra: float) -> float:
 	return 720.0 - float(s.t) - float(s.b) - extra * 2.0
 
 func _frame(snap: bool = false) -> void:
+	if host:
+		host.select_frame(only, snap)
+		return
+	if backdrop == null:
+		return
 	var at: Vector3 = SPOT[body]
+	if step == 1:
+		# the blade: in on the knight's sword side, the hand and the steel large in the picture (PT03)
+		backdrop.move_camera(at + Vector3(-0.2, 1.25, 2.45), at + Vector3(-0.42, 1.12, 0), snap)
+		return
 	# the knight stands right of centre; the words are on the left
 	backdrop.move_camera(at + Vector3(-0.95, 1.2, 3.5), at + Vector3(-0.75, 1.0, 0), snap)
+
+## The sword has changed: the camera goes in close on the blade for a moment, and eases back out (PT03).
+func _push_in() -> void:
+	if host or backdrop == null or not rigs.has(body) or Game.settings.reduce_motion:
+		return
+	var at: Vector3 = SPOT[body]
+	backdrop.move_camera(at + Vector3(0.1, 1.2, 1.75), at + Vector3(-0.3, 1.15, 0))
+	var mine := weapon
+	get_tree().create_timer(1.1).timeout.connect(func():
+		if is_inside_tree() and step == 1 and weapon == mine:
+			_frame())
 
 func _ready() -> void:
 	UI.apply(self)
 	UI.full(self)
-	add_child(UI.shade(0.94, 0.58))
+	add_child(UI.shade(0.92, 0.46) if host else UI.shade(0.94, 0.58))
 	# everything not covered by a control turns the knight
 	var drag: Control = UI.full(Control.new())
 	drag.gui_input.connect(_on_drag)
@@ -99,12 +133,16 @@ func _ready() -> void:
 	_v.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	_v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_v.add_theme_constant_override("separation", 6)
-	_v.custom_minimum_size.x = 600
+	_v.custom_minimum_size.x = W_HOST if host else 600.0
 	m.add_child(_v)
-	var hint := UI.label("Drag to turn", 17, Color(1, 1, 1, 0.45))
-	hint.size_flags_horizontal = Control.SIZE_SHRINK_END
-	hint.size_flags_vertical = Control.SIZE_SHRINK_END
-	m.add_child(hint)
+	if host == null:
+		var hint := UI.label("Drag to turn", 17, Color(1, 1, 1, 0.45))
+		hint.size_flags_horizontal = Control.SIZE_SHRINK_END
+		hint.size_flags_vertical = Control.SIZE_SHRINK_END
+		m.add_child(hint)
+	if only == "blade":
+		step = 1
+		index = maxi(Db.equipment.basic_swords.find(weapon), 0)
 	_fill()
 	# capture harness: --step=blade [--sword=<id>] [--cs_demo=<t>:<sword id>,...]
 	for a in OS.get_cmdline_user_args():
@@ -122,11 +160,19 @@ func _ready() -> void:
 func _on_drag(e: InputEvent) -> void:
 	if e is InputEventScreenDrag and rigs.has(body):
 		_turn[body] = float(_turn[body]) + e.relative.x * 0.012
+	elif e is InputEventScreenDrag and host and step == 1:
+		# over the scene, a swipe across the picture changes the blade
+		_swipe += e.relative.x
+		if absf(_swipe) > 90.0:
+			_go(index - int(signf(_swipe)))
+			_swipe = 0.0
+	elif e is InputEventScreenTouch and not e.pressed:
+		_swipe = 0.0
 
 func _process(delta: float) -> void:
 	_clock += delta
-	while not _demo.is_empty() and _clock >= float(_demo[0][0]) and carousel:
-		carousel.go_to(Db.equipment.basic_swords.find(Db.canon(str(_demo.pop_front()[1]))))
+	while not _demo.is_empty() and _clock >= float(_demo[0][0]) and (carousel or host):
+		_go(Db.equipment.basic_swords.find(Db.canon(str(_demo.pop_front()[1]))))
 	for b: String in rigs:
 		var rig: FighterRig = rigs[b]
 		if is_instance_valid(rig):
@@ -141,14 +187,19 @@ func _fill() -> void:
 	if step == 1:
 		_fill_blade()
 		return
-	_v.add_child(UI.title("Who Wakes", 32))
-	_v.add_child(UI.ornament(600))
+	var wide: float = _v.custom_minimum_size.x
+	# PT03: less to read. A heading, the two who could wake, one line about the one in view, a name.
+	_v.add_child(UI.label("THE HEIR OF THE HOUSE" if host else "A NEW LEGACY", 16, UI.GOLD_DIM.lightened(0.3), "head"))
+	_v.add_child(UI.title("Who Wakes", 38))
+	_v.add_child(UI.ornament(wide))
+	_v.add_child(UI.spacer(4))
 	var forms := HBoxContainer.new()
 	forms.add_theme_constant_override("separation", 10)
 	_v.add_child(forms)
 	var desc := ""
 	for row: Array in BODIES:
-		var fb := UI.button(row[1], 22, 295)
+		var fb := UI.button(row[1], 22, (wide - 10.0) * 0.5)
+		fb.custom_minimum_size.y = 64
 		if row[0] == body:
 			fb.add_theme_color_override("font_color", UI.GOLD)
 			fb.add_theme_stylebox_override("normal", UI._button_box("hover"))
@@ -156,42 +207,46 @@ func _fill() -> void:
 		fb.pressed.connect(func():
 			if body != row[0]:
 				body = row[0]
+				Sfx.play("ui_confirm", -8.0)
+				if host:
+					host.select_body(body)
 				_frame()
 				_fill())
 		forms.add_child(fb)
-	_v.add_child(UI.wrapped(desc, 22, UI.BONE, 600))
-	_v.add_child(UI.wrapped("Both wake with the same strength, the same reach and the same chances. Only the body differs.", 18, UI.SILVER, 600))
-	_v.add_child(UI.spacer(2))
-	_v.add_child(UI.label("BURIED WITH", 18, UI.GOLD_DIM.lightened(0.3), "head"))
-	var eq: Dictionary = Game.default_profile().equipped
-	var names: Array = []
-	for slot: String in Db.SLOTS:
-		if eq.get(slot) != null:
-			names.append(str(Db.item(str(eq[slot])).get("name", eq[slot])))
-	_v.add_child(UI.wrapped("  ·  ".join(names), 22, UI.BONE, 600))
-	_v.add_child(UI.spacer(2))
+	var about := UI.wrapped(desc, 20, UI.BONE, wide)
+	about.custom_minimum_size.y = 58
+	_v.add_child(about)
+	_v.add_child(UI.spacer(4))
 	# the name (the cloak's colour is no longer offered: no cloak is drawn. `heraldry` keeps its default, and old saves keep theirs)
-	var name_col := VBoxContainer.new()
-	name_col.add_theme_constant_override("separation", 4)
-	_v.add_child(name_col)
-	name_col.add_child(UI.label("YOUR NAME", 18, UI.GOLD_DIM.lightened(0.3), "head"))
+	_v.add_child(UI.label("A NAME, IF YOU HAVE ONE", 16, UI.GOLD_DIM.lightened(0.3), "head"))
 	_name = LineEdit.new()
 	_name.placeholder_text = "Unbound"
 	_name.max_length = 16
 	_name.text = _typed
-	_name.custom_minimum_size = Vector2(420, UI.TAP)
+	_name.custom_minimum_size = Vector2(minf(420.0, wide), UI.TAP)
 	_name.text_changed.connect(func(t: String): _typed = t)
-	name_col.add_child(_name)
-	_v.add_child(UI.spacer(6))
+	_v.add_child(_name)
+	_v.add_child(UI.spacer(10))
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 20)
 	_v.add_child(btns)
+	if only == "body":
+		# in the chamber: this is the whole of the question for now (the blade is asked when the holder lights)
+		var wake := UI.button("Wake", 24, wide)
+		wake.custom_minimum_size.y = 70
+		wake.add_theme_color_override("font_color", UI.GOLD.lightened(0.2))
+		wake.pressed.connect(func():
+			Sfx.play("ui_confirm", -3.0)
+			confirmed.emit(heraldry, body, _typed.strip_edges()))
+		btns.add_child(wake)
+		return
 	var back := UI.button("Back", 20, 160)
 	back.pressed.connect(func(): closed.emit())
 	btns.add_child(back)
-	var go := UI.button("Choose a Blade", 22, 420)
+	var go := UI.button("Choose a Blade", 22, wide - 180.0)
 	go.pressed.connect(func():
 		step = 1
+		_frame()
 		_fill())
 	btns.add_child(go)
 
@@ -206,25 +261,54 @@ func _stats_for(id: String) -> Dictionary:
 
 func _fill_blade() -> void:
 	var swords: Array = Db.equipment.basic_swords
-	_v.add_child(UI.title("The Blade You Wake Holding", 26))
-	var case := UI.panel(Color(0.02, 0.02, 0.026, 0.8), Color(0.3, 0.27, 0.2))
-	case.get_theme_stylebox("panel").set_content_margin_all(1)
-	case.custom_minimum_size = Vector2(600, clampf(_room(12.0) - 372.0, 150.0, 280.0))     # what the rest leaves
-	_v.add_child(case)
-	carousel = ItemCarousel.new()
-	carousel.zoom = 1.3
-	var entries: Array = []
-	for id: String in swords:
-		var it: Dictionary = Db.item(id)
-		entries.append({"id": id, "slot": "weapon", "name": str(it.name), "color": Db.rarity_color(it).lerp(UI.BONE, 0.35), "metal": "#b8b4aa",
-			"locked": false, "dark": false, "equipped": false, "fav": false, "mod": {"blade_tier": 0, "grip_tier": 0, "ore": "iron", "keen": false}})
-	case.add_child(carousel)
-	carousel.set_entries(entries, maxi(swords.find(weapon), 0))
-	carousel.centred.connect(func(_i: int): _blade_detail())
-	carousel.settled.connect(func(_i: int):
-		_blade_detail()
-		_hold_weapon())
-	UI.corners(case, UI.GOLD_DIM, 12.0)
+	var wide: float = _v.custom_minimum_size.x
+	index = clampi(maxi(swords.find(weapon), 0), 0, swords.size() - 1)
+	if host:
+		# over the scene the blade itself is the picture: it stands in the holder, lit, and the camera goes to it.
+		# Here: which of the four, and the way to the next
+		_v.add_child(UI.label("LEFT IN THE HOLDER", 16, UI.GOLD_DIM.lightened(0.3), "head"))
+		_v.add_child(UI.title("Your Blade", 38))
+		_v.add_child(UI.ornament(wide))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		_v.add_child(row)
+		var prev := UI.button("<", 28, 70)
+		prev.pressed.connect(func(): _go(index - 1))
+		row.add_child(prev)
+		var pips := HBoxContainer.new()
+		pips.alignment = BoxContainer.ALIGNMENT_CENTER
+		pips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pips.add_theme_constant_override("separation", 12)
+		row.add_child(pips)
+		for i: int in swords.size():
+			var pip := ColorRect.new()
+			pip.color = UI.GOLD if i == index else Color(UI.DIM, 0.5)
+			pip.custom_minimum_size = Vector2(34 if i == index else 16, 4)
+			pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			pips.add_child(pip)
+		var next := UI.button(">", 28, 70)
+		next.pressed.connect(func(): _go(index + 1))
+		row.add_child(next)
+	else:
+		_v.add_child(UI.title("The Blade You Wake Holding", 26))
+		var case := UI.panel(Color(0.02, 0.02, 0.026, 0.8), Color(0.3, 0.27, 0.2))
+		case.get_theme_stylebox("panel").set_content_margin_all(1)
+		case.custom_minimum_size = Vector2(600, clampf(_room(12.0) - 372.0, 150.0, 280.0))     # what the rest leaves
+		_v.add_child(case)
+		carousel = ItemCarousel.new()
+		carousel.zoom = 1.3
+		var entries: Array = []
+		for id: String in swords:
+			var it: Dictionary = Db.item(id)
+			entries.append({"id": id, "slot": "weapon", "name": str(it.name), "color": Db.rarity_color(it).lerp(UI.BONE, 0.35), "metal": "#b8b4aa",
+				"locked": false, "dark": false, "equipped": false, "fav": false, "mod": {"blade_tier": 0, "grip_tier": 0, "ore": "iron", "keen": false}})
+		case.add_child(carousel)
+		carousel.set_entries(entries, index)
+		carousel.centred.connect(func(_i: int): _blade_detail())
+		carousel.settled.connect(func(_i: int):
+			_blade_detail()
+			_hold_weapon())
+		UI.corners(case, UI.GOLD_DIM, 12.0)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	_v.add_child(head)
@@ -233,7 +317,7 @@ func _fill_blade() -> void:
 	head.add_child(nm)
 	var role := UI.label("", 22, UI.GOLD, "head")
 	head.add_child(role)
-	var text := UI.wrapped("", 22, UI.BONE, 600)
+	var text := UI.wrapped("", 20 if host else 22, UI.BONE, wide)
 	text.custom_minimum_size.y = 56
 	_v.add_child(text)
 	var grid := GridContainer.new()
@@ -245,7 +329,7 @@ func _fill_blade() -> void:
 	for k: Array in [["attack", "Damage"], ["swing_time", "Speed"], ["swing_cost", "Economy"], ["crit_mult", "Stagger"]]:
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 0)
-		cell.custom_minimum_size.x = 288
+		cell.custom_minimum_size.x = (wide - 24.0) * 0.5
 		var top := HBoxContainer.new()
 		var kl := UI.label(str(k[1]).to_upper(), 22, UI.DIM, "head")
 		kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -258,17 +342,22 @@ func _fill_blade() -> void:
 		cell.add_child(bar)
 		grid.add_child(cell)
 		bars[k[0]] = [bar, val]
-	var extra := UI.wrapped("", 22, UI.GOLD_DIM.lightened(0.25), 600)
+	var extra := UI.wrapped("", 18 if host else 22, UI.GOLD_DIM.lightened(0.25), wide)
 	_v.add_child(extra)
 	var btns := HBoxContainer.new()
 	btns.add_theme_constant_override("separation", 20)
 	_v.add_child(btns)
-	var back := UI.button("Back", 20, 160)
-	back.pressed.connect(func():
-		step = 0
-		_fill())
-	btns.add_child(back)
-	var go := UI.button("Rise", 22, 420)
+	if only != "blade":
+		var back := UI.button("Back", 20, 160)
+		back.pressed.connect(func():
+			step = 0
+			_frame()
+			_fill())
+		btns.add_child(back)
+	var go := UI.button("Take It Up" if host else "Rise", 24 if host else 22, wide if only == "blade" else wide - 180.0)
+	if host:
+		go.custom_minimum_size.y = 70
+		go.add_theme_color_override("font_color", UI.GOLD.lightened(0.2))
 	go.pressed.connect(func():
 		Sfx.play("ui_confirm", -3.0)
 		start_weapon = weapon
@@ -280,10 +369,12 @@ func _fill_blade() -> void:
 
 ## The bars are each sword against the best of the four, fuller always the better: every figure is one the duel reads.
 func _blade_detail() -> void:
-	if carousel == null or _blade.is_empty():
+	if _blade.is_empty():
 		return
 	var swords: Array = Db.equipment.basic_swords
-	weapon = str(swords[clampi(carousel.index, 0, swords.size() - 1)])
+	if carousel:
+		index = carousel.index
+	weapon = str(swords[clampi(index, 0, swords.size() - 1)])
 	var it: Dictionary = Db.item(weapon)
 	var st := _stats_for(weapon)
 	(_blade.name as Label).text = str(it.name).to_upper()
@@ -315,8 +406,25 @@ func _blade_detail() -> void:
 		bits.append("Guard damage ×%.1f" % float(st.guard_dmg))
 	if st.element != null:
 		bits.append("%s edge" % str(st.element).capitalize())
-	bits.append("Orren sells the other three: %d to %d gold" % [price_lo, price_hi])
+	if host == null:
+		bits.append("Orren sells the other three: %d to %d gold" % [price_lo, price_hi])
+	elif bits.is_empty():
+		bits.append("The other three can be had later")
 	(_blade.extra as Label).text = "  ·  ".join(bits)
+
+## To the sword at `i` of the row (wrapping, with a host: there is no row to run off the end of).
+func _go(i: int) -> void:
+	var n: int = Db.equipment.basic_swords.size()
+	if carousel:
+		carousel.go_to(clampi(i, 0, n - 1))
+		return
+	i = posmod(i, n)
+	if i == index or step != 1:
+		return
+	index = i
+	weapon = str(Db.equipment.basic_swords[index])
+	Sfx.play("ui_tap", -6.0)
+	_fill()
 
 ## Takes the two knights away again and gives the scene back.
 func leave() -> void:

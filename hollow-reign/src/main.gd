@@ -195,7 +195,7 @@ func show_title(open: String = "", arg: String = "") -> void:
 	t.continue_game.connect(func():
 		if not Game.profile.is_empty() or Game.load_slot(Game.latest_slot()):
 			_fade_then(resume))
-	t.new_game.connect(func(h, _b): _new_journey(h))
+	t.new_game.connect(func(h, b): _new_journey(h, b, t.knight_name))      # (b is "" from the menu: the heir is chosen on waking)
 	t.open_screen.connect(_menu_open)
 	t.set_out.connect(_set_out)
 	_swap(t)
@@ -529,6 +529,8 @@ func show_awakening() -> void:
 	var a := Awakening.new()
 	a.auto = _args.has("auto")
 	a.start_at = str(_args.get("from", ""))
+	if _args.has("choose") and not Game.profile.is_empty():
+		Game.profile.flags["heir_pending"] = true      # dev: --choose asks who wakes and which blade, as a new legacy does
 	a.finished.connect(func():
 		if a.has_meta("handed_over"):
 			return                    # (the continuous Courtyard took the knight over at the doorway)
@@ -1026,11 +1028,11 @@ func _dev_boot() -> void:
 				DirAccess.remove_absolute(Game._p(Opening.SEEN_FILE))
 			if _args.has("seen"):
 				Opening.mark_seen()
-			show_title("charselect")
+			show_title()
 			if _args.has("auto"):
 				await get_tree().create_timer(2.5).timeout
 				Game.slot = 1
-				_new_journey("#3d0f0f", str(_args.get("body", "m")))
+				_new_journey("#3d0f0f", str(_args.get("body", "")))      # no --body: the heir is chosen in the chamber, as a player's is
 				if _args.has("bot"):
 					Game.profile.tutorial_done = true
 				_journey_bot()

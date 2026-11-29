@@ -87,13 +87,9 @@ func _ready() -> void:
 	if lens:
 		_wlens = lens.material_override as StandardMaterial3D
 	Chamber.lock_door_now(arena)
-	knight = CineActor.knight(self)
-	knight.set_armed(false)
-	knight.footsteps = true
-	knight.position = Chamber.LIE_AT
-	knight.rotation.y = PI
-	knight.hold(GETUP, 0.0)
-	knight.time_scale = 0.0          # held on the clip's first frame: lying on the bed
+	choosing = not Game.profile.is_empty() and Game.profile.flags.has("heir_pending")
+	_read_dev()
+	_cast_knight()
 	_lay = 1.0
 	_stand_sword()
 	_stand_shield()
@@ -118,9 +114,147 @@ func _ready() -> void:
 	Sfx.music_for("awakening", "", 1.0)      # PT03: the chamber's own cue, heard once from the dark; it ends into the ambience
 	_run()
 
+## The knight in the cradle, as the profile has them now. Called again when the one who wakes is changed (PT03).
+func _cast_knight() -> void:
+	if knight != null:
+		knight.free()
+	knight = CineActor.knight(self)
+	knight.set_armed(false)
+	knight.footsteps = true
+	knight.position = Chamber.LIE_AT
+	knight.rotation.y = PI
+	knight.hold(GETUP, 0.0)
+	knight.time_scale = 0.0          # held on the clip's first frame: lying on the bed
+	if cam:
+		cam.subject = knight
+
+# ================================================================ who wakes, and with which blade (PT03)
+## A new legacy begins with the story; the heir is chosen here, where they are first seen. Who wakes and their name
+## are asked over the figure in the cradle, once the seal has let go and before Lyra speaks to them; the blade is
+## asked when the holder lights, with the blade itself standing there. The words are CharacterSelect's (hosted: it
+## draws nothing but the column on the left); the picture is this room.
+var choosing := false
+var _select: CharacterSelect
+var _pick := []                  # dev (--pick=f:w_dawnline): what a capture's bot chooses
+var _hold_choice := ""           # dev (--hold_choice=body|blade): stay on that question
+
+func _read_dev() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		var kv: PackedStringArray = a.trim_prefix("--").split("=")
+		if kv[0] == "pick" and kv.size() > 1:
+			_pick = Array(kv[1].split(":"))
+		elif kv[0] == "hold_choice" and kv.size() > 1:
+			_hold_choice = kv[1]
+
+## Asks one of the two questions and waits for the answer: [heraldry, body, name, weapon].
+func _choose(which: String) -> Array:
+	_select = CharacterSelect.new()
+	_select.host = self
+	_select.only = which
+	_select.body = str(Game.profile.get("body", "m"))
+	var basic: Array = Db.equipment.basic_swords
+	_select.weapon = str(Game.profile.equipped.weapon) if basic.has(str(Game.profile.equipped.weapon)) else str(basic[0])
+	_select._held = _select.weapon
+	ui.add_child(_select)
+	_select.modulate.a = 0.0
+	create_tween().tween_property(_select, "modulate:a", 1.0, 0.7).set_delay(0.5 if which == "body" else 0.2)
+	select_frame(which, false)
+	if auto:
+		_auto_choice(which)
+	var got: Array = await _select.confirmed
+	var panel := _select
+	_select = null
+	var out := create_tween()
+	out.tween_property(panel, "modulate:a", 0.0, 0.4)
+	out.tween_callback(panel.queue_free)
+	return [got[0], panel.body, got[2], panel.weapon]
+
+## Dev captures: the bot looks at the other choice, comes to its pick, and answers.
+func _auto_choice(which: String) -> void:
+	var panel := _select
+	await _wait(2.6)
+	if not is_instance_valid(panel) or panel != _select:
+		return
+	if which == "body":
+		var want: String = str(_pick[0]) if _pick.size() > 0 and str(_pick[0]) != "" else "m"
+		if want != panel.body:
+			panel.body = want
+			select_body(want)
+			panel._fill()
+	else:
+		var basic: Array = Db.equipment.basic_swords
+		var to: int = basic.find(Db.canon(str(_pick[1]))) if _pick.size() > 1 else 1
+		panel._go(maxi(to, 0))
+	await _wait(3.4)
+	if is_instance_valid(panel) and panel == _select and _hold_choice != which:
+		panel.confirmed.emit(panel.heraldry, panel.body, "")
+
+## The camera for a question. "body": above the cradle's foot on the open side, the whole figure under the lamp,
+## right of the words. "blade": past the knight's shoulder to the holder, the blade tall in the right of the frame.
+func select_frame(which: String, snap: bool) -> void:
+	var f := _select_frames(which)
+	if snap:
+		cam.cut(f[0], f[1], f[2])
+	else:
+		cam.move(f[0], f[1], 2.2, f[2])
+
+## [camera, look, fov] for a question (and, for the blade, [3..5]: the close frame it goes in to when the blade changes).
+func _select_frames(which: String) -> Array:
+	if which == "body":
+		return [Vector3(-1.75, 1.7, 1.55), Vector3(0.45, 0.2, -0.35), 40.0]
+	var face := Basis(Vector3.UP, deg_to_rad(Chamber.HOLDER_YAW))
+	var front := face * Vector3(0, 0, 1)
+	var side := face * Vector3(1, 0, 0)
+	var point: Vector3 = (_rack.get_node("SwordPoint") as Node3D).global_position
+	var mid := point.lerp(_hilt_top, 0.55)
+	return [mid + front * 2.0 + side * 0.25 + Vector3(0, 0.2, 0), mid - side * 0.55 + Vector3(0, 0.05, 0), 44.0,
+		mid + front * 1.15 + side * 0.1 + Vector3(0, 0.1, 0), mid - side * 0.3, 40.0]
+
+## Another of the two lies in the cradle: a pulse of the lamp covers the change.
+func select_body(b: String) -> void:
+	if b == str(Game.profile.get("body", "m")):
+		return
+	Game.profile.body = b
+	Sfx.play("swell", -16.0, 1.3)
+	var pulse := create_tween()
+	_veil.color = Color(0.8, 0.9, 1.0, 0.0)
+	pulse.tween_property(_veil, "color:a", 0.5, 0.12)
+	pulse.tween_callback(func():
+		_cast_knight()
+		_stand_sword()
+		_stand_shield())
+	pulse.tween_property(_veil, "color:a", 0.0, 0.55)
+
+## Another blade stands in the holder (and is the one the knight will carry): the camera goes in on it and eases back.
+func select_weapon(id: String) -> void:
+	Game.profile.equipped.weapon = id        # looked at only: Game.choose_blade writes the choice
+	var look: Dictionary = Duel.player_look()
+	knight.cfg = look
+	knight.set_weapon(str(look.weapon), look)
+	knight.set_shield(look.get("shield"))
+	knight.set_armed(false)
+	_stand_sword()
+	_stand_shield()
+	Sfx.play("swing", -14.0, 1.3)
+	var f := _select_frames("blade")
+	var flare := create_tween()
+	flare.tween_property(_blade_key, "light_energy", 12.0, 0.15)
+	flare.tween_property(_blade_key, "light_energy", 7.0, 0.9)
+	if Game.settings.reduce_motion:
+		return
+	cam.move(f[3], f[4], 0.7, f[5])
+	var mine := id
+	get_tree().create_timer(1.5).timeout.connect(func():
+		if _select != null and _select.weapon == mine and not _taken:
+			cam.move(f[0], f[1], 1.8, f[2]))
+
 ## The equipped weapon, point down in the holder: a copy of the very model the knight's hand carries (whatever the
 ## character select chose, and however it is drawn: gear model or kit model), so the one taken up is the one held.
 func _stand_sword() -> void:
+	var lit := _blade_key != null and _blade_key.light_energy > 0.0
+	for old: Node in [_rack_sword, _blade_key, _blade_rim]:
+		if old != null:
+			old.free()               # (stood again: another knight, or another blade)
 	_rack_sword = knight.weapon_r.duplicate()
 	add_child(_rack_sword)
 	_rack_sword.top_level = true
@@ -166,6 +300,8 @@ func _stand_sword() -> void:
 	_blade_rim.omni_range = 0.9
 	_blade_rim.position = mid - front * 0.22 + Vector3(0, 0.25, 0)
 	add_child(_blade_rim)
+	if lit:
+		_light_blade(0.0)
 
 static func _rel(n: Node3D, up_to: Node3D) -> Transform3D:
 	var t := Transform3D.IDENTITY
@@ -302,6 +438,13 @@ func _run() -> void:
 	await _wait(2.2)
 	if _over:
 		return
+	# PT03: who is it, in the cradle? Asked here, of a new legacy: the figure under the lamp, the seal just gone
+	if choosing:
+		var who: Array = await _choose("body")
+		if _over:
+			return
+		Game.choose_heir(str(who[1]), str(who[2]))
+		await _wait(0.5)
 	# 3. "Can you hear me?": a first breath, the fingers, the head comes off the bed toward the voice
 	# (from the bed's side at its middle: the opened cage stands up at the head end and would cross a lens there)
 	cam.cut(Vector3(-1.3, 0.78, 0.3), Vector3(0.1, 0.25, -0.5), 36.0)
@@ -374,14 +517,20 @@ func _run() -> void:
 ## (the same look Prologue.forebear_look() dresses), seen only in the flash.
 var _memory: CineActor
 var _memory_red: OmniLight3D
+## Where the first of the house knelt: before the block (Prologue._beat_fall's `at_block`).
+func _kneel_at() -> Vector3:
+	return _rack.position + Vector3(-0.75, 0, 0.6)
+
 func _build_memory() -> void:
 	_memory = CineActor.new()
 	add_child(_memory)
 	_memory.build(Prologue.forebear_look(), false)
 	Prologue.weather(_memory)
-	_memory.position = SEAT
-	_memory.rotation.y = PI
-	_memory.hold("wounded", 0.0)
+	# PT03: as the Prologue now leaves them: on one knee at the block, facing the sword they drove into it
+	_memory.position = _kneel_at()
+	var to_rack := _rack.position - _memory.position
+	_memory.rotation.y = atan2(-to_rack.x, -to_rack.z)
+	Prologue.kneel(_memory, 0.0)
 	_memory.visible = false
 	_memory_red = OmniLight3D.new()
 	_memory_red.light_color = Color("#ff4a22")
@@ -389,7 +538,7 @@ func _build_memory() -> void:
 	# dark red shape)
 	_memory_red.light_energy = 2.6
 	_memory_red.omni_range = 6.0
-	_memory_red.position = SEAT + Vector3(-0.7, 2.2, 1.1)
+	_memory_red.position = _rack.position + (_rack.position - _kneel_at()).normalized() * 1.2 + Vector3(0, 1.9, 0)
 	_memory_red.visible = false
 	add_child(_memory_red)
 
@@ -415,8 +564,12 @@ func _memory_flash(back_at: Vector3, back_to: Vector3) -> void:
 	_memory.visible = true
 	_memory_red.visible = true
 	# (PT03: from the forebear's sword side; from the other side the shield filled the foreground)
-	cam.cut(SEAT + Vector3(-0.8, 0.62, 1.8), SEAT + Vector3(0.0, 0.8, -0.1), 40.0)
-	cam.move(SEAT + Vector3(-0.88, 0.66, 1.95), SEAT + Vector3(0.0, 0.82, -0.1), 1.2)
+	# (PT03: from past the block, low, as the Prologue shows the kneel: the standing blade in front, the figure behind it)
+	var k := _kneel_at()
+	var to_rack := ((_rack.position - k) * Vector3(1, 0, 1)).normalized()
+	var from := _rack.position + to_rack * 1.6 + Vector3(0, 0.75, 0) + to_rack.cross(Vector3.UP) * 0.3
+	cam.cut(from, k + Vector3(0, 0.82, 0), 40.0)
+	cam.move(from - to_rack * 0.12, k + Vector3(0, 0.8, 0), 1.2)
 	Sfx.play("thump", -14.0, 0.45)
 	t = create_tween()
 	t.tween_property(white, "color:a", 0.12, 0.2)       # (a haze stays over it: it is remembered, not seen)
@@ -452,7 +605,7 @@ func _sword_insert() -> void:
 	cam.cut(f[0], f[1], 36.0)
 	cam.move(f[0] + (f[1] - f[0]).normalized() * 0.18 + Vector3(0, 0.05, 0), f[1] + Vector3(0, 0.04, 0), 3.2)
 	await _wait(3.0)
-	if not _over and not _taken:
+	if not _over and not _taken and _select == null:
 		cam.move(f[2], f[3], 3.0, 50.0)
 
 ## The sword offered: from in front of the holder, a little to the cradle's side, the whole blade and its hilt in the
@@ -523,6 +676,16 @@ func _stand_now() -> void:
 
 # ---------------------------------------------------------------- the sword
 func _offer_sword() -> void:
+	if choosing:
+		# PT03: which blade was left in the holder for them. The answer is the taking of it
+		await _wait(0.6)
+		var blade: Array = await _choose("blade")
+		if _over:
+			return
+		Game.choose_blade(str(blade[3]))
+		choosing = false
+		_take_sword()
+		return
 	_prompt = _Hotspot.new()
 	_prompt.label = "TAKE UP YOUR SWORD" if not knight.dual else "TAKE UP YOUR BLADES"
 	_prompt_at = _hilt_top + Vector3(0, 0.06, 0)
@@ -654,6 +817,9 @@ const PICK_REACH := 0.85         # seconds until the hand is on the grip
 const TAKE := "interact"         # the reach for the shield (UAL 1 Interact: the free arm out at chest height)
 
 func _stand_shield() -> void:
+	if _shield_copy != null:
+		_shield_copy.free()
+		_shield_copy = null
 	if knight.shield == null or knight.dual:
 		return
 	var hook := arena.get_node_or_null("ShieldHook") as Node3D

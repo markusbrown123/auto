@@ -132,6 +132,32 @@ static func forebear_look() -> Dictionary:
 	Game.profile = real
 	return look
 
+## The kneel (PT03): one knee down, the head bowed, taken from the get-up clip at the moment the body is on its knee
+## (run backwards from standing, so it is a going-down). Called by the fall here, and by the heir's memory of it
+## (Awakening). `time` 0 puts the figure straight there.
+const KNEEL_CLIP := "getup"
+const KNEEL_UP := 2.85            # the clip's time where the body is upright (Awakening.GETUP_STOOD)
+const KNEEL_DOWN := 1.9           # and where it is on one knee
+static func kneel(who: CineActor, time: float) -> void:
+	if not SkinDriver.has_clip(KNEEL_CLIP):
+		who.hold("wounded", maxf(time, 0.0))
+		return
+	who.hold(KNEEL_CLIP, minf(time, 0.5))
+	who.set_meta("kneel_t", KNEEL_UP if time > 0.0 else KNEEL_DOWN)
+	if time > 0.0:
+		who.create_tween().tween_method(func(t: float): who.set_meta("kneel_t", t), KNEEL_UP, KNEEL_DOWN, time).set_trans(Tween.TRANS_SINE)
+	# the clip is held where the meta says, every frame, whichever of the actor's two layers it is on
+	if not who.has_meta("kneel_on"):
+		who.set_meta("kneel_on", true)
+		who.get_tree().process_frame.connect(func():
+			if not is_instance_valid(who) or not who.has_meta("kneel_t"):
+				return
+			var t: float = who.get_meta("kneel_t")
+			if who._b == KNEEL_CLIP:
+				who._tb = t
+			if who._a == KNEEL_CLIP:
+				who._ta = t)
+
 ## Weathers a rig built from that look: the armour's silver gone dull and dark with years of road.
 static func weather(rig: FighterRig) -> void:
 	if rig != null and rig.parts != null:
@@ -684,6 +710,11 @@ func _beat_fall(me: int) -> void:
 	if not await _w(1.35, me):
 		return
 	_seal(arena, door)
+	# PT03 (owner: "doesn't make sense why she just sits down there"): the order of the end is the argument now.
+	# "Enough. Seal the hall." is the slab coming down; "You have done nothing but leave this burden to another."
+	# follows the knight across the room; the answer is given at the block, standing, sword in hand; and then the
+	# answer is carried out: the sword driven in, and the knight kneeling to it while the narrator says what it is
+	Story.play("gen1_seal", true)
 	if not await _w(1.7, me):
 		return
 	cam.cut(Vector3(4.9, 1.5, 2.4), rack.position + Vector3(-0.6, 1.1, 0.0), 44.0)
@@ -692,7 +723,17 @@ func _beat_fall(me: int) -> void:
 	if me != _token or _over:
 		return
 	_face(hero, rack.position, 0.5)
-	if not await _w(0.7, me):
+	if not await _until("gen1_seal", 2, me):
+		return
+	# "Then another will come better prepared.": on the face, the blade up in front of it
+	var head := hero.position + Vector3(0, 1.62, 0)
+	var to_rack := (rack.position - hero.position) * Vector3(1, 0, 1)
+	to_rack = to_rack.normalized()
+	cam.cut(head + to_rack * 1.7 + to_rack.cross(Vector3.UP) * 0.55 + Vector3(0, -0.25, 0), head + Vector3(0, -0.08, 0), 36.0)
+	cam.move(head + to_rack * 1.5 + to_rack.cross(Vector3.UP) * 0.5 + Vector3(0, -0.22, 0), head + Vector3(0, -0.08, 0), 4.0)
+	if not await _spoken(me):
+		return
+	if not await _w(0.4, me):
 		return
 	# the sword leaves the hand: raised in both, and driven down into the block (the two-handed downward cut, at half
 	# speed so that it is a deed and not a blow), seen from below the block's edge
@@ -727,25 +768,40 @@ func _beat_fall(me: int) -> void:
 	flare.tween_property(_seal_light, "light_energy", 3.5, 2.5)
 	if not await _w(1.6, me):
 		return
-	# and then the few steps to the foot of the cradle, which is as far as there is
-	Story.play("gen1_seal", true)
-	# the shot is at the cradle's foot before the walk starts, so the walker comes into it and does not cross the lens
-	cam.cut(Vector3(-1.1, 1.2, 4.5), Vector3(0.3, 1.0, -2.0), 44.0)
-	cam.move(Vector3(-0.95, 1.1, 4.4), Vector3(0.35, 0.95, -2.0), 8.0)
-	await _walk(hero, Awakening.SEAT, 0.8).finished
-	if me != _token or _over:
+	# PT03: and then the knight kneels to it. Not a fall and not a rest: one knee, facing the sword that is doing the
+	# work, the head bowed. The narrator says it in two lines (scene `gen1_kneel`): the defeat, and what was chosen
+	Story.play("gen1_kneel", true)
+	var k_at := hero.position
+	var behind := -to_rack
+	# from past the block, low: the blade standing in the foreground, the knight going down behind it
+	cam.cut(rack.position + to_rack * 1.75 + Vector3(0, 0.85, 0) + to_rack.cross(Vector3.UP) * 0.35, k_at + Vector3(0, 0.95, 0), 40.0)
+	cam.move(rack.position + to_rack * 1.5 + Vector3(0, 0.7, 0) + to_rack.cross(Vector3.UP) * 0.3, k_at + Vector3(0, 0.8, 0), 7.0)
+	if not await _w(0.9, me):
 		return
-	hero.create_tween().tween_property(hero, "rotation:y", PI, 1.2)
-	hero.hold("wounded", 2.4)
-	cam.move(Vector3(-0.8, 1.0, 4.3), Vector3(0.4, 0.9, -2.0), 9.0)
-	if not await _until("gen1_seal", 2, me):
+	kneel(hero, 2.4)
+	Sfx.play("armor", -8.0, 0.8)
+	if not await _until("gen1_kneel", 1, me):
 		return
-	# the last word is the forebear's: low and close, where the heir will be found
-	# (PT03: from the sword side, a little higher, the seat clear of the cage: from the shield side low down the shield
-	# filled the foreground and the cage's hoops crossed the figure)
-	var seat := Awakening.SEAT
-	cam.cut(seat + Vector3(-0.8, 0.62, 1.8), seat + Vector3(0.0, 0.8, -0.1), 40.0)
-	cam.move(seat + Vector3(-0.98, 0.7, 2.1), seat + Vector3(0.0, 0.84, -0.1), 7.0)
+	# "He knelt, and sealed all he had learned inside the machine, to wait for an heir.": the handing-on, seen. Wider
+	# and higher on the same line: the blade, the kneeling knight, and behind them the cradle. The light that went into
+	# the blade leaves the block, crosses the floor past the knight and settles on the cradle, which wakes to keep it
+	var cradle := Chamber.CRADLE_AT
+	cam.cut(rack.position + to_rack * 2.5 + Vector3(0, 1.75, 0) - to_rack.cross(Vector3.UP) * 0.5, k_at.lerp(cradle, 0.45) + Vector3(0, 0.55, 0), 44.0)
+	cam.move(rack.position + to_rack * 2.2 + Vector3(0, 1.6, 0) - to_rack.cross(Vector3.UP) * 0.4, k_at.lerp(cradle, 0.5) + Vector3(0, 0.55, 0), 9.0)
+	var kept := OmniLight3D.new()
+	kept.light_color = Color("#5fe0c8")
+	kept.light_energy = 0.0
+	kept.omni_range = 4.5
+	kept.position = cradle + Vector3(0, 1.1, 0)
+	hall.add_child(kept)
+	Sfx.play("swell", -10.0, 0.6)
+	var pass_on := create_tween()
+	pass_on.tween_property(_seal_light, "position", k_at + behind * 0.4 + Vector3(0, 0.5, 0), 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	pass_on.tween_property(_seal_light, "position", cradle + Vector3(0, 0.7, 0), 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	pass_on.parallel().tween_property(kept, "light_energy", 5.0, 1.5)
+	pass_on.tween_callback(func(): Sfx.play("levelup", -12.0, 0.4))
+	pass_on.tween_property(kept, "light_energy", 2.2, 2.5)
+	create_tween().tween_property(key, "light_energy", 1.6, 4.0)        # the room goes down round the two lights
 	if not await _spoken(me):
 		return
 	create_tween().tween_property(key, "light_energy", 0.0, 2.2)

@@ -2831,9 +2831,9 @@ const STRIDE_FIT := 1.0       # share of a foot's whole sweep that is made on th
 ## purposeful".
 const ROAD_SPEED := 1.5
 ## Held to hurry on the road: the library's jog, at about its own pace.
-const JOG_SPEED := 3.1
+const JOG_SPEED := 3.8
 const JOG_CLIP := "jog"
-static var jog_fit := 1.3       # a jog's step covers more ground than its foot sweeps under the body: both feet are off the ground between steps
+static var jog_fit := 1.45      # a jog's step covers more ground than its foot sweeps under the body (both feet are off the ground between steps): the value at which the planted foot slides least (`loco_probe --probe=walk --speed=3.8 --jogfit=`)
 var _gait := WALK_CLIP        # the clip the stride is taken from: the walk, or the jog above a walking pace
 func _gait_tick() -> void:
 	var want := _gait
@@ -3158,7 +3158,7 @@ func _feet_walk(dt: float) -> void:
 			f.lock = true
 			f.at = w + (f.off as Vector3)
 			f.off = Vector3.ZERO
-		elif f.lock and (not down or (Vector2(w.x - (f.at as Vector3).x, w.z - (f.at as Vector3).z).length() > 0.45 * s and (_walk_amount > 0.5 or not loco))):
+		elif f.lock and (not down or (Vector2(w.x - (f.at as Vector3).x, w.z - (f.at as Vector3).z).length() > (0.45 if _gait == WALK_CLIP else 1.1) * s and (_walk_amount > 0.5 or not loco))):      # (a jog's planted foot is passed by twice as far)
 			# (coming to a stand, a foot left behind is not dragged in along the floor: the stance steps it in, lifted)
 			f.lock = false
 			f.off = (f.at as Vector3) - w

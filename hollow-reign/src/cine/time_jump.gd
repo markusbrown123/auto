@@ -16,8 +16,10 @@ var cards: CineCards
 var still: TextureRect            # the last generation's frame, dissolved over the next one's
 var shown_gen := 0                # which generation's state the road is in
 var veil_max := 0.0               # the thickest the weather got (tests)
+var told := false                # the narrator explains the years (after the first fall)
 var _over := false
 
+const TOLD := "gen1_years"
 const MUSIC := "theme"
 const VEIL_PEAK := 0.34           # the most the weather ever covers: the fortress is always readable through it
 const DISSOLVE := 3.4
@@ -56,12 +58,20 @@ func _ready() -> void:
 
 ## The years pass over a picture, never over a blank frame: the fortress as it was, the count of years laid over
 ## it, and the same view dissolving into what the years have made of it while a little weather crosses.
+## PT03 (owner: "why is it 20 years in future, for no reason"): after the first fall the narrator says what the years
+## were: a child hidden, trained and told the truth, grown now and on the same road (scene `gen1_years`). The first
+## line is heard over the fortress as it was left and through the change; the second over what the years made of it.
 func _run() -> void:
 	cards.fade(0.0, 1.2)
-	if not await _w(2.2):
+	told = from_gen == 1 and Story.has_scene(TOLD)
+	if not await _w(1.4 if told else 2.2):
 		return
-	cards.show_card(str(WORDS.get(years, "%d YEARS" % years)), 6.2)
-	if not await _w(1.8):
+	if told:
+		Story.play(TOLD, true)
+		if not await _w(1.2):
+			return
+	cards.show_card(str(WORDS.get(years, "%d YEARS" % years)), 7.4 if told else 6.2)
+	if not await _w(3.0 if told else 1.8):
 		return
 	_freeze()
 	Highland.generation(road.arena, to_gen)
@@ -77,8 +87,15 @@ func _run() -> void:
 	still.visible = false
 	# the aged view, and a slow push toward the gate the next of the house will walk to
 	var v := HighRoad.vista()
-	road.cam.move(v[0] + Vector3(0.3, 0.5, -1.6), v[1] + Vector3(0.0, 1.5, 0.0), 9.0)
+	road.cam.move(v[0] + Vector3(0.3, 0.5, -1.6), v[1] + Vector3(0.0, 1.5, 0.0), 12.0 if told else 9.0)
 	if not await _w(3.6):
+		return
+	# the telling is heard out (it is not cut off by the road that follows), within reason
+	var waited := 0.0
+	while told and Story.busy and waited < 12.0 and not _over:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
+	if _over:
 		return
 	if to_gen != 2:
 		await cards.fade(1.0, 0.5)
@@ -118,6 +135,8 @@ func _end() -> void:
 	if _over:
 		return
 	_over = true
+	if told:
+		Story.stop()
 	if to_gen != 2:
 		cards.veil.color = Color(0.01, 0.01, 0.012, 1.0)
 	finished.emit()

@@ -13,6 +13,7 @@ var gen := 2
 var line_scene := ""              # the scene spoken on arriving ("" = the second generation's own line)
 var show_name := true             # the game's name over the road (the second generation's arrival only)
 var card_text := ""               # a chapter card under the first shot ("" = none)
+var unchosen := false             # the heir is still to be chosen (a new legacy): a far figure, no line
 var _over := false
 
 var _still: TextureRect          # the last frame of what came before (the time jump), dissolved off (Stage 4)
@@ -25,8 +26,11 @@ func _ready() -> void:
 	road = HighRoad.new()
 	add_child(road)
 	road.setup(gen)
+	# PT03: in a new legacy the heir is chosen when they wake, after this. Until then the figure on the road is seen
+	# far off and from behind, in the dusk, with no warm fill to pick it out, and says nothing
+	unchosen = gen == 2 and not Game.profile.is_empty() and Game.profile.flags.has("heir_pending")
 	road.walker(Duel.player_look())
-	if gen == 2:
+	if gen == 2 and not unchosen:
 		road.walker_fill(1.6, Color("#f0cdb4"))      # (PT03: the dusk road; the knight read as a silhouette)
 	if not Game.profile.is_empty():
 		Game.profile.flags["generation"] = gen
@@ -74,7 +78,12 @@ func _run() -> void:
 	var line := line_scene if line_scene != "" else "gen2_arrive_" + str(Game.profile.get("body", "m"))
 	if card_text != "":
 		cards.show_card(card_text, 3.4)
-	Story.play(line, true)
+	if unchosen:
+		# PT03: nobody has been chosen yet, so nobody speaks: the narrator has just said who this is (TimeJump)
+		if not await _w(1.6):
+			return
+	else:
+		Story.play(line, true)
 	while Story.busy and not _over:
 		await get_tree().process_frame
 	if _over:
@@ -88,7 +97,7 @@ func _run() -> void:
 		cards.show_item(cards.logo, 3.6)
 	if not await _w(6.4):
 		return
-	for i: int in [3, 4, 5, 6]:
+	for i: int in ([4, 5, 6] if unchosen else [3, 4, 5, 6]):      # (from behind only: not the profile)
 		road.shot(i)
 		if not await _w(float(HighRoad.HOLD[i]) - (2.0 if i != 6 else 0.5)):
 			return

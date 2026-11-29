@@ -15,6 +15,7 @@ const SECONDARY := ["World Map", "Legacies", "Character", "Equipment", "Chronicl
 const PLATE_W := 500.0
 const CAM_POS := Vector3(-0.6, 1.0, 4.4)
 const CAM_LOOK := Vector3(0.2, 1.75, -3.0)
+const FACE := PI * 0.9             # the knight's yaw on the menu: toward the camera (PI is square on to +Z)
 ## Backdrop mode (off by default): the menu over the high road, the knight small on it, looking up at the Ring-Gate.
 static var vista := false
 
@@ -65,7 +66,9 @@ func _ready() -> void:
 
 func _pose_knight() -> void:
 	if backdrop.rig:
-		backdrop.rig.rotation.y = PI * 0.15
+		# PT03 (owner: "why is he facing away from us at the start"): the knight stands toward the player, a little
+		# off the lens (the shoulder and the blade side open to it), not looking away into the court
+		backdrop.rig.rotation.y = FACE
 		backdrop.rig.position = Vector3(1.4, 0, 0)
 
 ## The vista backdrop: the prologue's opening shot, with the player's own knight standing on the road.
@@ -295,7 +298,7 @@ func _slots(mode: String) -> void:
 				continue_game.emit()
 		else:
 			_target_slot = n
-			_charselect())
+			_begin())
 	_host(s)
 
 ## New Journey: with a free place it goes straight to who wakes; with none the player picks what to overwrite.
@@ -311,7 +314,16 @@ func _new() -> void:
 		_slots("new")
 		return
 	_target_slot = free
-	_charselect()
+	_begin()
+
+## PT03: a new legacy starts with the story, not with a form. Who wakes, their name and their blade are asked in the
+## chamber, when the heir wakes (Awakening); `body` goes out empty to say so.
+func _begin() -> void:
+	Sfx.play("ui_confirm", -3.0)
+	# an overwritten journey leaves nothing behind, not even its backup
+	Game.delete_slot(_target_slot)
+	Game.slot = _target_slot
+	new_game.emit(heraldry, "")
 
 func _charselect() -> void:
 	var cs := CharacterSelect.new()

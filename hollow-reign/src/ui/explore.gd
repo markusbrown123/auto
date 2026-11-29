@@ -1533,13 +1533,19 @@ func _sample(d: float) -> Vector3:
 	var seg := maxf(_path_cum[hi] - _path_cum[lo], 0.0001)
 	return _path[lo].lerp(_path[hi], clampf((d - _path_cum[lo]) / seg, 0.0, 1.0))
 
+var _pace := FighterRig.ROAD_SPEED      # metres a second the road is being walked at now
+var _held_t := 0.0                      # seconds the screen has been held (a tap is not a hold)
+static var _dev_jog := OS.get_cmdline_user_args().has("--jog")      # dev captures: as if held throughout
 func _route_tick(dt: float) -> void:
 	if backdrop == null or backdrop.rig == null:
 		return
 	var rig := backdrop.rig
 	if not _path.is_empty():
 		var total: float = _path_cum[_path_cum.size() - 1]
-		var step := FighterRig.ROAD_SPEED * dt
+		# held (a finger down, or the mouse): the knight hurries, at the jog's pace; let go and they fall back into the march
+		_held_t = _held_t + dt if (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or _dev_jog) else 0.0
+		_pace = move_toward(_pace, FighterRig.JOG_SPEED if _held_t > 0.25 else FighterRig.ROAD_SPEED, dt * 3.5)
+		var step := _pace * dt
 		_path_d = minf(_path_d + step, total)
 		walked += step
 		var p := _sample(_path_d)

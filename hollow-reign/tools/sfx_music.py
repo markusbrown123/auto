@@ -40,7 +40,13 @@ CUES = {
 	"hub": (((5, 30), (55, 78), 1.5, 40), -18.0),
 	"awakening": (None, -18.0),
 	"aftermath": (None, -18.0),
+	# Generation I's throne fights (prologue.gd asks for boss_forgotten_monarch, else the old synthesised `final`)
+	"boss_forgotten_monarch": (((8, 40), (78, 100), 0.6, 45), -16.0),
 }
+SRCNAME = {"boss_forgotten_monarch": "gen1_throne"}
+# the three fight stings (owner approved, 2026-11-29): delivered at 10 s, cut to the length asked of each with a 0.6 s
+# fade, levelled to -18 LUFS, and put among the effects (assets/audio/sfx/<name>.wav, played by Sfx.sting)
+STINGS = {"sting_fight": 4.0, "sting_victory": 8.0, "sting_defeat": 6.0}
 
 
 def decode(path):
@@ -182,7 +188,7 @@ def show_seam(name, a, A):
 
 def build(name):
 	loop, target = CUES[name]
-	a = decode(SRC + "/%s.mp3" % name)
+	a = decode(SRC + "/%s.mp3" % SRCNAME.get(name, name))
 	i0, tp0 = lufs(a)
 	note = ""
 	A = 0
@@ -220,7 +226,28 @@ def build(name):
 	return A / SR
 
 
+def stings():
+	for name, secs in STINGS.items():
+		a = decode(SRC + "/%s.mp3" % name)
+		a, s0, _ = trim_silence(a)
+		n = min(len(a), int(secs * SR))
+		a = a[:n].copy()
+		f = int(0.6 * SR)
+		a[n - f:] *= (0.5 + 0.5 * np.cos(np.linspace(0, np.pi, f)))[:, None]
+		i0, _ = lufs(a)
+		a *= 10 ** ((-18.0 - i0) / 20)
+		i1, tp1 = lufs(a)
+		if tp1 > -1.5:
+			a *= 10 ** ((-1.5 - tp1) / 20)
+			i1, tp1 = lufs(a)
+		wr(R + "/assets/audio/sfx/%s.wav" % name, a)
+		print("%-14s %.2f s (head %.2f s cut), %.1f LUFS, true peak %.1f dBTP" % (name, n / SR, s0, i1, tp1))
+
+
 if __name__ == "__main__":
+	if sys.argv[1:2] == ["stings"]:
+		stings()
+		sys.exit(0)
 	args = sys.argv[1:]
 	mode = "build"
 	if args and args[0] in ("build", "measure"):

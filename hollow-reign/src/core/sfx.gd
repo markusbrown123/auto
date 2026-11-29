@@ -64,7 +64,7 @@ const BUS_SETTING := {"Music": "music", "Dialogue": "dialogue", "Combat": "comba
 const BUS_TRIM := {"Music": -3.0, "Dialogue": 0.0, "Combat": -1.0, "Ambience": -7.0, "Interface": -5.0, "Cinematics": -2.0}
 const INTERFACE_SOUNDS := ["loot", "levelup", "ui_tap", "ui_back", "ui_confirm"]
 const AMBIENT_SOUNDS := ["bell"]
-const CINEMATIC_SOUNDS := ["victory", "death", "finisher"]      # stingers that belong to the staged moments
+const CINEMATIC_SOUNDS := ["victory", "death", "finisher", "sting_fight", "sting_victory", "sting_defeat"]      # stingers that belong to the staged moments
 var _cache := {}
 var _pool: Array = []
 var _counts := {}               # pool -> number of numbered files found (see _n)
@@ -272,7 +272,8 @@ func alog(kind: String, name: String, bus: String = "", vol_db: float = 0.0, pit
 ## Where each looping music cue goes back to at its end, in seconds: the PT03 soundtrack, made loopable by
 ## tools/sfx_music.py (its intro plays once, then the body from here repeats; the file's last second is crossfaded into
 ## the music just before this point). The numbers are that tool's output: rebuild the files and these change with them.
-const MUSIC_LOOP_FROM := {"theme": 0.0, "explore_courtyard": 24.4158, "boss_ashen_sentinel": 49.9345, "hub": 27.5969}
+const MUSIC_LOOP_FROM := {"theme": 0.0, "explore_courtyard": 24.4158, "boss_ashen_sentinel": 49.9345, "hub": 27.5969,
+	"boss_forgotten_monarch": 26.9932}
 ## Cues that are heard once and end (they are written to end): never looped. While one plays, a region's walk cue or the
 ## sanctuary's (Explore at a stop or back from a fight; the sanctuary after the Sentinel, which follows its victory
 ## screen) waits for it to finish, so it is never cut off (see `music`).
@@ -290,6 +291,14 @@ func _stream(path: String, loop: bool = false) -> AudioStream:
 
 ## Public entry point used everywhere. Old names keep working: combat names go through `event`, "footstep" through
 ## `footstep`. jitter < 0 uses the pool's own pitch jitter (0.06 for flat sounds).
+## A short orchestral sting on the theme (fight start, victory, defeat: owner approved 2026-11-29), at its own pitch.
+## Falls back to `fallback` (the old effect) where the sting's file is missing.
+func sting(name: String, vol_db: float = 0.0, fallback: String = "") -> void:
+	if ResourceLoader.exists("res://assets/audio/sfx/%s.wav" % name):
+		play(name, vol_db, 1.0, 0.0)
+	elif fallback != "":
+		play(fallback, vol_db)
+
 func play(sound: String, vol_db: float = 0.0, pitch: float = 1.0, jitter: float = -1.0) -> void:
 	if sound == "footstep":
 		footstep("", 1.0, vol_db, pitch, false)

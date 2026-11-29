@@ -190,7 +190,7 @@ func _on_finished(won: bool) -> void:
 	_result_sent = true
 	hud.set_combat_visible(false, 0.3)
 	if won:
-		Sfx.play("victory", -2.0)
+		Sfx.sting("sting_victory", -2.0, "victory")
 		await Story.play("sentinel_death")
 		if player.has("memory") and Story.pending("sentinel_memory"):
 			# what the record shows: the same ward, three hundred years ago
@@ -199,6 +199,7 @@ func _on_finished(won: bool) -> void:
 		await Story.play("sentinel_memory")
 	else:
 		Sfx.play("death", 0.0)
+		get_tree().create_timer(0.5).timeout.connect(func(): Sfx.sting("sting_defeat", -2.0))
 	if not is_inside_tree():
 		return
 	# the rest of the game reads results from a DuelSim: hand it an equivalent summary

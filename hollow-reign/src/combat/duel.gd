@@ -593,6 +593,7 @@ func _begin_fight() -> void:
 		tw.tween_callback(card.queue_free)
 	foe_rig.guard()
 	hud.set_combat_visible(true)
+	Sfx.sting("sting_fight", -6.0)       # (under the fight's own music where one starts with it)
 
 func _on_block(down: bool) -> void:
 	sim.input_block(down and stage == Stage.FIGHT)
@@ -1310,7 +1311,7 @@ func _begin_finisher(d: Dictionary) -> void:
 		Sfx.fight_over(2.5)
 		if foe.boss:
 			Sfx.play("bell", -3.0, 0.8))
-	get_tree().create_timer(1.6).timeout.connect(func(): Sfx.play("victory", -2.0))
+	get_tree().create_timer(1.6).timeout.connect(func(): Sfx.sting("sting_victory", -2.0, "victory"))
 
 ## It is beaten, and is not cut down: it gives ground, and the blade comes down of its own accord. No killing blow,
 ## no fall; the scene that follows is the story's.
@@ -1350,6 +1351,7 @@ func _begin_death() -> void:
 	foe_rig.guard()
 	Sfx.play("death", 0.0)
 	Sfx.music("", 2.0)
+	get_tree().create_timer(0.5).timeout.connect(func(): Sfx.sting("sting_defeat", -2.0))
 	Game.haptic(200, 1.0)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(arena.env, "adjustment_saturation", 0.08, 2.2)

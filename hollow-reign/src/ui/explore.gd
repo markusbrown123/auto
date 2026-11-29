@@ -1622,6 +1622,8 @@ func _route_cam() -> void:
 			and CamFollow.sight_clear(rig, [head], eye):
 		_snap_cam = true
 	backdrop.move_camera(eye, look, _snap_cam)
+	if OS.get_cmdline_user_args().has("--camlog") and Engine.get_process_frames() % 6 == 0:
+		print("CAMLOG knight %s yaw %.0f camyaw %.0f side %.2f clear %.2f pull %.2f eye %s lens %s snap %s" % [str(rig.position.snapped(Vector3.ONE * 0.1)), rad_to_deg(rig.rotation.y), rad_to_deg(_cam_yaw), _cam_x, clear, _cam_pull, str(eye.snapped(Vector3.ONE * 0.1)), str(backdrop.cam.global_position.snapped(Vector3.ONE * 0.1)), _snap_cam])
 	_snap_cam = false
 
 ## A point in the frame of another stop of the road.

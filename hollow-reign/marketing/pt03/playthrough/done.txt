@@ -13,3 +13,5 @@ shop_f godot rc=0
 shop_f encoded
 wit_m godot rc=0
 wit_m encoded
+gate_f godot rc=0
+gate_f encoded

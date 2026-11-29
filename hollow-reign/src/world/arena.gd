@@ -98,7 +98,9 @@ func _environment() -> void:
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color(theme.sky)
 	sky_mat.sky_horizon_color = Color(theme.horizon)
-	sky_mat.ground_bottom_color = Color(theme.sky)
+	# below the horizon is the ground: the plate's lower faces reflected the deep sky colour there and the steel read
+	# as blue paint in the yard's shade (PT03)
+	sky_mat.ground_bottom_color = Color(theme.get("floor", theme.sky)).darkened(0.45)
 	sky_mat.ground_horizon_color = Color(theme.horizon)
 	sky_mat.sky_curve = 0.08
 	sky_mat.sun_angle_max = 6.0

@@ -44,18 +44,23 @@ func _ready() -> void:
 		show_launch()
 
 var _cam_n := 0
-var _cam_logged := ""
+var _dev_camera: Camera3D
 func _dev_cam() -> void:
-	# (the screens draw their 3D through their own viewports: every current camera is moved, not only the root's)
-	var cams := get_tree().root.find_children("*", "Camera3D", true, false)
-	var sig := str(cams.map(func(c): return [c.get_path(), c.current]))
-	if sig != _cam_logged:
-		_cam_logged = sig
-		for c: Camera3D in cams:
-			print("DEVCAM ", c.get_path(), " current=", c.current, " visible=", c.is_visible_in_tree(), " vp=", c.get_viewport())
-	for c: Camera3D in cams:
-		if c.current:
-			_dev_cam_set(c)
+	# (the screens drive their own camera every frame, and some cut to others: a camera of the dev's own is put into
+	# the world on screen and made current just before each frame is drawn)
+	var shown := get_viewport().get_camera_3d()
+	if shown != null and shown != _dev_camera:
+		if _dev_camera == null or not is_instance_valid(_dev_camera) or _dev_camera.get_world_3d() != shown.get_world_3d():
+			if _dev_camera and is_instance_valid(_dev_camera):
+				_dev_camera.queue_free()
+			_dev_camera = Camera3D.new()
+			shown.get_parent().add_child(_dev_camera)
+	if _dev_camera == null or not is_instance_valid(_dev_camera):
+		return
+	_dev_camera.top_level = true
+	_dev_cam_set(_dev_camera)
+	if not _dev_camera.current:
+		_dev_camera.make_current()
 
 func _dev_cam_set(c: Camera3D) -> void:
 	# (several cameras separated by ';': the next is taken after each screenshot)

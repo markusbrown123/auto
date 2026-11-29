@@ -41,3 +41,5 @@ v_heirexit godot rc=0
 v_heirexit encoded
 v_gate_f godot rc=0
 v_gate_f encoded
+v_gen1 godot rc=0
+v_gen1 encoded

@@ -13,8 +13,9 @@ signal confirmed(heraldry: String, body: String, knight_name: String)
 
 const HERALDRY := [["Oxblood", "#3d0f0f"], ["Ash", "#34322e"], ["Verdigris", "#16332c"], ["Dusk", "#1c2240"], ["Bone", "#8a8270"]]
 const BODIES := [
-	["m", "The Knight", "Broad in the shoulder and slow to anger. Whoever he was, he was buried standing."],
-	["f", "The Blade", "Lean, exact, and very still. Whoever she was, somebody made sure she kept her sword."],
+	# (PT03: the one who wakes is the heir of the first knight, so the line is about whose child they are)
+	["m", "The Knight", "Broad in the shoulder and slow to anger. His father's build, they said."],
+	["f", "The Blade", "Lean, exact, and very still. Her father's eyes, they said."],
 ]
 const SPOT := {"m": Vector3(-2.4, 0, 0.6), "f": Vector3(2.4, 0, 0.6)}
 const FACING := PI * 0.94

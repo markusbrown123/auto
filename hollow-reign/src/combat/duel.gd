@@ -386,7 +386,7 @@ func setup(foe_id: String, opts: Dictionary = {}) -> void:
 	sim.setup(Game.stats(), foe, int(opts.get("seed", 0)), o)
 	for ua: String in OS.get_cmdline_user_args():
 		if ua.begins_with("--foehp="):
-			sim.b_hp = float(ua.trim_prefix("--foehp="))      # (dev) a fight that is over in a blow or two: captures of what follows it
+			_dev_hp = float(ua.trim_prefix("--foehp="))      # (dev) a fight that is over in a blow or two: captures of what follows it
 	player_rig.combo_book = sim.combos      # the rig gives each known combo its own choreography
 	sim.ev.connect(_on_ev)
 	if opts.get("autoplay", false):
@@ -683,6 +683,8 @@ func _process(delta: float) -> void:
 			if _stage_t > _death_fall + DEATH_FADE:
 				_finish(false)
 	_footwork(delta * ts)
+	if _dev_hp > 0.0 and stage == Stage.FIGHT:
+		sim.b_hp = minf(sim.b_hp, _dev_hp)
 	_camera(delta)
 	_trauma = maxf(0.0, _trauma - delta * 1.8)
 
@@ -1331,6 +1333,7 @@ func _begin_finisher(d: Dictionary) -> void:
 			Sfx.play("bell", -3.0, 0.8))
 	get_tree().create_timer(1.6).timeout.connect(func(): Sfx.sting("sting_victory", -2.0, "victory"))
 
+var _dev_hp := 0.0
 var _dying: CineSeat             # the beaten foe is on his knees with his last words still to say
 var _dying_dir := 1.0
 ## Whether the one just beaten speaks before he dies (his own line in his death scene, not yet heard).

@@ -265,3 +265,10 @@ credits = $58.30**, frozen 0 (`GET /v3/account/balance`).
 **Approved next (owner, 2026-11-29):** Generation I throne/duel music and stings, **21 credits**; natural breathing and
 effort sounds, **up to 15 credits** (taken from the purchased packs first, at no cost, if they have suitable takes).
 Gravewarden lines: deferred until that part of the game. Nothing else is approved.
+
+## 2026-11-29: Generation I music and stings (owner approved 21 credits)
+`tools/music_pt03.py gen1_throne sting_fight sting_victory sting_defeat`, ElevenLabs Music v2.5 via Higgsfield, one job at a
+time, instrumental, on the PT03 theme: gen1_throne 105 s, three stings 10 s each (to be trimmed to 4/8/6 s). Balance
+642.44 -> **622.80** = **19.64 credits**, inside the approval. No failures, nothing repeated. Files as delivered in
+art/music_pt03/. Nobody has listened yet. Breathing and effort sounds: taken from the owner's packs (docs/sfx_picks_3.tsv),
+so none of the 15 approved credits has been spent.

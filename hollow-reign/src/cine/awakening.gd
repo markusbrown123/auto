@@ -203,7 +203,7 @@ func _scene_lights() -> void:
 	_talk_key.spot_range = 3.4
 	_talk_key.spot_angle = 42.0
 	_talk_key.spot_attenuation = 0.9
-	_talk_key.light_specular = 0.7
+	_talk_key.light_specular = 0.3      # (a broad warm sheen over the coated plate read as clay)
 	add_child(_talk_key)
 	_talk_key.look_at_from_position(cup + inward * 0.35 + side * 0.65 + Vector3(0, 0.45, 0), stand + Vector3(0, 1.45, 0))
 	_talk_fill = OmniLight3D.new()
@@ -908,7 +908,7 @@ func _wake_witness() -> void:
 	var close_to := cup.lerp(knight.position + Vector3(0, 1.55, 0), 0.4)
 	cam.cut(close, close_to, 40.0)
 	cam.move(close + (close_to - close) * 0.12, close_to, 5.0)
-	create_tween().tween_property(_talk_key, "light_energy", 1.3, 0.8)   # (2.6 washed the plate to cream clay at this range in the PT03 playthrough)
+	create_tween().tween_property(_talk_key, "light_energy", 0.7, 0.8)   # (2.6, then 1.3, still washed the plate to cream clay at this range in the PT03 playthroughs)
 	# the hand on the lid; it gives, and slides up into the body
 	_reach_at = cup + inward * 0.12 + Vector3(0, 0.02, 0)
 	_reach_dir = side
@@ -967,7 +967,8 @@ func _witness_line(who: String, line_id: String) -> void:
 			cam.cut(p, head.lerp(cup, 0.25), 36.0)
 		"witness_discovery_04", "witness_discovery_05":
 			# (from the side away from the knight, who stands a little to the other side of the housing)
-			var c2 := cup + inward * 1.15 - side * 0.8 + Vector3(0, 0.18, 0)
+			# (PT03: from -0.8 the female knight's hip filled half the picture)
+			var c2 := cup + inward * 1.0 - side * 1.25 + Vector3(0, 0.18, 0)
 			cam.cut(c2, drone.global_position, 40.0)
 			cam.move(c2 + (drone.global_position - c2) * 0.1, drone.global_position, 5.0)
 		"witness_discovery_07":
@@ -1201,7 +1202,7 @@ func _process(delta: float) -> void:
 		var near := clampf(1.0 - knight.global_position.distance_to(Chamber.housing_cup()) / 3.5, 0.0, 1.0)
 		var k := maxf(_flicker, near * 0.6) if _flicker > 0.0 else 0.0
 		var stutter := 1.0 if fmod(_clock * (3.0 + k * 9.0), 1.0) < 0.35 + 0.3 * sin(_clock * 13.0) else 0.15
-		_wlamp.light_energy = k * stutter * 0.6 + _glow * 0.9
+		_wlamp.light_energy = k * stutter * 0.6 + _glow * 0.45   # (half a metre from the plate: 0.9 washed it)
 		if _wlens:
 			_wlens.emission_energy_multiplier = 0.2 + k * stutter * 2.4 + _glow * 1.6
 	if _prompt:

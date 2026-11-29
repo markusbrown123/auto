@@ -129,3 +129,15 @@ the long exhale.
   dialogue never ask.
 - Not changed (other owners): `Duel._creature` still asks for the Sentinel's exhale on each slam (now gated to one in 14 s);
   if it should go entirely, `duel.gd` line ~828 can use `"effort"` for slams too.
+
+## Purchased sound packs (2026-11-29)
+The owner's four packs (Gamemaster Audio Pro Sound Collection, Double Trouble Audio Medieval Armor Impacts & Movement,
+Swordfighter 01, Dreamscapes Vol. 1) sit only on the owner's Mac in git-ignored `art/sfx_src/`; cloud sessions cannot
+reach that Mac, so the work goes through two scripts the owner runs there:
+1. `tools/sfx_catalog.sh` lists every file (name, length, format) into `docs/sfx_catalog.tsv` (9,226 files).
+2. `tools/sfx_pick.py` (here) chooses takes per game sound by name and length into `docs/sfx_picks.tsv`;
+   `tools/sfx_cut.py` (Mac) cuts and levels only those into `art/sfx_pack_cuts/` (86 takes, 28 sounds).
+Nobody has listened to them. Owner's comparison page (current game sound beside the pack takes, a choice per sound,
+saved to db `sfx/owner`): https://claude.ai/artifact/BMi4fNVJ7DnzySengZewUp. Nothing replaces a game sound until the
+owner chooses it. The pack whooshes are very short (0.12-0.22 s); the Swordfighter set also has male and female
+fighter efforts and pain sounds the game does not use yet.

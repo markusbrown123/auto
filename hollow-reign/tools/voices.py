@@ -216,8 +216,8 @@ jobs = []          # (line id, role, base speaker, file)
 wanted = [a for a in sys.argv[1:] if not a.startswith("--")] or list(D["scenes"])
 seen = set()
 for sid in sorted(wanted, key=lambda s: (priority(s), list(D["scenes"]).index(s))):
-    if D["scenes"][sid].get("kind") == "secret":
-        continue      # found-secret lines are text only by design (tests/secrets.gd)
+    if D["scenes"][sid].get("kind") == "secret" and not FILES:
+        continue      # found-secret lines stay text only unless named with --files= (the owner approved the Courtyard's four)
     for lid in D["scenes"][sid]["lines"]:
         line = D["lines"][lid]; sp = line["speaker"]
         if sp == "archivist":

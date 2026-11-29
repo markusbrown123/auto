@@ -223,3 +223,13 @@ The owner downloaded four packs into git-ignored `art/sfx_src/` on the Mac:
 - Dreamscapes Vol. 1: **free**.
 Exact prices paid have not been confirmed; the core-pair estimate was $59-82. Raw files stay on the Mac; only processed
 in-game sounds are committed. Listed with `tools/sfx_catalog.sh` (names and lengths only).
+
+## 2026-11-29: owner's voice and music decisions (https://claude.ai/artifact/5LQz3Du1aHw2H4dxK6VCc9, db decide/owner)
+Approved: narrator, knight, Witness and Lyra deliveries; record the remaining Chapter I lines; audition the Archivist
+first; all three music directions and the Phone Test 03 soundtrack (estimate 80-90 credits). Orren's voice rejected
+("sounds terrible"), so his idle line is NOT recorded and the Archivist's two lines wait for the audition.
+- 12 takes via `tools/voices.py --files=... --ceiling=234` (Lyra 8 incl. the Courtyard's four secret lines, Witness 4),
+  Inworld, 2 credits each: **24.00 credits** (Higgsfield 757.18 -> 733.18; tool total 233.4). Recorded, unauditioned.
+- Archivist audition, `tools/archivist_audition.py`: Knox, Ines, Xenia on elevenlabs_v4, both memory lines as one take:
+  **2.07 credits** (733.18 -> 731.11), above the ~1.5 estimated on the page (the longer two-line take). Jobs
+  9efa1eb4, 6e58151e, dc4d92c7. Files marketing/audition/archivist_round/.

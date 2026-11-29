@@ -88,20 +88,17 @@
   "courtyard_2_01": {
    "speaker": "lyra",
    "text": "It salutes before it strikes. Somebody drilled it. The drill is all that is left.",
-   "dir": "precise, unsettled; flat and slow on the last sentence",
-   "recorded": false
+   "dir": "precise, unsettled; flat and slow on the last sentence"
   },
   "courtyard_3_01": {
    "speaker": "lyra",
    "text": "The winch should hold. Strange how much of their work still does.",
-   "dir": "matter of fact, then quieter; curious, uneasy",
-   "recorded": false
+   "dir": "matter of fact, then quieter; curious, uneasy"
   },
   "courtyard_4_01": {
    "speaker": "lyra",
    "text": "That one was built to break gates. When it swings, move aside.",
-   "dir": "quick, low; plain advice",
-   "recorded": false
+   "dir": "quick, low; plain advice"
   },
   "courtyard_5_01": {
    "speaker": "lyra",
@@ -873,8 +870,7 @@
   "witness_discovery_05": {
    "speaker": "witness",
    "text": "And rather less than I ought. They cut a good deal out of me before they shut me away.",
-   "dir": "lighter than it should be; the smile goes on 'shut me away'",
-   "recorded": false
+   "dir": "lighter than it should be; the smile goes on 'shut me away'"
   },
   "witness_discovery_06": {
    "speaker": "player",
@@ -884,8 +880,7 @@
   "witness_discovery_07": {
    "speaker": "witness",
    "text": "If I knew, I should be a happier ornament. Lift me out. I weigh very little, and I know this road.",
-   "dir": "brisk; 'Lift me out' a request, never an order",
-   "recorded": false
+   "dir": "brisk; 'Lift me out' a request, never an order"
   },
   "witness_discovery_08": {
    "speaker": "lyra",
@@ -900,8 +895,7 @@
   "witness_call_01": {
    "speaker": "lyra",
    "text": "The door won't open. That device beside it... it isn't on any of my plans.",
-   "dir": "puzzled, then wary; slower after the pause, eyes on the device",
-   "recorded": false
+   "dir": "puzzled, then wary; slower after the pause, eyes on the device"
   },
   "witness_chamber_01": {
    "speaker": "witness",
@@ -911,14 +905,12 @@
   "witness_chamber_02": {
    "speaker": "witness",
    "text": "This door answers to the old seals. So, as it happens, do I.",
-   "dir": "brisk",
-   "recorded": false
+   "dir": "brisk"
   },
   "w_courtyard_chest_01": {
    "speaker": "witness",
    "text": "Garrison issue. Somebody counted every piece out. I have a terrible feeling it was me.",
-   "dir": "dry, peering in; the last clause rueful, not comic",
-   "recorded": false
+   "dir": "dry, peering in; the last clause rueful, not comic"
   },
   "sentinel_retry_01": {
    "speaker": "witness",
@@ -1508,20 +1500,17 @@
   "sx_cy_loose_stone_01": {
    "speaker": "lyra",
    "text": "That one has been lifted before. Often, and carefully.",
-   "dir": "quiet",
-   "recorded": false
+   "dir": "quiet"
   },
   "sx_cy_second_candle_01": {
    "speaker": "lyra",
    "text": "I did not light that one. I want that understood.",
-   "dir": "uneasy",
-   "recorded": false
+   "dir": "uneasy"
   },
   "sx_cy_charcoal_sketch_01": {
    "speaker": "lyra",
    "text": "Not of here. Somebody wanted that place found again. Keep it.",
-   "dir": "curious, quick; 'Keep it' firm",
-   "recorded": false
+   "dir": "curious, quick; 'Keep it' firm"
   },
   "sx_bw_dark_lantern_01": {
    "speaker": "lyra",
@@ -1580,8 +1569,7 @@
   "sx_cy_cycle_count_01": {
    "speaker": "lyra",
    "text": "That mark was not there the first time. Or you could not see it. I cannot tell which is worse.",
-   "dir": "unsteady; the second sentence slower",
-   "recorded": false
+   "dir": "unsteady; the second sentence slower"
   },
   "monarch_g3_death_03": {
    "speaker": "player",

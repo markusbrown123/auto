@@ -230,6 +230,39 @@
   "status": "done",
   "voice": "Claire (en)"
  },
+ "courtyard_2_01.ogg": {
+  "credits": 2.0,
+  "hash": "d164892459dd",
+  "id": "595d0bde-86e1-4c77-addc-e7dfd24e6468",
+  "lufs": -18.6,
+  "model": "inworld",
+  "peak": -1.6,
+  "role": "lyra",
+  "status": "done",
+  "voice": "Claire (en)"
+ },
+ "courtyard_3_01.ogg": {
+  "credits": 2.0,
+  "hash": "177ffa174b10",
+  "id": "6f1d118f-1958-4cc7-adf1-754cabba79de",
+  "lufs": -18.7,
+  "model": "inworld",
+  "peak": -1.6,
+  "role": "lyra",
+  "status": "done",
+  "voice": "Claire (en)"
+ },
+ "courtyard_4_01.ogg": {
+  "credits": 2.0,
+  "hash": "a8d584c1fc63",
+  "id": "579b0bb0-7bb1-4494-be63-ad1effa4427d",
+  "lufs": -18.5,
+  "model": "inworld",
+  "peak": -1.7,
+  "role": "lyra",
+  "status": "done",
+  "voice": "Claire (en)"
+ },
  "deep_0_g3_01.ogg": {
   "credits": 2.0,
   "hash": "94272152056c",
@@ -1396,6 +1429,50 @@
   "status": "done",
   "voice": "Hamish (en)"
  },
+ "sx_cy_charcoal_sketch_01.ogg": {
+  "credits": 2.0,
+  "hash": "18a41c0dacb1",
+  "id": "bada6a5a-e5ae-404e-8dae-dbd6790c835d",
+  "lufs": -18.4,
+  "model": "inworld",
+  "peak": -1.8,
+  "role": "lyra",
+  "status": "done",
+  "voice": "Claire (en)"
+ },
+ "sx_cy_cycle_count_01.ogg": {
+  "credits": 2.0,
+  "hash": "0ec3eb8ca201",
+  "id": "bcae0bdd-23d5-4629-b60e-6893203412ce",
+  "lufs": -18.4,
+  "model": "inworld",
+  "peak": -1.8,
+  "role": "lyra",
+  "status": "done",
+  "voice": "Claire (en)"
+ },
+ "sx_cy_loose_stone_01.ogg": {
+  "credits": 2.0,
+  "hash": "9e239f46f8e1",
+  "id": "6eb05f02-e5a4-42b6-9099-040e915f81dc",
+  "lufs": -18.5,
+  "model": "inworld",
+  "peak": -1.5,
+  "role": "lyra",
+  "status": "done",
+  "voice": "Claire (en)"
+ },
+ "sx_cy_second_candle_01.ogg": {
+  "credits": 2.0,
+  "hash": "2c13e11ea1f3",
+  "id": "1680e6df-d8bd-4563-8604-9c17909289f6",
+  "lufs": -18.3,
+  "model": "inworld",
+  "peak": -2.6,
+  "role": "lyra",
+  "status": "done",
+  "voice": "Claire (en)"
+ },
  "throne_0_g3_01.ogg": {
   "credits": 2.0,
   "hash": "c70bfcdc500b",
@@ -1428,6 +1505,17 @@
   "role": "player_m",
   "status": "done",
   "voice": "Sterling"
+ },
+ "w_courtyard_chest_01.ogg": {
+  "credits": 2.0,
+  "hash": "840635aa3767",
+  "id": "31a0c836-987b-4d08-90e9-c33005633473",
+  "lufs": -18.6,
+  "model": "inworld",
+  "peak": -1.6,
+  "role": "witness",
+  "status": "done",
+  "voice": "Hamish (en)"
  },
  "w_devourer_approach_02_m.ogg": {
   "credits": 0.46,
@@ -1682,6 +1770,17 @@
   "status": "done",
   "voice": "Giselle"
  },
+ "witness_call_01.ogg": {
+  "credits": 2.0,
+  "hash": "26237b209fdd",
+  "id": "a42a85ea-29ef-404b-86fa-68b0cb9ec79c",
+  "lufs": -18.7,
+  "model": "inworld",
+  "peak": -1.6,
+  "role": "lyra",
+  "status": "done",
+  "voice": "Claire (en)"
+ },
  "witness_chamber_01.ogg": {
   "credits": 2.0,
   "hash": "c7d1b27e9685",
@@ -1689,6 +1788,17 @@
   "lufs": -18.6,
   "model": "inworld",
   "peak": -1.5,
+  "role": "witness",
+  "status": "done",
+  "voice": "Hamish (en)"
+ },
+ "witness_chamber_02.ogg": {
+  "credits": 2.0,
+  "hash": "b8207fea5e43",
+  "id": "c01f19ec-2eb1-4073-a297-56ee0c425ddc",
+  "lufs": -18.4,
+  "model": "inworld",
+  "peak": -2.1,
   "role": "witness",
   "status": "done",
   "voice": "Hamish (en)"
@@ -1704,6 +1814,17 @@
   "status": "done",
   "voice": "Sterling"
  },
+ "witness_discovery_05.ogg": {
+  "credits": 2.0,
+  "hash": "8d0e8230b294",
+  "id": "385564f1-b264-46f0-85d4-8595ba8ea34e",
+  "lufs": -18.5,
+  "model": "inworld",
+  "peak": -1.7,
+  "role": "witness",
+  "status": "done",
+  "voice": "Hamish (en)"
+ },
  "witness_discovery_06_m.ogg": {
   "credits": 0.46,
   "hash": "535e9698d509",
@@ -1714,5 +1835,16 @@
   "role": "player_m",
   "status": "done",
   "voice": "Sterling"
+ },
+ "witness_discovery_07.ogg": {
+  "credits": 2.0,
+  "hash": "5d4cf21aa0e1",
+  "id": "59577b6c-4596-4a5e-bc8b-ffb43d6c8ca3",
+  "lufs": -18.4,
+  "model": "inworld",
+  "peak": -2.0,
+  "role": "witness",
+  "status": "done",
+  "voice": "Hamish (en)"
  }
 }

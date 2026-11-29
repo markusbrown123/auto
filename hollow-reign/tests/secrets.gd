@@ -107,7 +107,10 @@ func t_data() -> void:
 		ok(str(s.hint) != "" and str(s.found) != "" and str(s.solution) != "", "%s has a hint, a description and a written solution" % s.id)
 		ok(Story.has_scene("sx_" + str(s.id)), "%s has its subtitle line" % s.id)
 		for lid: String in Story.data.scenes.get("sx_" + str(s.id), {}).get("lines", []):
-			ok(Story.data.lines[lid].get("recorded", true) == false and not ResourceLoader.exists(Story.audio_path(lid)), "%s: its line is text only" % s.id)
+			# the Courtyard's four were recorded with the owner's approval (2026-11-29); elsewhere they stay text only. Either way a file
+			# plays only when it is there and marked recorded, so a subtitle is never voiced by a take of other words.
+			var voiced: bool = Story.data.lines[lid].get("recorded", true)
+			ok(voiced == ResourceLoader.exists(Story.audio_path(lid)) and (voiced == (str(s.region) == "courtyard")), "%s: its line is %s" % [s.id, "recorded" if voiced else "text only"])
 	for r: Dictionary in Db.regions:
 		ok(int(per.get(r.id, 0)) >= 1 and int(per.get(r.id, 0)) <= 4, "%s has one to four secrets (%d)" % [r.id, per.get(r.id, 0)])
 	for f: String in ["tap", "listen", "return", "sequence", "sketch", "duel", "mastery", "cycle", "oddity"]:

@@ -120,3 +120,10 @@ he had drifted from it: the old Callum lowering (−3) was still applied, the tw
 tag, and two brogue takes said their line twice (found by transcription). Now: `tools/voices.py` sends the role's `text_prefix`,
 no lowering, all four lines re-recorded and checked by transcription; idle_01 and intro_03 trimmed to one reading.
 Listening set: `marketing/audition/orren_fix/`. Not yet approved by ear.
+
+## Direction, 2026-11-29 (owner, after the Phone Test 03 review)
+Voices must be intimidating and grave, in the register of dark-fantasy soulslike games: weight, gravity, menace, grit;
+never light, thin or theatrical. Companions (the Witness) too: weary and dry rather than chirpy. The female knight:
+cold, commanding authority. The pattern the owner has approved before still holds: natural English voices lowered in
+pitch, or very deep voices; no put-on accents. References the owner gives (real performers or game characters) describe
+qualities only: never clone or imitate a specific person's or character's voice.

@@ -10,7 +10,7 @@ mkdir -p $OUT
 export VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json XDG_DATA_HOME=/tmp/hr_pt03_castle_rec_$NAME HR_WITNESS_TRACE=$OUT/$NAME.trace
 rm -rf $XDG_DATA_HOME; mkdir -p $XDG_DATA_HOME
 TMP=/tmp/hr_pt03_castle_$NAME.avi
-flock /tmp/hr_godot.lock xvfb-run -a -s "-screen 0 ${RES}x24" .tools/Godot_v4.6-stable_linux.x86_64 --path . --rendering-method mobile --resolution $RES --fixed-fps 30 \
+flock -o /tmp/hr_render.lock xvfb-run -a -s "-screen 0 ${RES}x24" .tools/Godot_v4.6-stable_linux.x86_64 --path . --rendering-method mobile --resolution $RES --fixed-fps 30 \
   --write-movie "$TMP" --quit-after $((SECS * 30)) -- "$@" 2>&1 | grep -a -E "ROUTEWALK|ROUTE NOTE|SCRIPT ERROR|ERROR:|ROUTECOST" > $OUT/$NAME.log
 DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$TMP")
 KB=$(python3 -c "print(int(2.85e6 * 8 / float('$DUR') / 1000))")

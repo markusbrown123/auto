@@ -1,0 +1,18 @@
+# before (files as installed by the lead)
+../../../../tmp/claude-0/-home-user/5115f220-93df-583d-ba87-f4512b27fb27/scratchpad/hr_audio_pt03/fire_before.ogg   8.12 s  step 0.0320 (x0.27 of p99.9)  hf at seam  +4.6 dB over median (p99.9 +16.2)  level +2.18 dB (p95 1.76)  colour 4.34 dB (p95 4.08)
+../../../../tmp/claude-0/-home-user/5115f220-93df-583d-ba87-f4512b27fb27/scratchpad/hr_audio_pt03/chamber_before.ogg  20.64 s  step 0.0166 (x0.57 of p99.9)  hf at seam  +8.6 dB over median (p99.9  +8.6)  level -0.48 dB (p95 4.70)  colour 3.33 dB (p95 10.09)
+../../../../tmp/claude-0/-home-user/5115f220-93df-583d-ba87-f4512b27fb27/scratchpad/hr_audio_pt03/wind_before.ogg  16.80 s  step 0.0042 (x0.26 of p99.9)  hf at seam  +2.5 dB over median (p99.9  +4.9)  level -0.92 dB (p95 4.15)  colour 2.05 dB (p95 4.84)
+# source pack loops
+art/sfx_pack_cuts/loop_fire_1.wav    8.16 s  step 0.0495 (x0.72 of p99.9)  hf at seam  -1.4 dB over median (p99.9 +16.6)  level +1.71 dB (p95 1.64)  colour 4.29 dB (p95 3.99)
+art/sfx_pack_cuts/loop_wind_1.wav   16.80 s  step 0.0017 (x0.11 of p99.9)  hf at seam  +2.4 dB over median (p99.9  +5.1)  level -0.90 dB (p95 4.12)  colour 2.11 dB (p95 4.85)
+art/sfx_pack_cuts/loop_chamber_1.wav  22.64 s  step 0.0000 (x0.00 of p99.9)  hf at seam  -0.9 dB over median (p99.9  +8.7)  level +1.18 dB (p95 4.74)  colour 2.54 dB (p95 4.93)
+# after
+assets/audio/amb/chamber.ogg        20.64 s  step 0.0185 (x0.64 of p99.9)  hf at seam  -3.1 dB over median (p99.9  +8.3)  level -0.69 dB (p95 4.70)  colour 2.43 dB (p95 5.95)
+assets/audio/amb/crypt.ogg          20.00 s  step 0.0114 (x0.18 of p99.9)  hf at seam  +0.2 dB over median (p99.9 +41.7)  level +0.74 dB (p95 0.88)  colour 2.73 dB (p95 12.23)
+assets/audio/amb/fire.ogg            7.16 s  step 0.0274 (x0.25 of p99.9)  hf at seam  -0.8 dB over median (p99.9 +15.4)  level -1.16 dB (p95 1.64)  colour 2.94 dB (p95 3.87)
+assets/audio/amb/rain.ogg           20.00 s  step 0.0634 (x0.16 of p99.9)  hf at seam  +1.3 dB over median (p99.9  +8.1)  level -0.65 dB (p95 1.16)  colour 2.97 dB (p95 2.85)
+assets/audio/amb/wind.ogg           16.80 s  step 0.0042 (x0.26 of p99.9)  hf at seam  +2.5 dB over median (p99.9  +4.9)  level -0.92 dB (p95 4.15)  colour 2.05 dB (p95 4.84)
+# Godot capture of the BEFORE fire.ogg (movie writer, 48 kHz)
+file 8.116 s, capture starts at 0.000 s of it, found 1.4 ms into the capture; loops to 0.0000 s
+seam 1 at 8.117 s of the capture: high band  +3.5 dB over median (capture p99.9 +16.1); level +2.19 dB; capture follows the file across the seam at 11.1 dB SNR (10.3 dB one second earlier)
+seam 2 at 16.233 s of the capture: high band  +3.8 dB over median (capture p99.9 +16.1); level +2.19 dB; capture follows the file across the seam at 6.7 dB SNR (6.0 dB one second earlier)

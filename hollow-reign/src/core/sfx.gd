@@ -67,6 +67,9 @@ const BUS_SETTING := {"Music": "music", "Dialogue": "dialogue", "Combat": "comba
 const BUS_TRIM := {"Music": -3.0, "Dialogue": 0.0, "Combat": -1.0, "Ambience": -7.0, "Interface": -5.0, "Cinematics": -2.0}
 const INTERFACE_SOUNDS := ["loot", "levelup", "ui_tap", "ui_back", "ui_confirm"]
 const AMBIENT_SOUNDS := ["bell"]
+## Per-bed trim on top of the ambience player's -8 dB. PT03 review (owner): "reduce wind" under the menu, and "sometimes
+## wind is too loud" (its gusts run 5 LU over its quiet passages).
+const AMB_TRIM := {"wind": -3.0}
 const CINEMATIC_SOUNDS := ["victory", "death", "finisher", "sting_fight", "sting_victory", "sting_defeat"]      # stingers that belong to the staged moments
 var _cache := {}
 var _pool: Array = []
@@ -735,5 +738,6 @@ func ambience(track: String) -> void:
 		var s := _stream("res://assets/audio/amb/%s.ogg" % track, true)
 		if s:
 			_amb.stream = s
+			_amb.volume_db = -8.0 + float(AMB_TRIM.get(track, 0.0))
 			_amb.play()
 

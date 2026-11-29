@@ -3247,6 +3247,9 @@
   ],
   "chest": {
    "courtyard": "w_courtyard_chest"
+  },
+  "fallen": {
+   "courtyard": "courtyard_1"
   }
  }
 }

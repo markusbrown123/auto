@@ -879,7 +879,9 @@ func t_companion() -> void:
 	ok(Companion.pick_stage("courtyard", 1) == [Companion.discovery_id()], "the Witness is found at the second Courtyard stop")
 	ok(Companion.pick_stage("crypt", 3) == [Companion.discovery_id()], "an older save finds it at the next stop")
 	Companion.mark_heard(Companion.discovery_id())
-	ok(Companion.witness_found() and Companion.pick_stage("courtyard", 1) == ["courtyard_1"], "found once; the stop then has only Lyra's remark")
+	ok(Companion.witness_found() and not Companion.pick_stage("courtyard", 1).has("courtyard_1") and not Companion.pick_stage("courtyard", 1).has(Companion.discovery_id()),
+		"found once; Lyra's remark on the fallen plate is not made at the stop, where the body is out of sight")
+	ok(Companion.fallen_scene("courtyard") == "courtyard_1" and Companion.fallen_scene("crypt") == "", "she says it over the first body the Courtyard leaves lying")
 	# nothing repeats
 	var first := Companion.pick_stage("blackwood", 0)
 	ok(first == ["w_blackwood_approach"], "the Witness remarks on the Blackwood")

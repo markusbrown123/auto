@@ -48,10 +48,18 @@ sight of daylight. That is the same take, so nothing new is recorded for it.
   of the story.
 - **Silence after the memory record.** `duel.gd` holds 2.6 s (`MEMORY_SILENCE`) after a guardian's memory record, before
   anyone speaks again.
-- **Light under the plate.** Each fallen foe on the road keeps a slow, breathing glow at the chest in its own eye
-  colour (`RouteLife._ember`). Only the latest body casts light, as one small lamp with no shadow. This is what Lyra's
-  courtyard_1 line points at. **Not yet checked in a render**: if the glow does not read on screen, the line goes back
-  to text the picture supports.
+- **Light under the plate.** Each fallen foe on the road keeps a slow, breathing light inside its chest, in its own
+  eye colour (`RouteLife._ember`, placed at the skinned skeleton's upper spine by `RouteLife.chest_of`). What shows is
+  its glow on the stone under the body and on the plate's edges. Only the latest body casts light, as one small lamp
+  with no shadow.
+- **Said over the body.** Lyra's courtyard_1 is no longer said on arrival at the next stop, where the body is out of
+  sight. After the first fight in the Courtyard that leaves a body, the camera holds on it (`Explore._over_body`,
+  2.8 s, until the light has come up) and she says the line there. Once per journey (`companion.fallen`).
+- **Checked in a render** (software renderer, 960x540, quality 0; `--screen=routewalk --from=0 --fight --bot=1`):
+  - First try: the light was a flat tan disc at the hip, because the rig's chest node does not follow the fallen
+    skin, and the line played 15 s later with the body behind the knight.
+  - Now: warm light comes up on the stone round the chest and catches the plate while Lyra speaks over the body.
+  - It is subtle in daylight at its dim phase. On a phone screen it has not been seen.
 
 ## Direction from the owner (applies to all later writing)
 

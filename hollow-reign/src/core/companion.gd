@@ -103,6 +103,11 @@ func mark_heard(id: String) -> void:
 		Game.profile.flags[FOUND_FLAG] = true
 
 ## The first chest opened in a region that has a remark for it ("companion" "chest": {region: scene}). Heard once.
+## The remark made over the first foe this region leaves lying, if there is one still to make.
+func fallen_scene(region_id: String) -> String:
+	var id := scene_for(str(_c().get("fallen", {}).get(region_id, "")))
+	return id if id != "" and _wanted(id, true) else ""
+
 func on_chest(region_id: String) -> void:
 	var id := scene_for(str(_c().get("chest", {}).get(region_id, "")))
 	if id != "" and _wanted(id, true):
@@ -154,8 +159,11 @@ func pick_stage(region_id: String, stage: int) -> Array:
 	var out: Array = []
 	var ids: Array = ["%s_%d" % [region_id, stage]]          # Lyra's remark on the place, where one exists
 	ids.append_array(_entry("stage", region_id).get(str(stage), []))
+	var over_body: Array = _c().get("fallen", {}).values()      # said over a fallen foe instead (on_fallen)
 	for raw: String in ids:
 		var id := scene_for(raw)
+		if over_body.has(raw):
+			continue
 		if out.size() < MAX_REMARKS_PER_STOP and _wanted(id, false):
 			out.append(id)
 	return out

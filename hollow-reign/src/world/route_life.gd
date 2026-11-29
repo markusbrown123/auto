@@ -352,6 +352,14 @@ func lay_down(st: int, rig: Node3D, foe_id: String) -> void:
 ## worked it has not quite gone out. It breathes, slowly. Only the latest body has a lamp (one small light, no shadow);
 ## the others keep the glow alone, so a road of bodies costs one light.
 var _ember_lamp: OmniLight3D
+## Where a fallen body's chest is now: the skinned skeleton's upper spine (the procedural rig's chest node does not
+## follow the skin into the fallen pose).
+func chest_of(r: FighterRig) -> Vector3:
+	var sk = r.skin
+	if sk != null and sk.skel != null and sk.bone.has("Spine2"):
+		return sk.skel.global_transform * sk.skel.get_bone_global_pose(int(sk.bone["Spine2"])).origin
+	return r.chest_point()
+
 func _ember(rig: Node3D) -> void:
 	var r := rig as FighterRig
 	if r == null or not is_instance_valid(r) or r.chest == null or r.get_node_or_null("Ember") != null:
@@ -360,8 +368,8 @@ func _ember(rig: Node3D) -> void:
 	var g := MeshInstance3D.new()
 	g.name = "Ember"
 	var sm := SphereMesh.new()
-	sm.radius = 0.06
-	sm.height = 0.09
+	sm.radius = 0.05
+	sm.height = 0.08
 	sm.radial_segments = 8
 	sm.rings = 4
 	g.mesh = sm
@@ -370,22 +378,22 @@ func _ember(rig: Node3D) -> void:
 	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	g.process_mode = Node.PROCESS_MODE_PAUSABLE      # the body itself is held still; its light is not
 	r.add_child(g)
-	g.global_position = r.chest_point() + Vector3(0, 0.1, 0)
+	g.global_position = chest_of(r)      # inside the plate: what shows is its light, under and between the pieces
 	if _ember_lamp != null and is_instance_valid(_ember_lamp):
 		_ember_lamp.visible = false      # (kept, hidden: its breathing tween still holds it)
 	var l := OmniLight3D.new()
 	l.light_color = c
-	l.light_energy = 0.5
-	l.omni_range = 1.3
+	l.light_energy = 2.0
+	l.omni_range = 1.5
 	l.shadow_enabled = false
-	l.position = Vector3(0, 0.12, 0)
+	l.position = Vector3(0, -0.12, 0)      # low: it lights the stone under the body
 	g.add_child(l)
 	_ember_lamp = l
 	var tw := g.create_tween().set_loops()
 	tw.tween_property(m, "emission_energy_multiplier", 0.7, 2.4).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(l, "light_energy", 0.15, 2.4).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(l, "light_energy", 0.7, 2.4).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(m, "emission_energy_multiplier", 2.2, 1.8).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(l, "light_energy", 0.5, 1.8).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(l, "light_energy", 2.0, 1.8).set_trans(Tween.TRANS_SINE)
 
 ## A body of this run laid again in a road opened anew (it fell before the checkpoint the road is opened at).
 func _lay_again(b: Dictionary) -> void:

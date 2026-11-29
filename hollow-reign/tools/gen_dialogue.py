@@ -516,7 +516,9 @@ for foe, cat in SPEECH.items():
     n = sum(1 for l in L.values() if l["speaker"] == FOE_VOICE.get(foe, foe))
     assert not (cat == "A" and n), foe + " is a creature and must not speak"
     assert not (cat == "B" and n > 4), foe + " has too many lines for category B"
-COMPANION = {"discovery": {"scene": "witness_discovery", "region": "courtyard", "stage": 1}, "stage": STAGE, "boss": BOSS, "topics": TOPICS, "chest": CHEST}
+COMPANION = {"discovery": {"scene": "witness_discovery", "region": "courtyard", "stage": 1}, "stage": STAGE, "boss": BOSS, "topics": TOPICS, "chest": CHEST,
+             # Lyra on the first body the Courtyard leaves lying, said over it (not at the next stop, where it is out of sight)
+             "fallen": {"courtyard": "courtyard_1"}}
 # Cast. The owner's final casting is tools/cast_final.json (2026-11-27) on top of the voices approved earlier (Witness,
 # narrator, the second generation's knight, the plain challenge of the Sentinel and Executioner). "inworld:<voice>" is the
 # Inworld model (about 2 credits a take); a bare name is a preset on the second model (about half a credit).

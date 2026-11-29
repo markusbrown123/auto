@@ -1384,7 +1384,33 @@ func travel() -> void:
 	origin = CourtRoute.anchor(stage)
 	if layer:
 		create_tween().tween_property(layer.get_child(0), "modulate:a", 0.0, 0.4)
+	await _over_body()
+	if not is_inside_tree():
+		return
 	_walk_path(leg, _open_stop)
+
+const BODY_HOLD := 2.8      # the light under a fallen foe's plate comes up 2.5 s after it falls (RouteLife._ember)
+## The first foe the region leaves lying: the camera stays on it until the light under its plate shows, and Lyra
+## says what she sees. Once per journey; every other fight walks straight on.
+func _over_body() -> void:
+	if not route or life == null or life.laid.is_empty():
+		return
+	var body = life.laid[-1]
+	var region_id := str(Game.run_region().id)
+	if not (body is FighterRig) or not is_instance_valid(body) or Companion.fallen_scene(region_id) == "":
+		return
+	var at: Vector3 = life.chest_of(body)
+	var from := backdrop.rig.position - at
+	from.y = 0.0
+	from = from.normalized() if from.length() > 0.1 else Vector3(0, 0, 1)
+	backdrop.move_camera(at + from * 2.6 + Vector3(0, 1.5, 0), at + Vector3(0, 0.1, 0))
+	await get_tree().create_timer(BODY_HOLD).timeout
+	if not is_inside_tree():
+		return
+	var id := Companion.fallen_scene(region_id)      # (asked again: the duel is gone by now)
+	if id != "":
+		Companion.mark_heard(id)
+		await Story.play(id, true)
 
 ## What the last stop left on the screen is taken away (its foes stay standing where they were).
 func _reset_stop() -> void:

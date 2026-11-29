@@ -691,8 +691,10 @@ func _take_shield() -> void:
 	var g := f.cross(Vector3.UP)
 	# (f runs out of the shield's face toward where the knight will stand; less of it than the knight's 0.62 is in
 	# front of them. The door's jamb stands on the other side.)
-	var cam_at := hook_at - g * 1.85 + f * 0.25 + Vector3(0, 0.45, 0)
-	var cam_look := hook_at.lerp(stand_at + Vector3(0, 1.55, 0), 0.55)
+	# (PT03 QC: from 1.85 m to the side the board hung edge-on and read as a copper rail; the knight's reach went to
+	# nothing anyone could see. Round to the front quarter: the shield's face, and the knight in three-quarter)
+	var cam_at := hook_at - g * 1.35 + f * 1.35 + Vector3(0, 0.3, 0)
+	var cam_look := hook_at.lerp(stand_at + Vector3(0, 1.5, 0), 0.45)
 	# (the room's light is behind the knight here: the fill comes round to the lens's side for this)
 	_talk_fill.position = stand_at - g * 1.0 + f * 0.3 + Vector3(0, 2.1, 0)
 	create_tween().tween_property(_talk_fill, "light_energy", 1.1, 0.8)

@@ -1587,7 +1587,8 @@ func _gate_shot(start: Vector3, toward: Vector3) -> void:
 	var right := fwd.cross(Vector3.UP)
 	var head := start + Vector3(0, 1.5, 0)
 	var on := start + fwd * 3.0 + Vector3(0, 1.5, 0)
-	for o: Vector2 in [Vector2(7.5, 2.5), Vector2(7.5, -2.0), Vector2(6.0, 3.5), Vector2(9.0, 1.0), Vector2(5.5, 1.5)]:
+	# (she starts inside the passage: only a lens near its line can see her there; the winch stands on it at ~9 m)
+	for o: Vector2 in [Vector2(6.5, 0.7), Vector2(6.5, -0.5), Vector2(5.5, 1.0), Vector2(7.5, 0.3), Vector2(5.0, 0.0)]:
 		var at := start + fwd * o.x + right * o.y
 		at.y = CourtRoute.ground_y(at.x, at.z) + 1.7
 		if CamFollow.sight_clear(backdrop.rig, [head, on], at):
@@ -1595,6 +1596,7 @@ func _gate_shot(start: Vector3, toward: Vector3) -> void:
 			backdrop.cam_fov = 46.0
 			backdrop.move_camera(at, head.lerp(on, 0.3), true)
 			return
+	print("(the winch gate: no clear place in the yard for the camera; the follow camera takes her out)")
 
 func _gate_cam_tick() -> void:
 	var rig := backdrop.rig

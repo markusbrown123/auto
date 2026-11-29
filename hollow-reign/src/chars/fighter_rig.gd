@@ -18,6 +18,7 @@ var cfg: Dictionary = {}
 var mirror := 1.0            # +1 player (seen from behind), -1 foe (seen from the front)
 var mode: int = Mode.GUARD
 var two_handed := false
+var _weapon_kind := ""
 var has_shield := false
 var dual := false
 var blocking := false
@@ -375,6 +376,10 @@ func _clear(n: Node3D) -> void:
 func set_weapon(kind: String, look: Dictionary = {}) -> void:
 	_clear(weapon_r)
 	_clear(weapon_l)
+	_weapon_kind = kind
+	if _scabbard:
+		_scabbard.queue_free()       # (rebuilt to the new blade's length)
+		_scabbard = null
 	two_handed = kind == "greatsword" or kind == "glaive"
 	dual = kind == "dual" or kind == "claws"
 	mat_blade = StandardMaterial3D.new()
@@ -1570,6 +1575,7 @@ func _fit_props(hands: Dictionary) -> void:
 	else:
 		weapon_l.position = hands.l
 	_fit_sheath()
+	_fit_scabbard()
 	_fit_fingers()
 
 ## The grip bar of a strapped shield lies on the forearm's own line, in the middle of the fist: the point where the
@@ -2564,6 +2570,60 @@ func _holster(side: String) -> Array:
 	var bone_n := "LeftUpLeg" if side == "Right" else "RightUpLeg"
 	var out: float = maxf(skin.extent("Hips", Vector3(sx, 0, 0)), skin.extent(bone_n, Vector3(sx, 0, 0)) + absf((skin.point(bone_n) - skin.point("Hips")).dot(ht.x))) + 0.04
 	return [skin.point("Hips") + ht * Vector3(sx * out, 0.04, -0.06), (ht * Vector3(sx * 0.1, -0.86, 0.5)).normalized()]
+
+## The scabbard at the hip for a one-handed sword: the blade put away goes into it, and it hangs there empty while the
+## sword is in the hand (PT03: a sheathed sword hung bare at the hip, its point near the ground).
+var _scabbard: Node3D
+func _fit_scabbard() -> void:
+	var want := skin != null and skin.ok and _weapon_kind == "sword" and not dual and not two_handed and not _recalls()
+	if not want:
+		if _scabbard:
+			_scabbard.visible = false
+		return
+	var hs := _holster("Right")
+	var hpos: Vector3 = hs[0]
+	var d := _off_floor(hpos, hs[1], weapon_len, _pommel)
+	if _scabbard == null:
+		_scabbard = Node3D.new()
+		_scabbard.name = "Scabbard"
+		body.add_child(_scabbard)
+		var leather := StandardMaterial3D.new()
+		leather.albedo_color = Color("#2a1d16")
+		leather.roughness = 0.62
+		var fit := StandardMaterial3D.new()
+		fit.albedo_color = Color("#6a645c")
+		fit.metallic = 0.85
+		fit.roughness = 0.35
+		var ln := maxf(weapon_len - 0.08, 0.4)
+		# the body: a flattened taper from the throat to the chape, the blade's length (local +Y runs down the blade)
+		var tube := CylinderMesh.new()
+		tube.top_radius = 0.026
+		tube.bottom_radius = 0.034
+		tube.height = ln
+		tube.radial_segments = 10
+		tube.rings = 1
+		var b := MeshInstance3D.new()
+		b.mesh = tube
+		b.material_override = leather
+		b.position = Vector3(0, 0.1 + ln * 0.5, 0)
+		b.rotation.z = PI          # (the wide end at the throat)
+		b.scale = Vector3(1.0, 1.0, 0.55)
+		_scabbard.add_child(b)
+		# the throat's iron collar and the chape on the point
+		for f: Array in [[0.1, 0.05, 0.038], [0.1 + ln - 0.06, 0.07, 0.03]]:
+			var c := CylinderMesh.new()
+			c.top_radius = f[2]
+			c.bottom_radius = f[2]
+			c.height = f[1]
+			c.radial_segments = 10
+			var m := MeshInstance3D.new()
+			m.mesh = c
+			m.material_override = fit
+			m.position = Vector3(0, f[0] + f[1] * 0.5, 0)
+			m.scale = Vector3(1.0, 1.0, 0.6)
+			_scabbard.add_child(m)
+	_scabbard.visible = true
+	_scabbard.transform = Transform3D(_basis_y(d, Vector3(0, 0, -1) if absf(d.z) < 0.9 else Vector3.RIGHT), hpos)
 
 func _fit_sheath() -> void:
 	if _sheath_w <= 0.0 and _draw_dir == 0:

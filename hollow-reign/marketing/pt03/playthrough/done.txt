@@ -21,3 +21,11 @@ fall2_f godot rc=0
 fall2_f encoded
 heirret_f godot rc=0
 heirret_f encoded
+gate_f2 godot rc=0
+gate_f2 encoded
+duel_m godot rc=0
+duel_m encoded
+fall2_f2 godot rc=0
+fall2_f2 encoded
+awake_f godot rc=0
+awake_f encoded

@@ -85,3 +85,17 @@ CAMLOG knight (-0.6, 5.5, -150.7) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1
 CAMLOG knight (-0.5, 5.5, -150.9) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1.00 eye (-1.4, 7.2, -147.1) lens (-1.6, 7.1, -146.7) snap false
 CAMLOG knight (-0.4, 5.5, -151.1) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1.00 eye (-1.3, 7.2, -147.3) lens (-1.6, 7.1, -146.9) snap false
 CAMLOG knight (-0.3, 5.5, -151.4) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1.00 eye (-1.2, 7.2, -147.5) lens (-1.5, 7.1, -147.1) snap false
+CAMLOG knight (-0.2, 5.5, -151.6) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1.00 eye (-1.1, 7.2, -147.7) lens (-1.4, 7.1, -147.3) snap false
+CAMLOG knight (-0.1, 5.5, -151.8) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1.00 eye (-1.0, 7.2, -147.9) lens (-1.3, 7.2, -147.5) snap false
+CAMLOG knight (0.0, 5.5, -152.0) yaw -24 camyaw -24 side 1.00 clear 1.00 pull 1.00 eye (-0.9, 7.2, -148.1) lens (-1.2, 7.2, -147.8) snap false
+--------------------------------------------------------------------------------
+Done recording movie at path: /tmp/claude-0/-home-user/5115f220-93df-583d-ba87-f4512b27fb27/scratchpad/gate_f2.avi
+660 frames at 30 FPS (movie length: 00:00:22:00), recorded in 00:03:51 (9% of real-time speed).
+CPU render time: 0.69 seconds (average: 1.05 ms/frame)
+GPU render time: 194.37 seconds (average: 294.50 ms/frame)
+Encoding time: 8.60 seconds (average: 13.03 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

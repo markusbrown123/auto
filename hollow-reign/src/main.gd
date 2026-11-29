@@ -32,10 +32,31 @@ func _ready() -> void:
 		DirAccess.make_dir_recursive_absolute(_shot_dir)
 		for s in str(_args.get("at", "2")).split(","):
 			_shots.append(float(s))
+	if _args.has("camat") and _args.has("camlook"):
+		# (dev) a fixed camera for close inspection captures: --camat=x,y,z --camlook=x,y,z [--camfov=deg]; it is
+		# set just before each frame is drawn, over whatever the screen's own camera did
+		RenderingServer.frame_pre_draw.connect(_dev_cam)
 	if _args.has("demo") or _args.has("screen"):
 		_dev_boot()
 	else:
 		show_launch()
+
+var _cam_n := 0
+func _dev_cam() -> void:
+	# (the screens draw their 3D through their own viewports: every current camera is moved, not only the root's)
+	for c: Camera3D in get_tree().root.find_children("*", "Camera3D", true, false):
+		if c.current and c.is_visible_in_tree():
+			_dev_cam_set(c)
+
+func _dev_cam_set(c: Camera3D) -> void:
+	# (several cameras separated by ';': the next is taken after each screenshot)
+	var ats := str(_args.camat).split(";")
+	var lks := str(_args.camlook).split(";")
+	var at := ats[mini(_cam_n, ats.size() - 1)].split_floats(",")
+	var lk := lks[mini(_cam_n, lks.size() - 1)].split_floats(",")
+	c.global_position = Vector3(at[0], at[1], at[2])
+	c.look_at(Vector3(lk[0], lk[1], lk[2]), Vector3.UP)
+	c.fov = float(_args.get("camfov", "50"))
 
 func _notification(what: int) -> void:
 	# never lose progress when iOS backgrounds or kills the app
@@ -1389,6 +1410,7 @@ func _process(delta: float) -> void:
 		var t: float = _shots.pop_front()
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s_%04.1f.png" % [_shot_dir, _args.get("name", "shot"), t])
+		_cam_n += 1
 		print("render t=%.1f draw_calls=%d primitives=%d objects=%d video_mem=%.1fMB nodes=%d" % [t,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,

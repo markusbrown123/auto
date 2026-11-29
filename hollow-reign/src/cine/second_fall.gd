@@ -165,7 +165,7 @@ func _run() -> void:
 	face(monarch, hero.position, 0.2)
 	# from the hall, up at him: he stands between us and the seal (PT03: from 0.7 m up on a 34 lens his crown left the
 	# top of the frame; a little higher and wider, aimed at the face)
-	cam.cut(monarch.position + Vector3(-2.2, 1.0, 3.2), monarch.position + Vector3(0, 2.1, 0), 38.0)
+	cam.cut(monarch.position + Vector3(-2.2, 1.15, 3.2), monarch.position + Vector3(0, 2.4, 0), 40.0)
 	monarch.telegraph(Vector2(-0.8, -0.5), 0.7, 0.3)
 	if not await _w(0.72):
 		return
@@ -177,7 +177,7 @@ func _run() -> void:
 	create_tween().tween_property(cards.veil, "color:a", 0.0, 0.5)
 	create_tween().tween_property(_seal, "light_energy", 0.25, 1.8)
 	monarch.guard()
-	cam.move(cam.pos + Vector3(-0.3, 0.1, 0.5), monarch.position + Vector3(0, 2.1, 0), 5.0)
+	cam.move(cam.pos + Vector3(-0.3, 0.1, 0.5), monarch.position + Vector3(0, 2.4, 0), 5.0)
 	if _held("fall"):
 		return
 	if not await _w(3.6):

@@ -55,6 +55,46 @@ the texture's own light and dark comes through, or `coat_metal` up to 0.4); I di
   explicit. The option names were read from the 4.6 binary; whether Xcode accepts the dark and tinted variants has not
   been checked (no Mac here).
 
+## Hub framing and title fit (seen in captures)
+- Character / Journey / Journal / Settings tabs: the knight stood in profile with the shield running under the right
+  panel. `Sanctuary.CAM_LOOK` x 1.15 -> 1.55 and the hub yaw PI*0.92 -> PI*1.06: the knight now stands clear in the
+  open space, three-quarters on (`after/character_f_q0`).
+- Title with a journey: at 720 px high the menu ran off the bottom and New Legacy was not on screen
+  (`after4/title`). With the full menu the crown is 104 px and the name 54 px (170 / 64 on the first launch's short
+  menu); New Legacy and the version show (`after/title`).
+
+## Captures (what I looked at)
+| What | Before | After |
+|---|---|---|
+| Armory, f, q0 | `before/armory_f_q0` | `after3/armory_f_q0`, side by side in `compare_armory_f_q0_before_after.png` |
+| Armory, m, q1 | `before/armory_m_q1` | `after/armory_m_q1`, `compare_armory_m_q1_before_after.png` |
+| Shield slot, m, q0 | - | `after4/armory_shield_m_q0` (shield face, rim and sigil read) |
+| Shop, f q0 / m q1 | `before/shop_f_q0`, `before/shop_m_q1` | `after/shop_f_q0`, `after4/shop_m_q1` (the top-right sky patch in after4 is fixed in after) |
+| Forge tab | - | `after4/forge_tab_f_q0` |
+| Forge sequence | `before/forgeseq_m_q0_hall` (box anvil, no smith) | `after/forgeseq_f_q0` (2.6 s blow, 3.6 s strike, 5.8 s reveal); `after4/forgeseq_f_q1` is the earlier, too-tight framing |
+| Character | - (after4 is the old framing) | `after/character_f_q0` |
+| Title | `after4/title` (old sizes) | `after/title` |
+| Launch | - | `after4/launch` |
+| Loading | - | `after4/loading`, `after/loading` (larger crown in the mark) |
+No "before" exists for the launch, loading and title marks: the batch was cut off by the shared lock problem and by
+then the code had changed. The old marks were the drawn sigil (`Emblem` without `game_mark`).
+
+## Tests
+`tools/check.sh` clean. Suites: armory PASS, shop_forge PASS, equipment 3829 passed / 0 failed, tests 3957 passed /
+0 failed (all run after the lighting and forge changes; armory and shop_forge again after the last changes).
+touch: 8 FAILED (swipes, dodge and shield buttons, the TAKE UP YOUR SWORD ring) - duel and awakening input, none of
+it in the files of this pass; not investigated.
+
+## Still not right
+- The knight's sword in the stage idle is seen nearly edge-on and reads as a thin dark rod (all bodies, both
+  presets). It is the idle pose and the camera's angle, not a material; not changed.
+- The coated plate is still matte by design (see above). The knight now has a lit side, a shadow side and lit edges;
+  whether that is enough for the owner is their call on the phone.
+- The forge's strike flash was toned down in the room (0.4 of the old 7.0) after the last capture of it; not seen.
+- The Forge tab's panels still cover almost the whole room (only the beams show above the bar); left as it was.
+- Wares in the shop row (the Wayfarer boots and pauldrons) look darker in the case than on the knight: the case has
+  its own softer light (`ItemCarousel`); not changed.
+
 ## Not verified here
 Anything on an iPhone (look on the real screen, frame time of the extra lights, touch), the Forge sequence's sound
 (the hit sound line was left as it was).

@@ -14,6 +14,9 @@ const POOLS := {
 	"hit_armor": ["hit_armor_%d", 4, 0.03, 1.0, "hit"], "hit_flesh": ["hit_flesh_%d", 4, 0.04, 1.0, "flesh"],
 	"whoosh_light": ["whoosh_light_%d", 3, 0.07, 1.5, "whoosh"], "whoosh_med": ["whoosh_med_%d", 3, 0.07, 1.5, "whoosh"],
 	"whoosh_heavy": ["whoosh_heavy_%d", 3, 0.06, 1.5, "whoosh"],
+	# the air of the blade, 0.7-9 kHz (CC0 swishes): the whooshes are under 300 Hz and a phone speaker plays none of it
+	# (docs/VOICE_AND_SOUND_RESEARCH.md): this layer is what is heard of a swing there
+	"air": ["air_%d", 4, 0.06, 1.5, "layer"],
 	"thump": ["thump_%d", 3, 0.04, 1.0, "layer"], "crack": ["crack_%d", 3, 0.03, 1.0, "layer"],
 	"rattle": ["rattle_%d", 3, 0.04, 1.5, "layer"], "swell": ["swell_%d", 3, 0.03, 1.0, "layer"],
 	"jingle": ["jingle_%d", 4, 0.05, 2.0, "layer"],
@@ -44,7 +47,7 @@ const EVENTS := {
 	"guard_break": [{"pool": "guard_break"}, {"pool": "crack", "vol": -2.0}, {"pool": "rattle", "vol": -4.0, "at": 0.09}],
 	"hit_armor": [{"pool": "hit_armor"}, {"pool": "thump", "vol": -9.0, "min": 0.9, "chance": 0.6}],
 	"hit_flesh": [{"pool": "hit_flesh"}],
-	"swing": [{"pool": "@whoosh"}],
+	"swing": [{"pool": "@whoosh"}, {"pool": "air", "vol": -3.0}],
 	"shield_hit": [{"pool": "shield_hit"}], "draw": [{"pool": "draw"}], "sheath": [{"pool": "sheath"}],
 	"body_fall": [{"pool": "body_fall"}], "rustle": [{"pool": "rustle"}],
 	# PT03: the sidestep and the roll were the last synthesised movement noises in a fight (dodge.wav, a swept noise

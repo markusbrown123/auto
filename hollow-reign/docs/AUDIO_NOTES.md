@@ -146,3 +146,7 @@ fighter efforts and pain sounds the game does not use yet.
   liked, at three pitches. New in play: shield_hit layered under a block on the shield, body_fall 0.6 s after a
   finisher (`duel.gd`). Waiting on round 2 (`docs/sfx_picks_2.tsv`): unfaded loops of the three chosen ambiences, and
   five less game-like Confirm candidates.
+- Round 2 in: `wind.ogg` (cold howling wind, 16.8 s pack loop), `fire.ogg` (8.2 s pack loop, 40 ms seam crossfade),
+  new `chamber.ogg` (Dreamscapes "Machine Room", 20.6 s, 2 s crossfaded loop) for the Awakening and HeirReturn,
+  which played "crypt" before. Each matched in loudness to the track it replaces (chamber to crypt). The five
+  Confirm candidates are on the owner's page; ui_confirm is unchanged until the owner picks.

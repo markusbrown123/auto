@@ -111,7 +111,7 @@ func _ready() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(_veil)
 	_key.light_energy = 0.0
-	Sfx.ambience("crypt")
+	Sfx.ambience("chamber")
 	Sfx.music("", 1.0)
 	_run()
 

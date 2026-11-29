@@ -39,7 +39,7 @@ func _ready() -> void:
 	knight.position = Vector3(0, 0, -9.0)
 	knight.rotation.y = PI
 	_stand_sword()
-	Sfx.ambience("crypt")
+	Sfx.ambience("chamber")
 	Sfx.music("", 1.5)
 	_run()
 

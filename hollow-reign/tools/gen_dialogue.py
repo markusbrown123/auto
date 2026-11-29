@@ -181,7 +181,7 @@ scene("sanctuary_return",
 scene("orren_intro",
  (OR, "So you're the one she woke. Come here. Let's see what you've brought me.", "Scots, gravel, unhurried; a craftsman sizing up a job"),
  (OR, "That sword's older than my whole line. Mind you don't drop it.", "dry; 'Mind you' a plain warning, not a joke"),
- (OR, "Bring me shards and coin. Your armour remembers its shape. I just remind it.", "matter of fact"))
+ (OR, "Bring me shards and coin. Your armour remembers its shape. I just remind it of its shape.", "matter of fact"))
 scene("orren_idle",
  (OR, "A fine blade's no use if you don't know how to care for it.", "to the work, not the knight; plain"), once=False)
 # ---------------------------------------------------------------- resurrection (one at random)

@@ -11,3 +11,4 @@ Flow 35Ts6NW9ReqfSc9v5VXH. Cost 1,497 characters of the owner's Starter plan (us
 Processed comparisons (dry and game mix), plus free variants (female knight through the male helmet chain, Lyra B
 with two machine edges), are on the casting page https://claude.ai/artifact/35tK8WKhxLZpA8hLgBNzKD. Nobody has
 listened yet.
+- knight_f (designed round 2, D) Cftm1EJEZIbx8fg187B3: five more lines, 343 characters.

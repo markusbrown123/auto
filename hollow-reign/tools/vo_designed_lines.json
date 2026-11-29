@@ -1,0 +1,1360 @@
+[
+{
+"file": "opening_01",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[slow, grave] Once, men begged the gods to spare them from death.",
+"new": false
+},
+{
+"file": "opening_02",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[quiet awe] Then men became gods.",
+"new": false
+},
+{
+"file": "opening_03",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[measured] They built bodies that could not grow old. Thrones that could not be inherited. Kingdoms that could not escape them.",
+"new": false
+},
+{
+"file": "opening_04",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[harder, level; no rise at the end] Eternity did not save them from the people they ruled.",
+"new": false
+},
+{
+"file": "opening_05",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[elegiac; a breath after 'fell', almost warm on 'free'] Their crowns fell. For three hundred years, we believed ourselves free.",
+"new": false
+},
+{
+"file": "opening_06",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[near whisper] We were wrong.",
+"new": false
+},
+{
+"file": "awakening_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[tentative, through old machinery] Can you hear me?",
+"new": false
+},
+{
+"file": "awakening_03",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[relief held back] Someone who has been waiting a very long time.",
+"new": false
+},
+{
+"file": "awakening_05",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[careful] That depends. What do you remember?",
+"new": false
+},
+{
+"file": "awakening_07",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[quiet wonder] Then it worked.",
+"new": false
+},
+{
+"file": "first_road_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[gentle] The doors above you open onto what was a fortress. Walk. Your body remembers how, even if you don't.",
+"new": false
+},
+{
+"file": "first_road_02",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[dry] Tap where you want to go. If something stands in the way, it has been standing there a long time.",
+"new": false
+},
+{
+"file": "courtyard_0_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[low] Those statues were kings once. People prayed to them. Some of them answered.",
+"new": false
+},
+{
+"file": "courtyard_1_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[uneasy, precise; slows on 'still light'] Look beneath the armour. There's still light. Something was keeping it alive.",
+"new": false
+},
+{
+"file": "courtyard_2_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[precise, unsettled; flat and slow on the last sentence] It salutes before it strikes. Somebody drilled it. The drill is all that is left.",
+"new": false
+},
+{
+"file": "courtyard_3_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[matter of fact, then quieter; curious, uneasy] The winch should hold. Strange how much of their work still does.",
+"new": false
+},
+{
+"file": "courtyard_4_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[quick, low; plain advice] That one was built to break gates. When it swings, move aside.",
+"new": false
+},
+{
+"file": "courtyard_5_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[soft] Rest. That candle is not a candle, but it will not hurt you.",
+"new": false
+},
+{
+"file": "courtyard_6_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[sad] He is still at his post. He has not been told that there is nothing left behind him.",
+"new": false
+},
+{
+"file": "gen1_open_01",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[slow, grave] For centuries the bells of Vaelora rang beneath the same sovereign.",
+"new": false
+},
+{
+"file": "gen1_open_02",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[measured] Harvests failed and were mended. Villages fell silent and were forgotten. Upon the throne, nothing changed.",
+"new": false
+},
+{
+"file": "gen1_open_03",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[quieter] One warden of the low road dared to ask what such permanence had cost.",
+"new": false
+},
+{
+"file": "gen1_throne_02",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[regal, unhurried] Their silence has bought another winter for thousands.",
+"new": false
+},
+{
+"file": "gen1_throne_04",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[patient] A ruler must count what others refuse to count.",
+"new": false
+},
+{
+"file": "gen1_guard_01",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[bored, final] Show the warden to the gate.",
+"new": false
+},
+{
+"file": "gen1_records_02",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[rising] Then you climbed for nothing.",
+"new": false
+},
+{
+"file": "gen1_seal_01",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[cold] Enough. Seal the hall.",
+"new": false
+},
+{
+"file": "gen1_seal_02",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[almost pity] You have done nothing but leave this burden to another.",
+"new": false
+},
+{
+"file": "gen1_kneel_01",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[grave, plain; no rise] He could not defeat the Monarch. So he chose what his defeat would leave behind.",
+"new": true
+},
+{
+"file": "gen1_kneel_02",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[quieter; a breath after 'knelt'] He knelt, and sealed all he had learned inside the machine, to wait for an heir.",
+"new": true
+},
+{
+"file": "gen1_years_01",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[measured; each 'and' a step] He left a child. For twenty-two years that child was hidden, and trained, and told the truth.",
+"new": true
+},
+{
+"file": "gen1_years_02",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[near whisper on 'the sword he left'] Now the child is grown, and climbs the same road, to take up the sword he left.",
+"new": true
+},
+{
+"file": "gen1_close_m_01",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[elegiac] His name disappeared from the royal histories.",
+"new": false
+},
+{
+"file": "gen1_close_m_02",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[near whisper] But not from those of his house.",
+"new": false
+},
+{
+"file": "gen1_close_f_01",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[elegiac] Her name disappeared from the royal histories.",
+"new": false
+},
+{
+"file": "gen1_close_f_02",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[near whisper] But not from those of her house.",
+"new": false
+},
+{
+"file": "monarch_blade_01",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[quiet, to the sword, not to its bearer] That blade. I had wondered when I would see it again.",
+"new": false
+},
+{
+"file": "gen2_seal_burns_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[urgent, held down] The seal behind the throne is burning. What the first of your house could not carry out is still in it.",
+"new": false
+},
+{
+"file": "monarch_restored_01",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[rising, almost apologetic] You see the difficulty. I am not the thing that is keeping me.",
+"new": false
+},
+{
+"file": "gen2_seal_02",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[level] And what have you found instead?",
+"new": false
+},
+{
+"file": "gen2_close_01",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[elegiac] The second of that house fell beneath the same throne.",
+"new": false
+},
+{
+"file": "gen2_close_02",
+"role": "narrator",
+"voice": "wBCAfWwUsOSkOreXF8jI",
+"prompt": "[near whisper] But where the first had left a question, this one left an answer.",
+"new": false
+},
+{
+"file": "gen3_arrive_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[far off, through old machinery] Three of your house have stood before those gates.",
+"new": false
+},
+{
+"file": "gen3_arrive_03",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[plain] Not enough.",
+"new": false
+},
+{
+"file": "gen3_engine_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[low] I kept all of it. I could not keep them.",
+"new": false
+},
+{
+"file": "kept_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[sharp, for once] Stop. Do not go in yet.",
+"new": false
+},
+{
+"file": "kept_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[very quiet] It is the walk. I kept station at that shoulder for a year.",
+"new": false
+},
+{
+"file": "kept_after_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[barely audible] I will set that down as it happened. All of it. Both times.",
+"new": false
+},
+{
+"file": "monarch_g3_intro_01",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[regal, unhurried] Your family has spent two lifetimes at my gates.",
+"new": false
+},
+{
+"file": "monarch_g3_intro_03",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[without shame] I keep everything. It is the whole of my office.",
+"new": false
+},
+{
+"file": "monarch_g3_intro_05",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[a warning, not a threat] When these machines fall silent, they will remember whom to blame.",
+"new": false
+},
+{
+"file": "final_door_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[remembering as it speaks] There is a door. Not from this side of the wall.",
+"new": false
+},
+{
+"file": "facility_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[hushed] This was never merely a kingdom.",
+"new": false
+},
+{
+"file": "facility_03",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[plain] A means of keeping one alive.",
+"new": false
+},
+{
+"file": "courtyard_0_g3_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[dry] The plate on these is new. He has been replacing what your house broke.",
+"new": false
+},
+{
+"file": "blackwood_0_g3_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[level] The lanterns were lit when I last came this way. I was at another shoulder.",
+"new": false
+},
+{
+"file": "cathedral_0_g3_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[uneasy] The door under the crossing was on no plan I was given. Neither was I.",
+"new": false
+},
+{
+"file": "citadel_0_g3_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[wry] A king who gave up his crown, and the hall is still kept. Habit outlives everything.",
+"new": false
+},
+{
+"file": "throne_0_g3_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[quiet] Twice this door has opened for your house. Nobody came back through it.",
+"new": false
+},
+{
+"file": "deep_0_g3_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[very quiet] Everything he kept is under here. So am I.",
+"new": false
+},
+{
+"file": "sentinel_memory_03",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[quiet, not a lecture; then silence] They were people. All of them.",
+"new": false
+},
+{
+"file": "sanctuary_return_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[warm] You came back by the door this time. I prefer it.",
+"new": false
+},
+{
+"file": "sanctuary_return_02",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[amused] There is a smith here. He does not trust you. He is very good. Let him look at that sword.",
+"new": false
+},
+{
+"file": "rebirth_0_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[close, intimate] You returned sooner than I expected.",
+"new": false
+},
+{
+"file": "rebirth_1_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[close, intimate] Your body has recovered. Your memories are another matter.",
+"new": false
+},
+{
+"file": "rebirth_2_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[close, intimate] You remembered something this time, didn't you?",
+"new": false
+},
+{
+"file": "rebirth_3_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[close, intimate] The system is learning from you.",
+"new": false
+},
+{
+"file": "rebirth_4_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[close, intimate] You're becoming someone it cannot predict.",
+"new": false
+},
+{
+"file": "rebirth_5_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[close, intimate] Those memories aren't orders. You don't owe the dead your future.",
+"new": false
+},
+{
+"file": "executioner_death_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[alarmed, controlled] That prison was switched back on from somewhere else. Someone is waking them. On purpose.",
+"new": false
+},
+{
+"file": "widow_death_02",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[urgent, soft] She is yielding. Let her.",
+"new": false
+},
+{
+"file": "beast_intro_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[tight] That was grown, not born. Do not look for a man inside it.",
+"new": false
+},
+{
+"file": "beast_death_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[hushed] They didn't pray here.",
+"new": false
+},
+{
+"file": "beast_death_03",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[plain] A laboratory.",
+"new": false
+},
+{
+"file": "wyrm_intro_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[awed] They built her to break sieges. She has had centuries to decide what else she is.",
+"new": false
+},
+{
+"file": "monarch_intro_01",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[regal, controlled] Look upon what remains of our civilization.",
+"new": false
+},
+{
+"file": "monarch_intro_03",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[patient] And I see children who will never wake if these machines fall silent.",
+"new": false
+},
+{
+"file": "monarch_intro_05",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[unflinching] Enough to ensure there are still people left to ask that question.",
+"new": false
+},
+{
+"file": "monarch_retry_01",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[almost fond] You still believe death cannot teach you surrender.",
+"new": false
+},
+{
+"file": "monarch_death_01",
+"role": "monarch",
+"voice": "F6tGPL5SpuKxRDMmTf3h",
+"prompt": "[failing] I have counted every life this machine has taken. Have you counted the lives it has saved?",
+"new": false
+},
+{
+"file": "monarch_death_02",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[distant] I think I remember the rain.",
+"new": false
+},
+{
+"file": "witness_discovery_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[puzzled, wary] Wait. Under the fallen plinth. There is a door there that is on no plan I hold.",
+"new": false
+},
+{
+"file": "witness_discovery_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry, unhurried, from the dark] Ah. At last. I had begun to suspect the dead were better company.",
+"new": false
+},
+{
+"file": "witness_discovery_04",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[wry] A witness to rather more than I would care to remember.",
+"new": false
+},
+{
+"file": "witness_discovery_05",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[lighter than it should be; the smile goes on 'shut me away'] And rather less than I ought. They cut a good deal out of me before they shut me away.",
+"new": false
+},
+{
+"file": "witness_discovery_07",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[brisk; 'Lift me out' a request, never an order] If I knew, I should be a happier ornament. Lift me out. I weigh very little, and I know this road.",
+"new": false
+},
+{
+"file": "witness_discovery_08",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[low, to the player] I do not know what that is. I do not like not knowing.",
+"new": false
+},
+{
+"file": "witness_discovery_09",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[amused] The voice in the walls disapproves of me. Good. We shall get on.",
+"new": false
+},
+{
+"file": "witness_call_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[puzzled, then wary; slower after the pause, eyes on the device] The door won't open. That device beside it... it isn't on any of my plans.",
+"new": false
+},
+{
+"file": "witness_chamber_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet, curious; 'what it kept' plain, not ominous] They set me here to watch that cradle. You are what it kept. Let me see you safely out.",
+"new": false
+},
+{
+"file": "witness_chamber_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[brisk] This door answers to the old seals. So, as it happens, do I.",
+"new": false
+},
+{
+"file": "w_courtyard_chest_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry, peering in; the last clause rueful, not comic] Garrison issue. Somebody counted every piece out. I have a terrible feeling it was me.",
+"new": false
+},
+{
+"file": "sentinel_retry_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[low, steady; encouragement, not mockery] Again, then. Take your time. Watch his blade.",
+"new": false
+},
+{
+"file": "w_courtyard_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[surveying] So this is what became of the outer court. It had a grander name when it stood. I forget it. Mercifully.",
+"new": false
+},
+{
+"file": "w_courtyard_gate_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] That gate once bore the banners of thirteen kings. Now look at it. Eternity has a peculiar sense of humour.",
+"new": false
+},
+{
+"file": "w_courtyard_passage_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[flat] They built the passage narrow so that one man could hold it. Nobody asked which man.",
+"new": false
+},
+{
+"file": "w_courtyard_candle_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] A candle three hundred years alight. In my day we called that a miracle. We were paid to.",
+"new": false
+},
+{
+"file": "w_sentinel_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] He will ask your allegiance. There is no right answer. There never was one.",
+"new": false
+},
+{
+"file": "w_sentinel_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[troubled, a memory returning] One winter, they told him. I believe I wrote that order down. I hope I argued.",
+"new": false
+},
+{
+"file": "w_blackwood_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] The Blackwood. The lanterns are still lit. Somebody is paying the lamplighter, and I should like to know in what coin.",
+"new": false
+},
+{
+"file": "w_blackwood_briars_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[noticing] Woven. Thorn does not plait itself. Somebody here still keeps a boundary.",
+"new": false
+},
+{
+"file": "w_blackwood_bridge_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, unwelcome] There was a toll on this crossing, and a clerk. He counted heads going in. He did not count them coming out.",
+"new": false
+},
+{
+"file": "w_blackwood_gibbet_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[sour] A gallows over the drinking water. There is the old kingdom entire, in one view.",
+"new": false
+},
+{
+"file": "w_huntsman_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[low] Someone has kept pace with us these three trees. A mortal, by the breathing. Be civil. He has earned his opinions.",
+"new": false
+},
+{
+"file": "w_huntsman_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[tired] He was not wrong to fear what we were. Only late.",
+"new": false
+},
+{
+"file": "w_executioner_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[grim] Every stump a block. He has not stopped working. He has only run short of the condemned.",
+"new": false
+},
+{
+"file": "w_executioner_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] Now he has you. Do try to be a disappointment to him.",
+"new": false
+},
+{
+"file": "w_executioner_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry, sad] The court that passed those sentences was dissolved before your grandmother's grandmother. Nobody told the axe.",
+"new": false
+},
+{
+"file": "w_cathedral_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, half there] I climbed these steps once, in a procession. I remember the incense. I do not remember what we were asking for.",
+"new": false
+},
+{
+"file": "w_cathedral_censer_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] A censer that size is not for perfume. It is for covering the smell of something else.",
+"new": false
+},
+{
+"file": "w_widow_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] I know that bearing. Rebels stand straighter than kings. They have to.",
+"new": false
+},
+{
+"file": "w_widow_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[pointed] She is waiting for someone. Find out whom before you draw.",
+"new": false
+},
+{
+"file": "w_widow_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[respect] She yielded. In my day that took more courage than dying. It still does.",
+"new": false
+},
+{
+"file": "w_cathedral_nave_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, uncertain] The roof came down in the Rising. I was here. No. I was told I was here. The two are not the same, and I can no longer tell them apart.",
+"new": false
+},
+{
+"file": "w_cathedral_choir_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[uneasy] Still singing. That hymn has forty verses. I should not stay for the last.",
+"new": false
+},
+{
+"file": "w_beast_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[low, certain] Stop. Listen. What breathes under that bronze was built in a laboratory.",
+"new": false
+},
+{
+"file": "w_beast_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[flat] Nothing merciful.",
+"new": false
+},
+{
+"file": "w_beast_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry, shaken] A workshop under an altar. I should like to say I am surprised. I think I signed for the candles.",
+"new": false
+},
+{
+"file": "w_crypt_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, dry] Lamps under the water, and burning yet. Do you know, I helped consecrate this place. I cannot recall to whom.",
+"new": false
+},
+{
+"file": "w_crypt_ossuary_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] Those are for show. The dead that mattered are kept lower down, and a great deal more carefully.",
+"new": false
+},
+{
+"file": "w_crypt_sluice_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[warning] Drain it, by all means. But they flooded the lower halls on purpose. One ought always to wonder why.",
+"new": false
+},
+{
+"file": "w_crypt_door_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, troubled] That door. I have stood before it with a ledger. Names down one column. I cannot see the heading of the other.",
+"new": false
+},
+{
+"file": "w_gravewarden_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[low] The keeper. He is the gentlest thing down here, and he will end you for a careless word.",
+"new": false
+},
+{
+"file": "w_gravewarden_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[gentle] Ask him. He has waited long enough to be asked.",
+"new": false
+},
+{
+"file": "w_gravewarden_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] He remembered their names. Every one. I was paid to remember, and I cannot manage my own.",
+"new": false
+},
+{
+"file": "w_roost_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] Glazed stone. I have seen a wall run like wax before. Never from the outside.",
+"new": false
+},
+{
+"file": "w_roost_mews_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[wry] They called this the Mews. One learns a great deal about a court from the things it calls small.",
+"new": false
+},
+{
+"file": "w_roost_chain_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[flat] A feeding lift. The cage was for cattle. Mostly.",
+"new": false
+},
+{
+"file": "w_roost_shells_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, rueful] Numbered shells. Somebody kept a tally. Somebody always does. It was usually me.",
+"new": false
+},
+{
+"file": "w_wyrm_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[hushed] There she is. Veyrath. They made her to end sieges, and then they ran out of walls.",
+"new": false
+},
+{
+"file": "w_wyrm_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] Everything can be killed. Convincing it of that is the difficult part.",
+"new": false
+},
+{
+"file": "w_wyrm_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] She never once took an order. I envied her that. I believe I still do.",
+"new": false
+},
+{
+"file": "w_citadel_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[grim] Dressed by the right, and frozen so. Weather has no sense of drill. Somebody gave a last command here.",
+"new": false
+},
+{
+"file": "w_citadel_wall_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[plain] This wall was never taken. It was closed, from within, and left.",
+"new": false
+},
+{
+"file": "w_rimewyrm_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[low] Something on a chain, down there. A chained thing in a king's cellar is never a pet.",
+"new": false
+},
+{
+"file": "w_rimewyrm_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] A decision he could not bring himself to make.",
+"new": false
+},
+{
+"file": "w_rimewyrm_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] It could have left at any hour. So could most of us.",
+"new": false
+},
+{
+"file": "w_citadel_lift_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] This cold is made, not fallen. Somewhere beneath us a great deal of effort is spent keeping one man from thawing.",
+"new": false
+},
+{
+"file": "w_citadel_solar_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, hard-won] A queen sat at that window. I struck her name from the rolls with my own hand. I was ordered to. I think that is where I began to refuse.",
+"new": false
+},
+{
+"file": "w_frostking_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] I knew him. He is the only one of them who ever asked to stop.",
+"new": false
+},
+{
+"file": "w_frostking_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] Look at the door. He had to let himself.",
+"new": false
+},
+{
+"file": "w_frostking_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[fond, tired] Do better than we did, he says. He always set the mark where a man might reach it.",
+"new": false
+},
+{
+"file": "w_deep_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[unsettled] No. I do not know this stair. I knew every stair they built. Either this was dug afterwards, or it was taken out of me.",
+"new": false
+},
+{
+"file": "w_deep_names_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, plain at last] Names, floor to roof. I cut the first of these. That was my office: to set down who a person was, before.",
+"new": false
+},
+{
+"file": "w_deep_stair_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[pointed] Candle smoke. So this lay under your sanctuary the whole while. Your voice in the walls might have mentioned it.",
+"new": false
+},
+{
+"file": "w_deep_stair_02",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[stung] I did not know.",
+"new": false
+},
+{
+"file": "w_deep_stair_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[gentler] No. I do not suppose you were permitted to.",
+"new": false
+},
+{
+"file": "w_deep_oaths_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, bitter] They swore here to keep the stored safe. I administered the oath. It was a good oath. It deserved better men.",
+"new": false
+},
+{
+"file": "w_devourer_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[low, urgent] Do not answer it, whatever it asks. It is not one voice, and not one of them is lying.",
+"new": false
+},
+{
+"file": "w_devourer_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[ashamed] The ones we lost count of. I begin to think I kept the count.",
+"new": false
+},
+{
+"file": "w_devourer_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] Say what names you have. I will hold the rest, now that I remember how.",
+"new": false
+},
+{
+"file": "w_throne_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] The royal mile. Every face struck off. I approve the sentiment and regret the workmanship.",
+"new": false
+},
+{
+"file": "w_throne_hooks_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] Thirteen banners hung in this room also. Count the hooks, if you doubt me.",
+"new": false
+},
+{
+"file": "w_throne_crown_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[a memory, whole] There. Now I have it. They did not shut me away for what I knew. They shut me away because I would not unwrite it.",
+"new": false
+},
+{
+"file": "w_throne_guard_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] Unrelieved. Like the first one you met. It is the same order, you know. Only the handwriting differs.",
+"new": false
+},
+{
+"file": "w_azhurion_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[hushed] That is the first of them. The Last Wing. Nobody wrote down how to stop it. I looked.",
+"new": false
+},
+{
+"file": "w_azhurion_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] The usual way. Slowly, and at great personal cost.",
+"new": false
+},
+{
+"file": "w_azhurion_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] The oldest thing they built, and it ends in a doorway. There is a moral in that. I decline to draw it.",
+"new": false
+},
+{
+"file": "w_monarch_approach_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] He will be reasonable. That is the danger of him. I served reasonable men all my life.",
+"new": false
+},
+{
+"file": "w_monarch_approach_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[level] And here I drift at your shoulder. What is decided in there is yours to decide. I shall only witness it.",
+"new": false
+},
+{
+"file": "w_monarch_victory_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[steady] Whatever you do next, I will set it down as it happened. That much I can still swear to.",
+"new": false
+},
+{
+"file": "w_talk_sword_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] It is a tool nobody remembers how to make. That is all an enchantment has ever been.",
+"new": false
+},
+{
+"file": "w_talk_sword_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[wry] Keep it clean. It will outlast us both, and it knows it.",
+"new": false
+},
+{
+"file": "w_talk_lyra_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[needling] Your Lyra says she has waited a very long time. Ask her how she knows how long.",
+"new": false
+},
+{
+"file": "w_talk_lyra_02",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[cool] I counted.",
+"new": false
+},
+{
+"file": "w_talk_lyra_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] From inside? One cannot count from inside. I tried.",
+"new": false
+},
+{
+"file": "w_talk_lyra_04",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[quiet, firm] Then we counted differently. I had something to wait for.",
+"new": false
+},
+{
+"file": "w_talk_return_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] Persistent. I would not look for a grander word just yet.",
+"new": false
+},
+{
+"file": "w_talk_return_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[serious] I watched men buy that trick with whole kingdoms. You seem to have it on loan. Mind the lender.",
+"new": false
+},
+{
+"file": "w_talk_smith_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[approving] Sensible. His line kept the old craft alive by trusting nobody in a mask.",
+"new": false
+},
+{
+"file": "w_talk_smith_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] I should like him, if he would stop looking at my rivets.",
+"new": false
+},
+{
+"file": "w_talk_kings_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] I knew eleven. One died too early to matter. One I have been made to forget.",
+"new": false
+},
+{
+"file": "w_talk_kings_04",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[wry] If I could tell you that, they would have done poor work.",
+"new": false
+},
+{
+"file": "w_talk_people_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[quiet] They were people. Every one you have cut down.",
+"new": false
+},
+{
+"file": "w_talk_people_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[flat] They were volunteers. That is worse, and she knows it.",
+"new": false
+},
+{
+"file": "w_talk_people_03",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[sharp] They were lied to.",
+"new": false
+},
+{
+"file": "w_talk_people_04",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[unsparing] They were. By persons like me, in rooms like this. I merely wrote it down neatly.",
+"new": false
+},
+{
+"file": "w_talk_silence_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[remembering] The Silence came without warning. One night the far towns simply stopped answering.",
+"new": false
+},
+{
+"file": "w_talk_silence_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[certain] Nothing that size comes without warning. Somebody was warned. Somebody always is, and thanked, and filed.",
+"new": false
+},
+{
+"file": "w_talk_silence_03",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[firm] There is no record of a warning.",
+"new": false
+},
+{
+"file": "w_talk_silence_04",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] No. That is rather my point about records.",
+"new": false
+},
+{
+"file": "w_talk_prayer_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[dry] I attended. It is not the same. The gods sat in the front pew, taking note of who knelt.",
+"new": false
+},
+{
+"file": "w_talk_stored_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[raw] The stored can be saved. All of them. I have to believe that.",
+"new": false
+},
+{
+"file": "w_talk_stored_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[gentle, unyielding] Believe it, then. I have read the ledgers. Some of those minds were filed already broken.",
+"new": false
+},
+{
+"file": "w_talk_stored_03",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[fierce] Broken is not gone.",
+"new": false
+},
+{
+"file": "w_talk_stored_04",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] No. On that, at least, we agree.",
+"new": false
+},
+{
+"file": "w_talk_refusal_01",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[slow] It has come back, a little. There was a list. Places, and what was done in them.",
+"new": false
+},
+{
+"file": "w_talk_refusal_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[plain] Seventeen times they tidied the past, and I held the pen. The eighteenth I would not.",
+"new": false
+},
+{
+"file": "w_talk_choice_02",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[level] I shall not tell you. I spent a lifetime telling the powerful that what they wished for was wise.",
+"new": false
+},
+{
+"file": "w_talk_choice_03",
+"role": "witness",
+"voice": "Pz1IXpz14GiDa71kYNKC",
+"prompt": "[quiet] Choose. I will see it remembered correctly. It is the only gift I have left.",
+"new": false
+},
+{
+"file": "sx_cy_loose_stone_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[quiet] That one has been lifted before. Often, and carefully.",
+"new": false
+},
+{
+"file": "sx_cy_second_candle_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[uneasy] I did not light that one. I want that understood.",
+"new": false
+},
+{
+"file": "sx_cy_charcoal_sketch_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[curious, quick; 'Keep it' firm] Not of here. Somebody wanted that place found again. Keep it.",
+"new": false
+},
+{
+"file": "sx_cy_cycle_count_01",
+"role": "lyra",
+"voice": "Y3o5JdaFLXXh61P8GBzw",
+"prompt": "[unsteady; the second sentence slower] That mark was not there the first time. Or you could not see it. I cannot tell which is worse.",
+"new": false
+}
+]

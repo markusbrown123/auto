@@ -1,0 +1,87 @@
+slot	kind	take	source
+clash	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Clang 03.wav
+clash	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Clang 09.wav
+clash	one	3	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Clang 14.wav
+clash	one	4	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Sharp 03.wav
+clash	one	5	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Sharp 09.wav
+clash	one	6	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Sharp 14.wav
+block	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Clunk 03.wav
+block	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Clunk 07.wav
+block	one	3	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Clunk 11.wav
+block	one	4	Swordfighter_01/Swordfighter - Video Games/wav/Sword Hits/Sword blade hits - Clunk 15.wav
+parry	one	1	Medieval Armor Impacts and Movement 1.2/Weapon_Impact_Parry_02.wav
+parry	one	2	Medieval Armor Impacts and Movement 1.2/Weapon_Impact_Parry_04.wav
+parry	one	3	Medieval Armor Impacts and Movement 1.2/Weapon_Impact_Parry_06.wav
+parry_perfect	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Sword Schings/Sword schings - Shiny 06.wav
+guard_break	one	1	Medieval Armor Impacts and Movement 1.2/Shield_Impact_Hard_01.wav
+guard_break	one	2	Medieval Armor Impacts and Movement 1.2/Shield_Impact_Hard_02.wav
+guard_break	one	3	Medieval Armor Impacts and Movement 1.2/Shield_Impact_Hard_04.wav
+guard_break	one	4	Medieval Armor Impacts and Movement 1.2/Shield_Impact_Hard_05.wav
+hit_armor	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Sword Surface Impacts/Sword surface impacts - Metal armour A 05.wav
+hit_armor	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Sword Surface Impacts/Sword surface impacts - Metal armour A 14.wav
+hit_armor	one	3	Medieval Armor Impacts and Movement 1.2/Plate_Impact_Hard_02.wav
+hit_armor	one	4	Medieval Armor Impacts and Movement 1.2/Plate_Impact_Hard_04.wav
+hit_flesh	one	1	Medieval Armor Impacts and Movement 1.2/LeatherArmor_Impact_Hard_02.wav
+hit_flesh	one	2	Medieval Armor Impacts and Movement 1.2/LeatherArmor_Impact_Hard_04.wav
+hit_flesh	one	3	Medieval Armor Impacts and Movement 1.2/LeatherArmor_Impact_Hard_06.wav
+hit_flesh	one	4	Medieval Armor Impacts and Movement 1.2/Person_Impact_Kill_04.wav
+whoosh_light	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Swoosh/Swoosh - Tube 03.wav
+whoosh_light	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Swoosh/Swoosh - Tube 09.wav
+whoosh_light	one	3	Swordfighter_01/Swordfighter - Video Games/wav/Swoosh/Swoosh - Tube 14.wav
+whoosh_med	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Whooshes/whoosh_swish_med_fast_01.wav
+whoosh_med	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Whooshes/whoosh_swish_med_fast_03.wav
+whoosh_med	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Whooshes/whoosh_swish_med_fast_04.wav
+whoosh_heavy	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Whooshes/whoosh_low_deep_03.wav
+whoosh_heavy	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Whooshes/whoosh_low_deep_07.wav
+whoosh_heavy	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Whooshes/whoosh_low_deep_soft_02.wav
+rattle	one	1	Medieval Armor Impacts and Movement 1.2/Plate_Impact_Glancing_01.wav
+rattle	one	2	Medieval Armor Impacts and Movement 1.2/Plate_Impact_Glancing_02.wav
+rattle	one	3	Medieval Armor Impacts and Movement 1.2/Plate_Impact_Glancing_03.wav
+jingle	one	1	Medieval Armor Impacts and Movement 1.2/Chainmail_Rustle_02.wav
+jingle	one	2	Medieval Armor Impacts and Movement 1.2/Chainmail_Rustle_04.wav
+jingle	one	3	Medieval Armor Impacts and Movement 1.2/Chainmail_Rustle_07.wav
+jingle	one	4	Medieval Armor Impacts and Movement 1.2/Chainmail_Rustle_09.wav
+armor	one	1	Medieval Armor Impacts and Movement 1.2/Plate_Rustle_02.wav
+armor	one	2	Medieval Armor Impacts and Movement 1.2/Plate_Rustle_05.wav
+armor	one	3	Medieval Armor Impacts and Movement 1.2/Plate_Rustle_08.wav
+shield_hit	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Sword Surface Impacts/Sword surface impacts - Wood shield A 03.wav
+shield_hit	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Sword Surface Impacts/Sword surface impacts - Wood shield A 07.wav
+shield_hit	one	3	Medieval Armor Impacts and Movement 1.2/Shield_Impact_Weak_02.wav
+shield_hit	one	4	Medieval Armor Impacts and Movement 1.2/Shield_Impact_Weak_04.wav
+draw	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Sword Draw/Sword draw - Scabbard 02.wav
+draw	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Sword Draw/Sword draw - Scabbard 05.wav
+sheath	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Sword Sheath/Sword sheath - Scabbard 02.wav
+sheath	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Sword Sheath/Sword sheath - Scabbard 05.wav
+body_fall	one	1	Medieval Armor Impacts and Movement 1.2/Person_Impact_Kill_02.wav
+body_fall	one	2	Medieval Armor Impacts and Movement 1.2/Person_Impact_Kill_05.wav
+rustle	one	1	Medieval Armor Impacts and Movement 1.2/LeatherArmor_Rustle_02.wav
+rustle	one	2	Medieval Armor Impacts and Movement 1.2/LeatherArmor_Rustle_05.wav
+rustle	one	3	Medieval Armor Impacts and Movement 1.2/LeatherArmor_Rustle_07.wav
+step_stone	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_concrete_walk_02.wav
+step_stone	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_concrete_walk_06.wav
+step_stone	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_concrete_walk_10.wav
+step_stone	one	4	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_concrete_walk_13.wav
+step_stone	one	5	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_concrete_walk_17.wav
+step_stone	one	6	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_concrete_walk_21.wav
+step_grass	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_grass_walk_01.wav
+step_grass	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_grass_walk_03.wav
+step_grass	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_grass_walk_05.wav
+step_grass	one	4	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_grass_walk_06.wav
+step_grass	one	5	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_grass_walk_08.wav
+step_grass	one	6	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_grass_walk_10.wav
+step_metal	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_metal_low_walk_02.wav
+step_metal	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_metal_low_walk_05.wav
+step_metal	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_metal_low_walk_07.wav
+step_metal	one	4	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_metal_low_walk_10.wav
+step_metal	one	5	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_metal_low_walk_13.wav
+step_metal	one	6	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_metal_low_walk_15.wav
+ui_tap	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/User_Interface_Menu/ui_menu_button_click_14.wav
+ui_confirm	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/User_Interface_Menu/ui_menu_button_confirm_09.wav
+ui_back	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/User_Interface_Menu/ui_menu_button_cancel_02.wav
+loot	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Collectibles_Items_Powerup/coin_bag_ring_gemstone_item_08.wav
+amb_courtyard_wind	amb	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Animals_Nature_Ambiences/wind_general_soft_low_loop_03.wav
+amb_courtyard_wind	amb	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Animals_Nature_Ambiences/wind_cold_howling_haunted_loop_02_v2.wav
+amb_fire	amb	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Explosion_Fire_Gas/fire_burning_flames_crackle_loop_02.wav
+amb_chamber	amb	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Animals_Nature_Ambiences/cave_ambience_loop_03.wav
+amb_chamber	amb	2	Dreamscapes Vol.1/Sounds/Machine Room.wav
+amb_chamber	amb	3	Dreamscapes Vol.1/Sounds/Resonant Space.wav

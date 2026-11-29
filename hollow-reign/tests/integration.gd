@@ -186,7 +186,7 @@ func _ready() -> void:
 		var w0: float = m.current.walked
 		await get_tree().create_timer(2.0).timeout
 		var moved: float = m.current.walked - w0
-		ok(moved > 1.6 and moved < 2.9, "the knight walks down the road at the road's pace (%.2f m in 2 s)" % moved)
+		ok(moved > 1.6 * FighterRig.ROAD_SPEED and moved < 2.4 * FighterRig.ROAD_SPEED, "the knight walks down the road at the road's pace (%.2f m in 2 s)" % moved)
 		m.current.skip()
 	for i in 900:
 		if m.current is Explore and m.current.layer != null and is_instance_valid(m.current.layer):
@@ -218,6 +218,41 @@ func _ready() -> void:
 	await get_tree().create_timer(1.2).timeout
 	ok(m.current is Awakening and Game.profile.body == "m", "a later new journey passes over Generation I (both bodies reach the chamber)")
 	ok(str(Prologue.forebear_look().skin).contains("_m") and Prologue.forebear().body == "m", "generation I: a man's line has a father")
+	# PT03: New Legacy from the menu asks nothing first. The heir is chosen in the chamber: who wakes and their name over
+	# the cradle, the blade at the holder; Continue before that takes the story up again
+	m._new_journey("#3d0f0f")
+	await get_tree().create_timer(1.2).timeout
+	ok(m.current is Awakening and (m.current as Awakening).choosing and Game.profile.flags.has("heir_pending") and Game.profile.body == "m", "new legacy: straight to the story; the heir is still to be chosen when the chamber opens")
+	if m.current is Awakening:
+		var aw: Awakening = m.current
+		for i in 600:
+			await get_tree().process_frame
+			if aw._select != null:
+				break
+		ok(aw._select != null and aw._select.only == "body" and aw._select.host == aw, "chamber: who wakes is asked over the cradle")
+		if aw._select != null:
+			aw._select.body = "f"
+			aw.select_body("f")
+			await get_tree().create_timer(0.4).timeout
+			ok(str(aw.knight.cfg.skin).contains("_f") and is_instance_valid(aw._rack_sword), "chamber: the other of the two lies in the cradle, her sword in the holder")
+			aw._select.confirmed.emit("#3d0f0f", "f", "Ysolde")
+			await get_tree().create_timer(0.3).timeout
+			ok(Game.profile.body == "f" and str(Game.profile.name) == "Ysolde" and Game.profile.flags.has("heir_pending") and Game.generation_record(1).body == "m", "chamber: the heir is a daughter of the same father; the blade is still to be chosen")
+		var third: String = str(Db.equipment.basic_swords[2])
+		aw.select_weapon(third)
+		ok(str(Game.profile.equipped.weapon) == third and is_instance_valid(aw._rack_sword), "chamber: another blade stands in the holder")
+		Game.choose_blade(third)
+		aw.choosing = false
+		ok(Game.owns(third) and not Game.profile.flags.has("heir_pending"), "chamber: the blade taken up closes the choosing")
+		Game.profile.flags["heir_pending"] = true
+		Game.save()
+		m.show_title()
+		await get_tree().process_frame
+		if m.current is TitleScreen:
+			m.current.continue_game.emit()
+		await get_tree().create_timer(1.2).timeout
+		ok(m.current is Awakening, "continue before the heir woke: back to the chamber, not to the sanctuary")
+		Game.profile.flags.erase("heir_pending")
 	Game.save()
 	m.show_title()
 	await get_tree().process_frame

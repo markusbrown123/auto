@@ -12,8 +12,8 @@ Story: `docs/CAMPAIGN_SCRIPT.md`, "The Inherited Oath". Shots: `docs/CINEMATIC_S
 
 | # | Step | File | Length | How it ends, and what joins it to the next |
 |---|---|---|---|---|
-| 1 | Main menu | `ui/title_screen.gd` | — | New Journey opens character select over the same backdrop. |
-| 2 | Character select | `ui/character_select.gd` | — | Confirm: 0.35 s fade to black. |
+| 1 | Main menu | `ui/title_screen.gd` | — | New Legacy (a place chosen first when none is free): 0.35 s fade to black, straight into the story. PT03: nothing is asked here; the save carries `flags.heir_pending` and the default knight until the heir wakes. |
+| 2 | (Who wakes: moved) | `ui/character_select.gd`, hosted by `cine/awakening.gd` | — | PT03: asked in the chamber. Body and name over the figure in the cradle, after the seal lets go and before Lyra speaks (`Game.choose_heir`); the blade when the holder lights, with the blade standing there (`Game.choose_blade`, which clears `heir_pending`; the answer is the taking of it). Generation I's knight is fixed (`Generations.FIRST_BODY`), whoever the heir is. Left before the heir woke: Continue takes the story up again (`resume()`). |
 | 3 | **Generation I** | `cine/prologue.gd` | about 4 min, two duels in it | Opens from black, ends on black. First new journey only; see "Seen before". |
 | 3a | · the road | `cine/high_road.gd` | about 70 s | Six shots; 0.5 s fade. |
 | 3b | · the throne | | about 36 s | The guardian turns; 0.35 s fade. |

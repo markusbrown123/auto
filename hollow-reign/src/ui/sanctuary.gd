@@ -372,6 +372,7 @@ func _tab_blacksmith() -> void:
 
 ## Orren's counter: wares (with what is still locked), the materials stall, and what he buys.
 func _tab_shop() -> void:
+	var first := Story.pending("orren_intro") and not Story.busy      # PT03: he is seen in his workshop before his counter is
 	_orren_remark()
 	var item := _shop_focus
 	_shop_focus = ""
@@ -379,6 +380,7 @@ func _tab_shop() -> void:
 		item = str(_dev.item)
 		_dev.erase("item")
 	var sh := ShopScreen.new(self, shop_mode, item)
+	sh.first_visit = first and item == ""
 	screen = sh
 	stage.add_child(sh)
 

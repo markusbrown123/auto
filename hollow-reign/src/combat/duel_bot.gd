@@ -44,7 +44,7 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		lead = 0.2                           # dev: a good parry, not a perfect one, so blades can lock
 	if style == Style.TURTLE:
 		_plan = {"kind": "block", "at": impact - 0.3}
-	elif a.parry and not (OS.has_environment("DODGEDBG") and a.dodge != "none"):
+	elif a.parry:
 		_plan = {"kind": "parry", "dir": DuelSim.parry_dir_for(a.dir), "at": impact - lead}
 	elif a.dodge != "none":
 		_plan = {"kind": "dodge", "side": 1 if a.dodge == "R" else -1, "at": impact - lead - 0.05}

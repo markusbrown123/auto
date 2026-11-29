@@ -39,6 +39,10 @@ var _dress_paths: Array = []
 var _dress_due := -1.0
 var _dressed := "?"
 var _first := true
+var first_visit := false           # set by the Sanctuary before this is shown: Orren has not been met (PT03: he is seen first)
+var _intro := false                # the walk-in is on: the camera is its own, the counter is not up yet
+var _intro_skip := false
+var _seen_piece := ""              # the piece the camera last went in on
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _case: Control
@@ -103,13 +107,13 @@ func _ready() -> void:
 	var case := UI.panel(Color(0.012, 0.01, 0.01, 0.9), Color(0.24, 0.2, 0.15))
 	case.get_theme_stylebox("panel").set_content_margin_all(1)
 	case.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	case.size_flags_stretch_ratio = 0.8
-	case.custom_minimum_size.y = 120
+	case.size_flags_stretch_ratio = 1.15      # (PT03: a larger preview: the piece is the first thing read)
+	case.custom_minimum_size.y = 170
 	mid.add_child(case)
 	_case = case
 	carousel = ItemCarousel.new()
 	carousel.body = str(Game.profile.get("body", "m"))
-	carousel.zoom = 1.3
+	carousel.zoom = 1.6
 	case.add_child(carousel)
 	carousel.centred.connect(func(_i: int): _on_centre())
 	carousel.settled.connect(func(_i: int): _on_centre())
@@ -147,6 +151,8 @@ func _ready() -> void:
 	host.backdrop.refresh_knight()
 	_stance()
 	refresh()
+	if first_visit and stage_view.workshop != null and not Game.settings.reduce_motion and not OS.get_cmdline_user_args().has("--nowalkin"):
+		_walk_in()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shop_demo="):
 			for st: String in a.trim_prefix("--shop_demo=").split(",", false):
@@ -155,6 +161,11 @@ func _ready() -> void:
 					_demo.append([float(f[0]), f[1], f[2] if f.size() > 2 else ""])
 
 func leave() -> void:
+	if _intro:
+		_intro = false
+		var hub: Control = host.get("frame")
+		if hub:
+			hub.modulate.a = 1.0
 	if inspect and is_instance_valid(inspect):
 		inspect.queue_free()
 	if dialog and is_instance_valid(dialog):
@@ -580,11 +591,75 @@ func _process_stage(delta: float) -> void:
 		_dress_want = want
 		_dress_due = 0.0 if _first else 0.12
 	_dress_tick(delta)
-	if stage_view and _pad:
+	if stage_view and _pad and not _intro:
 		var r := _pad.get_global_rect()
 		r.size.y -= _foot.size.y + 10.0
-		stage_view.aim(r, get_viewport().get_visible_rect().size, "Spine2", _first)
+		# PT03: the camera goes in on the piece being looked at (the armoury's own framing of each slot: the head for
+		# a helm, the blade for a sword, ...) when the piece in the middle changes; + and - still move it from there
+		var sl := str(Db.item(previewing).get("slot", "")) if previewing != "" else ""
+		var focus: Array = ArmoryScreen.FOCUS.get(sl, ArmoryScreen.FOCUS[""])
+		if previewing != _seen_piece:
+			_seen_piece = previewing
+			stage_view.zoom = lerpf(1.0, float(focus[3]), 0.8) if str(focus[0]) != "" else 1.0
+		stage_view.aim(r, get_viewport().get_visible_rect().size, str(focus[0]) if str(focus[0]) != "" else "Spine2", _first)
 	_first = false
+
+# ================================================================ the first visit (PT03, owner: "should be a visual first")
+## Orren is seen before his counter is. The room, wide, with the smith at his anvil and the knight standing in it
+## with their back to us; then in over the knight's shoulder as he speaks his first line; then the knight turns to
+## the light, the camera comes round to where the shop keeps it, and the counter comes up. A tap goes straight on.
+## (His lines are the scene the Sanctuary has just started: they run on over the shop, as they always did.)
+func _walk_in() -> void:
+	var bd: Backdrop = host.backdrop
+	var hub: Control = host.get("frame")
+	_intro = true
+	if hub:
+		hub.modulate.a = 0.0
+	var catch: Control = UI.full(Control.new())
+	catch.gui_input.connect(func(e: InputEvent):
+		if e is InputEventScreenTouch and e.pressed:
+			_intro_skip = true)
+	(host.get("layer") as Node).add_child(catch)
+	var orren_at: Vector3 = stage_view.workshop.to_global(Workshop.ORREN_AT)
+	bd.knight_yaw = 0.12                         # toward the anvil
+	bd.turn_knight(0.0)
+	bd.cam_fov = 44.0
+	bd.cam_speed = 0.55
+	bd.cam_drift = 0.25
+	bd.move_camera(Vector3(2.9, 1.9, 5.4), Vector3(-0.5, 1.2, -2.6), true)
+	bd.move_camera(Vector3(2.1, 1.75, 4.2), Vector3(-0.3, 1.25, -2.8))
+	await _intro_wait(2.6)
+	if is_inside_tree() and not _intro_skip:
+		# over the shoulder: the knight's back on the left of the frame, Orren beyond in his own light
+		bd.cam_speed = 0.8
+		bd.move_camera(Vector3(0.95, 1.68, 1.55), orren_at + Vector3(-0.25, 1.42, 0))
+		await _intro_wait(6.5)
+	if not is_inside_tree():
+		return
+	catch.queue_free()
+	# round to the counter: the knight turns to the light as the camera comes to where the shop keeps it
+	bd.cam_speed = 2.2
+	bd.cam_drift = 0.12
+	var from := bd.knight_yaw
+	_intro = false
+	_first = false
+	var want := PI + 0.4
+	var turn := create_tween()
+	turn.tween_method(func(k: float):
+		bd.knight_yaw = lerp_angle(from, want, k)
+		bd.turn_knight(0.0), 0.0, 1.0, 1.1).set_trans(Tween.TRANS_SINE)
+	turn.tween_callback(func():
+		bd.cam_speed = 5.0
+		_stance())
+	if hub:
+		create_tween().tween_property(hub, "modulate:a", 1.0, 0.8).set_delay(0.5)
+
+## Waits `t` seconds of the walk-in, or until it is tapped past, or until Orren's first line is done.
+func _intro_wait(t: float) -> void:
+	var e := 0.0
+	while is_inside_tree() and e < t and not _intro_skip:
+		await get_tree().process_frame
+		e += get_process_delta_time()
 
 # ================================================================ spending
 ## Buy, asking first when it is a large part of the purse. Returns true when a question was put instead of buying.

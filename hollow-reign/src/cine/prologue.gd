@@ -147,16 +147,21 @@ static func kneel(who: CineActor, time: float) -> void:
 	if time > 0.0:
 		who.create_tween().tween_method(func(t: float): who.set_meta("kneel_t", t), KNEEL_UP, KNEEL_DOWN, time).set_trans(Tween.TRANS_SINE)
 	# the clip is held where the meta says, every frame, whichever of the actor's two layers it is on
-	if not who.has_meta("kneel_on"):
-		who.set_meta("kneel_on", true)
-		who.get_tree().process_frame.connect(func():
-			if not is_instance_valid(who) or not who.has_meta("kneel_t"):
-				return
-			var t: float = who.get_meta("kneel_t")
-			if who._b == KNEEL_CLIP:
-				who._tb = t
-			if who._a == KNEEL_CLIP:
-				who._ta = t)
+	if not who.has_node("KneelHold"):
+		var h := _KneelHold.new()
+		h.name = "KneelHold"
+		who.add_child(h)
+
+class _KneelHold extends Node:
+	func _process(_delta: float) -> void:
+		var who := get_parent() as CineActor
+		if who == null or not who.has_meta("kneel_t"):
+			return
+		var t: float = who.get_meta("kneel_t")
+		if who._b == KNEEL_CLIP:
+			who._tb = t
+		if who._a == KNEEL_CLIP:
+			who._ta = t
 
 ## Weathers a rig built from that look: the armour's silver gone dull and dark with years of road.
 static func weather(rig: FighterRig) -> void:

@@ -35,6 +35,9 @@ uniform float coat = 0.0;
 uniform vec3 coat_color : source_color = vec3(0.86, 0.84, 0.79);
 uniform float coat_metal = 0.06;
 uniform float coat_rough = 0.62;
+//  coat_rough_var  0 one even polish (reads as paint or clay) .. 1 the suit's own roughness map and a brushed grain show
+//        through the coat: worked metal, polished on the raised plate and duller in the hollows
+uniform float coat_rough_var = 0.0;
 uniform float wear = 0.0;
 uniform float wear_edge = 1.0;
 uniform vec3 wear_color : source_color = vec3(0.075, 0.07, 0.066);
@@ -117,7 +120,9 @@ void fragment() {
 		coated = mix(coated, min(coat_color * 1.45, vec3(0.95)), trim * smoothstep(0.2, 0.42, slope) * (1.0 - clamp(crease, 0.0, 1.0)) * 0.7);
 		alb = mix(a.rgb, coated, plate);
 		alb = mix(alb, wear_color, w);
-		r = mix(r, coat_rough + 0.06 * (n2 - 0.5) - 0.14 * edge * step(0.001, edge_shine), plate);
+		float grain = vnoise(UV * vec2(18.0, 300.0)) - 0.5;      // a fine brushed run, long one way
+		float worked = coat_rough_var * ((r - 0.62) * 0.55 + grain * 0.16 + (n1 - 0.5) * 0.12 + 0.1 * clamp(crease, 0.0, 1.0));
+		r = mix(r, clamp(coat_rough + 0.06 * (n2 - 0.5) - 0.14 * edge * step(0.001, edge_shine) + worked, 0.12, 0.9), plate);
 		r = mix(r, 0.78, w);
 		metal = mix(metal, coat_metal, plate);
 		metal = mix(metal, 0.35, w * step(0.5, chip));

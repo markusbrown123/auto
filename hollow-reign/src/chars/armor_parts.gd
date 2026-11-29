@@ -171,7 +171,21 @@ static func finish_of(suit: String) -> Dictionary:
 		f.merge(FINISH_COAT, true)
 		if neon:
 			f.merge(FINISH_NEON, true)
+		f.merge(_finish_args(), true)
 	return f
+
+## Dev: `--finish=coat_metal=0.7,coat_rough=0.35,coat_color=0.4:0.41:0.43` tries values on the knight's plate without
+## an edit (material studies: the same frames rendered with each).
+static func _finish_args() -> Dictionary:
+	var o := {}
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--finish="):
+			for kv: String in a.trim_prefix("--finish=").split(","):
+				var p := kv.split("=")
+				if p.size() == 2:
+					var c := p[1].split(":")
+					o[p[0]] = Color(float(c[0]), float(c[1]), float(c[2])) if c.size() == 3 else float(p[1])
+	return o
 
 static func _material(b: String, suit: String) -> ShaderMaterial:
 	var key := "%s_%s" % [b, suit.get_slice("_", 0)]      # (a suffix names a variant of the same suit's meshes)

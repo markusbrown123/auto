@@ -214,7 +214,10 @@ func _closing() -> void:
 		Game.profile.flags["gen3_arrived"] = true
 		Game.save()
 	# (PT03: the veil is no longer turned white here: show_approach dissolves from the frame on screen, and it held a
-	# full white frame that cut in hard from the dark passage)
+	# full white frame that cut in hard from the dark passage. CineScene._end blacks the veil just before this; it is
+	# cleared again so the dissolve starts from the passage itself, as the Awakening's does, not from black)
+	if cards:
+		cards.veil.color.a = 0.0
 
 
 ## Who the last heir is: one field, over the family's mark. `named(name)` when it is answered.

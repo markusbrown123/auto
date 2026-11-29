@@ -2,17 +2,18 @@
 """Run on the owner's Mac (uses macOS's built-in `afconvert`). Cuts the pack takes listed in docs/sfx_picks.tsv out of
 the purchased packs in art/sfx_src/ (git-ignored) into short, levelled game sounds in art/sfx_pack_cuts/, then commits
 and pushes only that folder. The raw packs never leave the Mac.
-    cd ~/Developer/auto && git pull --rebase --autostash && python3 hollow-reign/tools/sfx_cut.py
+    cd ~/Developer/auto && git pull --rebase --autostash && python3 hollow-reign/tools/sfx_cut.py [docs/sfx_picks_2.tsv]
 
 One-shots: mixed to mono, trimmed to the sound (3 ms before it starts; the tail until it has fallen 50 dB), at most
 2.5 s, peak -3 dBFS, 15 ms fade-out, 4 ms of silence in front (the game's PREROLL). Ambiences: kept in stereo,
-at most 30 s, peak -6 dBFS, 1.5 s fades. All 16-bit, 44.1 kHz WAV."""
+at most 30 s, peak -6 dBFS, 1.5 s fades. Loops: the whole file untouched but for its level (peak -6 dBFS, at most
+60 s), so a pack loop still loops cleanly. All 16-bit, 44.1 kHz WAV."""
 import array, os, shutil, subprocess, sys, tempfile, wave
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SRC = os.path.join(ROOT, "art", "sfx_src")
 OUT = os.path.join(ROOT, "art", "sfx_pack_cuts")
-PICKS = os.path.join(ROOT, "docs", "sfx_picks.tsv")
+PICKS = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "docs/sfx_picks.tsv")
 BRANCH = "claude/hollow-reign-game-dev-srhrwr"
 RATE = 44100
 
@@ -75,6 +76,11 @@ def ambience(chans):
 		out.append(c)
 	return out
 
+def loop(chans):
+	chans = [c[: 60 * RATE] for c in chans[:2]]
+	peak = max(max(abs(x) for x in c) for c in chans) or 1.0
+	return [[x * db(-6) / peak for x in c] for c in chans]
+
 def git(*args):
 	return subprocess.run(["git"] + list(args), cwd=ROOT, check=True)
 
@@ -97,7 +103,7 @@ def main():
 		conv = os.path.join(tmp, "c.wav")
 		subprocess.run(["afconvert", "-f", "WAVE", "-d", "LEI16@%d" % RATE, path, conv], check=True)
 		chans = read16(conv)
-		out = ambience(chans) if kind == "amb" else one_shot(chans)
+		out = ambience(chans) if kind == "amb" else loop(chans) if kind == "loop" else one_shot(chans)
 		write16(os.path.join(OUT, "%s_%s.wav" % (slot, take)), out)
 		made += 1
 		print("  %-20s take %s  <- %s" % (slot, take, os.path.basename(src)))

@@ -1243,6 +1243,8 @@ func _on_strike(d: Dictionary) -> void:
 			fx.dust(_feet(player_rig), 7 if heavy else 4, null, 1.0 if heavy else 0.7)
 			p_back_t = 0.75 if heavy else 0.4          # the blow shoves the player back across the stones
 			Sfx.play("shield_heavy" if heavy else "block", 0.0)
+			if player_rig.shield != null and is_instance_valid(player_rig.shield):
+				Sfx.play("shield_hit", -4.0)      # the wood of the shield under the blade
 			get_tree().create_timer(0.09).timeout.connect(func(): Sfx.play("shield_scrape", -9.0))      # the blade sliding off
 			shake(0.3 if heavy else 0.18)
 			hitstop(0.04)
@@ -1298,6 +1300,7 @@ func _begin_finisher(d: Dictionary) -> void:
 			create_tween().tween_property(down, "slump", 1.0, 1.4).set_delay(0.3)
 		else:
 			foe_rig.die(-1.0 if str(d.get("dir", "L")).contains("L") else 1.0)
+		get_tree().create_timer(0.6).timeout.connect(func(): Sfx.play("body_fall", -2.0))      # plate meeting the stones
 		if foe_rig.eye_light:
 			create_tween().tween_property(foe_rig.eye_light, "light_energy", 0.0, 1.5)
 		shake(0.8)

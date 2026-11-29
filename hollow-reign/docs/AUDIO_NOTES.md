@@ -141,3 +141,8 @@ Nobody has listened to them. Owner's comparison page (current game sound beside 
 saved to db `sfx/owner`): https://claude.ai/artifact/BMi4fNVJ7DnzySengZewUp. Nothing replaces a game sound until the
 owner chooses it. The pack whooshes are very short (0.12-0.22 s); the Swordfighter set also has male and female
 fighter efforts and pain sounds the game does not use yet.
+- 2026-11-29: the owner's picks are in `docs/sfx_choices.json` and installed by `tools/sfx_install.py` (23 sounds,
+  each set matched in loudness to the set it replaced). Kept: the recoil rattle. Guard broken: only the take the owner
+  liked, at three pitches. New in play: shield_hit layered under a block on the shield, body_fall 0.6 s after a
+  finisher (`duel.gd`). Waiting on round 2 (`docs/sfx_picks_2.tsv`): unfaded loops of the three chosen ambiences, and
+  five less game-like Confirm candidates.

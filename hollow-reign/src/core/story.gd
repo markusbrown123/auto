@@ -126,6 +126,8 @@ func stop() -> void:
 	speaker = ""
 	_duck(false)
 
+var _duck_tw := {}               # bus name -> the ramp running on it
+
 func _duck(on: bool) -> void:
 	# speech pushes music and ambience down so the words stay on top
 	for bus_name: String in ["Music", "Ambience"]:
@@ -134,10 +136,17 @@ func _duck(on: bool) -> void:
 			var base: float = linear_to_db(maxf(float(Game.settings[Sfx.BUS_SETTING[bus_name]]), 0.0001)) + float(Sfx.BUS_TRIM[bus_name])
 			# ramp rather than jump: down quickly as the line starts, back up slowly after it
 			var from: float = AudioServer.get_bus_volume_db(idx)
-			var to: float = base - (9.0 if on else 0.0)
+			# (9 dB, more under a louder cue: Sfx.music_duck_db; the ambience always 9)
+			var to: float = base - ((Sfx.music_duck_db() if bus_name == "Music" else 9.0) if on else 0.0)
+			# (PT03: one ramp per bus at a time. A scene started while another was playing ran stop()'s 0.6 s ramp back up
+			# beside the new 0.18 s ramp down, and the longer one won: the new scene was heard with no duck at all; the
+			# prologue's Generation I lines over the theme measured 2 to 9 dB over the music instead of 16 to 21)
+			if _duck_tw.has(bus_name) and (_duck_tw[bus_name] as Tween).is_valid():
+				(_duck_tw[bus_name] as Tween).kill()
 			var tw := create_tween()
 			tw.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 			tw.tween_method(func(v: float): AudioServer.set_bus_volume_db(idx, v), from, to, 0.18 if on else 0.6)
+			_duck_tw[bus_name] = tw
 
 ## Plays a scene line by line. Await it to block, or call without await to let it run alongside play.
 ## `aside`: a remark made while the player is doing something else (a greeting in the sanctuary, a taunt as a

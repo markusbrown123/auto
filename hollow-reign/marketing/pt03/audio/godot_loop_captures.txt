@@ -1,0 +1,30 @@
+# Godot 4.6 playback captured with its movie writer (48 kHz mix), xvfb + lavapipe; probe: one AudioStreamPlayer, loop on, loop_offset as Sfx sets it (MUSIC_LOOP_FROM)
+## fire BEFORE (as the lead installed it)
+file 8.116 s, capture starts at 0.000 s of it, found 1.4 ms into the capture; loops to 0.0000 s
+seam 1 at 8.117 s of the capture: high band  +3.5 dB over median (capture p99.9 +16.1); level +2.19 dB; capture follows the file across the seam at 11.1 dB SNR (10.3 dB one second earlier)
+seam 2 at 16.233 s of the capture: high band  +3.8 dB over median (capture p99.9 +16.1); level +2.19 dB; capture follows the file across the seam at 6.7 dB SNR (6.0 dB one second earlier)
+## fire (after re-cut)
+file 7.156 s, capture starts at 0.000 s of it, found 1.4 ms into the capture; loops to 0.0000 s
+seam 1 at 7.157 s of the capture: high band  -0.5 dB over median (capture p99.9 +15.3); level -1.16 dB; capture follows the file across the seam at 11.9 dB SNR (11.5 dB one second earlier)
+seam 2 at 14.312 s of the capture: high band  -1.2 dB over median (capture p99.9 +15.3); level -1.16 dB; capture follows the file across the seam at 7.6 dB SNR (7.3 dB one second earlier)
+## chamber
+file 20.642 s, capture starts at 0.000 s of it, found 1.4 ms into the capture; loops to 0.0000 s
+seam 1 at 20.643 s of the capture: high band  +2.4 dB over median (capture p99.9 +25.8); level -0.69 dB; capture follows the file across the seam at 13.2 dB SNR (18.0 dB one second earlier)
+seam 2 at 41.285 s of the capture: high band  +1.5 dB over median (capture p99.9 +25.8); level -0.68 dB; capture follows the file across the seam at 8.3 dB SNR (13.2 dB one second earlier)
+## wind
+file 16.798 s, capture starts at 0.000 s of it, found 1.4 ms into the capture; loops to 0.0000 s
+seam 1 at 16.800 s of the capture: high band  +1.8 dB over median (capture p99.9 +16.7); level -0.92 dB; capture follows the file across the seam at 20.0 dB SNR (18.7 dB one second earlier)
+seam 2 at 33.598 s of the capture: high band  +2.0 dB over median (capture p99.9 +16.7); level -0.92 dB; capture follows the file across the seam at 14.9 dB SNR (13.7 dB one second earlier)
+## music, final files (each captured from 4 s before its loop end)
+## explore
+file 102.256 s, capture starts at 98.260 s of it, found 1.4 ms into the capture; loops to 24.4158 s
+seam 1 at 3.997 s of the capture: high band  -5.5 dB over median (capture p99.9 +20.0); level -2.21 dB; capture follows the file across the seam at 23.6 dB SNR (28.9 dB one second earlier)
+## boss
+file 113.718 s, capture starts at 109.720 s of it, found 1.4 ms into the capture; loops to 49.9345 s
+seam 1 at 3.999 s of the capture: high band  -9.8 dB over median (capture p99.9 +13.6); level -1.67 dB; capture follows the file across the seam at 22.1 dB SNR (18.8 dB one second earlier)
+## hub
+file 74.269 s, capture starts at 70.270 s of it, found 1.4 ms into the capture; loops to 27.5969 s
+seam 1 at 4.001 s of the capture: high band  -4.9 dB over median (capture p99.9 +12.5); level +0.14 dB; capture follows the file across the seam at 25.6 dB SNR (24.3 dB one second earlier)
+## theme (whole-piece loop; captured from the build before the last rebuild, which encoded the same audio)
+file 108.730 s, capture starts at 104.730 s of it, found 1.4 ms into the capture; loops to 0.0000 s
+seam 1 at 4.001 s of the capture: high band  -4.8 dB over median (capture p99.9 +16.8); level +15.50 dB; capture follows the file across the seam at 33.4 dB SNR (32.2 dB one second earlier)

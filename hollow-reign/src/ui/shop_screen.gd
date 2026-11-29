@@ -142,8 +142,8 @@ func _ready() -> void:
 	host.backdrop.rig_script = ArmoryRig
 	host.backdrop.cam_speed = 5.0
 	host.backdrop.cam_drift = 0.12
-	host.backdrop.studio(true, -1.0, int(Game.settings.get("quality", 2)) > 0)
 	stage_view = KnightStage.new(host.backdrop, "forge")
+	stage_view.light_up(true, "forge")
 	host.backdrop.refresh_knight()
 	_stance()
 	refresh()

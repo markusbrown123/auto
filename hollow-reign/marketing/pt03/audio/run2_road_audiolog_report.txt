@@ -1,0 +1,18 @@
+== explore.gd  [0.0 s .. 109.0 s, 109.0 s]
+   step requests 49 (played 49, gated 0); played/s 0.45; from a still rig 3; from a hidden rig 0
+   armour: jingle 3, armor 0; most rigs with footsteps on at once 2
+     @Node3D@307#44995: 49 requests (0.45/s)
+   other: ambience:wind x1, armour_gated:armor x2, lvl: x933, mot:@Node3D@307 x3456, mot:@Node3D@409 x11, mot:@Node3D@473 x11, mot:@Node3D@91 x3057, mot:Foe6 x2461, music: x1, music:explore_courtyard x1, sfx:bell x2, sfx:levelup x2, sfx:loot x3, sfx:roar_n x1, sfx:ui_tap x4, voice:courtyard_6_01.ogg x1, voice:witness_discovery_01.ogg x1, voice:witness_discovery_02.ogg x1, voice:witness_discovery_03_m.ogg x1, voice:witness_discovery_04.ogg x1, voice:witness_discovery_05.ogg x1, voice:witness_discovery_06_m.ogg x1, voice:witness_discovery_07.ogg x1, voice:witness_discovery_08.ogg x1, voice:witness_discovery_09.ogg x1
+== duel.gd  [109.0 s .. 217.0 s, 108.0 s]
+   step requests 88 (played 84, gated 4); played/s 0.78; from a still rig 5; from a hidden rig 0
+   armour: jingle 0, armor 0; most rigs with footsteps on at once 4
+     @Node3D@473#43243: 47 requests (0.44/s)
+     @Node3D@409#82174: 41 requests (0.38/s)
+   other: ambience:fire x1, lvl: x926, mot:@Node3D@409 x6419, mot:@Node3D@473 x6419, mot:@Node3D@823 x49, music: x1, music:aftermath x1, music:boss_ashen_sentinel x1, music:hub x1, pool:body_fall_n x1, pool:clash_n x85, pool:crack_n x7, pool:guard_break_n x3, pool:hit_armor_n x62, pool:hit_flesh_n x62, pool:parry_perfect_n x13, pool:rattle_n x7, pool:thump_n x115, pool:whoosh_heavy_n x9, pool:whoosh_light_n x1, pool:whoosh_med_n x66, sfx:bell x3, sfx:ember_burst x4, sfx:finisher x1, sfx:guardian_breath x2, sfx:guardian_effort_n x6, sfx:guardian_pain x17, sfx:levelup x1, sfx:loot x9, sfx:shield_scrape x1, sfx:stagger x7, sfx:ui_tap x1, sfx:victory x1, voice:sentinel_death_01.ogg x1, voice:sentinel_death_02_m.ogg x1, voice:sentinel_death_03.ogg x1, voice:sentinel_intro_01.ogg x1, voice:sentinel_intro_02_m.ogg x1, voice:sentinel_intro_03.ogg x1, voice:sentinel_memory_03.ogg x1, voice:w_sentinel_approach_01.ogg x1, voice:w_sentinel_approach_02_m.ogg x1, voice:w_sentinel_victory_01.ogg x1
+== sanctuary.gd  [217.0 s .. 221.8 s, 4.8 s]
+   step requests 0 (played 0, gated 0); played/s 0.00; from a still rig 0; from a hidden rig 0
+   armour: jingle 0, armor 0; most rigs with footsteps on at once 0
+   other: lvl: x41, mot:@Node3D@823 x291, sfx:ui_tap x1, voice:sanctuary_return_01.ogg x1
+== step callers (frame above _footfall)
+      91  fighter_rig.gd:2957 _feet_step
+      46  fighter_rig.gd:3059 _feet_walk

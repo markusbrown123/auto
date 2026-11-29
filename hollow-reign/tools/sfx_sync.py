@@ -20,8 +20,8 @@ KEEP = 0.006
 LIMIT = 0.014           # strike no later than this from the file's start: leave it
 # sounds the game starts on a contact frame (Sfx pools and the single parry_perfect), and body_fall (on landing)
 POOLS = ["clash", "block", "parry", "guard_break", "hit_armor", "hit_flesh", "shield_hit", "body_fall", "step_stone",
-	"step_grass", "step_metal", "parry_perfect"]
-SINGLES = ["parry_perfect"]          # (the copy the game plays, parry_perfect_1, is in POOLS)
+	"step_grass", "step_metal"]
+SINGLES = ["parry_perfect"]
 
 
 def rd(p):

@@ -1,0 +1,45 @@
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+ROUTECOST stop 4 at (0.0, 5.5, -141.0): draws=267 primitives=333166 objects=491 video_mem=190.5MB
+render t=2.5 draw_calls=267 primitives=333168 objects=491 video_mem=190.5MB nodes=697
+meshes: 273 visible, 425911 triangles at full detail
+    32943  ashen_sentinel.glb::ArrayMesh_segni/tripo_node_e1961693-9dda-4e37-aba0-76f707d2d550 shadows=0
+    32414  cls_heavy.glb::ArrayMesh_pgky4/tripo_node_8e03b9ac-f7ac-45e1-829e-c125178c4957 shadows=0
+    22699  m_under.res/part_under shadows=0
+     9771  env_banner.glb::ArrayMesh_7upbi/tripo_node_c0344e26-a23a-4067-877a-66caa5ff02de shadows=0
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=1
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=1
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=1
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=1
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=0
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=0
+     9422  env_statue_head.glb::ArrayMesh_q4k5l/tripo_node_3c850a3f-fdc1-49d6-a96e-468313361844 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=0
+     8860  m_crownless_legs.res/part_legs shadows=1
+     7341  m_crownless_shoulders.res/part_shoulders shadows=1
+     6863  m_crownless_arms.res/part_arms shadows=1
+     5896  Section4/Ground shadows=0
+texture memory 123.3 MB, buffer memory 32.0 MB, video memory 190.5 MB
+render t=11.0 draw_calls=295 primitives=338894 objects=1157 video_mem=190.5MB nodes=697
+meshes: 273 visible, 425901 triangles at full detail
+    32943  ashen_sentinel.glb::ArrayMesh_segni/tripo_node_e1961693-9dda-4e37-aba0-76f707d2d550 shadows=0
+    32414  cls_heavy.glb::ArrayMesh_pgky4/tripo_node_8e03b9ac-f7ac-45e1-829e-c125178c4957 shadows=0
+    22699  m_under.res/part_under shadows=0
+     9771  env_banner.glb::ArrayMesh_7upbi/tripo_node_c0344e26-a23a-4067-877a-66caa5ff02de shadows=0
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=1
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=1
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=0
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=0
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=1
+     9633  env_rubble.glb::ArrayMesh_oc38e/tripo_node_a3588b53-8daa-4caa-9634-aae7a409d8ed shadows=1
+     9422  env_statue_head.glb::ArrayMesh_q4k5l/tripo_node_3c850a3f-fdc1-49d6-a96e-468313361844 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=0
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=1
+     9114  env_statue.glb::ArrayMesh_xahxm/tripo_node_df72a3db-abc4-4210-9973-f90fb8e8b095 shadows=1
+     8860  m_crownless_legs.res/part_legs shadows=1
+     7341  m_crownless_shoulders.res/part_shoulders shadows=1
+     6863  m_crownless_arms.res/part_arms shadows=1
+     5896  Section4/Ground shadows=0
+texture memory 123.3 MB, buffer memory 32.0 MB, video memory 190.5 MB
+ERROR: 4 resources still in use at exit (run with --verbose for details).

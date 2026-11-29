@@ -1,0 +1,15 @@
+# run 1 (new game, fixed 60 fps). after = files now; before = the lead's install (same calls; the player whoosh delay and when_landed came after this run)
+## after
+step (walk)            n=436  median    -12 ms  p10    -30  p90    +70  min   -181  max   +188
+step (duel)            n= 64  median    +19 ms  p10     +2  p90   +170  min   -162  max   +188
+swing vs cut begins    n= 66  median    -54 ms  p10    -59  p90    +24  min   -192  max    +45
+swing vs blade fastest n= 66  median    -76 ms  p10   -126  p90    -59  min   -425  max     -5
+impact vs nearest approach n=241  median    +42 ms  p10    +19  p90   +342  min    -30  max   +408
+body_fall vs landing   n=  4  median  -1625 ms  p10  -1672  p90  -1625  min  -1692  max  -1625
+## before
+step (walk)            n=436  median    -12 ms  p10    -30  p90    +70  min   -181  max   +188
+step (duel)            n= 64  median    +19 ms  p10     +2  p90   +170  min   -162  max   +188
+swing vs cut begins    n= 66  median    -54 ms  p10    -59  p90    +24  min   -192  max    +45
+swing vs blade fastest n= 66  median    -76 ms  p10   -126  p90    -59  min   -425  max     -5
+impact vs nearest approach n=241  median    +78 ms  p10    +19  p90   +353  min    -30  max   +450
+body_fall vs landing   n=  4  median  -1602 ms  p10  -1654  p90  -1597  min  -1674  max  -1597

@@ -1,0 +1,11 @@
+# tools/sfx_music.py build (art/music_pt03/*.mp3 -> assets/audio/music/*.ogg); levels measured on the encoded ogg
+theme                delivered -13.9 LUFS (peak -0.6) -> -16.0 LUFS, true peak -2.8 dBTP; 108.73 s; loops as a whole piece: its quiet ending goes back to its quiet start (silent head 0.14 s, tail 1.16 s cut); loop_offset 0.0000
+  seam theme                end 108.730 s -> 0.000 s: step 0.0000 (median step 0.0022, p99.9 0.0443); high band -43.1 dB over median (p99.9 +22.2); level +15.51 dB (p95 of 250 ms steps 3.38)
+awakening            delivered -16.6 LUFS (peak -0.7) -> -18.0 LUFS, true peak -2.1 dBTP; 78.65 s; plays once (silent head 0.16 s and tail 1.23 s cut); loop_offset 0.0000
+aftermath            delivered -18.4 LUFS (peak -4.4) -> -18.0 LUFS, true peak -4.0 dBTP; 57.06 s; plays once (silent head 1.01 s and tail 1.96 s cut); loop_offset 0.0000
+explore_courtyard    delivered -14.6 LUFS (peak -0.5) -> -17.9 LUFS, true peak -4.0 dBTP; 102.26 s; silent head 0.03 s cut; intro 0-24.42 s once, then loops 24.42-102.26 s (77.8 s body); match score 1.386 (chroma 0.935, rhythm 0.903, waveform corr 0.56), crossfade 1.00 s; loop_offset 24.4158
+  seam explore_courtyard    end 102.256 s -> 24.416 s: step 0.0052 (median step 0.0038, p99.9 0.0365); high band -15.6 dB over median (p99.9 +18.9); level -2.21 dB (p95 of 250 ms steps 4.14)
+hub                  delivered -17.1 LUFS (peak -1.5) -> -17.9 LUFS, true peak -2.6 dBTP; 74.27 s; silent head 0.02 s cut; intro 0-27.60 s once, then loops 27.60-74.27 s (46.7 s body); match score 1.214 (chroma 0.900, rhythm 0.631, waveform corr 0.66), crossfade 1.50 s; loop_offset 27.5969
+  seam hub                  end 74.269 s -> 27.597 s: step 0.0107 (median step 0.0027, p99.9 0.0290); high band -0.7 dB over median (p99.9 +16.8); level +0.14 dB (p95 of 250 ms steps 4.85)
+boss_ashen_sentinel  delivered -13.0 LUFS (peak -0.5) -> -16.1 LUFS, true peak -3.4 dBTP; 113.72 s; silent head 0.44 s cut; intro 0-49.93 s once, then loops 49.93-113.72 s (63.8 s body); match score 1.244 (chroma 0.878, rhythm 0.743, waveform corr 0.13), crossfade 0.35 s; loop_offset 49.9345
+  seam boss_ashen_sentinel  end 113.718 s -> 49.935 s: step 0.0053 (median step 0.0050, p99.9 0.0663); high band -7.2 dB over median (p99.9 +15.4); level -1.67 dB (p95 of 250 ms steps 3.37)

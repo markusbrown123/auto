@@ -193,7 +193,8 @@ func _take() -> void:
 	await walk(knight, out, WALK).finished
 	if _over:
 		return
-	cards.fade(1.0, 2.6, true)
+	# (PT03: no fade to white here: the scene ends on the passage and the daylight in its doorway; the road picks up
+	# from it. See docs/pt03/opening.md for the dissolve asked of main.gd's show_approach.)
 	await walk(knight, Vector3(0, 0, -9.4), WALK).finished
 	if _over:
 		return

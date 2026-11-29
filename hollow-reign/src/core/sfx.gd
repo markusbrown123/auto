@@ -26,13 +26,13 @@ const POOLS := {
 	"rustle": ["rustle_%d", 0, 0.05, 1.5, "foley"], "roll": ["roll_%d", 0, 0.04, 1.0, "foley"],
 	# the owner's pack armour-movement takes (armor_1..3, also played flat as "armor"), as a pool for the sidestep
 	"armor_mv": ["armor_%d", 3, 0.04, 1.5, "foley"],
-	"parry_perfect": ["parry_perfect_%d", 1, 0.02, 0.8, "parry"],
 }
 ## Voice families: [most voices at once (the oldest is stolen), minimum seconds between event starts].
 ## Rapid swipes therefore cannot stack into a wall, and one footstep call cannot become two steps.
 const FAMILIES := {"metal": [4, 0.04], "parry": [2, 0.12], "break": [2, 0.2], "hit": [4, 0.04], "flesh": [4, 0.04],
 	"whoosh": [3, 0.07], "layer": [8, 0.0], "step": [2, 0.08],
-	"shield": [3, 0.06], "foley": [3, 0.08], "fall": [2, 0.3], "armour": [1, 2.5], "breath": [1, 14.0]}
+	"shield": [3, 0.06], "foley": [3, 0.08], "fall": [2, 0.3], "armour": [1, 2.5], "breath": [1, 14.0],
+	"plate": [1, 1.0]}
 ## Named events: the first layer is the sound itself (it takes the retrigger gap), the rest are added with an
 ## optional delay "at" (s), a "vol" trim (dB), a minimum "min" intensity and a "chance".
 const EVENTS := {
@@ -52,9 +52,6 @@ const EVENTS := {
 	# sidestep and the rustle of the whole body going over for a roll. roll_N.wav, if they are ever made, still win.
 	"dodge": [{"pool": "armor_mv"}],
 	"roll": [{"pool": "rustle"}],
-	# the owner chose a pack take for the perfect parry apart from the parry's own (docs/sfx_choices.json); it used to be
-	# played as an ordinary parry, so that pick was never heard
-	"parry_perfect": [{"pool": "parry_perfect"}],
 }
 const SURFACES := {"stone": "stone", "rock": "stone", "metal": "metal", "metal_deck": "metal", "deck": "metal", "grass": "grass",
 	"earth": "grass", "dirt": "grass", "grass_earth": "grass", "snow": "snow", "water": "water", "water_shallow": "water", "shallow": "water"}
@@ -275,9 +272,10 @@ func alog(kind: String, name: String, bus: String = "", vol_db: float = 0.0, pit
 ## Where each looping music cue goes back to at its end, in seconds: the PT03 soundtrack, made loopable by
 ## tools/sfx_music.py (its intro plays once, then the body from here repeats; the file's last second is crossfaded into
 ## the music just before this point). The numbers are that tool's output: rebuild the files and these change with them.
-const MUSIC_LOOP_FROM := {"theme": 0.0, "explore_courtyard": 18.0767, "boss_ashen_sentinel": 5.1316, "hub": 27.6201}
-## Cues that are heard once and end (they are written to end): never looped. While one plays, a region's walk cue asked
-## for (Explore at a stop or back from a fight) waits for it to finish, so it is never cut off (see `music`).
+const MUSIC_LOOP_FROM := {"theme": 0.0, "explore_courtyard": 24.4158, "boss_ashen_sentinel": 49.9345, "hub": 27.5969}
+## Cues that are heard once and end (they are written to end): never looped. While one plays, a region's walk cue or the
+## sanctuary's (Explore at a stop or back from a fight; the sanctuary after the Sentinel, which follows its victory
+## screen) waits for it to finish, so it is never cut off (see `music`).
 const ONE_SHOT := ["awakening", "aftermath"]
 
 func _stream(path: String, loop: bool = false) -> AudioStream:
@@ -302,6 +300,17 @@ func play(sound: String, vol_db: float = 0.0, pitch: float = 1.0, jitter: float 
 		event("swing", inten, vol_db, pow(pitch, 0.5), jitter)
 		return
 	if sound.ends_with("_breath") and not breathing_ok(sound):
+		return
+	if sound == "parry_perfect" and jitter < 0.0:
+		# the owner chose a pack take for the perfect parry apart from the parry's own (docs/sfx_choices.json); it used to
+		# be played as an ordinary parry, so that pick was never heard. It plays as itself now (one file), with the
+		# parry pool's own small pitch jitter
+		jitter = 0.02
+	if sound == "armor" and not _gate("plate", _now()):
+		# (PT03: scripted plate movement, one at a time and never two inside a second (the prologue had asked for two at
+		# once); the walk's own settle, `armour`, stays quiet for 2.5 s after one of these)
+		if _alog:
+			alog("armour_gated", sound)
 		return
 	if EVENTS.has(sound) and _n(str(EVENTS[sound][0].pool)) > 0:
 		event(sound, 1.0, vol_db, pitch, jitter)
@@ -384,7 +393,7 @@ func footstep(surface: String = "", weight: float = 1.0, vol_db: float = 0.0, pi
 ## recorded armour-movement files replace it), never more than one at a time and never twice inside 2.5 s whoever asks.
 ## The caller decides when a weight shift is worth it (FighterRig: a start or a stop, with its own cooldown).
 func armour(weight: float = 1.0, vol_db: float = 0.0) -> bool:
-	if _n("jingle") < 1 or not _gate("armour", _now()):
+	if _n("jingle") < 1 or _now() - int(_gate_at.get("plate", -1000000)) < 2500 or not _gate("armour", _now()):
 		return false
 	weight = clampf(weight, 0.4, 2.5)
 	_launch("jingle", _pick("jingle", _n("jingle")), vol_db - 20.0 + 4.0 * (weight - 1.0), randf_range(0.92, 1.05), -1.0, 0.0)
@@ -423,6 +432,40 @@ func breath(body: String = "m", need: float = 1.0, vol_db: float = 0.0) -> bool:
 	if _alog:
 		alog("sfx", file, p.bus, p.volume_db, p.pitch_scale)
 	return true
+
+## `play` after `delay` seconds of game time (so it keeps step with a body moving in game time: slow motion slows it).
+## PT03: the player's cut is heard as the blade comes forward, not as it gathers (Duel: 0.32 of the swing time, where
+## the audio log measured the strike to begin, 5 frames after the swipe for the 0.26 s sword; docs/pt03/audio.md).
+func play_after(delay: float, sound: String, vol_db: float = 0.0, pitch: float = 1.0) -> void:
+	if delay <= 0.0:
+		play(sound, vol_db, pitch)
+		return
+	get_tree().create_timer(delay).timeout.connect(play.bind(sound, vol_db, pitch))
+
+## Plays `sound` when the figure has actually landed: its chest has dropped more than 0.25 m from where it was, and
+## its fall has slowed to under a third of its fastest (the frame it meets the ground). Polled every frame; after
+## `limit` seconds it plays anyway. PT03: body_fall had been on a fixed 0.6 s timer, and the audio log measured the
+## bodies landing 1.6 to 1.75 s after it (docs/pt03/audio.md).
+func when_landed(rig: Node3D, sound: String, vol_db: float = 0.0, limit: float = 4.0) -> void:
+	if rig == null or not is_instance_valid(rig) or not rig.has_method("chest_point"):
+		play_after(0.6, sound, vol_db)      # (a figure with no chest to follow: the old fixed delay)
+		return
+	var h0: float = (rig.call("chest_point") as Vector3).y
+	var st := {"h0": h0, "prev": h0, "vmax": 0.0, "t": 0.0}
+	st["tick"] = func() -> void:
+		if not is_instance_valid(rig):
+			return
+		var dt := get_process_delta_time()
+		st.t = float(st.t) + dt
+		var h: float = (rig.call("chest_point") as Vector3).y
+		var v: float = (float(st.prev) - h) / maxf(dt, 0.0001)
+		st.prev = h
+		st.vmax = maxf(float(st.vmax), v)
+		if (float(st.h0) - h > 0.25 and v < float(st.vmax) / 3.0) or float(st.t) > limit:
+			play(sound, vol_db)
+			return
+		get_tree().process_frame.connect(st.tick, CONNECT_ONE_SHOT)
+	get_tree().process_frame.connect(st.tick, CONNECT_ONE_SHOT)
 
 ## Number of variants of a pool: the listed count, or more when higher-numbered files exist (generated extras:
 ## tools/sfx_buy.py writes clash_7.wav and so on). Counted once; numbered files must be contiguous.
@@ -527,7 +570,7 @@ func music_for(preferred: String, fallback: String, fade: float = 1.5, restart: 
 ## top whatever the title had reached): the pass under way fades out first, then the new one starts, never one over the
 ## other.
 func music(track: String, fade: float = 1.5, restart: bool = false) -> void:
-	if track.begins_with("explore_") and one_shot_playing():
+	if (track.begins_with("explore_") or track == "hub") and one_shot_playing():
 		_after_one_shot = [track, fade]
 		return
 	_after_one_shot = []
@@ -562,6 +605,14 @@ func music(track: String, fade: float = 1.5, restart: bool = false) -> void:
 	tw.chain().tween_callback(old.stop)
 
 var _after_one_shot: Array = []      # [track, fade]: a walk cue waiting for a one-shot cue to end
+
+## Integrated loudness of each music file (LUFS, measured: tools/sfx_music.py for the PT03 cues, ebur128 for the older
+## synthesised ones). Story ducks the music 9 dB under a scene; a cue louder than -18 LUFS is ducked by that much more
+## (at most 5 dB), so the words keep the same margin over the louder set pieces (docs/pt03/audio.md, section 5).
+const MUSIC_LUFS := {"theme": -16.0, "boss_ashen_sentinel": -16.1, "explore_courtyard": -17.9, "hub": -17.9, "awakening": -18.0,
+	"aftermath": -18.0, "combat_a": -14.0, "combat_b": -14.0, "final": -14.1, "menu": -14.0, "sanctuary": -14.0}
+func music_duck_db() -> float:
+	return 9.0 + clampf(float(MUSIC_LUFS.get(_music_name, -18.0)) + 18.0, 0.0, 5.0)
 
 ## True while a one-shot cue (ONE_SHOT) is still sounding.
 func one_shot_playing() -> bool:

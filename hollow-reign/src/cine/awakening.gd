@@ -18,7 +18,8 @@ extends Node3D
 signal finished
 signal reached_exit(knight: CineActor, witness: WitnessDrone)
 
-const SEAT := Vector3(0, 0, 1.78)      # the foot of the cradle (Prologue: where the forebear sits down)
+const SEAT := Vector3(0, 0, 2.1)       # the foot of the cradle (Prologue: where the forebear sits down; PT03: clear of
+                                       # the cage's hoops, which crossed the seated figure at 1.78)
 const WALK := FighterRig.ROAD_SPEED   # metres a second
 const GETUP := "getup"                # the get-up clip (Explosive, MIT; tools/bake_anims.gd)
 const GETUP_RATE := 0.72              # slowed: a body in armour after years
@@ -414,8 +415,8 @@ func _memory_flash(back_at: Vector3, back_to: Vector3) -> void:
 	_memory.visible = true
 	_memory_red.visible = true
 	# (PT03: from the forebear's sword side; from the other side the shield filled the foreground)
-	cam.cut(Vector3(-0.8, 0.5, 3.45), Vector3(0.0, 0.74, 1.7), 40.0)
-	cam.move(Vector3(-0.88, 0.54, 3.6), Vector3(0.0, 0.76, 1.7), 1.2)
+	cam.cut(SEAT + Vector3(-0.8, 0.62, 1.8), SEAT + Vector3(0.0, 0.8, -0.1), 40.0)
+	cam.move(SEAT + Vector3(-0.88, 0.66, 1.95), SEAT + Vector3(0.0, 0.82, -0.1), 1.2)
 	Sfx.play("thump", -14.0, 0.45)
 	t = create_tween()
 	t.tween_property(white, "color:a", 0.12, 0.2)       # (a haze stays over it: it is remembered, not seen)
@@ -463,9 +464,9 @@ func _frame_sword() -> void:
 	# (PT03: nearer the knight's shoulder and longer in the lens: from 2 m behind the knight the sword was a small
 	# line 5 m off)
 	var mid := (_rack.get_node("SwordPoint") as Node3D).global_position.lerp(_hilt_top, 0.6)
-	var ots := _over_shoulder(knight.position + Vector3(0, 1.66, 0), mid, 1.05, -0.42)
-	var look: Vector3 = mid.lerp(knight.position + Vector3(0, 1.3, 0), 0.22)
-	cam.cut(ots[0], look, 34.0)
+	var ots := _over_shoulder(knight.position + Vector3(0, 1.66, 0), mid, 1.4, -1.0)
+	var look: Vector3 = mid
+	cam.cut(ots[0], look, 30.0)
 	cam.move(ots[0] + (mid - ots[0]).normalized() * 0.3, look, 6.0)
 
 ## The shot the knight gets up in.
@@ -548,8 +549,11 @@ func _take_sword() -> void:
 	var front := face * Vector3(0, 0, 1)
 	var side := face * Vector3(1, 0, 0)
 	var spot: Vector3 = Vector3(_hilt.x, 0, _hilt.z) + front * 0.5 + side * 0.12
-	var wait_at: Vector3 = _hilt + side * 1.35 + front * 0.55 + Vector3(0, -0.1, 0)
-	cam.move(wait_at, knight.position.lerp(spot, 0.7) + Vector3(0, 1.25, 0), 2.4, 44.0)
+	# (PT03: the walk from well off to the side, so the knight never passes the lens; it waited beside the holder
+	# before and the knight's back and hip filled the frame through the reach)
+	var wide: Vector3 = Vector3(_hilt.x, 1.5, _hilt.z) + side * 2.2 + front * 1.4
+	cam.cut(wide, knight.position.lerp(spot, 0.4) + Vector3(0, 1.1, 0), 44.0)
+	cam.move(wide - side * 0.25, spot.lerp(_hilt, 0.3) + Vector3(0, 1.05, 0), 3.0)
 	_look_w = 0.0
 	await _walk_to(spot)
 	if _over:
@@ -558,7 +562,11 @@ func _take_sword() -> void:
 	_face_to(_rack.position, 0.5)
 	_look = _hilt
 	_look_w = 0.8
-	cam.move(wait_at + front * 0.15, _hilt + (spot - _hilt) * 0.35 + Vector3(0, 0.1, 0), 3.0, 40.0)
+	# the reach: from the knight's free side, a little ahead, the face and the reaching arm across the body to the hilt
+	var reach_cam: Vector3 = Vector3(_hilt.x, 1.55, _hilt.z) - side * 1.55 + front * 0.05
+	var reach_look: Vector3 = _hilt.lerp(spot + Vector3(0, 1.5, 0), 0.62)
+	cam.cut(reach_cam, reach_look, 42.0)
+	cam.move(reach_cam + (reach_look - reach_cam).normalized() * 0.15, reach_look, 3.0)
 	await _wait(0.45)
 	if _over:
 		return
@@ -599,9 +607,10 @@ func _take_sword() -> void:
 	up.tween_property(self, "_reach_at", _hilt + Vector3(0, 0.26, 0) + front * 0.16, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	up.parallel().tween_property(self, "_lean", 0.0, 0.9).set_trans(Tween.TRANS_SINE)
 	# (from beside the holder, low, looking up past the blade at the knight's face: the holder's frame behind it)
+	# (the reach's camera comes down and in as the blade rises: no cut between two near-identical angles)
 	var low := Vector3(_hilt.x, 0, _hilt.z) - front * 0.15 - side * 1.0 + Vector3(0, 0.85, 0)
-	cam.cut(low, knight.position + Vector3(0, 1.45, 0), 38.0)
-	cam.move(low + front * 0.2 + Vector3(0, 0.08, 0), knight.position + Vector3(0, 1.5, 0), 3.0)
+	cam.move(low, knight.position + Vector3(0, 1.45, 0), 1.3, 38.0)
+	get_tree().create_timer(1.3).timeout.connect(func(): if not _over and not _held_k > 0.0: cam.move(low + front * 0.2 + Vector3(0, 0.08, 0), knight.position + Vector3(0, 1.5, 0), 2.0))
 	var flare := create_tween()
 	flare.tween_property(_rack_light, "light_energy", 6.0, 0.5)
 	flare.tween_property(_rack_light, "light_energy", 1.2, 1.6)
@@ -673,10 +682,17 @@ func _take_shield() -> void:
 	var stand_at: Vector3 = pl[0]
 	var hook_at: Vector3 = pl[1]
 	var f: Vector3 = pl[2]
-	# seen from out in the room, a little ahead of the knight: the stand, the shield on it, the knight coming to it
-	var cam_at := hook_at + f * 2.2 - f.cross(Vector3.UP) * 0.95 + Vector3(0, 0.35, 0)
-	cam.cut(cam_at, hook_at.lerp(stand_at + Vector3(0, 1.3, 0), 0.45), 42.0)
-	cam.move(cam_at + (hook_at - cam_at).normalized() * 0.3, hook_at.lerp(stand_at + Vector3(0, 1.3, 0), 0.55), 4.0)
+	# from beside the stand, a little in front of where the knight stops: the face, the shield on its hook beside it
+	var g := f.cross(Vector3.UP)
+	# (f runs out of the shield's face toward where the knight will stand; less of it than the knight's 0.62 is in
+	# front of them. The door's jamb stands on the other side.)
+	var cam_at := hook_at - g * 1.85 + f * 0.25 + Vector3(0, 0.45, 0)
+	var cam_look := hook_at.lerp(stand_at + Vector3(0, 1.55, 0), 0.55)
+	# (the room's light is behind the knight here: the fill comes round to the lens's side for this)
+	_talk_fill.position = stand_at - g * 1.0 + f * 0.3 + Vector3(0, 2.1, 0)
+	create_tween().tween_property(_talk_fill, "light_energy", 1.1, 0.8)
+	cam.cut(cam_at, cam_look, 42.0)
+	cam.move(cam_at + (cam_look - cam_at).normalized() * 0.25, cam_look, 5.0)
 	_look_drone = false
 	_look = hook_at
 	_look_w = 0.7
@@ -781,9 +797,16 @@ func _to_door() -> void:
 	_try_at = Vector3(-0.12, 1.02, Chamber.DOOR_Z + 0.47)
 	_try_dir = Vector3.RIGHT
 	# (PT03: closer, from the knight's free side: the hand on the bar and the bar's bracket fill the lower frame)
-	var haul := knight.position + Vector3(-1.05, 1.32, 0.62)
-	cam.cut(haul, _try_at.lerp(knight.position + Vector3(0, 1.5, 0), 0.35), 40.0)
-	cam.move(haul + Vector3(0.12, 0.02, -0.08), _try_at.lerp(knight.position + Vector3(0, 1.5, 0), 0.3), 3.0)
+	# (from inside the door's left jamb, in front of the knight: the face, the hand on the bar, the bar's run; the lamp
+	# over the door lights them. From behind, the back filled the frame and the hand was lost in the dark.)
+	var haul := Vector3(-1.12, 1.38, Chamber.DOOR_Z + 0.63)
+	var haul_at: Vector3 = _try_at.lerp(knight.position + Vector3(0, 1.55, 0), 0.55)
+	cam.cut(haul, haul_at, 50.0)
+	cam.move(haul + Vector3(0.05, 0.02, 0.02), haul_at, 3.0)
+	var dl := arena.get_node_or_null("DoorLamp") as OmniLight3D
+	if dl:
+		dl.light_energy = 1.2
+		dl.omni_range = 4.0
 	var push := create_tween()
 	push.tween_property(self, "_try_w", 1.0, 0.55).set_trans(Tween.TRANS_SINE)
 	push.parallel().tween_property(self, "_lean", 0.1, 0.55).set_trans(Tween.TRANS_SINE)
@@ -840,9 +863,9 @@ func _blink_door_lamp() -> void:
 	var tw := create_tween()
 	for i in 3:
 		tw.tween_property(m, "emission_energy_multiplier", 4.0, 0.08)
-		tw.parallel().tween_property(dl, "light_energy", 1.4, 0.08)
+		tw.parallel().tween_property(dl, "light_energy", 2.2, 0.08)
 		tw.tween_property(m, "emission_energy_multiplier", 1.8, 0.3)
-		tw.parallel().tween_property(dl, "light_energy", 0.3, 0.3)
+		tw.parallel().tween_property(dl, "light_energy", 1.0, 0.3)
 
 func _offer_witness() -> void:
 	_prompt = _Hotspot.new()
@@ -876,7 +899,7 @@ func _wake_witness() -> void:
 	var side := inward.cross(Vector3.UP)
 	# (PT03: from the knight's left, the lit side, with the face in the frame; from the right the knight's back filled
 	# the left of the picture as a black mass and the rest was the dark wall)
-	var close := cup + inward * 1.25 + side * 1.0 + Vector3(0, 0.3, 0)
+	var close := cup + inward * 0.45 + side * 1.25 + Vector3(0, 0.3, 0)
 	var close_to := cup.lerp(knight.position + Vector3(0, 1.55, 0), 0.4)
 	cam.cut(close, close_to, 40.0)
 	cam.move(close + (close_to - close) * 0.12, close_to, 5.0)
@@ -965,7 +988,7 @@ func _witness_line(who: String, line_id: String) -> void:
 			var to_k := head - dr
 			to_k.y = 0.0
 			to_k = to_k.normalized()
-			var q := dr - to_k * 0.75 + to_k.cross(Vector3.UP) * -0.32 + Vector3(0, 0.02, 0)
+			var q := dr - to_k * 0.95 + to_k.cross(Vector3.UP) * -0.38 + Vector3(0, 0.02, 0)
 			cam.cut(q, head + Vector3(0, -0.04, 0), 34.0)
 			cam.move(q + to_k * 0.12, head + Vector3(0, -0.04, 0), 5.0)
 		"witness_discovery_09":
@@ -975,20 +998,25 @@ func _witness_line(who: String, line_id: String) -> void:
 			var to_d := dr2 - head
 			to_d.y = 0.0
 			to_d = to_d.normalized()
-			var q2 := head - to_d * 0.85 + to_d.cross(Vector3.UP) * -0.42 + Vector3(0, 0.12, 0)
-			cam.cut(q2, dr2, 36.0)
-			cam.move(q2 + to_d * 0.1, dr2, 4.0)
+			# (from just beside the knight's head: the Witness alone in the frame, as the knight sees it)
+			var q2 := head + to_d.cross(Vector3.UP) * 0.72 - to_d * 0.2 + Vector3(0, 0.04, 0)
+			cam.cut(q2, dr2, 44.0)
+			cam.move(q2 + to_d * 0.08, dr2, 4.0)
 		"witness_chamber_01":
-			# the cradle, and the knight it kept: the reverse, out into the room past the two of them, the cradle lit
+			# the cradle, and the knight it kept: seen from the cradle's side of the room
 			drone.look_at_point(Chamber.CRADLE_AT + Vector3(0, 0.4, 0), 2.2)
-			var p2 := cup + inward * 0.55 + side * 1.15 + Vector3(0, 1.75, 0)
-			cam.cut(p2, Chamber.CRADLE_AT.lerp(knight.position, 0.45) + Vector3(0, 1.0, 0), 44.0)
-			cam.move(p2 + inward * 0.25, Chamber.CRADLE_AT.lerp(knight.position, 0.5) + Vector3(0, 0.95, 0), 6.0)
+			var crad := Chamber.CRADLE_AT + Vector3(0, 0.7, 0)
+			# (from out by the cradle, on a long lens: the two of them small at the wall, the thing it watched over)
+			var p3 := crad.lerp(head, 0.45) + Vector3(0, 0.55, 0)
+			var at3: Vector3 = head.lerp(drone.global_position, 0.5) + Vector3(0, -0.15, 0)
+			cam.cut(p3, at3, 30.0)
+			cam.move(p3 + (at3 - p3).normalized() * 0.4, at3, 6.0)
 		"witness_chamber_02":
 			# "This door answers to the old seals": it goes to the lock
 			drone.idle()
 			drone.fly_to(Vector3(0.0, 1.75, Chamber.DOOR_Z + 0.85))
-			cam.move(knight.position + Vector3(1.6, 1.5, 1.7), Vector3(-0.1, 1.6, Chamber.DOOR_Z), 2.5, 50.0)
+			# (PT03: the knight kept in the frame, at its edge, watching it go to the lock)
+			cam.move(knight.position + Vector3(1.6, 1.5, 1.7), Vector3(-0.1, 1.6, Chamber.DOOR_Z).lerp(head, 0.5), 2.5, 54.0)
 
 func _open_prongs() -> void:
 	var pr := arena.get_node_or_null("Housing/HousingClamps") as Node3D

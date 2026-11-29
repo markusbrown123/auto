@@ -54,7 +54,7 @@ void fragment() {
 	}
 	float core = step(0.62 + (n2 - 0.5) * 0.3, grow);
 	vec3 c = mix(leaf_a, leaf_b, h(vec2(rb, 1.3)));
-	c = mix(c, dead, step(1.0 - COLOR.g * 0.3, h(vec2(rb, 5.5))));
+	c = mix(c, dead * 0.8, step(1.0 - COLOR.g * 0.12, h(vec2(rb, 5.5))));
 	c *= (0.65 + 0.5 * (0.5 - qb.y) * (0.8 + 0.4 * n2)) * lit;
 	if (a < 0.5 && core > 0.5) {
 		a = 1.0;

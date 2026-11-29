@@ -163,10 +163,10 @@ Source for every row: **generated speech (provisional)**, made through `tools/vo
 | `assets/audio/vo/opening_04.ogg` | 4.30 s | narrator (Helena) | `opening` | `src/main.gd` |
 | `assets/audio/vo/opening_05.ogg` | 8.20 s | narrator (Helena) | `opening` | `src/main.gd` |
 | `assets/audio/vo/opening_06.ogg` | 1.58 s | narrator (Helena) | `opening` | `src/main.gd` |
-| `assets/audio/vo/orren_idle_01.ogg` | 6.20 s | orren (Gideon) | `orren_idle` | `src/ui/sanctuary.gd` |
-| `assets/audio/vo/orren_intro_01.ogg` | 3.16 s | orren (Gideon) | `orren_intro` | `src/ui/sanctuary.gd` |
-| `assets/audio/vo/orren_intro_02.ogg` | 4.60 s | orren (Gideon) | `orren_intro` | `src/ui/sanctuary.gd` |
-| `assets/audio/vo/orren_intro_03.ogg` | 5.80 s | orren (Gideon) | `orren_intro` | `src/ui/sanctuary.gd` |
+| `assets/audio/vo/orren_idle_01.ogg` | 6.20 s | orren (Callum, lowered 3) | `orren_idle` | `src/ui/sanctuary.gd` |
+| `assets/audio/vo/orren_intro_01.ogg` | 3.16 s | orren (Callum, lowered 3) | `orren_intro` | `src/ui/sanctuary.gd` |
+| `assets/audio/vo/orren_intro_02.ogg` | 4.60 s | orren (Callum, lowered 3) | `orren_intro` | `src/ui/sanctuary.gd` |
+| `assets/audio/vo/orren_intro_03.ogg` | 5.80 s | orren (Callum, lowered 3) | `orren_intro` | `src/ui/sanctuary.gd` |
 | `assets/audio/vo/rebirth_0_01.ogg` | 2.44 s | lyra (Vesper) | `rebirth_0` | `src/ui/sanctuary.gd` (random 1 of 6 after a death) |
 | `assets/audio/vo/rebirth_1_01.ogg` | 4.50 s | lyra (Vesper) | `rebirth_1` | `src/ui/sanctuary.gd` (random 1 of 6 after a death) |
 | `assets/audio/vo/rebirth_2_01.ogg` | 2.85 s | lyra (Vesper) | `rebirth_2` | `src/ui/sanctuary.gd` (random 1 of 6 after a death) |

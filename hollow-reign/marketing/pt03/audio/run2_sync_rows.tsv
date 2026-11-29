@@ -1,0 +1,425 @@
+kind	sound	frame	ref_frame	offset_ms	note
+step (walk)	step_stone_6	3298	3300	-29	ankle 0.030 m at the call
+step (walk)	step_stone_2	3338	3339	-14	ankle 0.027 m at the call
+step (walk)	step_stone_4	3377	3379	-31	ankle 0.035 m at the call
+step (walk)	step_stone_6	3417	3418	-12	ankle 0.027 m at the call
+step (walk)	step_stone_3	3456	3458	-30	ankle 0.034 m at the call
+step (walk)	step_stone_5	3496	3497	-14	ankle 0.026 m at the call
+step (walk)	step_stone_3	3535	3537	-30	ankle 0.033 m at the call
+step (walk)	step_stone_1	3575	3576	-13	ankle 0.025 m at the call
+step (walk)	step_stone_6	3614	3616	-29	ankle 0.032 m at the call
+step (walk)	step_stone_2	3654	3648	102	ankle 0.087 m at the call
+step (walk)	step_stone_4	3697	3700	-48	ankle -0.000 m at the call
+step (walk)	step_stone_2	4217	4218	-14	ankle 0.023 m at the call
+step (walk)	step_stone_4	4256	4257	-14	ankle 0.030 m at the call
+step (walk)	step_stone_6	4296	4297	-12	ankle 0.024 m at the call
+step (walk)	step_stone_1	4335	4336	-13	ankle 0.029 m at the call
+step (walk)	step_stone_3	4375	4376	-13	ankle 0.023 m at the call
+step (walk)	step_stone_5	4414	4415	-14	ankle 0.028 m at the call
+step (walk)	step_stone_6	4454	4455	-12	ankle 0.022 m at the call
+step (walk)	step_stone_2	4493	4494	-14	ankle 0.028 m at the call
+step (walk)	step_stone_4	4533	4534	-14	ankle 0.026 m at the call
+step (walk)	step_stone_3	4573	4574	-13	ankle 0.033 m at the call
+step (walk)	step_stone_1	4613	4615	-30	ankle 0.031 m at the call
+step (walk)	step_stone_5	4653	4654	-14	ankle 0.023 m at the call
+step (walk)	step_stone_1	4692	4694	-30	ankle 0.030 m at the call
+step (walk)	step_stone_5	4733	4727	102	ankle 0.024 m at the call
+step (walk)	step_stone_4	4770	4767	52	ankle 0.028 m at the call
+step (walk)	step_stone_1	4808	4805	53	ankle 0.035 m at the call
+step (walk)	step_stone_3	4845	4845	3	ankle 0.027 m at the call
+step (walk)	step_stone_6	4882	4882	4	ankle 0.022 m at the call
+step (walk)	step_stone_5	4919	4914	86	ankle 0.258 m at the call
+step (walk)	step_stone_4	4956	4945	186	ankle 0.222 m at the call
+step (walk)	step_stone_5	4994	4983	186	ankle 0.168 m at the call
+step (walk)	step_stone_2	5030	5020	169	ankle 0.031 m at the call
+step (walk)	step_stone_6	5067	5068	-12	ankle 0.026 m at the call
+step (walk)	step_stone_4	5106	5107	-14	ankle 0.026 m at the call
+step (walk)	step_stone_5	5145	5147	-31	ankle 0.033 m at the call
+step (walk)	step_stone_4	5185	5186	-14	ankle 0.025 m at the call
+step (walk)	step_stone_1	5224	5226	-30	ankle 0.032 m at the call
+step (walk)	step_stone_2	5264	5265	-14	ankle 0.024 m at the call
+step (walk)	step_stone_4	5303	5305	-31	ankle 0.031 m at the call
+step (walk)	step_stone_1	5343	5344	-13	ankle 0.023 m at the call
+step (walk)	step_stone_4	5382	5384	-31	ankle 0.030 m at the call
+step (walk)	step_stone_3	5422	5433	-180	ankle 0.022 m at the call
+step (walk)	step_stone_1	5461	5463	-30	ankle 0.030 m at the call
+step (walk)	step_stone_5	5496	5494	36	ankle 0.106 m at the call
+step (walk)	step_stone_2	5538	5538	2	ankle 0.000 m at the call
+step (walk)	step_stone_3	6177	6179	-30	ankle 0.031 m at the call
+step (walk)	step_stone_6	6218	6212	104	ankle 0.083 m at the call
+step (walk)	step_stone_2	6261	6264	-48	ankle -0.000 m at the call
+step (duel)	step_stone_3	7718	7709	153	ankle -0.000 m at the call
+step (duel)	step_stone_1	7734	7734	3	ankle -0.000 m at the call
+step (duel)	step_stone_5	7802	7801	19	ankle 0.000 m at the call
+swing	whoosh_heavy_3	7869	7869	45	@Node3D@473#43243: cut frames 7869-7877, fastest 7877
+impact	clash_1	7879	7877	36	tip 1.26 m from the chest (@Node3D@473#43243)
+swing	whoosh_med_3	7886	7888	-9	@Node3D@409#82174: cut frames 7888-7900, fastest 7890
+impact	clash_2	7891	7891	2	tip 0.71 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	7891	7891	8	tip 0.71 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	7891	7891	8	tip 0.71 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	7891	7891	8	tip 0.71 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	7905	7905	41	@Node3D@409#82174: cut frames 7905-7913, fastest 7908
+impact	clash_3	7909	7891	303	tip 0.71 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	7909	7891	302	tip 0.71 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	7909	7891	308	tip 0.71 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	7919	7919	29	@Node3D@409#82174: cut frames 7919-7927, fastest 7922
+impact	clash_2	7923	7922	19	tip 0.75 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	7923	7922	25	tip 0.75 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	7923	7922	25	tip 0.75 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	7933	7933	41	@Node3D@409#82174: cut frames 7933-7939, fastest 7935
+impact	clash_5	7937	7922	253	tip 0.75 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_6	7942	7952	-162	ankle -0.000 m at the call
+step (duel)	step_stone_3	7952	7952	3	ankle -0.006 m at the call
+step (duel)	step_stone_2	7969	7961	136	ankle 0.000 m at the call
+step (duel)	step_stone_6	7980	7969	188	ankle -0.005 m at the call
+step (duel)	step_stone_1	8006	8005	20	ankle -0.000 m at the call
+swing	whoosh_heavy_1	8014	8014	39	@Node3D@473#43243: cut frames 8014-8023, fastest 8023
+impact	clash_6	8024	8022	36	tip 1.01 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_3	8031	8024	120	ankle -0.000 m at the call
+swing	whoosh_heavy_2	8078	8079	22	@Node3D@409#82174: cut frames 8079-8087, fastest 8084
+impact	clash_1	8088	8087	19	tip 1.32 m from the chest (@Node3D@473#43243)
+swing	whoosh_med_3	8095	8097	-9	@Node3D@409#82174: cut frames 8097-8109, fastest 8100
+impact	clash_2	8100	8100	2	tip 0.95 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8100	8100	2	tip 0.95 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	8100	8100	8	tip 0.95 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	8100	8100	8	tip 0.95 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	8114	8114	29	@Node3D@409#82174: cut frames 8114-8127, fastest 8115
+impact	clash_5	8118	8117	20	tip 0.67 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	8118	8117	25	tip 0.67 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	8118	8117	25	tip 0.67 m from the chest (@Node3D@409#82174)
+impact	guard_break_1	8118	8117	25	tip 0.67 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	8134	8143	-126	@Node3D@409#82174: cut frames 8143-8151, fastest 8146
+step (duel)	step_stone_4	8141	8151	-164	ankle -0.000 m at the call
+impact	clash_2	8146	8122	402	tip 0.98 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8146	8122	402	tip 0.98 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	8146	8122	408	tip 0.98 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_2	8151	8151	2	ankle -0.014 m at the call
+swing	whoosh_med_1	8156	8156	29	@Node3D@409#82174: cut frames 8156-8164, fastest 8158
+impact	clash_6	8160	8145	252	tip 2.16 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	8160	8145	258	tip 2.16 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	8160	8145	258	tip 2.16 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_1	8164	8163	20	ankle -0.006 m at the call
+swing	whoosh_med_3	8170	8170	24	@Node3D@409#82174: cut frames 8170-8178, fastest 8171
+impact	clash_4	8174	8159	254	tip 2.28 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	8174	8159	258	tip 2.28 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	8174	8159	258	tip 2.28 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_5	8181	8180	19	ankle -0.001 m at the call
+swing	whoosh_med_2	8184	8184	41	@Node3D@409#82174: cut frames 8184-8192, fastest 8185
+impact	clash_2	8188	8173	252	tip 2.52 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8188	8173	252	tip 2.52 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	8188	8173	258	tip 2.52 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	8198	8198	24	@Node3D@409#82174: cut frames 8198-8206, fastest 8201
+impact	clash_5	8202	8178	403	tip 2.72 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	8202	8178	403	tip 2.72 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	8202	8178	408	tip 2.72 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_4	8208	8208	2	ankle -0.000 m at the call
+swing	whoosh_med_2	8212	8212	41	@Node3D@409#82174: cut frames 8212-8220, fastest 8214
+impact	clash_4	8216	8215	21	tip 2.89 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	8216	8215	25	tip 2.89 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	8216	8215	25	tip 2.89 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	8226	8226	29	@Node3D@409#82174: cut frames 8226-8238, fastest 8238
+impact	clash_5	8230	8229	20	tip 2.88 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	8230	8229	20	tip 2.88 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	8230	8229	25	tip 2.88 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	8230	8229	25	tip 2.88 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	8244	8244	24	@Node3D@409#82174: cut frames 8244-8252, fastest 8245
+impact	clash_1	8248	8229	319	tip 2.88 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8248	8229	319	tip 2.88 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	8248	8229	325	tip 2.88 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	8258	8258	29	@Node3D@409#82174: cut frames 8258-8266, fastest 8260
+impact	clash_3	8262	8247	253	tip 2.89 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	8262	8247	258	tip 2.89 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	8262	8247	258	tip 2.89 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	8272	8272	24	@Node3D@409#82174: cut frames 8272-8284, fastest 8284
+impact	clash_2	8276	8275	19	tip 2.89 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8276	8275	19	tip 2.89 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	8276	8275	25	tip 2.89 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	8290	8290	29	@Node3D@409#82174: cut frames 8290-8298, fastest 8293
+impact	clash_6	8294	8293	19	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	8294	8293	25	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	8294	8293	25	tip 2.70 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	8304	8304	41	@Node3D@409#82174: cut frames 8304-8312, fastest 8306
+impact	clash_5	8308	8293	253	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	8308	8293	258	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	8308	8293	258	tip 2.70 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_6	8318	8307	188	ankle -0.000 m at the call
+step (duel)	step_stone_4	8341	8333	136	ankle -0.000 m at the call
+step (duel)	step_stone_5	8352	8341	186	ankle -0.005 m at the call
+swing	whoosh_med_1	8365	8374	-121	@Node3D@409#82174: cut frames 8374-8388, fastest 8388
+step (duel)	step_stone_3	8368	8359	153	ankle -0.000 m at the call
+impact	clash_2	8383	8382	19	tip 2.85 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	8383	8382	25	tip 2.85 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	8383	8382	25	tip 2.85 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_6	8394	8394	4	ankle -0.000 m at the call
+step (duel)	step_stone_1	8418	8410	137	ankle 0.000 m at the call
+step (duel)	step_stone_5	8429	8418	186	ankle -0.005 m at the call
+swing	whoosh_med_2	8443	8443	41	@Node3D@409#82174: cut frames 8443-8451, fastest 8444
+impact	clash_1	8446	8446	2	tip 2.97 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	8446	8446	3	tip 2.97 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	8446	8446	8	tip 2.97 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_1	8455	8455	3	ankle -0.000 m at the call
+step (duel)	step_stone_5	8480	8472	136	ankle 0.000 m at the call
+step (duel)	step_stone_3	8491	8501	-163	ankle -0.005 m at the call
+swing	whoosh_med_1	8504	8504	29	@Node3D@409#82174: cut frames 8504-8512, fastest 8505
+impact	clash_3	8507	8507	3	tip 3.08 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8507	8507	2	tip 3.08 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	8507	8507	8	tip 3.08 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_5	8512	8512	2	ankle -0.000 m at the call
+step (duel)	step_stone_6	8542	8534	138	ankle 0.000 m at the call
+step (duel)	step_stone_4	8555	8547	136	ankle -0.009 m at the call
+step (duel)	step_stone_3	8569	8569	3	ankle -0.000 m at the call
+step (duel)	step_stone_5	8580	8579	19	ankle -0.000 m at the call
+step (duel)	step_stone_4	8657	8656	19	ankle 0.000 m at the call
+swing	whoosh_heavy_3	8663	8664	29	@Node3D@409#82174: cut frames 8664-8672, fastest 8670
+impact	clash_5	8673	8669	70	tip 1.26 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	8680	8682	8	@Node3D@409#82174: cut frames 8682-8694, fastest 8685
+impact	clash_2	8685	8685	2	tip 1.04 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	8685	8685	8	tip 1.04 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	8685	8685	8	tip 1.04 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	8685	8685	8	tip 1.04 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	8699	8699	29	@Node3D@409#82174: cut frames 8699-8707, fastest 8702
+impact	clash_3	8703	8702	20	tip 0.75 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8703	8702	19	tip 0.75 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	8703	8702	25	tip 0.75 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	8713	8713	41	@Node3D@409#82174: cut frames 8713-8721, fastest 8716
+impact	clash_6	8717	8702	252	tip 0.75 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	8717	8702	258	tip 0.75 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	8717	8702	258	tip 0.75 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	8727	8727	29	@Node3D@409#82174: cut frames 8727-8733, fastest 8730
+impact	clash_3	8731	8716	253	tip 0.75 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_6	8745	8745	4	ankle -0.000 m at the call
+step (duel)	step_stone_3	8762	8752	170	ankle 0.000 m at the call
+step (duel)	step_stone_5	8791	8791	2	ankle -0.000 m at the call
+step (duel)	step_stone_4	8805	8804	19	ankle -0.001 m at the call
+swing	whoosh_heavy_2	8826	8827	22	@Node3D@473#43243: cut frames 8827-8851, fastest 8835
+impact	clash_4	8839	8837	38	tip 1.03 m from the chest (@Node3D@473#43243)
+impact	clash_2	8859	8837	369	tip 1.03 m from the chest (@Node3D@473#43243)
+impact	clash_1	8866	8842	402	tip 1.04 m from the chest (@Node3D@473#43243)
+impact	clash_6	8873	8849	402	tip 1.05 m from the chest (@Node3D@473#43243)
+swing	whoosh_med_2	8921	8934	-175	@Node3D@409#82174: cut frames 8934-8952, fastest 8944
+step (duel)	step_stone_5	8941	8941	2	ankle -0.000 m at the call
+impact	clash_1	8944	8942	36	tip 1.67 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8944	8942	36	tip 1.67 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	8944	8942	42	tip 1.67 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	8944	8942	42	tip 1.67 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	8957	8957	24	@Node3D@409#82174: cut frames 8957-8965, fastest 8958
+impact	clash_2	8961	8942	319	tip 1.67 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	8961	8942	325	tip 1.67 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	8961	8942	325	tip 1.67 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_3	8970	8970	3	ankle -0.000 m at the call
+swing	whoosh_med_2	8971	8971	41	@Node3D@409#82174: cut frames 8971-8983, fastest 8983
+impact	clash_3	8975	8951	403	tip 2.14 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	8975	8951	402	tip 2.14 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	8975	8951	408	tip 2.14 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_4	8988	8987	19	ankle -0.003 m at the call
+swing	whoosh_med_3	8989	8989	24	@Node3D@409#82174: cut frames 8989-8997, fastest 8990
+impact	clash_5	8993	8974	320	tip 2.35 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	8993	8974	325	tip 2.35 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	8993	8974	325	tip 2.35 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	9003	9003	41	@Node3D@409#82174: cut frames 9003-9011, fastest 9006
+step (duel)	step_stone_1	9004	9004	3	ankle -0.002 m at the call
+impact	clash_4	9007	8992	254	tip 2.86 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	9007	8992	253	tip 2.86 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	9007	8992	258	tip 2.86 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	9017	9017	29	@Node3D@409#82174: cut frames 9017-9025, fastest 9018
+impact	clash_2	9021	9020	19	tip 2.84 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	9021	9020	19	tip 2.84 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	9021	9020	25	tip 2.84 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_6	9031	9020	188	ankle -0.000 m at the call
+swing	whoosh_med_2	9031	9031	41	@Node3D@409#82174: cut frames 9031-9039, fastest 9034
+impact	clash_6	9035	9034	19	tip 2.68 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	9035	9034	25	tip 2.68 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	9035	9034	25	tip 2.68 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_4	9068	9058	169	ankle 0.000 m at the call
+step (duel)	step_stone_6	9099	9099	4	ankle -0.000 m at the call
+step (duel)	step_stone_2	9113	9113	2	ankle -0.001 m at the call
+swing	whoosh_med_3	9188	9197	-126	@Node3D@409#82174: cut frames 9197-9211, fastest 9209
+step (duel)	step_stone_1	9200	9200	3	ankle -0.000 m at the call
+impact	clash_5	9206	9205	20	tip 2.46 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	9206	9205	25	tip 2.46 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	9206	9205	25	tip 2.46 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	9216	9216	29	@Node3D@409#82174: cut frames 9216-9224, fastest 9218
+step (duel)	step_stone_5	9217	9216	19	ankle -0.000 m at the call
+impact	clash_4	9220	9205	254	tip 2.46 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	9220	9205	253	tip 2.46 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	9220	9205	258	tip 2.46 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	9230	9230	41	@Node3D@409#82174: cut frames 9230-9238, fastest 9232
+impact	clash_3	9234	9219	253	tip 2.51 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	9234	9219	252	tip 2.51 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	9234	9219	258	tip 2.51 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_4	9243	9243	2	ankle -0.000 m at the call
+swing	whoosh_med_3	9244	9244	24	@Node3D@409#82174: cut frames 9244-9256, fastest 9256
+impact	clash_2	9248	9233	252	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	9248	9233	253	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	9248	9233	258	tip 2.70 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	9262	9262	41	@Node3D@409#82174: cut frames 9262-9270, fastest 9265
+step (duel)	step_stone_2	9263	9263	2	ankle -0.001 m at the call
+impact	clash_1	9266	9265	19	tip 2.69 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	9266	9265	19	tip 2.69 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	9266	9265	25	tip 2.69 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	9276	9276	29	@Node3D@409#82174: cut frames 9276-9284, fastest 9277
+impact	clash_2	9280	9265	252	tip 2.69 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	9280	9265	258	tip 2.69 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	9280	9265	258	tip 2.69 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	9290	9290	41	@Node3D@409#82174: cut frames 9290-9298, fastest 9292
+step (duel)	step_stone_5	9291	9291	2	ankle -0.000 m at the call
+impact	clash_5	9294	9279	253	tip 2.88 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	9294	9279	258	tip 2.88 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	9294	9279	258	tip 2.88 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	9304	9304	29	@Node3D@409#82174: cut frames 9304-9312, fastest 9307
+impact	clash_1	9308	9307	19	tip 2.75 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	9308	9307	19	tip 2.75 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	9308	9307	25	tip 2.75 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_4	9341	9331	169	ankle 0.000 m at the call
+swing	whoosh_med_3	9368	9368	24	@Node3D@409#82174: cut frames 9368-9376, fastest 9369
+impact	clash_2	9371	9371	2	tip 3.50 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	9371	9371	8	tip 3.50 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	9371	9371	8	tip 3.50 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_5	9383	9375	136	ankle -0.000 m at the call
+step (duel)	step_stone_3	9393	9385	137	ankle -0.002 m at the call
+step (duel)	step_stone_1	9406	9398	137	ankle 0.000 m at the call
+step (duel)	step_stone_6	9420	9420	4	ankle -0.001 m at the call
+step (duel)	step_stone_1	9443	9442	20	ankle -0.000 m at the call
+step (duel)	step_stone_4	9471	9471	2	ankle -0.000 m at the call
+swing	whoosh_heavy_1	9485	9486	23	@Node3D@409#82174: cut frames 9486-9494, fastest 9493
+impact	clash_5	9495	9493	37	tip 1.27 m from the chest (@Node3D@473#43243)
+swing	whoosh_med_2	9502	9504	8	@Node3D@409#82174: cut frames 9504-9516, fastest 9505
+impact	clash_2	9507	9509	-31	tip 0.80 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	9507	9509	-31	tip 0.80 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	9507	9509	-25	tip 0.80 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	9507	9509	-25	tip 0.80 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	9521	9521	24	@Node3D@409#82174: cut frames 9521-9529, fastest 9524
+impact	clash_6	9525	9514	186	tip 0.71 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	9525	9514	192	tip 0.71 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	9525	9514	192	tip 0.71 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	9535	9535	41	@Node3D@409#82174: cut frames 9535-9543, fastest 9537
+impact	clash_4	9539	9538	21	tip 0.38 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	9539	9538	19	tip 0.38 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	9539	9538	25	tip 0.38 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	9549	9549	29	@Node3D@409#82174: cut frames 9549-9555, fastest 9550
+impact	clash_5	9553	9538	253	tip 0.38 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_6	9564	9564	4	ankle -0.000 m at the call
+step (duel)	step_stone_3	9585	9577	137	ankle 0.000 m at the call
+step (duel)	step_stone_4	9590	9589	19	ankle -0.000 m at the call
+step (duel)	step_stone_3	9599	9598	20	ankle -0.001 m at the call
+step (duel)	step_stone_5	9622	9621	19	ankle -0.000 m at the call
+step (duel)	step_stone_2	9642	9642	2	ankle -0.000 m at the call
+swing	whoosh_heavy_3	9687	9688	29	@Node3D@473#43243: cut frames 9688-9697, fastest 9694
+impact	clash_1	9698	9696	36	tip 1.26 m from the chest (@Node3D@473#43243)
+swing	whoosh_heavy_1	9748	9749	23	@Node3D@473#43243: cut frames 9749-9756, fastest 9756
+impact	clash_4	9759	9756	54	tip 1.30 m from the chest (@Node3D@473#43243)
+swing	whoosh_heavy_2	9817	9818	22	@Node3D@473#43243: cut frames 9818-9827, fastest 9825
+impact	clash_5	9828	9827	20	tip 1.03 m from the chest (@Node3D@473#43243)
+impact	guard_break_1	9828	9827	25	tip 1.03 m from the chest (@Node3D@473#43243)
+swing	whoosh_med_2	9835	9846	-142	@Node3D@409#82174: cut frames 9846-9863, fastest 9855
+step (duel)	step_stone_4	9854	9854	2	ankle -0.000 m at the call
+impact	clash_3	9855	9854	20	tip 2.05 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	9855	9854	25	tip 2.05 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	9855	9854	25	tip 2.05 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	9855	9854	25	tip 2.05 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	9868	9868	29	@Node3D@409#82174: cut frames 9868-9876, fastest 9870
+impact	clash_1	9872	9854	302	tip 2.05 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	9872	9854	303	tip 2.05 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	9872	9854	308	tip 2.05 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_5	9872	9864	136	ankle -0.000 m at the call
+swing	whoosh_med_2	9882	9882	41	@Node3D@409#82174: cut frames 9882-9894, fastest 9894
+impact	clash_2	9886	9871	252	tip 2.12 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	9886	9871	258	tip 2.12 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	9886	9871	258	tip 2.12 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	9900	9900	24	@Node3D@409#82174: cut frames 9900-9908, fastest 9903
+step (duel)	step_stone_1	9902	9902	3	ankle -0.000 m at the call
+impact	clash_4	9904	9885	321	tip 2.35 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	9904	9885	319	tip 2.35 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	9904	9885	325	tip 2.35 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	9914	9914	41	@Node3D@409#82174: cut frames 9914-9922, fastest 9917
+impact	clash_1	9918	9903	252	tip 2.39 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	9918	9903	258	tip 2.39 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	9918	9903	258	tip 2.39 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_4	9953	9945	136	ankle 0.000 m at the call
+step (duel)	step_stone_1	9965	9964	20	ankle -0.003 m at the call
+step (duel)	step_stone_4	9991	9990	19	ankle -0.000 m at the call
+step (duel)	step_stone_6	10015	10015	4	ankle -0.000 m at the call
+swing	whoosh_med_1	10071	10080	-121	@Node3D@409#82174: cut frames 10080-10094, fastest 10083
+step (duel)	step_stone_1	10083	10083	3	ankle -0.000 m at the call
+impact	clash_3	10089	10088	20	tip 2.91 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	10089	10088	19	tip 2.91 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	10089	10088	25	tip 2.91 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	10099	10099	24	@Node3D@409#82174: cut frames 10099-10107, fastest 10100
+step (duel)	step_stone_2	10100	10099	19	ankle -0.000 m at the call
+impact	clash_1	10103	10102	19	tip 2.58 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	10103	10102	25	tip 2.58 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	10103	10102	25	tip 2.58 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_4	10112	10102	169	ankle -0.003 m at the call
+swing	whoosh_med_2	10113	10113	41	@Node3D@409#82174: cut frames 10113-10121, fastest 10114
+impact	clash_2	10117	10116	19	tip 2.57 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	10117	10116	19	tip 2.57 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	10117	10116	25	tip 2.57 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	10127	10127	29	@Node3D@409#82174: cut frames 10127-10135, fastest 10130
+impact	clash_4	10131	10130	21	tip 2.55 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	10131	10130	25	tip 2.55 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	10131	10130	25	tip 2.55 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_5	10140	10130	169	ankle -0.000 m at the call
+swing	whoosh_med_3	10141	10141	24	@Node3D@409#82174: cut frames 10141-10149, fastest 10143
+impact	clash_2	10145	10130	252	tip 2.55 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	10145	10130	258	tip 2.55 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	10145	10130	258	tip 2.55 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	10155	10155	29	@Node3D@409#82174: cut frames 10155-10163, fastest 10158
+impact	clash_6	10159	10158	19	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	10159	10158	25	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	10159	10158	25	tip 2.70 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_3	10169	10169	24	@Node3D@409#82174: cut frames 10169-10177, fastest 10171
+impact	clash_1	10173	10158	252	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	10173	10158	258	tip 2.70 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	10173	10158	258	tip 2.70 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	10183	10183	41	@Node3D@409#82174: cut frames 10183-10191, fastest 10186
+impact	clash_5	10187	10172	253	tip 2.86 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	10187	10172	252	tip 2.86 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	10187	10172	258	tip 2.86 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	10197	10197	29	@Node3D@409#82174: cut frames 10197-10205, fastest 10200
+impact	clash_1	10201	10200	19	tip 2.76 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	10201	10200	25	tip 2.76 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_1	10201	10200	25	tip 2.76 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_3	10232	10231	20	ankle -0.000 m at the call
+swing	whoosh_med_2	10248	10248	41	@Node3D@409#82174: cut frames 10248-10256, fastest 10251
+impact	clash_4	10251	10251	4	tip 3.50 m from the chest (@Node3D@409#82174)
+impact	hit_armor_3	10251	10251	8	tip 3.50 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	10251	10251	8	tip 3.50 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_4	10257	10255	36	ankle 0.199 m at the call
+step (duel)	step_stone_6	10266	10258	138	ankle -0.001 m at the call
+step (duel)	step_stone_3	10288	10279	153	ankle 0.000 m at the call
+step (duel)	step_stone_4	10293	10293	2	ankle -0.000 m at the call
+step (duel)	step_stone_5	10300	10300	2	ankle -0.003 m at the call
+step (duel)	step_stone_1	10328	10327	20	ankle -0.000 m at the call
+step (duel)	step_stone_3	10349	10349	3	ankle -0.000 m at the call
+swing	whoosh_light_3	10419	10419	8	@Node3D@409#82174: cut frames 10419-10427, fastest 10422
+impact	clash_5	10428	10427	20	tip 1.03 m from the chest (@Node3D@473#43243)
+swing	whoosh_med_1	10435	10437	-4	@Node3D@409#82174: cut frames 10437-10449, fastest 10438
+impact	clash_6	10440	10442	-31	tip 0.83 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	10440	10442	-30	tip 0.83 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	10440	10442	-25	tip 0.83 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	10440	10442	-25	tip 0.83 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	10454	10454	41	@Node3D@409#82174: cut frames 10454-10462, fastest 10457
+impact	clash_4	10458	10448	171	tip 0.73 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	10458	10448	175	tip 0.73 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	10458	10448	175	tip 0.73 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_1	10468	10468	29	@Node3D@409#82174: cut frames 10468-10476, fastest 10471
+impact	clash_5	10472	10448	403	tip 0.73 m from the chest (@Node3D@409#82174)
+impact	hit_armor_2	10472	10448	403	tip 0.73 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_3	10472	10448	408	tip 0.73 m from the chest (@Node3D@409#82174)
+swing	whoosh_med_2	10482	10482	41	@Node3D@409#82174: cut frames 10482-10488, fastest 10483
+impact	clash_6	10486	10471	252	tip 0.76 m from the chest (@Node3D@409#82174)
+impact	parry_perfect_1	10494	10471	392	tip 0.76 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_2	10495	10495	2	ankle -0.000 m at the call
+swing	whoosh_med_3	10500	10509	-126	@Node3D@409#82174: cut frames 10509-10523, fastest 10513
+impact	clash_4	10518	10517	21	tip 1.65 m from the chest (@Node3D@409#82174)
+impact	hit_armor_1	10518	10517	19	tip 1.65 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_4	10518	10517	25	tip 1.65 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_5	10524	10524	2	ankle -0.002 m at the call
+swing	whoosh_med_2	10528	10528	41	@Node3D@409#82174: cut frames 10528-10541, fastest 10530
+impact	clash_6	10532	10517	252	tip 1.65 m from the chest (@Node3D@409#82174)
+impact	hit_armor_4	10532	10517	258	tip 1.65 m from the chest (@Node3D@409#82174)
+impact	hit_flesh_2	10532	10517	258	tip 1.65 m from the chest (@Node3D@409#82174)
+step (duel)	step_stone_1	10566	10576	-163	ankle -0.000 m at the call
+step (duel)	step_stone_6	10652	10641	188	ankle 0.000 m at the call
+step (duel)	step_stone_5	10665	10665	2	ankle -0.000 m at the call
+body_fall	body_fall_1	10711	10711	8	@Node3D@473#43243 fell from frame 10577, met the ground at 10711

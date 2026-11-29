@@ -6,7 +6,7 @@ windows against the capture's median, level of the 250 ms after against the 250 
 follows the file across the seam (SNR of capture against the expected samples, next to the same figure 1 s earlier:
 a gap, a skip or a click in the playback would show as a drop at the seam only).
     python3 tools/sfx_loopcap.py <capture.avi|.wav> <loop.ogg> [--from=S] [--off=S]
-The probe that makes the capture is described in docs/pt03/audio.md."""
+The capture is made with tools/sfx_loopprobe.gd (its header has the command)."""
 import subprocess, sys
 import numpy as np
 from scipy.signal import butter, sosfilt

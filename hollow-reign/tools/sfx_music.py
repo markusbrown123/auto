@@ -9,7 +9,7 @@ How a cue loops (Sfx: AudioStreamOggVorbis.loop on; Sfx.MUSIC_LOOP_FROM gives th
 its start once (the intro is heard once), and at its end goes back to loop_offset A, so the body [A, end] repeats.
 The end B is chosen so that the music just after B in the delivered piece is as much like the music just after A as
 anywhere in the piece (a search over every pair of 11.6 ms frames: cosine similarity of the chroma, the pitch-class
-content, and correlation of the onset strength, the rhythm, over 1 s before to 3 s after each point; and the loudness
+content, and Pearson correlation of the onset strength, the rhythm, over 1 s before to 3 s after each point; and the loudness
 of the 2 s after each point). The pair is then aligned to the sample by cross-correlating the waveforms, and the file's
 last XF seconds are crossfaded (equal power) from the music before B into the music before A, so the last sample
 leads straight on to sample A. Cues that must not loop hard (they end) are left whole, with their silent tail cut.
@@ -36,7 +36,7 @@ HOP = 512
 CUES = {
 	"theme": ("whole", -16.0),
 	"explore_courtyard": (((15, 50), (80, 113), 1.0, 50), -18.0),
-	"boss_ashen_sentinel": (((4, 50), (80, 115), 0.35, 50), -16.0),
+	"boss_ashen_sentinel": (((20, 50), (100, 115), 0.35, 55), -16.0),
 	"hub": (((5, 30), (55, 78), 1.5, 40), -18.0),
 	"awakening": (None, -18.0),
 	"aftermath": (None, -18.0),
@@ -97,11 +97,18 @@ def find_loop(a, ar, br, minbody):
 	w1, w2 = int(1.0 * fps), int(3.0 * fps)
 	L = w1 + w2
 	M = ch[fa[0] - w1:fa[-1] + w2] @ ch[fb[0] - w1:fb[-1] + w2].T
-	O = np.outer(on[fa[0] - w1:fa[-1] + w2], on[fb[0] - w1:fb[-1] + w2])
+	oa, ob = on[fa[0] - w1:fa[-1] + w2], on[fb[0] - w1:fb[-1] + w2]
 	k = np.eye(L)
 	Sm = fftconvolve(M, k, mode="valid") / L
-	So = fftconvolve(O, k, mode="valid") / L
-	S = Sm + 0.35 * So
+	# rhythm: the Pearson correlation of the onset strength over the same windows (normalised in each window, so a
+	# loud passage does not score for being loud: what scores is the beats falling at the same places)
+	Sxy = fftconvolve(np.outer(oa, ob), k, mode="valid") / L
+	box = np.ones(L) / L
+	ma, mb = np.convolve(oa, box, "valid"), np.convolve(ob, box, "valid")
+	va = np.maximum(np.convolve(oa * oa, box, "valid") - ma ** 2, 1e-9)
+	vb = np.maximum(np.convolve(ob * ob, box, "valid") - mb ** 2, 1e-9)
+	So = (Sxy - np.outer(ma, mb)) / np.sqrt(np.outer(va, vb))
+	S = Sm + 0.5 * So
 	S = S[:len(fa), :len(fb)]
 	# loudness of the 2 s after each point must match
 	l2 = np.convolve(rms, np.ones(int(2 * fps)) / int(2 * fps), "full")[int(2 * fps) - 1:]
@@ -187,10 +194,13 @@ def build(name):
 		note = "loops as a whole piece: its quiet ending goes back to its quiet start (silent head %.2f s, tail %.2f s cut)" % (s0, s1)
 	else:
 		ar, br, xf, minbody = loop
+		h0 = int(np.argmax(20 * np.log10(np.abs(a).max(1) + 1e-12) > -60.0))     # silent head cut (the boss cue opened on 0.44 s of it)
+		a = a[h0:].copy()
+		a[:int(0.005 * SR)] *= np.linspace(0, 1, int(0.005 * SR))[:, None]
 		A, B, S, Sm, So, c = find_loop(a, ar, br, minbody)
 		a = make_loop(a, A, B, xf)
-		note = "intro 0-%.2f s once, then loops %.2f-%.2f s (%.1f s body); match score %.3f (chroma %.3f, rhythm %.3f, waveform corr %.2f), crossfade %.2f s" % (
-			A / SR, A / SR, B / SR, (B - A) / SR, S, Sm, So, c, xf)
+		note = "silent head %.2f s cut; intro 0-%.2f s once, then loops %.2f-%.2f s (%.1f s body); match score %.3f (chroma %.3f, rhythm %.3f, waveform corr %.2f), crossfade %.2f s" % (
+			h0 / SR, A / SR, A / SR, B / SR, (B - A) / SR, S, Sm, So, c, xf)
 	g = target - i0
 	a = a * 10 ** (g / 20)
 	i1, tp1 = lufs(a)

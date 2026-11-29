@@ -1,0 +1,9 @@
+-                            no speech; bed median -39.6 dBFS (7 windows)
+ALL                          speech 75.4 s: dialogue median -23.1 dBFS; bed under it median -41.4 (music -46.7, ambience -46.1), bed with no speech -30.5; margin median 19.8 dB, p10 4.3, under 10 dB in 118 of 642 windows; combat under speech median -120.0
+                               while the words sound (dialogue within 10 dB of its median): margin median 21.3 dB, p10 11.2, under 10 dB in 35 of 554 windows
+explore.gd                   speech 44.2 s: dialogue median -23.1 dBFS; bed under it median -40.2 (music -41.9, ambience -46.9), bed with no speech -29.0; margin median 19.0 dB, p10 3.9, under 10 dB in 72 of 376 windows; combat under speech median -120.0
+                               while the words sound (dialogue within 10 dB of its median): margin median 20.0 dB, p10 10.7, under 10 dB in 25 of 327 windows
+duel.gd                      speech 27.4 s: dialogue median -22.6 dBFS; bed under it median -42.8 (music -120.0, ambience -43.2), bed with no speech -32.5; margin median 21.4 dB, p10 6.0, under 10 dB in 41 of 233 windows; combat under speech median -120.0
+                               while the words sound (dialogue within 10 dB of its median): margin median 23.1 dB, p10 13.3, under 10 dB in 8 of 198 windows
+sanctuary.gd                 speech  3.8 s: dialogue median -26.0 dBFS; bed under it median -45.1 (music -49.3, ambience -48.0), bed with no speech -44.0; margin median 21.1 dB, p10 4.4, under 10 dB in 6 of 34 windows; combat under speech median -120.0
+                               while the words sound (dialogue within 10 dB of its median): margin median 24.4 dB, p10 14.0, under 10 dB in 1 of 29 windows

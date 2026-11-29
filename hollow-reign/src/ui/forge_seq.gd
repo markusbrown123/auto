@@ -134,7 +134,7 @@ func _ready() -> void:
 	_sparks.initial_velocity_max = 4.2
 	_sparks.gravity = Vector3(0, -9.0, 0)
 	var q := QuadMesh.new()
-	q.size = Vector2(0.036, 0.036)
+	q.size = Vector2(0.024, 0.024) if room else Vector2(0.036, 0.036)
 	_sparks.mesh = q
 	_sparks.material_override = Look.particle(Color("#ffb648"))
 	_sparks.position = Vector3(0.05, 0.06, 0)
@@ -145,12 +145,16 @@ func _ready() -> void:
 	_flash.omni_range = 3.5
 	_flash.position = Vector3(0.05, 0.35, 0.15)
 	top.add_child(_flash)
-	_cam = [backdrop.cam_pos, backdrop.cam_look]
+	_cam = [backdrop.cam_pos, backdrop.cam_look, backdrop.cam_speed, backdrop.cam_drift]
 	if room:
-		# from in front of the anvil and to its right: the piece across the face, Orren over it, the hearth beyond;
-		# the knight stands behind the camera
+		# from in front of the anvil and to its right, at a standing man's chest: the piece across the face left of
+		# the middle, Orren whole from the waist up over it, the bench to the right where the reveal panel will lie;
+		# the knight stands behind the camera. The glide is quicker than the hub's, so it has arrived by the first
+		# blow, and the drift is small.
 		var at: Vector3 = room.anvil_top.global_position
-		backdrop.move_camera(at + Vector3(0.95, 0.55, 0.95), at + Vector3(-0.08, 0.12, -0.12), bool(Game.settings.reduce_motion))
+		backdrop.cam_speed = 3.6
+		backdrop.cam_drift = 0.25
+		backdrop.move_camera(at + Vector3(0.55, 0.62, 1.55), at + Vector3(-0.25, 0.3, -0.3), bool(Game.settings.reduce_motion))
 	else:
 		backdrop.move_camera(SPOT + Vector3(0.42, 1.42, 0.92), SPOT + Vector3(0.2, 0.86, 0.0), bool(Game.settings.reduce_motion))
 	var m2 := UI.margin(get_viewport(), 10)
@@ -241,6 +245,8 @@ func _finish() -> void:
 	_piece.queue_free()
 	_sparks.queue_free()
 	_flash.queue_free()
+	backdrop.cam_speed = float(_cam[2])
+	backdrop.cam_drift = float(_cam[3])
 	backdrop.move_camera(_cam[0], _cam[1], bool(Game.settings.reduce_motion))
 	finished.emit()
 	queue_free()

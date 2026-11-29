@@ -912,7 +912,7 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			# step in until the blade will reach the body
 			player_rig.swing(DuelSim.dir_vec(d.dir), d.time, str(d.get("finish", "")))
 			p_back_t = clampf(player_rig.reach() + 0.18 * float(foe.rig.scale) - gap - f_back, -1.1, 0.3)      # (after the swing: the reach is that of the cut chosen)
-			Sfx.play("swing", -4.0 if not d.get("tired", false) else -8.0, 1.25 - float(d.time) * 0.8)
+			Sfx.play_after(float(d.time) * 0.32, "swing", -4.0 if not d.get("tired", false) else -8.0, 1.25 - float(d.time) * 0.8)      # with the cut, not the gather
 		&"player_parry_swing":
 			player_rig.parry(DuelSim.dir_vec(d.dir))
 			Sfx.play("swing", -9.0, 1.3)
@@ -1301,7 +1301,7 @@ func _begin_finisher(d: Dictionary) -> void:
 			create_tween().tween_property(down, "slump", 1.0, 1.4).set_delay(0.3)
 		else:
 			foe_rig.die(-1.0 if str(d.get("dir", "L")).contains("L") else 1.0)
-		get_tree().create_timer(0.6).timeout.connect(func(): Sfx.play("body_fall", -2.0))      # plate meeting the stones
+		Sfx.when_landed(foe_rig, "body_fall", -2.0)      # plate meeting the stones, on the frame the body reaches them
 		if foe_rig.eye_light:
 			create_tween().tween_property(foe_rig.eye_light, "light_energy", 0.0, 1.5)
 		shake(0.8)

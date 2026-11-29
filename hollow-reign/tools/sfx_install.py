@@ -46,10 +46,6 @@ for slot, takes in plan.items():
 	for i, a in enumerate(new):
 		wr(SFX + ("/%s.wav" % slot if slot in SINGLE else "/%s_%d.wav" % (slot, i + 1)), a * g)
 	print("%-14s %d take(s), gain %+.1f dB%s" % (slot, len(new), 20 * np.log10(g), "" if refs[slot] else " (no set to match; peak -1 dBFS cap)"))
-# the perfect parry is played as a pool of its own (Sfx.POOLS "parry_perfect": parry_perfect_N.wav), so the owner's
-# take is copied under the numbered name; parry_perfect.wav stays for anything that still loads it by that name
-if "parry_perfect" in plan:
-	wr(SFX + "/parry_perfect_1.wav", rd(SFX + "/parry_perfect.wav"))
 # then every impact is put on its first frame (tools/sfx_sync.py: the takes' quiet lead-in before the strike is trimmed)
 import runpy
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sfx_sync.py"), run_name="__main__")

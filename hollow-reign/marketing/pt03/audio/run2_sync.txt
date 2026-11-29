@@ -1,0 +1,7 @@
+# run 2 (road to the Sentinel and the sanctuary, real time), files and calls as of this run
+step (walk)            n= 49  median    -14 ms  p10    -31  p90   +102  min   -180  max   +186
+step (duel)            n= 84  median    +19 ms  p10     +2  p90   +169  min   -164  max   +188
+swing vs cut begins    n= 76  median    +29 ms  p10     -9  p90    +41  min   -175  max    +45
+swing vs blade fastest n= 76  median    -15 ms  p10   -173  p90    +13  min   -354  max    +25
+impact vs nearest approach n=214  median    +36 ms  p10     +8  p90   +324  min    -31  max   +408
+body_fall vs landing   n=  1  median     +8 ms  p10     +8  p90     +8  min     +8  max     +8

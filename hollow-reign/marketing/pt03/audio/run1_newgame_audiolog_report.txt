@@ -1,0 +1,77 @@
+== title_screen.gd  [0.0 s .. 3.0 s, 3.0 s]
+   step requests 0 (played 0, gated 0); played/s 0.00; from a still rig 0; from a hidden rig 0
+   armour: jingle 0, armor 0; most rigs with footsteps on at once 0
+   other: ambience:wind x1, lvl: x25, mot:@Node3D@155 x172, mot:@Node3D@208 x172, mot:@Node3D@337 x8, music:theme x1
+== prologue.gd  [3.0 s .. 179.9 s, 176.9 s]
+   step requests 210 (played 94, gated 116); played/s 0.53; from a still rig 12; from a hidden rig 0
+   armour: jingle 4, armor 3; most rigs with footsteps on at once 2
+     @Node3D@337#22135: 82 requests (0.46/s)
+     @Node3D@649#14797: 41 requests (0.23/s)
+     @Node3D@596#66333: 31 requests (0.18/s)
+     @Node3D@406#94576: 17 requests (0.10/s)
+     @Node3D@778#87100: 11 requests (0.06/s)
+     @Node3D@1093#66986: 11 requests (0.06/s)
+     @Node3D@966#53638: 10 requests (0.06/s)
+     @Node3D@913#4964: 7 requests (0.04/s)
+   other: ambience: x2, ambience:crypt x1, ambience:wind x3, lvl: x1517, mot:@Node3D@1093 x1904, mot:@Node3D@337 x3565, mot:@Node3D@406 x1995, mot:@Node3D@459 x1995, mot:@Node3D@523 x1995, mot:@Node3D@596 x1925, mot:@Node3D@649 x1925, mot:@Node3D@778 x602, mot:@Node3D@831 x602, mot:@Node3D@913 x582, mot:@Node3D@966 x582, music: x3, music:combat_a x1, music:final x3, music:theme x1, pool:body_fall_n x1, pool:clash_n x50, pool:crack_n x10, pool:guard_break_n x6, pool:hit_armor_n x40, pool:hit_flesh_n x40, pool:parry_perfect_n x11, pool:rattle_n x10, pool:thump_n x69, pool:whoosh_heavy_n x3, pool:whoosh_med_n x35, sfx:armor_n x3, sfx:bell x2, sfx:ember_burst x2, sfx:finisher x1, sfx:guardian_effort_n x1, sfx:guardian_pain x2, sfx:levelup x1, sfx:loot x3, sfx:shield_scrape x1, sfx:stagger x6, sfx:victory x1, voice:gen1_close_m_01.ogg x1, voice:gen1_close_m_02.ogg x1, voice:gen1_guard_01.ogg x1, voice:gen1_open_01.ogg x1, voice:gen1_open_02.ogg x1, voice:gen1_open_03.ogg x1, voice:gen1_records_01_m.ogg x1, voice:gen1_records_02.ogg x1, voice:gen1_seal_01.ogg x1, voice:gen1_seal_02.ogg x1, voice:gen1_seal_03_m.ogg x1, voice:gen1_throne_01_m.ogg x1, voice:gen1_throne_02.ogg x1, voice:gen1_throne_03_m.ogg x1, voice:gen1_throne_04.ogg x1, voice:opening_01.ogg x1, voice:opening_02.ogg x1, voice:opening_03.ogg x1, voice:opening_04.ogg x1, voice:opening_05.ogg x1, voice:opening_06.ogg x1
+== time_jump.gd  [180.0 s .. 191.0 s, 11.0 s]
+   step requests 0 (played 0, gated 0); played/s 0.00; from a still rig 0; from a hidden rig 0
+   armour: jingle 0, armor 0; most rigs with footsteps on at once 0
+   other: lvl: x95, mot:@Node3D@1309 x43
+== arrival.gd  [191.0 s .. 242.0 s, 51.0 s]
+   step requests 75 (played 28, gated 47); played/s 0.55; from a still rig 0; from a hidden rig 0
+   armour: jingle 0, armor 0; most rigs with footsteps on at once 1
+     @Node3D@1309#45835: 75 requests (1.47/s)
+   other: ambience:chamber x1, lvl: x437, mot:@Node3D@1309 x3047, mot:@Node3D@1378 x13, music:awakening x1, voice:gen2_arrive_m_01_m.ogg x1
+== awakening.gd  [242.0 s .. 371.0 s, 129.0 s]
+   step requests 37 (played 22, gated 15); played/s 0.17; from a still rig 3; from a hidden rig 0
+   armour: jingle 2, armor 3; most rigs with footsteps on at once 1
+     @Node3D@1378#30294: 37 requests (0.29/s)
+   other: ambience:wind x1, lvl: x1106, mot:@Node3D@1378 x7631, mot:@Node3D@1447 x63, mot:@Node3D@1568 x47, pool:crack_n x1, pool:draw_n x1, pool:guard_break_n x1, pool:rattle_n x1, pool:rustle_n x1, sfx:armor_n x3, sfx:shield_scrape x2, sfx:ui_confirm x2, voice:awakening_01.ogg x1, voice:awakening_02_m.ogg x1, voice:awakening_03.ogg x1, voice:awakening_04_m.ogg x1, voice:awakening_05.ogg x1, voice:awakening_06_m.ogg x1, voice:awakening_07.ogg x1, voice:first_road_01.ogg x1, voice:witness_call_01.ogg x1, voice:witness_chamber_01.ogg x1, voice:witness_chamber_02.ogg x1, voice:witness_discovery_02.ogg x1, voice:witness_discovery_03_m.ogg x1, voice:witness_discovery_04.ogg x1, voice:witness_discovery_05.ogg x1, voice:witness_discovery_06_m.ogg x1, voice:witness_discovery_07.ogg x1, voice:witness_discovery_08.ogg x1, voice:witness_discovery_09.ogg x1
+== explore.gd  [371.0 s .. 509.0 s, 138.0 s]
+   step requests 218 (played 170, gated 48); played/s 1.23; from a still rig 5; from a hidden rig 1
+   armour: jingle 3, armor 1; most rigs with footsteps on at once 2
+     @Node3D@1568#60765: 177 requests (1.28/s)
+     Foe0#86762: 41 requests (0.30/s)
+   other: lvl: x1182, mot:@Node3D@1568 x8250, mot:@Node3D@1957 x30, mot:@Node3D@2021 x30, mot:Foe0 x6721, mot:Foe1 x2815, mot:Foe2 x3751, mot:Foe4 x1375, sfx:armor_n x1, voice:courtyard_0_01.ogg x1, voice:w_courtyard_approach_01.ogg x1
+== duel.gd  [509.0 s .. 521.0 s, 12.0 s]
+   step requests 17 (played 15, gated 2); played/s 1.25; from a still rig 2; from a hidden rig 0
+   armour: jingle 1, armor 0; most rigs with footsteps on at once 4
+     @Node3D@2021#22657: 9 requests (0.75/s)
+     @Node3D@1957#61371: 7 requests (0.58/s)
+     @Node3D@1568#60765: 1 requests (0.08/s)
+   other: lvl: x103, mot:@Node3D@1568 x40, mot:@Node3D@1957 x680, mot:@Node3D@2021 x720, mot:Foe2 x720, mot:Foe4 x720, pool:body_fall_n x1, pool:clash_n x13, pool:crack_n x2, pool:guard_break_n x1, pool:hit_armor_n x10, pool:hit_flesh_n x10, pool:parry_perfect_n x3, pool:rattle_n x2, pool:thump_n x16, pool:whoosh_med_n x11, sfx:finisher x1, sfx:loot x1, sfx:stagger x1, sfx:ui_tap x1, sfx:victory x1
+== explore.gd  [521.0 s .. 561.0 s, 40.0 s]
+   step requests 52 (played 44, gated 8); played/s 1.10; from a still rig 3; from a hidden rig 2
+   armour: jingle 1, armor 1; most rigs with footsteps on at once 2
+     @Node3D@1568#60765: 45 requests (1.13/s)
+     Foe1#33268: 7 requests (0.18/s)
+   other: lvl: x343, mot:@Node3D@1568 x2351, mot:@Node3D@2021 x1144, mot:@Node3D@2242 x49, mot:@Node3D@2306 x49, mot:Foe1 x528, mot:Foe2 x1512, mot:Foe4 x1443, sfx:armor_n x1, voice:courtyard_1_01.ogg x1
+== duel.gd  [561.0 s .. 570.0 s, 9.0 s]
+   step requests 9 (played 6, gated 3); played/s 0.67; from a still rig 3; from a hidden rig 0
+   armour: jingle 0, armor 0; most rigs with footsteps on at once 4
+     @Node3D@2306#47602: 6 requests (0.67/s)
+     @Node3D@2242#86731: 3 requests (0.33/s)
+   other: lvl: x77, mot:@Node3D@1568 x28, mot:@Node3D@2242 x512, mot:@Node3D@2306 x540, pool:body_fall_n x1, pool:clash_n x10, pool:crack_n x1, pool:guard_break_n x1, pool:hit_armor_n x9, pool:hit_flesh_n x9, pool:parry_perfect_n x2, pool:rattle_n x1, pool:thump_n x13, pool:whoosh_med_n x9, sfx:finisher x1, sfx:stagger x1, sfx:ui_tap x1, sfx:victory x1
+== explore.gd  [570.0 s .. 637.0 s, 67.0 s]
+   step requests 88 (played 86, gated 2); played/s 1.28; from a still rig 1; from a hidden rig 0
+   armour: jingle 2, armor 1; most rigs with footsteps on at once 2
+     @Node3D@1568#60765: 82 requests (1.22/s)
+     Foe2#12912: 6 requests (0.09/s)
+   other: lvl: x575, mot:@Node3D@1568 x4016, mot:@Node3D@2306 x1127, mot:@Node3D@2577 x4, mot:@Node3D@2641 x4, mot:Foe2 x2428, mot:Foe4 x1856, mot:Foe6 x771, sfx:armor_n x1, voice:courtyard_2_01.ogg x1
+== duel.gd  [637.0 s .. 647.0 s, 10.0 s]
+   step requests 11 (played 10, gated 1); played/s 1.00; from a still rig 4; from a hidden rig 1
+   armour: jingle 1, armor 0; most rigs with footsteps on at once 4
+     @Node3D@2641#74356: 5 requests (0.50/s)
+     @Node3D@2577#15629: 3 requests (0.30/s)
+     @Node3D@1568#60765: 2 requests (0.20/s)
+     Foe2#12912: 1 requests (0.10/s)
+   other: lvl: x85, mot:@Node3D@1568 x53, mot:@Node3D@2577 x547, mot:@Node3D@2641 x600, mot:Foe4 x575, mot:Foe6 x24, pool:body_fall_n x1, pool:clash_n x9, pool:crack_n x1, pool:guard_break_n x1, pool:hit_armor_n x8, pool:hit_flesh_n x8, pool:parry_perfect_n x2, pool:rattle_n x1, pool:thump_n x13, pool:whoosh_med_n x9, sfx:finisher x1, sfx:levelup x1, sfx:stagger x1, sfx:ui_tap x1, sfx:victory x1
+== explore.gd  [647.0 s .. 1500.0 s, 853.0 s]
+   step requests 30 (played 29, gated 1); played/s 0.03; from a still rig 0; from a hidden rig 0
+   armour: jingle 0, armor 0; most rigs with footsteps on at once 1
+     @Node3D@1568#60765: 30 requests (0.04/s)
+   other: lvl: x7312, mot:@Node3D@1568 x51180, mot:@Node3D@2641 x415, mot:Foe4 x51180, mot:Foe6 x51180, music:explore_courtyard x1
+== step callers (frame above _footfall)
+     608  fighter_rig.gd:3059 _feet_walk
+     139  fighter_rig.gd:2957 _feet_step

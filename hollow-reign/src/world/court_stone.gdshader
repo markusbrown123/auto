@@ -138,7 +138,7 @@ void fragment() {
 		rough = mix(rough, 0.6, damp);
 		// (the water itself is a mirror of the sky: smooth and specular, so it reads as water from the road's camera,
 		// which looks along the paving, and not as a dark stain)
-		rough = mix(rough, 0.05, pud);
+		rough = mix(rough, 0.1, pud);
 	} else {
 		// rain streaks down upright faces
 		float st = texture(noise_tex, vec2(p.x * 0.33, wpos.y * 0.012)).r;
@@ -172,6 +172,10 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = clamp(c, vec3(0.0), vec3(1.0));
 	ROUGHNESS = clamp(rough, 0.04, 1.0);
-	SPECULAR = mix(0.35, 0.62, wetness);
+	SPECULAR = mix(0.35, 0.5, wetness);
 	METALLIC = 0.0;
+	// (only the sky is there to be mirrored, not the walls round it: the water's reflection is held down to the
+	// overcast's grey so that a puddle reads as wet stone under a dull sky, not as a sheet of snow)
+	AO = 1.0 - 0.75 * wetness;
+	AO_LIGHT_AFFECT = 0.0;
 }

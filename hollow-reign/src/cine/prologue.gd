@@ -227,7 +227,7 @@ func _beat_road(me: int) -> void:
 	add_child(road)
 	road.setup(1)
 	weather(road.walker(forebear_look()))
-	Sfx.music_for("theme", "menu", 2.0)
+	Sfx.music_for("theme", "menu", 2.0, true)      # PT03: the theme from its first bar as the journey begins, whatever the title had reached
 	if only_shot > 0:
 		cards.veil.color.a = 0.0
 		road.shot(only_shot)
@@ -733,8 +733,11 @@ func _beat_fall(me: int) -> void:
 	if not await _until("gen1_seal", 2, me):
 		return
 	# the last word is the forebear's: low and close, where the heir will be found
-	cam.cut(Vector3(0.75, 0.42, 3.45), Vector3(0.0, 0.72, 1.7), 40.0)
-	cam.move(Vector3(0.95, 0.5, 3.75), Vector3(0.0, 0.78, 1.7), 7.0)
+	# (PT03: from the sword side, a little higher, the seat clear of the cage: from the shield side low down the shield
+	# filled the foreground and the cage's hoops crossed the figure)
+	var seat := Awakening.SEAT
+	cam.cut(seat + Vector3(-0.8, 0.62, 1.8), seat + Vector3(0.0, 0.8, -0.1), 40.0)
+	cam.move(seat + Vector3(-0.98, 0.7, 2.1), seat + Vector3(0.0, 0.84, -0.1), 7.0)
 	if not await _spoken(me):
 		return
 	create_tween().tween_property(key, "light_energy", 0.0, 2.2)

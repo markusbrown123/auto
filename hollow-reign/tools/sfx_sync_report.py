@@ -8,13 +8,14 @@ a frame is what a phone shows, whatever the speed of the headless run. Each soun
 file actually becomes loud (the first millisecond within 12 dB of the file's loudest, read from the WAV): that, not
 the call, is what is heard. Positive offsets: the sound is late.
 
-- footsteps: each `step_*` start against the frame its foot came to rest on the ground (`mot` ankle height over the
-  ground: the first frame of the plant, where the ankle is within 1.5 cm of the lowest it gets before lifting again).
-- swings: each whoosh against the swinging blade (the rig whose tip is fastest in the next 0.6 s): when the tip passed
-  30 % of that speed (the cut under way) and when it was fastest.
-- impacts (clash, block, parry, guard break, armour and flesh hits, shield): against the frame where a blade tip came
-  nearest to the other figure's chest within 0.3 s either side.
-- body_fall: against the frame the dead figure's chest stopped falling (within 2 cm of where it comes to rest).
+- footsteps: each `step_*` start against the frame its foot met the ground: the strongest deceleration of that ankle
+  (`mot` ankle height over the ground) within 12 frames of the call. Walking and duel steps apart.
+- swings: each whoosh against the swinging figure (the one in its wind-up or cut at the call): the first frame of its
+  cut (rig mode STRIKE or THRUST) and the frame its tip is fastest in that cut (speeds over 60 m/s, pose snaps, clipped).
+- impacts (clash, block, parry, guard break, armour and flesh hits, shield): against the frame, in the cut of a figure
+  that was cutting within 0.4 s before, where its tip came nearest the other figure's chest.
+- body_fall: against the frame the dead figure met the ground (its chest has dropped 0.25 m and its fall has slowed to
+  under a third of its fastest: the same rule Sfx.when_landed uses in the game).
 """
 import os, re, sys, wave
 from collections import defaultdict
@@ -85,72 +86,70 @@ def main():
 			m = re.match(r"(\S+) (Left|Right)", s["who"])
 			if not m or m.group(1) not in mot:
 				continue
-			side = m.group(2)[0]
-			ser = series(mot[m.group(1)], side, s["fr"] - 30, s["fr"] + 30)
-			if len(ser) < 10:
+			ser = series(mot[m.group(1)], m.group(2)[0], s["fr"] - 12, s["fr"] + 12)
+			if len(ser) < 20:
 				continue
 			fr_, h = zip(*ser)
 			h = np.array(h)
-			i0 = list(fr_).index(s["fr"]) if s["fr"] in fr_ else int(np.argmin(np.abs(np.array(fr_) - s["fr"])))
-			# the plant this step belongs to: the lowest stretch within 10 frames of the call
-			lo, hi = max(0, i0 - 10), min(len(h), i0 + 11)
-			floor = h[lo:hi].min()
-			plant = next(j for j in range(lo, hi) if h[j] <= floor + 0.015)
-			off = heard - fr_[plant] * ms
-			out["step"].append(off)
-			rows.append(("step", n, s["fr"], fr_[plant], off, "ankle at call %.3f m, plant floor %.3f m" % (h[i0], floor)))
+			# the foot meets the ground where its fall is stopped: the strongest deceleration of the ankle
+			k = int(np.argmax(np.diff(np.diff(h)))) + 1
+			off = heard - fr_[k] * ms
+			kind = "step (duel)" if "combat=true" in s["who"] else "step (walk)"
+			out[kind].append(off)
+			rows.append((kind, n, s["fr"], fr_[k], off, "ankle %.3f m at the call" % h[list(fr_).index(s["fr"])] if s["fr"] in fr_ else ""))
 		elif n.startswith("whoosh_"):
-			best = None
+			# the swinging figure: the one that goes into its wind-up or its cut within a frame of the call
 			for rig, mm in mot.items():
-				ser = series(mm, "tip", s["fr"] - 20, s["fr"] + int(0.6 * fps))
-				if not ser:
+				if not any(int(mm.get(f, {}).get("mode", -1)) in (1, 2, 10, 11) for f in (s["fr"], s["fr"] + 1)):
 					continue
-				fr_, v = zip(*ser)
-				later = [(f, x) for f, x in ser if f >= s["fr"]]
-				if not later:
+				run = [f for f in range(s["fr"], s["fr"] + 40) if int(mm.get(f, {}).get("mode", -1)) in (2, 11)]
+				if not run:
 					continue
-				fpk, vpk = max(later, key=lambda q: q[1])
-				if best is None or vpk > best[2]:
-					best = (rig, fpk, vpk, ser)
-			if best is None or best[2] < 2.0:
-				continue
-			rig, fpk, vpk, ser = best
-			# the cut under way: the last frame before the peak where the tip was under 30 % of its peak speed
-			start = fpk
-			for f, x in ser:
-				if f <= fpk and x < 0.3 * vpk:
-					start = f + 1
-			out["swing_vs_motion_start"].append(heard - start * ms)
-			out["swing_vs_tip_peak"].append(heard - fpk * ms)
-			rows.append(("swing", n, s["fr"], start, heard - start * ms, "tip fastest %.1f m/s at frame %d (%+.0f ms after the whoosh is heard)" % (vpk, fpk, fpk * ms - heard)))
+				cut = [run[0]]
+				while cut[-1] + 1 in run:
+					cut.append(cut[-1] + 1)
+				sp = [min(mm[f]["tip"], 60.0) for f in cut]       # (a pose snapped between frames reads as 100 m/s or more: clipped)
+				pk = cut[int(np.argmax(sp))]
+				out["swing vs cut begins"].append(heard - cut[0] * ms)
+				out["swing vs blade fastest"].append(heard - pk * ms)
+				rows.append(("swing", n, s["fr"], cut[0], heard - cut[0] * ms, "%s: cut frames %d-%d, fastest %d" % (rig, cut[0], cut[-1], pk)))
+				break
 		elif n.startswith(IMPACT):
+			# the blow it belongs to: a figure in its cut within 0.4 s before; contact = its tip nearest the other's chest
 			best = None
 			for rig, mm in mot.items():
-				for f, x in series(mm, "near", s["fr"] - int(0.3 * fps), s["fr"] + int(0.3 * fps)):
-					if best is None or x < best[1]:
-						best = (f, x, rig)
+				run = [f for f in range(s["fr"] - int(0.4 * fps), s["fr"] + 3) if int(mm.get(f, {}).get("mode", -1)) in (2, 11)]
+				if not run:
+					continue
+				f = min(run, key=lambda q: mm[q]["near"])
+				if best is None or mm[f]["near"] < best[1]:
+					best = (f, mm[f]["near"], rig)
 			if best is None:
 				continue
 			off = heard - best[0] * ms
-			out["impact"].append(off)
-			rows.append(("impact", n, s["fr"], best[0], off, "nearest tip-to-chest %.2f m (%s)" % (best[1], best[2])))
+			out["impact vs nearest approach"].append(off)
+			rows.append(("impact", n, s["fr"], best[0], off, "tip %.2f m from the chest (%s)" % (best[1], best[2])))
 		elif n.startswith("body_fall"):
 			best = None
 			for rig, mm in mot.items():
-				dead = [f for f in sorted(mm) if f <= s["fr"] and int(mm[f].get("mode", -1)) == 8]
+				dead = [f for f in sorted(mm) if s["fr"] - int(3 * fps) <= f <= s["fr"] + int(3 * fps) and int(mm[f].get("mode", -1)) == 8]
 				if not dead:
 					continue
-				f0 = dead[0]
-				ser = series(mm, "chest", f0, f0 + int(4 * fps))
-				fr_, c = zip(*ser)
-				rest = min(c[-int(fps):]) if len(c) > fps else min(c)
-				land = next(f for f, x in ser if x <= rest + 0.02)
-				best = (rig, f0, land, max(c) - rest)
+				ser = series(mm, "chest", dead[0], dead[0] + int(5 * fps))
+				h0, vmax, land = ser[0][1], 0.0, None
+				for i in range(1, len(ser)):
+					v = ser[i - 1][1] - ser[i][1]
+					vmax = max(vmax, v)
+					if h0 - ser[i][1] > 0.25 and v < vmax / 3.0:
+						land = ser[i][0]
+						break
+				if land is not None:
+					best = (rig, dead[0], land)
 			if best is None:
 				continue
 			off = heard - best[2] * ms
-			out["body_fall"].append(off)
-			rows.append(("body_fall", n, s["fr"], best[2], off, "%s died frame %d, chest dropped %.2f m, at rest frame %d" % (best[0], best[1], best[3], best[2])))
+			out["body_fall vs landing"].append(off)
+			rows.append(("body_fall", n, s["fr"], best[2], off, "%s fell from frame %d, met the ground at %d" % best))
 	for k, v in out.items():
 		a = np.array(v)
 		print("%-22s n=%3d  median %+6.0f ms  p10 %+6.0f  p90 %+6.0f  min %+6.0f  max %+6.0f" % (k, len(a), np.median(a), np.percentile(a, 10), np.percentile(a, 90), a.min(), a.max()))

@@ -92,7 +92,7 @@ const ENCOUNTERS := {
 		"why": "a sentry of the old garrison, still walking the line of the breach it was set to watch"},
 	1: {"how": "door", "seated": true, "post": [14.0, -91.4], "yaw": 90.0, "out": [[12.2, -91.4], [11.2, -92.6]], "meet": [8.4, -93.2], "face": -90.0,
 		"why": "the stair-foot post: the way up to the wall-walk is watched from its door, by a guard sat on its bench"},
-	2: {"how": "banner", "post": [-6.2, -124.0], "yaw": 180.0, "meet": [-2.0, -120.6], "face": 15.0,
+	2: {"how": "banner", "post": [-4.5, -123.6], "yaw": 180.0, "meet": [-2.0, -120.6], "face": 15.0,
 		"why": "the barbican's last officer, at attention under the banner he still keeps flying"},
 	4: {"how": "barricade", "post": [0.3, -167.0], "yaw": 180.0, "barricade": [0.0, -165.4], "out": [[0.2, -162.0], [0.3, -158.4]],
 		"meet": [0.3, -153.6], "face": 0.0, "blocks": true,
@@ -373,7 +373,8 @@ func setup(at: Vector3) -> void:
 	arena.mat_dark = Look.flat(Color(arena.theme.stone).darkened(0.3), 1.0)
 	arena.set_meta("future_look", "courtyard")
 	arena._environment()
-	arena.sun.directional_shadow_max_distance = 40.0
+	arena.sun.directional_shadow_max_distance = 34.0      # (was 40: the breach drew over the 550k line; beyond ~30 m a
+	# shadow is a few pixels on a phone, and every wall in that ring was drawn a second time for it)
 	arena.env.fog_density = 0.0028
 	far = Node3D.new()
 	far.name = "Far"

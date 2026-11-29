@@ -86,12 +86,56 @@ func _init(bd: Backdrop, mood: String = "studio") -> void:
 		bd.props.visible = false
 	_air(AIR.get(mood, AIR.studio))
 
+## The display light (in place of Backdrop.studio, which lit the knight from the front-left with a fill from the
+## front-right: the coated plate read as flat grey clay). A key from the side and above, so the plate has a lit side
+## and a shadow side; two rims from behind that draw the edges of every plate; a faint cool fill. The rims cast no
+## shadow and stay on the lowest preset (they are what keeps the knight from looking untextured there).
+##   [position, colour, energy, angle, shadow]; the knight stands at the origin facing the camera (+Z).
+const LIGHTS := {
+	"studio": [[Vector3(-2.7, 3.3, 1.5), Color("#fff1e0"), 8.0, 32.0, true], [Vector3(2.3, 2.7, -2.5), Color("#cfdcf2"), 13.0, 30.0, false],
+		[Vector3(-2.4, 2.3, -2.7), Color("#f2e6d6"), 8.0, 30.0, false], [Vector3(2.2, 1.1, 2.6), Color("#8ea0b8"), 0.35, 0.0, false]],
+	"forge": [[Vector3(-2.6, 3.2, 1.7), Color("#ffdcae"), 7.5, 32.0, true], [Vector3(-2.2, 2.2, -2.6), Color("#ff9a4a"), 14.0, 32.0, false],
+		[Vector3(2.4, 2.6, -2.4), Color("#d8c8b4"), 7.0, 30.0, false], [Vector3(2.2, 1.1, 2.6), Color("#7d8aa0"), 0.3, 0.0, false]],
+}
+var _lights: Node3D
+
+## Puts the display light for `mood` up (`on`) or takes it down; it goes with the stage on `close`.
+func light_up(on: bool, mood: String = "studio") -> void:
+	if _lights and is_instance_valid(_lights):
+		_lights.queue_free()
+	_lights = null
+	if not on or root == null:
+		return
+	_lights = Node3D.new()
+	_lights.name = "DisplayLight"
+	root.add_child(_lights)
+	for d: Array in LIGHTS.get(mood, LIGHTS.studio):
+		var l: Light3D
+		if float(d[3]) > 0.0:
+			var sp := SpotLight3D.new()
+			sp.spot_range = 6.5 if bool(d[4]) else 5.5      # reaches the knight, not the workshop's far walls
+			sp.spot_angle = float(d[3])
+			sp.spot_attenuation = 0.6
+			l = sp
+		else:
+			var om := OmniLight3D.new()
+			om.omni_range = 5.0
+			l = om
+		l.light_color = d[1]
+		l.light_energy = float(d[2])
+		l.shadow_enabled = bool(d[4])
+		_lights.add_child(l)
+		l.position = d[0]
+		if l is SpotLight3D:
+			l.look_at(Vector3(0, 1.05, 0))
+
 ## Puts the stage's air in (see AIR), keeping what was there for `close`.
 func _air(a: Dictionary) -> void:
 	var env: Environment = backdrop.arena.env if backdrop.arena else null
 	if env == null:
 		return
-	for k: String in ["ambient_light_color", "ambient_light_energy", "ambient_light_source", "reflected_light_source", "sky", "fog_density"]:
+	for k: String in ["ambient_light_color", "ambient_light_energy", "ambient_light_source", "reflected_light_source", "sky", "fog_density",
+			"background_mode", "background_color"]:
 		_air_keep[k] = env.get(k)
 	var sm := ProceduralSkyMaterial.new()
 	sm.sky_top_color = a.top
@@ -107,6 +151,9 @@ func _air(a: Dictionary) -> void:
 	sky.radiance_size = Sky.RADIANCE_SIZE_64
 	env.sky = sky
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	# the gradient is for reflections only: where the room has no wall the screen shows the dark, not the gradient
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = a.low
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = a.amb
 	env.ambient_light_energy = float(a.amb_e)

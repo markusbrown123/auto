@@ -118,8 +118,8 @@ func _ready() -> void:
 	backdrop.cam_speed = 5.0
 	backdrop.cam_drift = 0.12
 	backdrop.cam_fov = FOV
-	backdrop.studio(true, -1.0, int(Game.settings.get("quality", 2)) > 0)
 	stage_view = KnightStage.new(backdrop, "studio")
+	stage_view.light_up(true, "studio")
 	backdrop.refresh_knight()
 	_rig_ready()
 	_enter_slot(slot, str(get_meta("start_item")))

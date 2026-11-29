@@ -134,7 +134,7 @@ func stand(st: int, now: bool = false) -> void:
 
 ## What a figure on the road costs to draw (Stage 3B's foes are ~32k-triangle models): one that is not in the
 ## picture is not drawn at all (a margin round the frame, so nothing is drawn late at its edge); one far from the lens
-## casts no shadow (the sun's shadows end at 40 m and are a few pixels wide well before that); the meshes' own LODs
+## casts no shadow (the sun's shadows end at 34 m and are a few pixels wide well before that); the meshes' own LODs
 ## do the rest. `shown` is whether it may be seen at all (built, and stood out of sight). Never while it is met.
 const SHADOW_M := 20.0
 const CULL_PAD := 2.5

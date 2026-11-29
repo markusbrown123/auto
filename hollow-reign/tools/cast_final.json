@@ -43,7 +43,7 @@
   "provider": "eleven",
   "stability": 0.35,
   "text_prefix": "[thick Scottish brogue, big hearty boisterous blacksmith, warm and gruff, laughing a little] ",
-  "note": "Owner's choice 2026-11-28 (audition merchant_7_Barrett_brogue). tools/voices.py sends text_prefix before the line (2026-11-29); takes are checked by transcription for a repeated line. Old Callum takes in art/vo_masters/orren_prev/."
+  "note": "Owner's choice 2026-11-28 (audition merchant_7_Barrett_brogue). tools/voices.py sends text_prefix before the line (2026-11-29); takes are checked by transcription for a repeated line. Old Callum takes in art/vo_masters/orren_prev/. 2026-11-29: the four takes mastered again from their jobs' own audio with the audition's chain (highpass 70 Hz, light room; ROLE_FX orren): voices.py had given him the default ROOM (bass +2.5 dB, heavier echo). Speaker similarity to the approved sample (resemblyzer): raw takes 0.87-0.95, old game files 0.82-0.90, now 0.86-0.94; other brogue voices 0.72-0.78; old Callum 0.53-0.56."
  },
  "monarch": {
   "voice": "Hades (en)",

@@ -841,6 +841,15 @@ func t_companion() -> void:
 	ok(exist, "every scene and line the Companion refers to exists")
 	ok(placed, "companion scenes sit at real stages and real guardians")
 	ok(unrecorded and witness_lines >= 60, "every Witness line is either recorded on disk or marked text-only (%d)" % witness_lines)
+	# and the other way: a take on disk is never hidden behind a text-only mark (PT03: the Archivist's two Knox lines were
+	# recorded but the dialogue data was not generated again, so the Sentinel's memory played as subtitles alone)
+	var hidden: Array = []
+	for lid: String in d.lines:
+		if d.lines[lid].get("recorded", true) == false:
+			for suf: String in ["", "_m", "_f"]:
+				if FileAccess.file_exists("res://assets/audio/vo/%s%s.ogg" % [lid, suf]):
+					hidden.append(lid + suf)
+	ok(hidden.is_empty(), "no recorded take is marked text-only %s" % str(hidden))
 	for r in Db.regions:
 		var b: Dictionary = c.boss.get(str(r.stages[6].options[0].foe), {})
 		ok(c.stage.has(r.id) and c.stage[r.id].size() >= 3 and not b.get("approach", []).is_empty() and not b.get("victory", []).is_empty(), "%s has Witness remarks, a boss approach and a victory line" % r.id)

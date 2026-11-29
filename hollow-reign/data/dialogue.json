@@ -557,14 +557,12 @@
   "sentinel_memory_01": {
    "speaker": "archivist",
    "text": "Record incomplete. Observer lost. Memory retained.",
-   "dir": "calm, broken cadence; equal weight on each pair",
-   "recorded": false
+   "dir": "calm, broken cadence; equal weight on each pair"
   },
   "sentinel_memory_02": {
    "speaker": "archivist",
    "text": "Subject: gate sergeant. Forty-one years in service. Volunteered. Term promised: one winter.",
-   "dir": "even, a clerk reading; a small gap before 'one winter'",
-   "recorded": false
+   "dir": "even, a clerk reading; a small gap before 'one winter'"
   },
   "sentinel_memory_03": {
    "speaker": "lyra",

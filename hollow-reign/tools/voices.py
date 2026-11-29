@@ -55,6 +55,7 @@ ROLE_FX = {
  "widow": "bass=g=2:f=160,equalizer=f=2800:t=q:w=1.2:g=2.5,aecho=0.9:0.35:55|110:0.16|0.08",
  "devourer": "aecho=0.8:0.8:60|130|210:0.4|0.3|0.2,chorus=0.6:0.9:55|70:0.4|0.3:0.25|0.4:2|1.3",
  "archivist": "aecho=0.85:0.3:40|80:0.12|0.06",   # Knox, the room of the audition the owner picked (tools/archivist_audition.py)
+ "orren": "highpass=f=70,aecho=0.9:0.3:35|70:0.08|0.04",   # Barrett brogue: exactly the chain of the audition the owner approved (merchant_7_Barrett_brogue), not the default ROOM
 }
 
 def load(name, default):

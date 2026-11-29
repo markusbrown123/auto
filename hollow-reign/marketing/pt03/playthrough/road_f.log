@@ -9,3 +9,169 @@
 [   10.1s game |     94s wall]   ways onward: ["The Breach"]; taking 'The Breach' (fight)
 [   10.1s game |     94s wall]   tap 'The Breach' at (640, 639), target 1216 x 114
 [   11.6s game |    104s wall]   walking at (0.0, 3.0, -68.4) (section 1): draws=164 primitives=381532 objects=164 video_mem=191.6MB
+[   16.2s game |    140s wall]   duel begins: Hollow Soldier (knight 160 hp)
+[   16.3s game |    141s wall]   audio during 'courtyard stop 1: The outer wall has fallen in on itself. Something in garriso': Master peak -3.1 mean -20.1 dB; Music peak -21.5 mean -31.0 dB; Dialogue peak -200.0 mean -100.0 dB; Combat peak -15.2 mean -42.0 dB; Ambience peak -20.6 mean -28.8 dB; Interface peak -8.2 mean -47.3 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[   16.3s game |    141s wall] STEP duel 1: Hollow Soldier
+[   24.4s game |    217s wall]   widest gap between the fighters: 3.2 m
+[   27.3s game |    239s wall]   duel over after 11 s: WON. knight 160 / 160 hp. parried 2, blocked 0, dodged 0, blows taken 0, cuts landed 13
+[   30.1s game |    263s wall]   result screen up: [Continue]. gold 54, level 1, xp 60, inventory 6, deaths 0
+[   30.1s game |    263s wall]   tap 'CONTINUE' at (640, 607), target 300 x 60
+[   31.5s game |    272s wall]   walking at (0.1, 3.0, -69.4) (section 1): draws=100 primitives=257270 objects=100 video_mem=196.8MB
+[   39.8s game |    322s wall]   walking at (0.3, 3.0, -70.3) (section 1): draws=272 primitives=463877 objects=272 video_mem=196.8MB
+[   48.1s game |    388s wall]   walking at (0.0, 3.4, -79.4) (section 1): draws=233 primitives=426926 objects=233 video_mem=196.8MB
+[   56.4s game |    446s wall]   walking at (-0.4, 3.2, -88.7) (section 1): draws=220 primitives=365834 objects=220 video_mem=196.8MB
+[  112.4s game |    761s wall]   audio during 'duel 1: Hollow Soldier': Master peak -1.0 mean -11.1 dB; Music peak -14.8 mean -26.3 dB; Dialogue peak -1.7 mean -19.7 dB; Combat peak -2.8 mean -37.4 dB; Ambience peak -20.6 mean -33.9 dB; Interface peak -10.4 mean -56.6 dB; Cinematics peak -5.2 mean -48.7 dB; CombatL peak -7.5 mean -59.5 dB; CombatR peak -7.9 mean -62.1 dB
+[  112.4s game |    761s wall] STEP courtyard stop 2: Beyond the rubble the path divides.
+[  112.4s game |    761s wall]   health 160 / 160, gold 54, level 1
+[  113.7s game |    770s wall]   continuous road: knight at (0.0, 3.2, -92.0), 23 m walked on this screen; render draws=268 primitives=369686 objects=783 video_mem=197.0MB
+[  113.7s game |    770s wall]   on the road: 2:pike_sergeant (not yet shown), 3:banneret, 5:gate_colossus; lying where they fell: 1
+[  113.7s game |    770s wall]   tap 'a pouch' at (404, 434), target 84 x 84
+[  114.3s game |    774s wall]   pouch: gold 54 -> 68
+[  114.3s game |    774s wall]   ways onward: ["The Guardhouse", "The Rampart Stair"]; taking 'The Guardhouse' (treasure)
+[  114.3s game |    774s wall]   tap 'The Guardhouse' at (333, 639), target 602 x 114
+[  115.8s game |    785s wall]   walking at (-0.8, 3.2, -93.4) (section 1): draws=244 primitives=363103 objects=244 video_mem=196.9MB
+[  124.2s game |    843s wall]   walking at (-6.4, 3.2, -100.6) (section 1): draws=120 primitives=202362 objects=120 video_mem=196.9MB
+[  132.0s game |    885s wall]   tap 'OPEN' at (138, 645), target 220 x 60
+[  145.6s game |    956s wall]   tap 'ONWARD' at (640, 461), target 260 x 60
+[  146.1s game |    959s wall]   walking at (-12.2, 3.2, -101.0) (section 1): draws=85 primitives=166328 objects=85 video_mem=197.2MB
+[  154.4s game |   1008s wall]   walking at (-4.4, 3.2, -104.5) (section 1): draws=230 primitives=360013 objects=230 video_mem=197.2MB
+[  162.7s game |   1073s wall]   walking at (-0.2, 4.5, -112.6) (section 2): draws=168 primitives=258617 objects=168 video_mem=205.5MB
+[  175.7s game |   1216s wall]   audio during 'courtyard stop 2: Beyond the rubble the path divides.': Master peak -1.0 mean -13.2 dB; Music peak -14.0 mean -22.2 dB; Dialogue peak -1.9 mean -27.2 dB; Combat peak -24.8 mean -55.8 dB; Ambience peak -21.1 mean -31.1 dB; Interface peak -6.4 mean -56.4 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  175.7s game |   1216s wall] STEP courtyard stop 3: A banner still flies on the barbican. Someone is standing un
+[  175.7s game |   1216s wall]   health 160 / 160, gold 128, level 1
+[  177.0s game |   1228s wall]   continuous road: knight at (0.0, 4.5, -116.5), 64 m walked on this screen; render draws=173 primitives=257363 objects=688 video_mem=205.5MB
+[  177.0s game |   1228s wall]   on the road: 2:pike_sergeant (not yet shown), 3:banneret, 5:gate_colossus, 7:ashen_sentinel; lying where they fell: 1
+[  177.0s game |   1228s wall]   tap 'a pouch' at (177, 482), target 84 x 84
+[  177.6s game |   1233s wall]   pouch: gold 128 -> 139
+[  177.6s game |   1233s wall]   tap 'something odd (cy_loose_stone)' at (970, 468), target 96 x 96
+[  190.1s game |   1299s wall]   secrets known: 0 -> 1
+[  190.1s game |   1299s wall]   ways onward: ["The Barbican"]; taking 'The Barbican' (fight)
+[  190.1s game |   1299s wall]   tap 'The Barbican' at (640, 639), target 1216 x 114
+[  191.6s game |   1311s wall]   walking at (-0.8, 4.5, -117.9) (section 2): draws=141 primitives=242709 objects=141 video_mem=205.7MB
+[  195.4s game |   1339s wall]   duel begins: Banneret (knight 160 hp)
+[  195.6s game |   1340s wall]   audio during 'courtyard stop 3: A banner still flies on the barbican. Someone is standing un': Master peak -1.0 mean -14.1 dB; Music peak -15.0 mean -24.6 dB; Dialogue peak -1.7 mean -26.6 dB; Combat peak -16.1 mean -52.3 dB; Ambience peak -20.5 mean -31.8 dB; Interface peak -11.2 mean -43.0 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  195.6s game |   1340s wall] STEP duel 2: Banneret
+[  202.1s game |   1397s wall]   widest gap between the fighters: 3.2 m
+[  205.0s game |   1418s wall]   duel over after 9 s: WON. knight 160 / 160 hp. parried 2, blocked 0, dodged 0, blows taken 0, cuts landed 11
+[  208.0s game |   1442s wall]   result screen up: [Continue]. gold 249, level 2, xp 15, inventory 7, deaths 0
+[  208.0s game |   1442s wall]   tap 'CONTINUE' at (640, 670), target 300 x 60
+[  209.5s game |   1453s wall]   walking at (-0.7, 4.5, -121.3) (section 2): draws=132 primitives=239323 objects=132 video_mem=205.7MB
+[  217.9s game |   1503s wall]   walking at (0.0, 4.8, -130.4) (section 2): draws=91 primitives=104902 objects=91 video_mem=205.7MB
+[  226.2s game |   1553s wall]   walking at (0.0, 5.5, -139.7) (section 3): draws=103 primitives=124403 objects=103 video_mem=204.1MB
+[  243.9s game |   1737s wall]   audio during 'duel 2: Banneret': Master peak -1.0 mean -11.7 dB; Music peak -14.4 mean -22.7 dB; Dialogue peak -1.7 mean -25.5 dB; Combat peak -3.1 mean -32.2 dB; Ambience peak -20.5 mean -31.8 dB; Interface peak -10.3 mean -61.2 dB; Cinematics peak -4.3 mean -42.8 dB; CombatL peak -7.9 mean -56.8 dB; CombatR peak -7.9 mean -56.7 dB
+[  243.9s game |   1737s wall] STEP courtyard stop 4: A winch-house stands beside the inner gate. Its chain is rus
+[  243.9s game |   1737s wall]   health 160 / 160, gold 249, level 2
+[  245.1s game |   1746s wall]   continuous road: knight at (0.0, 5.5, -141.0), 89 m walked on this screen; render draws=244 primitives=342043 objects=726 video_mem=204.1MB
+[  245.1s game |   1746s wall]   on the road: 2:pike_sergeant (not yet shown), 5:gate_colossus, 7:ashen_sentinel; lying where they fell: 2
+[  245.1s game |   1746s wall]   tap 'a pouch' at (281, 476), target 84 x 84
+[  245.8s game |   1751s wall]   pouch: gold 249 -> 263
+[  245.8s game |   1751s wall]   ways onward: ["Turn the Winch"]; taking 'Turn the Winch' (lever)
+[  245.8s game |   1751s wall]   tap 'Turn the Winch' at (640, 639), target 1216 x 114
+[  247.3s game |   1762s wall]   walking at (-1.3, 5.5, -141.9) (section 3): draws=169 primitives=282324 objects=169 video_mem=204.0MB
+[  254.1s game |   1806s wall]   tap 'PULL' at (180, 645), target 220 x 60
+[  263.9s game |   1871s wall]   tap 'ONWARD' at (640, 441), target 260 x 60
+[  264.3s game |   1873s wall]   walking at (-5.3, 5.5, -144.8) (section 3): draws=127 primitives=187306 objects=127 video_mem=204.0MB
+[  272.4s game |   1925s wall]   walking at (0.0, 5.5, -149.9) (section 3): draws=174 primitives=311863 objects=174 video_mem=204.0MB
+[  290.4s game |   2061s wall]   audio during 'courtyard stop 4: A winch-house stands beside the inner gate. Its chain is rus': Master peak -1.0 mean -13.6 dB; Music peak -15.2 mean -24.7 dB; Dialogue peak -1.8 mean -24.9 dB; Combat peak -15.9 mean -47.8 dB; Ambience peak -20.5 mean -31.6 dB; Interface peak -9.9 mean -59.7 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  290.4s game |   2061s wall] STEP courtyard stop 5: The gate passage. It is narrow, and it is occupied.
+[  290.4s game |   2061s wall]   health 160 / 160, gold 263, level 2
+[  291.6s game |   2069s wall]   continuous road: knight at (0.0, 5.5, -152.0), 107 m walked on this screen; render draws=203 primitives=309225 objects=745 video_mem=204.1MB
+[  291.6s game |   2069s wall]   on the road: 2:pike_sergeant (not yet shown), 5:gate_colossus, 7:ashen_sentinel; lying where they fell: 2
+[  291.6s game |   2069s wall]   tap 'a pouch' at (258, 459), target 84 x 84
+[  292.3s game |   2074s wall]   pouch: gold 263 -> 271
+[  292.3s game |   2074s wall]   tap 'something odd (cy_charcoal_sketch)' at (273, 468), target 96 x 96
+[  305.4s game |   2142s wall]   secrets known: 1 -> 2
+[  305.4s game |   2142s wall]   audio during 'courtyard stop 5: The gate passage. It is narrow, and it is occupied.': Master peak -1.0 mean -12.4 dB; Music peak -14.1 mean -23.3 dB; Dialogue peak -2.3 mean -23.6 dB; Combat peak -200.0 mean -100.0 dB; Ambience peak -20.6 mean -32.7 dB; Interface peak -10.4 mean -40.9 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  305.4s game |   2142s wall] STEP turning back to the sanctuary
+[  305.8s game |   2145s wall]   tap 'TURN BACK' at (1173, 54), target 150 x 60
+[  306.5s game |   2151s wall]   audio during 'turning back to the sanctuary': Master peak -12.2 mean -15.6 dB; Music peak -17.5 mean -21.2 dB; Dialogue peak -200.0 mean -100.0 dB; Combat peak -200.0 mean -100.0 dB; Ambience peak -20.3 mean -31.6 dB; Interface peak -26.4 mean -46.4 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  306.5s game |   2151s wall] STEP sanctuary
+[  309.0s game |   2160s wall]   tabs: [JOURNEY], [ARMORY], [SHOP], [FORGE], [CHARACTER], [JOURNAL], [SETTINGS], [I  THE FALLEN COURTYARD], [SET OUT], [BY THE WINCH GATE]. purse: 271 GOLD
+4 SHARDS
+[  309.0s game |   2160s wall]   audio during 'sanctuary': Master peak -14.3 mean -22.9 dB; Music peak -26.3 mean -34.2 dB; Dialogue peak -200.0 mean -100.0 dB; Combat peak -200.0 mean -100.0 dB; Ambience peak -21.2 mean -29.6 dB; Interface peak -200.0 mean -100.0 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  309.0s game |   2160s wall] STEP sanctuary: Armory
+[  309.0s game |   2160s wall]   tap 'ARMORY' at (197, 53), target 103 x 63
+[  312.1s game |   2171s wall]   on screen: [JOURNEY], [ARMORY], [SHOP], [FORGE], [CHARACTER], [JOURNAL], [SETTINGS], [SORT: EQUIPPED FIRST], [GRID], [Favourite: cannot be sold], [UPGRADE], [Helms: Wayfarer Helm], [—], [Cuirasses: Wayfarer Cuirass], [Gauntlets: Wayfarer Gauntlets], [Greaves: Wayfarer Greaves], [—], [ATTACK], [CLOSE UP], [−], [+], [Weapons: Silver Vow], [Shields: Splintered Heater], [Off Hand: nothing worn], [—], [—], [INSPECT]
+[  314.1s game |   2179s wall]   tap 'EQUIP' at (108, 660), target 140 x 60
+[  315.8s game |   2185s wall]   equipped before { "weapon": "w_dawnline", "shield": "s_plank", "helm": "a_worn_helm", "chest": "a_worn_chest", "gauntlets": "a_worn_gauntlets", "legs": "a_worn_legs", "ring": <null>, "relic": <null>, "shoulders": <null>, "boots": <null>, "offhand": <null> }
+[  315.8s game |   2185s wall]   equipped after  { "weapon": "w_dawnline", "shield": "s_plank", "helm": "a_worn_helm", "chest": "a_worn_chest", "gauntlets": "a_garrison_gauntlets", "legs": "a_worn_legs", "ring": <null>, "relic": <null>, "shoulders": <null>, "boots": <null>, "offhand": <null> }
+[  315.8s game |   2185s wall]   audio during 'sanctuary: Armory': Master peak -5.3 mean -20.2 dB; Music peak -20.7 mean -30.5 dB; Dialogue peak -200.0 mean -100.0 dB; Combat peak -200.0 mean -100.0 dB; Ambience peak -21.0 mean -28.8 dB; Interface peak -10.7 mean -45.1 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  315.8s game |   2185s wall] STEP sanctuary: Shop
+[  315.8s game |   2185s wall]   tap 'SHOP' at (305, 53), target 96 x 63
+[  318.9s game |   2207s wall]   on screen: [JOURNEY], [ARMORY], [SHOP], [FORGE], [CHARACTER], [JOURNAL], [SETTINGS], [−], [+], [BUY], [ALL WARES], [BLADES], [SHIELDS], [ARMOUR], [TRINKETS], [MATERIALS], [SELL]
+[  318.9s game |   2207s wall]   gold 271; catalogue 23 entries; dearest within reach: w_knight_sword (260)
+[  320.4s game |   2218s wall]   tap 'BUY' at (911, 530), target 250 x 76
+[  321.5s game |   2227s wall]   tap 'BUY' at (764, 419), target 220 x 60
+[  322.7s game |   2235s wall]   bought w_knight_sword? owns=true gold 271 -> 11; purse shows '11 GOLD
+4 SHARDS'
+[  324.3s game |   2246s wall]   purse label after the count: '11 GOLD
+4 SHARDS'
+[  324.3s game |   2246s wall]   tap 'EQUIP' at (681, 531), target 374 x 76
+[  325.4s game |   2254s wall]   equipped now: { "weapon": "w_knight_sword", "shield": "s_plank", "helm": "a_worn_helm", "chest": "a_worn_chest", "gauntlets": "a_garrison_gauntlets", "legs": "a_worn_legs", "ring": <null>, "relic": <null>, "shoulders": <null>, "boots": <null>, "offhand": <null> }
+[  325.4s game |   2254s wall]   audio during 'sanctuary: Shop': Master peak -1.0 mean -8.5 dB; Music peak -24.8 mean -37.7 dB; Dialogue peak -3.1 mean -13.9 dB; Combat peak -200.0 mean -100.0 dB; Ambience peak -25.6 mean -37.5 dB; Interface peak -8.1 mean -42.6 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  325.4s game |   2254s wall] STEP sanctuary: Forge
+[  325.4s game |   2254s wall]   tap 'FORGE' at (409, 53), target 96 x 63
+[  328.5s game |   2277s wall]   on screen: [JOURNEY], [ARMORY], [SHOP], [FORGE], [CHARACTER], [JOURNAL], [SETTINGS], [WORK], [PATTERNS], [Courtyard Longsword], [Wayfarer Cuirass], [Wayfarer Greaves], [Garrison Gauntlets], [Wayfarer Helm], [Splintered Heater], [Silver Vow], [Wayfarer Gauntlets]
+[  328.5s game |   2277s wall]   nothing at the forge could be paid for (gold 11, shards 4, materials { "m_iron": 1 })
+[  328.5s game |   2277s wall]   audio during 'sanctuary: Forge': Master peak -1.0 mean -11.2 dB; Music peak -28.3 mean -37.6 dB; Dialogue peak -3.7 mean -16.7 dB; Combat peak -200.0 mean -100.0 dB; Ambience peak -29.4 mean -38.1 dB; Interface peak -12.9 mean -46.6 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  328.5s game |   2277s wall] STEP sanctuary: Settings, quit to the menu
+[  328.5s game |   2277s wall]   tap 'SETTINGS' at (781, 53), target 110 x 63
+[  330.7s game |   2287s wall]   (scrolled to reach 'RETURN TO TITLE')
+[  330.7s game |   2287s wall]   tap 'RETURN TO TITLE' at (1141, 532), target 182 x 60
+[  331.2s game |   2290s wall]   audio during 'sanctuary: Settings, quit to the menu': Master peak -1.0 mean -6.0 dB; Music peak -25.1 mean -37.0 dB; Dialogue peak -2.6 mean -10.8 dB; Combat peak -200.0 mean -100.0 dB; Ambience peak -30.2 mean -38.5 dB; Interface peak -12.1 mean -40.1 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  331.2s game |   2290s wall] STEP main menu again
+[  333.2s game |   2300s wall]   menu: [CONTINUE], [WORLD MAP], [LEGACIES], [CHARACTER], [EQUIPMENT], [CHRONICLE], [TRAINING], [SETTINGS], [CREDITS], [NEW LEGACY]  ·  status line: The Broken Crown   ·   Level 2   ·   Chapter I, The Fallen Courtyard
+[  333.6s game |   2302s wall]   tap 'CONTINUE' at (294, 334), target 500 x 76
+[  334.1s game |   2306s wall]   audio during 'main menu again': Master peak -1.0 mean -8.8 dB; Music peak -34.6 mean -45.8 dB; Dialogue peak -4.4 mean -13.9 dB; Combat peak -200.0 mean -100.0 dB; Ambience peak -34.4 mean -40.5 dB; Interface peak -12.5 mean -46.7 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  334.1s game |   2306s wall] STEP sanctuary after Continue
+[  336.1s game |   2314s wall]   setting out: by the short way
+[  336.1s game |   2314s wall]   tap 'BY THE WINCH GATE' at (1039, 654), target 393 x 60
+[  336.5s game |   2318s wall]   loading took 0.5 s of game time (4.2 s wall)
+[  336.8s game |   2321s wall]   walking at (-12.7, 5.5, -138.7) (section 3): draws=166 primitives=215941 objects=457 video_mem=263.6MB
+[  344.9s game |   2397s wall]   walking at (-5.8, 5.5, -144.6) (section 3): draws=136 primitives=224862 objects=136 video_mem=260.4MB
+[  353.0s game |   2479s wall]   walking at (-0.2, 5.5, -151.5) (section 3): draws=156 primitives=298891 objects=156 video_mem=260.4MB
+[  354.8s game |   2498s wall]   audio during 'sanctuary after Continue': Master peak -7.8 mean -21.8 dB; Music peak -19.6 mean -31.7 dB; Dialogue peak -200.0 mean -100.0 dB; Combat peak -26.4 mean -54.2 dB; Ambience peak -21.1 mean -29.9 dB; Interface peak -12.3 mean -64.3 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  354.8s game |   2498s wall] STEP courtyard stop 5: The gate passage. It is narrow, and it is occupied.
+[  354.8s game |   2498s wall]   health 160 / 160, gold 11, level 2
+[  356.0s game |   2509s wall]   continuous road: knight at (0.0, 5.5, -152.0), 19 m walked on this screen; render draws=186 primitives=297775 objects=646 video_mem=260.4MB
+[  356.0s game |   2509s wall]   on the road: 5:gate_colossus, 7:ashen_sentinel; lying where they fell: 0
+[  356.0s game |   2509s wall]   ways onward: ["The Gate Passage", "The Murder Hole"]; taking 'The Gate Passage' (fight)
+[  356.0s game |   2509s wall]   tap 'The Gate Passage' at (333, 639), target 602 x 114
+[  361.1s game |   2547s wall]   walking at (0.3, 5.5, -151.8) (section 3): draws=160 primitives=294307 objects=160 video_mem=260.4MB
+[  369.2s game |   2609s wall]   walking at (0.3, 5.5, -151.8) (section 3): draws=167 primitives=345967 objects=167 video_mem=260.4MB
+[  371.6s game |   2629s wall]   duel begins: Gate Colossus (knight 160 hp)
+[  371.9s game |   2631s wall]   audio during 'courtyard stop 5: The gate passage. It is narrow, and it is occupied.': Master peak -7.7 mean -17.1 dB; Music peak -15.9 mean -24.1 dB; Dialogue peak -200.0 mean -100.0 dB; Combat peak -16.2 mean -46.9 dB; Ambience peak -21.1 mean -29.8 dB; Interface peak -12.7 mean -61.5 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  371.9s game |   2631s wall] STEP duel 3: Gate Colossus
+[  384.6s game |   2740s wall]   widest gap between the fighters: 4.3 m
+[  387.4s game |   2759s wall]   duel over after 16 s: WON. knight 160 / 160 hp. parried 1, blocked 0, dodged 2, blows taken 0, cuts landed 16
+[  390.5s game |   2779s wall]   result screen up: [Continue]. gold 121, level 2, xp 175, inventory 9, deaths 0
+[  390.5s game |   2779s wall]   tap 'CONTINUE' at (639, 646), target 300 x 60
+[  391.9s game |   2789s wall]   walking at (-0.4, 5.5, -155.1) (section 3): draws=143 primitives=338073 objects=143 video_mem=260.4MB
+[  400.0s game |   2843s wall]   walking at (0.0, 5.7, -164.1) (section 3): draws=141 primitives=240093 objects=141 video_mem=260.4MB
+[  408.1s game |   2898s wall]   walking at (0.0, 6.1, -173.2) (section 3): draws=159 primitives=259999 objects=159 video_mem=260.4MB
+[  416.2s game |   2973s wall]   walking at (0.0, 6.2, -182.2) (section 4): draws=150 primitives=256937 objects=150 video_mem=258.8MB
+[  432.7s game |   3126s wall]   audio during 'duel 3: Gate Colossus': Master peak -1.0 mean -11.6 dB; Music peak -14.1 mean -22.0 dB; Dialogue peak -2.1 mean -27.6 dB; Combat peak -3.1 mean -30.3 dB; Ambience peak -21.1 mean -31.2 dB; Interface peak -10.8 mean -64.5 dB; Cinematics peak -4.9 mean -43.8 dB; CombatL peak -8.9 mean -57.4 dB; CombatR peak -6.5 mean -55.2 dB
+[  432.7s game |   3126s wall] STEP courtyard stop 6: A chapel alcove survives against the keep wall. A single can
+[  432.7s game |   3126s wall]   health 160 / 160, gold 121, level 2
+[  433.9s game |   3135s wall]   continuous road: knight at (0.0, 6.2, -184.0), 50 m walked on this screen; render draws=170 primitives=258749 objects=613 video_mem=258.8MB
+[  433.9s game |   3135s wall]   on the road: 7:ashen_sentinel; lying where they fell: 1
+[  433.9s game |   3135s wall]   tap 'a pouch' at (874, 455), target 84 x 84
+[  434.5s game |   3139s wall]   pouch: gold 121 -> 135
+[  434.5s game |   3139s wall]   ways onward: ["Kneel"]; taking 'Kneel' (shrine)
+[  434.5s game |   3139s wall]   tap 'Kneel' at (640, 639), target 1216 x 114
+[  436.0s game |   3149s wall]   walking at (-1.4, 6.2, -184.5) (section 4): draws=122 primitives=212320 objects=122 video_mem=258.7MB
+[  443.1s game |   3195s wall]   tap 'REST' at (1142, 645), target 220 x 60
+[  449.7s game |   3242s wall]   tap 'ONWARD' at (640, 421), target 260 x 60
+[  450.1s game |   3245s wall]   walking at (-6.3, 6.2, -186.7) (section 4): draws=99 primitives=256952 objects=99 video_mem=258.7MB
+[  458.2s game |   3301s wall]   walking at (0.0, 6.2, -191.5) (section 4): draws=105 primitives=265920 objects=105 video_mem=258.7MB
+[  466.3s game |   3366s wall]   walking at (0.0, 8.0, -199.9) (section 4): draws=101 primitives=257834 objects=101 video_mem=258.7MB
+[  480.4s game |   3477s wall]   audio during 'courtyard stop 6: A chapel alcove survives against the keep wall. A single can': Master peak -1.0 mean -14.7 dB; Music peak -14.8 mean -23.1 dB; Dialogue peak -1.9 mean -32.1 dB; Combat peak -24.6 mean -55.4 dB; Ambience peak -20.5 mean -30.7 dB; Interface peak -8.3 mean -46.0 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[  480.4s game |   3477s wall] STEP courtyard stop 7: The inner ward. He is standing exactly where he was posted.
+[  480.4s game |   3477s wall]   health 160 / 160, gold 135, level 2
+[  481.6s game |   3486s wall]   continuous road: knight at (0.0, 8.0, -206.0), 82 m walked on this screen; render draws=114 primitives=300922 objects=511 video_mem=258.7MB
+[  481.6s game |   3486s wall]   on the road: 7:ashen_sentinel; lying where they fell: 1
+[  481.6s game |   3486s wall]   tap 'a pouch' at (437, 433), target 84 x 84
+[  482.3s game |   3490s wall]   pouch: gold 135 -> 148
+[  482.3s game |   3490s wall]   ways onward: ["The Inner Ward"]; taking 'The Inner Ward' (boss)
+[  482.3s game |   3490s wall]   tap 'The Inner Ward' at (640, 639), target 1216 x 114
+[  483.7s game |   3501s wall]   walking at (0.0, 8.0, -207.5) (section 4): draws=91 primitives=290756 objects=91 video_mem=258.6MB

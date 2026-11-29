@@ -195,7 +195,7 @@ func show_title(open: String = "", arg: String = "") -> void:
 	t.continue_game.connect(func():
 		if not Game.profile.is_empty() or Game.load_slot(Game.latest_slot()):
 			_fade_then(resume))
-	t.new_game.connect(func(h, b): _new_journey(h, b, t.knight_name))
+	t.new_game.connect(func(h, _b): _new_journey(h))
 	t.open_screen.connect(_menu_open)
 	t.set_out.connect(_set_out)
 	_swap(t)
@@ -204,12 +204,20 @@ func show_title(open: String = "", arg: String = "") -> void:
 	if Opening.seen_before():
 		_offer_opening(t)
 
-## A new knight: straight into the story. Opening (the first time) → the chamber → the walk out → the road.
-func _new_journey(heraldry: String, body: String, knight_name: String = "") -> void:
-	Game.new_game(heraldry, body, CharacterSelect.start_weapon)
-	if knight_name != "":
-		Game.profile.name = knight_name
+## A new legacy: straight into the story. Opening (the first time) → the chamber → the walk out → the road.
+## PT03: nobody is asked anything first. With no `body` the heir is still to be chosen (`heir_pending`): who wakes,
+## their name and the blade are asked in the chamber, when the heir wakes (Awakening). A `body` given (dev starts,
+## tests) is a knight already chosen.
+func _new_journey(heraldry: String, body: String = "", knight_name: String = "") -> void:
+	if body == "":
+		Game.new_game(heraldry)
+		Game.profile.flags["heir_pending"] = true
 		Game.save()
+	else:
+		Game.new_game(heraldry, body, CharacterSelect.start_weapon)
+		if knight_name != "":
+			Game.profile.name = knight_name
+			Game.save()
 	_fade_then(_opening)
 
 ## "Watch the opening" on the menu, once it has been seen: small, out of the way, and gone while a panel is open.
@@ -302,6 +310,9 @@ func resume() -> void:
 				show_arrival())
 		else:
 			show_time_jump(24, 2, 3, show_heir)
+		return
+	if p.flags.has("heir_pending"):
+		_opening()                  # the journey was left before the heir woke: the story, to the chamber where they are chosen
 		return
 	if Generations.canon_open(p):
 		var m2: Dictionary = Game.monarch(2).get("record", {})
@@ -1423,7 +1434,9 @@ func _process(delta: float) -> void:
 	if not _shots.is_empty() and _t >= _shots[0]:
 		var t: float = _shots.pop_front()
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("%s/%s_%04.1f.png" % [_shot_dir, _args.get("name", "shot"), t])
+		var frame: Image = get_viewport().get_texture().get_image()
+		if frame:                        # (none when headless: the numbers below are still wanted)
+			frame.save_png("%s/%s_%04.1f.png" % [_shot_dir, _args.get("name", "shot"), t])
 		_cam_n += 1
 		print("render t=%.1f draw_calls=%d primitives=%d objects=%d video_mem=%.1fMB nodes=%d" % [t,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),

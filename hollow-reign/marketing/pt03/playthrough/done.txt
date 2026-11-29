@@ -37,3 +37,5 @@ door_m godot rc=0
 door_m encoded
 v_shield_f godot rc=0
 v_shield_f encoded
+v_heirexit godot rc=0
+v_heirexit encoded

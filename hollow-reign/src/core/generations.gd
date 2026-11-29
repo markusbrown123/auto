@@ -40,6 +40,9 @@ static func blank_record(i: int, body: String = "m", name: String = "") -> Dicti
 		"cause": "", "context": {}, "loadout": {}, "deeds": {"guardians": [], "routes": [], "regions": [], "discoveries": []},
 		"stats": blank_stats(), "authored": false, "migrated": false}
 
+## The body of the first of the house: fixed, whoever the heir turns out to be.
+const FIRST_BODY := "m"
+
 ## The first of the house as the story tells it, for a journey that begins with the second (today's New Journey,
 ## and every save from before this layer): fallen, in the forebear's own kit.
 static func _forebear_record(body: String, migrated: bool) -> Dictionary:
@@ -82,6 +85,11 @@ static func begin(p: Dictionary, start: int = 2) -> void:
 	p["generations"] = []
 	p.erase("family")
 	ensure(p)
+	# the first of the house is one knight, the same in every new journey (PT03: the heir is chosen later, on waking,
+	# so the forebear cannot follow that choice): the warden of the low road, a man. Older saves keep theirs.
+	var first := record(1, p)
+	if not first.is_empty() and bool(first.authored):
+		first.body = FIRST_BODY
 	_norm(p)
 
 static func gen(p: Dictionary = Game.profile) -> int:
@@ -248,14 +256,11 @@ static func sync(p: Dictionary) -> void:
 	if p.flags.has("gen1_complete") and not p.campaign.monarch.has("1"):
 		p.campaign.monarch["1"] = {"fought": true, "result": str(p.flags.get("gen1_clash", ""))}
 	if canon_open(p):
-		# the one on the road is whoever the profile says they are; an authored forebear is of the same lineage
+		# the one on the road is whoever the profile says they are
 		var rec := record(gen(p), p)
 		if int(rec.index) >= 2:
 			rec.name = str(p.get("name", ""))        # the first is never the player's named knight
 		rec.body = str(p.get("body", "m"))
-		for r: Dictionary in p.generations:
-			if r.authored and not r.migrated and int(r.index) < int(rec.index):
-				r.body = rec.body
 		_credit(p)
 		_gather(p)
 		# the Kept was let go (KeptScene): a fact of the world from then on, so the road stops posting it (Encounters)

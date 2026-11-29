@@ -991,12 +991,18 @@ func _clear_view(p: Vector3) -> Vector3:
 					continue
 				d /= len
 				var t := (p - c).dot(d)
-				if t < 0.05 or t > len:
+				if t < 0.05:
 					continue
 				var near := c + d * t
 				var need := 0.5 * fs * t / len + radius + 0.04
 				if who == rig and not free:
 					continue                     # at the shoulder it is beside the knight by design
+				if t > len:
+					# beyond them it is they who cover it (PT03 road fights: it hung behind the foe, unseen): out to the
+					# side of their outline as the lens sees it, a body's width and its own
+					if who == rig or _foe_down or t > len + 6.0:      # (over one that has fallen it is where it means to be)
+						continue
+					need = 0.55 * fs * t / len + radius + 0.1
 				if (p - near).length() < need:
 					var dir := (home - near).normalized() if (home - near).length() > 0.01 else Vector3.UP
 					p = near + (dir + Vector3.UP * 0.4).normalized() * need
@@ -1090,7 +1096,7 @@ func _menu_rects(view: Vector2) -> Array:
 
 ## Dev: HR_WITNESS_LOG=<file> writes ten lines a second: t, mood, drone x y z, knight x z, foe x z, camera x z,
 ## screen x y, view w h, on-screen half-width (tools/witness_plot.py draws them).
-var _log_file: FileAccess
+static var _log_file: FileAccess      # (one file for every drone of the run: the road's, each duel's)
 var _log_next := 0.0
 func _log() -> void:
 	if not OS.has_environment("HR_WITNESS_LOG") or _clock < _log_next or not is_inside_tree():
@@ -1109,8 +1115,15 @@ func _log() -> void:
 	var depth := maxf((p - cam.global_position).dot(-cam.global_transform.basis.z), 0.3)
 	var half := radius / (2.0 * depth * tan(deg_to_rad(cam.fov) * 0.5) / maxf(view.y, 1.0))
 	var f: Vector3 = foe.global_position if foe != null else Vector3(999, 0, 999)
-	_log_file.store_line("%.2f %s %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.1f %.1f %.0f %.0f %.1f" % [_clock, mood if mood != "" else "-", p.x, p.y, p.z,
-		rig.global_position.x, rig.global_position.z, f.x, f.z, cam.global_position.x, cam.global_position.z, s.x, s.y, view.x, view.y, half])
+	# (last column: 1 when the foe's body stands between the lens and it)
+	var covered := 0
+	if foe != null:
+		var fs: float = foe.scale.y
+		var cl := Geometry3D.get_closest_points_between_segments(cam.global_position, p, foe.global_position + Vector3(0, 0.2, 0), foe.global_position + Vector3(0, 1.85 * fs, 0))
+		if cl[0].distance_to(cl[1]) < 0.28 * fs and cl[0].distance_to(p) > 0.3:
+			covered = 1
+	_log_file.store_line("%.2f %s %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.1f %.1f %.0f %.0f %.1f %d" % [_clock, mood if mood != "" else "-", p.x, p.y, p.z,
+		rig.global_position.x, rig.global_position.z, f.x, f.z, cam.global_position.x, cam.global_position.z, s.x, s.y, view.x, view.y, half, covered])
 	_log_file.flush()
 
 ## Dev: HR_WITNESS_TRACE=<file>: every drone of the run (the road's, each duel's) appends ten lines a second of game

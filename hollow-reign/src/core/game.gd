@@ -178,6 +178,32 @@ func new_game(heraldry: String = "#3d0f0f", body: String = "m", weapon: String =
 	save()
 	profile_changed.emit()
 
+## PT03: a new journey begins with the story, and the heir is chosen when they wake (Awakening). Until then the
+## save carries the flag `heir_pending` and the default knight. These two close it: who wakes (body and name), then
+## the blade taken up, one of Db.equipment.basic_swords in place of whichever of them the profile started with.
+func choose_heir(body: String, knight_name: String) -> void:
+	profile.body = body
+	profile.name = knight_name
+	save()
+	profile_changed.emit()
+
+func choose_blade(weapon: String) -> void:
+	weapon = Db.canon(weapon)
+	var basic: Array = Db.equipment.basic_swords
+	if basic.has(weapon):
+		for i: int in profile.inventory.size():
+			if basic.has(str(profile.inventory[i])):
+				profile.inventory[i] = weapon
+				break
+		if not profile.inventory.has(weapon):
+			profile.inventory.append(weapon)
+		profile.equipped.weapon = weapon
+		profile.discovered[weapon] = true
+		profile.seen[weapon] = true
+	profile.flags.erase("heir_pending")
+	save()
+	profile_changed.emit()
+
 func save() -> bool:
 	if profile.is_empty():
 		return false

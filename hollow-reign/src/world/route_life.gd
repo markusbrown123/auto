@@ -469,10 +469,38 @@ func meet(st: int, at: Vector3, knight: Node3D) -> void:
 			await get_tree().create_timer(1.4).timeout
 	f.rest_carry = false
 	var speed := 1.25 if f.scale.y < 1.2 else 1.05
+	# it announces itself before steel is crossed (PT03: every foe, a voice and a beat of the body): it stops a pace
+	# short, the blade comes up and it gives voice, and it takes the last step into the fight. (The guardian that wakes
+	# and the one at his post have roared already, getting up.)
+	var cry: bool = not str(e.how) in ["wake", "post"] or outs.size() > 1
+	var from: Vector3 = outs[-2] if outs.size() > 1 else f.global_position
+	var last := Vector3(at.x - from.x, 0, at.z - from.z)
+	if cry and last.length() > 1.2:
+		outs[-1] = at - last.normalized() * 0.55
+	else:
+		cry = cry and outs.size() == 1 and false
 	await _walk_to(st, outs, speed)
 	if not is_instance_valid(f):
 		return
 	await _face(f, knight.global_position, 0.35)
+	if cry:
+		var big: bool = f.scale.y >= 1.2
+		f.roar()
+		# (existing takes until the pack's roar / effort cuts are in: docs/sfx_picks_3.tsv)
+		Sfx.play("roar" if big else "guardian_effort_%d" % (1 + st % 2), -7.0 if big else -5.0, 0.7 if big else 1.12)
+		Sfx.play("armor", -9.0, 0.9)
+		if big:
+			ex.shake_cam(0.2)
+		await get_tree().create_timer(0.55).timeout
+		if not is_instance_valid(f):
+			return
+		var step := create_tween()
+		step.tween_property(f, "global_position", Vector3(at.x, f.global_position.y, at.z), 0.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		Sfx.play("step_stone", -4.0, 0.85)
+		await step.finished
+		await get_tree().create_timer(0.45).timeout
+		if not is_instance_valid(f):
+			return
 	f.guard()
 	state[st] = "met"
 

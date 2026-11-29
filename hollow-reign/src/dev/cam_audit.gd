@@ -76,7 +76,7 @@ func check(c: Explore, delta: float, say: Callable, faded: bool = false) -> void
 				var q := (o.global_transform.affine_inverse() * p).abs()
 				if q.x < half.x and q.y < half.y and q.z < half.z:
 					occl = true
-	var wide := cam.global_basis.x * 0.9
+	var wide := cam.global_basis.x * 0.4 * rig.scale.y
 	var partly: bool = follow and seen and not CamFollow.sight_clear(rig, [chest + wide, chest - wide, rig.global_position + Vector3(0, 0.45 * rig.scale.y, 0)], eye)
 	var is_bad := {"occluder": occl, "partly": partly, "off": not on, "blocked": on and not seen, "close": close, "through": through, "front": front}
 	for k: String in KINDS:

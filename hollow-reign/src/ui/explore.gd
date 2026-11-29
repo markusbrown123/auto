@@ -520,20 +520,7 @@ func _take_pouch(prop: Node3D, b: Button, index: int = 0) -> void:
 	b.queue_free()
 
 func _process(_dt: float) -> void:
-	if OS.has_environment("MAPDBG") and route and Engine.get_process_frames() == int(OS.get_environment("MAPFRAME")):
-		var r := OS.get_environment("MAPDBG").split_floats(",")      # x0,x1,z0,z1,y,step
-		var z := r[2]
-		while z >= r[3]:
-			var line := ""
-			var x := r[0]
-			while x <= r[1]:
-				var c := Vector3(x, r[4], z)
-				var hit := CamFollow._first_hit(backdrop.rig, c, c + Vector3(r[5], 0, 0)) >= 0.0 or CamFollow._first_hit(backdrop.rig, c, c + Vector3(0, 0, -r[5])) >= 0.0
-				line += "#" if hit else "."
-				x += r[5]
-			print("MAP %7.1f %s" % [z, line])
-			z -= r[5]
-	if route and not OS.has_environment("NOGUARD"):
+	if route:
 		_occluder_guard()
 	if _in_duel:
 		return                    # held under the duel fought here: it is not this screen's turn
@@ -1614,7 +1601,7 @@ func _gate_shot(start: Vector3, toward: Vector3) -> void:
 	var head := start + Vector3(0, 1.5, 0)
 	var on := start + fwd * 3.0 + Vector3(0, 1.5, 0)
 	# (she starts inside the passage: only a lens near its line can see her there; the winch stands on it at ~9 m)
-	for o: Vector2 in [Vector2(6.5, 0.7), Vector2(6.5, -0.5), Vector2(5.5, 1.0), Vector2(7.5, 0.3), Vector2(5.0, 0.0)]:
+	for o: Vector2 in [Vector2(6.5, -0.2), Vector2(6.5, 0.7), Vector2(6.5, -0.5), Vector2(5.5, 1.0), Vector2(7.5, 0.3), Vector2(5.0, 0.0)]:
 		var at := start + fwd * o.x + right * o.y
 		at.y = CourtRoute.ground_y(at.x, at.z) + 1.7
 		if CamFollow.sight_clear(backdrop.rig, [head, on], at):
@@ -1704,8 +1691,6 @@ func _shot_ok(yaw: float) -> bool:
 ## of a room, the door): how far round from `yaw` the nearest clear place is (radians; 0 when behind is clear, or
 ## when nowhere is and the pull-in must do).
 func _open_side(yaw: float) -> float:
-	if OS.has_environment("OLDCAM"):
-		return 0.0
 	for off: float in [0.0, 0.7, -0.7, 1.3, -1.3, 1.9, -1.9]:
 		if _shot_ok(yaw + off):
 			return off
@@ -1723,6 +1708,9 @@ func _route_cam() -> void:
 	var u: float = float(_walk.get("u", 0.0)) if not Game.settings.reduce_motion else 0.0
 	var head := rig.position + Vector3(0, 1.6 * rig.scale.y, 0)
 	var pts: Array = [head, rig.position + Vector3(0, 1.15 * rig.scale.y, 0)]
+	# (and either arm: a post that covers half of them is in the way before it reaches the head)
+	var arm := Basis(Vector3.UP, _cam_yaw) * Vector3(0.35 * rig.scale.y, 0, 0)
+	pts.append_array([pts[1] + arm, pts[1] - arm])
 	# the sword side by default; where a wall stands close on that side (the wall-walk, the passage) the camera goes
 	# over to the other shoulder, slowly, and comes back only when the sword side is clearly open again
 	var want_side := _cam_side
@@ -2065,7 +2053,7 @@ func _room_cam_tick() -> void:
 		# follow camera, starting from in here, slid out along the jamb and the pillar: PT03); then a cut to the road's
 		var head := rig.position + Vector3(0, 1.6 * rig.scale.y, 0)
 		var out := Vector2(rig.position.x - door.x, rig.position.z - door.z).length()
-		if out < 2.4 and not OS.has_environment("OLDCAM") and CamFollow.sight_clear(rig, [head, rig.position + Vector3(0, 1.0 * rig.scale.y, 0)], _room.eye):
+		if out < 2.4 and CamFollow.sight_clear(rig, [head, rig.position + Vector3(0, 1.0 * rig.scale.y, 0)], _room.eye):
 			backdrop.move_camera(_room.eye, rig.position + Vector3(0, 1.25, 0))
 			return
 		_room = {}

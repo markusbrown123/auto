@@ -73,14 +73,22 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	_give_back()
 
-## The forebear's body follows the lineage the player chose.
+## The forebear's body. PT03: the first of the house is one fixed knight (the heir is chosen later, when they wake, so
+## the forebear cannot follow that choice). A journey from before that keeps the forebear its save recorded.
 static func body() -> String:
-	return str(Game.profile.get("body", "m")) if not Game.profile.is_empty() else "m"
+	if not Game.profile.is_empty():
+		if Game.profile.has("forebear_body"):
+			return str(Game.profile.forebear_body)      # the forebear's own sheet, borrowed for a duel (forebear())
+		var first: Dictionary = Generations.record(1, Game.profile)
+		if not first.is_empty():
+			return str(first.get("body", Generations.FIRST_BODY))
+	return Generations.FIRST_BODY
 
 ## A profile for the forebear: a seasoned knight in their own kit.
 static func forebear() -> Dictionary:
 	var p: Dictionary = Game.default_profile()
 	p.body = body()
+	p["forebear_body"] = p.body
 	p.heraldry = str(Game.profile.get("heraldry", "#1f2f4a")) if not Game.profile.is_empty() else "#1f2f4a"
 	p.tutorial_done = true
 	p.level = 12

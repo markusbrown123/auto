@@ -966,6 +966,7 @@ func _process(delta: float) -> void:
 	_speed_now = moved / maxf(dt, 0.0001)
 	_last_world = global_position
 	if (walking or _lag_on) and moved < 1.0:
+		_gait_tick()
 		_walk_phase += moved / _stride_now() * PI
 		if moved > 0.0004:
 			var local := global_transform.basis.inverse() * (global_position - _prev_world)
@@ -2346,7 +2347,7 @@ func _au_other() -> void:
 			t = float(_dg.get("T", 0.0))
 		elif _walk_clip_on():
 			st = "walk"
-			n = WALK_CLIP
+			n = _gait
 			t = _walk_phase / TAU * SkinDriver.clip_length(n)
 		elif _draw_dir != 0 and mode == Mode.GUARD:
 			st = "draw"
@@ -2821,13 +2822,29 @@ func _travel(dt: float) -> float:
 func _stride_now() -> float:
 	if _walk_clip_ok():
 		# the clip's own stride on this skeleton, shortened on a climb
-		return skin.clip_stride(WALK_CLIP) * 0.5 * STRIDE_FIT * (1.0 - 0.5 * clampf(_slope_now, 0.0, 0.5) - (0.35 * clampf(-_slope_now, 0.0, 0.5) if loco else 0.0))
+		return skin.clip_stride(_gait) * 0.5 * (STRIDE_FIT if _gait == WALK_CLIP else jog_fit) * (1.0 - 0.5 * clampf(_slope_now, 0.0, 0.5) - (0.35 * clampf(-_slope_now, 0.0, 0.5) if loco else 0.0))
 	return STRIDE * (0.62 if combat_steps else 1.0)
 const STRIDE_FIT := 1.0       # share of a foot's whole sweep that is made on the ground (1: the clip's own stride, so a foot the clip plants is planted on the ground too)
-## How fast the knight walks a road, metres a second. The walk clip's own pace on this skeleton is about 0.96 (see
-## `--strides`); this plays it a touch quicker, 104 steps a minute where the clip alone gives 90: an armoured, deliberate
-## pace rather than the 1.4 m/s (1.6 times the clip's rate, 135 steps a minute) it was walked at before the traversal pass.
-const ROAD_SPEED := 1.12
+## How fast the knight walks a road, metres a second: a brisk march. The walk clip's stride on this skeleton is 0.77 m
+## a step (loco_probe), so this is 117 steps a minute (the clip played 1.3 times its own rate; the feet stay planted,
+## the stride is paced by the ground covered). PT03: at 1.12 it was 89 steps a minute, a stroll, "way too slow, not
+## purposeful".
+const ROAD_SPEED := 1.5
+## Held to hurry on the road: the library's jog, at about its own pace.
+const JOG_SPEED := 3.1
+const JOG_CLIP := "jog"
+static var jog_fit := 1.3       # a jog's step covers more ground than its foot sweeps under the body: both feet are off the ground between steps
+var _gait := WALK_CLIP        # the clip the stride is taken from: the walk, or the jog above a walking pace
+func _gait_tick() -> void:
+	var want := _gait
+	if _gait == WALK_CLIP and _speed > 2.2 and not combat_steps and SkinDriver.has_clip(JOG_CLIP):
+		want = JOG_CLIP
+	elif _gait != WALK_CLIP and _speed < 1.85:
+		want = WALK_CLIP
+	if want != _gait:
+		_gait = want
+		if _au_state == "walk":
+			_xfade(0.3)
 static func road_time(metres: float) -> float:
 	return metres / ROAD_SPEED
 var _impact := 0.0            # the weight of the last footfall: 1 as a foot comes down, gone in a fifth of a second

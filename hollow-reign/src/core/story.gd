@@ -108,6 +108,8 @@ func take_candidates(line_id: String) -> Array:
 	var suffix := ""
 	if line.speaker == "player" or by_body:
 		suffix = "_" + str(Game.profile.get("body", "m"))
+		if str(line.get("cast", "")) == "forebear":
+			suffix = "_" + Prologue.body()        # the first of the house speaks with their own body, not the heir's
 	var out: Array = []
 	if not Game.profile.is_empty() and Game.generation() >= 3:
 		out.append("%s%s_g3%s.ogg" % [VO, line_id, suffix])

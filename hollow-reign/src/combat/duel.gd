@@ -384,6 +384,9 @@ func setup(foe_id: String, opts: Dictionary = {}) -> void:
 	training = bool(opts.get("training", false)) or bool(opts.get("lesson", false))
 	_lesson = 0 if opts.get("lesson", false) else -1
 	sim.setup(Game.stats(), foe, int(opts.get("seed", 0)), o)
+	for ua: String in OS.get_cmdline_user_args():
+		if ua.begins_with("--foehp="):
+			sim.b_hp = float(ua.trim_prefix("--foehp="))      # (dev) a fight that is over in a blow or two: captures of what follows it
 	player_rig.combo_book = sim.combos      # the rig gives each known combo its own choreography
 	sim.ev.connect(_on_ev)
 	if opts.get("autoplay", false):
@@ -747,6 +750,11 @@ func _finish(won: bool) -> void:
 		# last words, what the dead leave behind, and then what the companions make of it
 		if _voice_key != "" and not story.get("quiet_end", false):
 			await Story.play(_voice_key + "_death")
+			if not is_inside_tree():
+				return
+			await _die_now()
+			if not is_inside_tree():
+				return
 			var remembered := Story.pending(_voice_key + "_memory")
 			await Story.play(_voice_key + "_memory")
 			if remembered and is_inside_tree():
@@ -1300,11 +1308,21 @@ func _begin_finisher(d: Dictionary) -> void:
 			down.amount = 0.0
 			create_tween().tween_property(down, "amount", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
 			create_tween().tween_property(down, "slump", 1.0, 1.4).set_delay(0.3)
+		elif _last_words() and foe_rig is FighterRig:
+			# one with last words to say is not yet dead when they are said (PT03: "why is he talking to someone dead on
+			# the floor"): beaten to his knees, the head still up and the light in the helm low; he goes down when he
+			# has spoken (_finish)
+			_dying = CineSeat.make(foe_rig)
+			_dying.kneel = true
+			_dying.amount = 0.0
+			create_tween().tween_property(_dying, "amount", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+			create_tween().tween_property(_dying, "slump", 0.3, 1.2).set_delay(0.4)
+			_dying_dir = -1.0 if str(d.get("dir", "L")).contains("L") else 1.0
 		else:
 			foe_rig.die(-1.0 if str(d.get("dir", "L")).contains("L") else 1.0)
 		Sfx.when_landed(foe_rig, "body_fall", -2.0)      # plate meeting the stones, on the frame the body reaches them
 		if foe_rig.eye_light:
-			create_tween().tween_property(foe_rig.eye_light, "light_energy", 0.0, 1.5)
+			create_tween().tween_property(foe_rig.eye_light, "light_energy", foe_rig.eye_light.light_energy * 0.35 if _dying != null else 0.0, 1.5)
 		shake(0.8)
 		hitstop(0.16)
 		Game.haptic(150, 1.0)
@@ -1312,6 +1330,27 @@ func _begin_finisher(d: Dictionary) -> void:
 		if foe.boss:
 			Sfx.play("bell", -3.0, 0.8))
 	get_tree().create_timer(1.6).timeout.connect(func(): Sfx.sting("sting_victory", -2.0, "victory"))
+
+var _dying: CineSeat             # the beaten foe is on his knees with his last words still to say
+var _dying_dir := 1.0
+## Whether the one just beaten speaks before he dies (his own line in his death scene, not yet heard).
+func _last_words() -> bool:
+	return _voice_key != "" and not story.get("quiet_end", false) and Story.pending(_voice_key + "_death")
+
+## He has said it: the light in the helm goes out, the head drops, and he falls from his knees.
+func _die_now() -> void:
+	if _dying == null or not is_instance_valid(_dying) or not is_instance_valid(foe_rig):
+		return
+	if foe_rig.eye_light:
+		create_tween().tween_property(foe_rig.eye_light, "light_energy", 0.0, 0.9)
+	await create_tween().tween_property(_dying, "slump", 1.0, 0.9).set_trans(Tween.TRANS_SINE).finished
+	if not is_inside_tree() or not is_instance_valid(_dying):
+		return
+	_dying.queue_free()
+	_dying = null
+	foe_rig.die(_dying_dir)
+	Sfx.when_landed(foe_rig, "body_fall", -4.0)
+	await get_tree().create_timer(1.5).timeout
 
 ## It is beaten, and is not cut down: it gives ground, and the blade comes down of its own accord. No killing blow,
 ## no fall; the scene that follows is the story's.

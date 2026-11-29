@@ -13,6 +13,9 @@ extends Node3D
 ## Prints one block of numbers per probe (see docs/ANIMATION_LIBRARY.md "Locomotion pass").
 
 var _args := {}
+## The pace walked at: the road's, or `--speed=` (e.g. FighterRig.JOG_SPEED, the held hurry).
+func _pace() -> float:
+	return float(_args.get("speed", FighterRig.ROAD_SPEED))
 var rig: FighterRig
 var cam: Camera3D
 var follow: CamFollow
@@ -37,6 +40,7 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=")
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_probe = str(_args.get("probe", "idle"))
+	FighterRig.jog_fit = float(_args.get("jogfit", FighterRig.jog_fit))
 	_secs = float(_args.get("secs", "20"))
 	Game.save_dir_override = "user://loco_probe_tmp"
 	Game.profile = Game.default_profile()
@@ -126,7 +130,7 @@ func _build_plan() -> void:
 		var amount: float = p[0]
 		match str(p[1]):
 			"stand": _secs += amount
-			"walk": _secs += amount / FighterRig.ROAD_SPEED
+			"walk": _secs += amount / _pace()
 			"turn": _secs += absf(amount) / 150.0 + 0.3
 			"bend": _secs += 0.0
 	_secs += 0.5
@@ -150,8 +154,8 @@ func _advance(dt: float) -> void:
 				_speed = 0.0
 				rig.walking = false
 			"walk":
-				_left = float(p[0]) / FighterRig.ROAD_SPEED
-				_speed = FighterRig.ROAD_SPEED
+				_left = float(p[0]) / _pace()
+				_speed = _pace()
 				rig.walking = true
 			"turn":
 				# on the spot, as a screen turns the knight to face a way before setting off (about 150 degrees a second)
@@ -368,7 +372,7 @@ func _walk_block() -> void:
 	var sm := 0.0
 	for v: float in step_lens:
 		sm += v
-	print("  step length at full stride (m): mean %.2f over %d steps (ROAD_SPEED %.2f m/s)" % [sm / maxf(step_lens.size(), 1), step_lens.size(), FighterRig.ROAD_SPEED])
+	print("  step length at full stride (m): mean %.2f over %d steps (pace %.2f m/s)" % [sm / maxf(step_lens.size(), 1), step_lens.size(), _pace()])
 	# cadence and the clip's pace against the ground's
 	var walk_t := 0.0
 	var clip_adv := 0.0

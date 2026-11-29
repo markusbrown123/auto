@@ -18,14 +18,15 @@ fi
 export VK_ICD_FILENAMES="${VK_ICD_FILENAMES:-/opt/lavapipe/lvp_icd.json}"
 mkdir -p "$DIR"
 rm -rf "$HOME/.cache/hollow_reign_dev_$n"
+exec 9> /tmp/hr_render.lock; flock 9        # one render at a time on this box; released before the encode
 s=$(date +%s)
-flock -o /tmp/hr_render.lock xvfb-run -a -s "-screen 0 ${RES}x24" "$GODOT" --path . --rendering-method mobile \
+xvfb-run -a -s "-screen 0 ${RES}x24" "$GODOT" --path . --rendering-method mobile \
 	--resolution "$RES" --fixed-fps "$FPS" --quit-after $((fr * FPS / 30)) --write-movie "$DIR/$n.avi" \
-	-- --savedir="_$n" "$@" > "$DIR/$n.log" 2>&1
-rc=$?
+	-- --savedir="_$n" "$@" > "$DIR/$n.log" 2>&1 9>&-
+rc=$?; t=$(( $(date +%s) - s )); flock -u 9
 [ -s "$DIR/$n.avi" ] || { echo "$n: no movie written (godot rc=$rc), see $DIR/$n.log"; exit 1; }
 [ -n "$KEEP_WAV" ] && ffmpeg -y -loglevel error -i "$DIR/$n.avi" -vn -c:a pcm_s16le "$DIR/$n.wav"
 ffmpeg -y -loglevel error -i "$DIR/$n.avi" -c:v libx264 -crf 30 -preset medium -pix_fmt yuv420p -c:a aac -b:a 80k \
 	"$DIR/$n.mp4" && rm -f "$DIR/$n.avi"
-echo "$n: $fr frames of game time in $(( $(date +%s) - s )) s (incl. waiting for the render lock), godot rc=$rc -> $DIR/$n.mp4"
+echo "$n: $((fr / 30)) s of game filmed in $t s of rendering (${RES} at ${FPS} fps), godot rc=$rc -> $DIR/$n.mp4"
 exit $rc

@@ -1677,7 +1677,8 @@ static func _ward(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, host: 
 	_candles(B, rng, Vector3(-11.05, 6.2, -188.4), 6, 0.3)
 	_bones(B, rng, Vector3(-11.0, 6.2, -187.0), 2, true)
 	_decal(B, Vector3(-9.4, 0, -187.0), 3.2, Color(0.05, 0.045, 0.04, 0.4), rng)
-	var lying = await route._prop(host, "statue", 3.6, Vector3(-11.8, 6.2, -179.4), 90.0, 0.0, 0)
+	# (it lay from x -11.8, its feet inside the court wall's corner buttress: moved east, clear of it)
+	var lying = await route._prop(host, "statue", 3.6, Vector3(-10.2, 6.2, -179.4), 90.0, 0.0, 0)
 	if lying != null and is_instance_valid(lying):
 		_near(lying, 60.0)
 		# toppled: lying along the north wall, its feet to the west

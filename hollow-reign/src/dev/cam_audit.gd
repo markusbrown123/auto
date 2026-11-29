@@ -4,14 +4,15 @@ extends Node
 ## start, which also runs `--headless`: CamFollow goes through the scene's meshes itself there, a road in seconds).
 ##   off      the knight's chest is not in the picture
 ##   blocked  it is, but something drawn stands between the lens and the head or chest
+##   partly   head and chest are seen, but something stands over the knight's width or legs (walking, the road's camera)
 ##   close    something drawn is within a metre of the lens, in the picture (a wall grazed, a prop filling the frame)
 ##   through  the knight's own body went through something drawn (the path crosses a wall or a prop)
 ##   front    the road's own follow camera is ahead of the walking knight, looking back at them
 ##   occluder the lens or the knight is inside an occluder that is on (what it hides is not drawn: the knight, or all)
 ## Each spell over 0.3 s is reported with where it was and what the camera was doing; `totals()` is the last line.
 
-const KINDS := ["off", "blocked", "close", "through", "front", "occluder"]
-const TEXT := {"off": "lost the knight", "blocked": "behind scenery", "close": "scenery against the lens", "through": "KNIGHT went through scenery", "front": "ahead of the walking knight", "occluder": "lens or knight INSIDE AN OCCLUDER"}
+const KINDS := ["off", "blocked", "partly", "close", "through", "front", "occluder"]
+const TEXT := {"off": "lost the knight", "blocked": "behind scenery", "partly": "scenery over part of the knight", "close": "scenery against the lens", "through": "KNIGHT went through scenery", "front": "ahead of the walking knight", "occluder": "lens or knight INSIDE AN OCCLUDER"}
 var bad := {}                  # kind -> seconds in all
 var runs := {}                 # kind -> spells over 0.3 s
 var walk := {}                 # kind -> seconds of it while walking
@@ -75,7 +76,9 @@ func check(c: Explore, delta: float, say: Callable, faded: bool = false) -> void
 				var q := (o.global_transform.affine_inverse() * p).abs()
 				if q.x < half.x and q.y < half.y and q.z < half.z:
 					occl = true
-	var is_bad := {"occluder": occl, "off": not on, "blocked": on and not seen, "close": close, "through": through, "front": front}
+	var wide := cam.global_basis.x * 0.9
+	var partly: bool = follow and seen and not CamFollow.sight_clear(rig, [chest + wide, chest - wide, rig.global_position + Vector3(0, 0.45 * rig.scale.y, 0)], eye)
+	var is_bad := {"occluder": occl, "partly": partly, "off": not on, "blocked": on and not seen, "close": close, "through": through, "front": front}
 	for k: String in KINDS:
 		if is_bad[k]:
 			bad[k] += delta

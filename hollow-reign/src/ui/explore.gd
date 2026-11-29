@@ -1304,6 +1304,7 @@ var _path_then := Callable()
 var _cam_yaw := 0.0
 var _interacted := false          # the knight has just used a chest, the winch or the shrine (see _walk_path)
 var _snap_cam := false
+var _cam_off := 0.0                # radians the follow camera stands round from behind the knight, where behind had no room
 var _cam_side := 1.0               # which shoulder the road camera is over (1: the sword side)
 var _cam_x := 1.0
 var _walking_in := false
@@ -1436,7 +1437,8 @@ func travel() -> void:
 	origin = CourtRoute.anchor(stage)
 	if layer:
 		create_tween().tween_property(layer.get_child(0), "modulate:a", 0.0, 0.4)
-	await _over_body()
+	if await _over_body():
+		_interacted = true      # (from the shot over the body the follow camera is cut to, not slid back through the knight)
 	if not is_inside_tree():
 		return
 	_walk_path(leg, _open_stop)
@@ -1444,13 +1446,13 @@ func travel() -> void:
 const BODY_HOLD := 2.8      # the light under a fallen foe's plate comes up 2.5 s after it falls (RouteLife._ember)
 ## The first foe the region leaves lying: the camera stays on it until the light under its plate shows, and Lyra
 ## says what she sees. Once per journey; every other fight walks straight on.
-func _over_body() -> void:
+func _over_body() -> bool:
 	if not route or life == null or life.laid.is_empty():
-		return
+		return false
 	var body = life.laid[-1]
 	var region_id := str(Game.run_region().id)
 	if not (body is FighterRig) or not is_instance_valid(body) or Companion.fallen_scene(region_id) == "":
-		return
+		return false
 	var at: Vector3 = life.chest_of(body)
 	var from := backdrop.rig.position - at
 	from.y = 0.0
@@ -1459,11 +1461,12 @@ func _over_body() -> void:
 	_witness_inspect(at, BODY_HOLD + 4.0)      # (the Witness goes over to it too, and its light works over the plate)
 	await get_tree().create_timer(BODY_HOLD).timeout
 	if not is_inside_tree():
-		return
+		return false
 	var id := Companion.fallen_scene(region_id)      # (asked again: the duel is gone by now)
 	if id != "":
 		Companion.mark_heard(id)
 		await Story.play(id, true)
+	return true
 
 ## What the last stop left on the screen is taken away (its foes stay standing where they were).
 func _reset_stop() -> void:
@@ -1520,7 +1523,9 @@ func _walk_path(points: Array, then: Callable) -> void:
 		# through the walls to get there (a room keeps its own camera until the knight is out of it: _room_cam_tick)
 		_interacted = false
 		var d0 := _path[mini(8, _path.size() - 1)] - _path[0]
-		_cam_yaw = atan2(-d0.x, -d0.z)
+		_cam_off = _open_side(atan2(-d0.x, -d0.z))
+		_cam_yaw = atan2(-d0.x, -d0.z) + _cam_off
+		_cam_pull = 1.0
 		_snap_cam = true
 	rig.walking = true
 	rig.footsteps = true
@@ -1665,9 +1670,10 @@ func _occluder_guard() -> void:
 	for f in who:
 		if f is Node3D and is_instance_valid(f):
 			pts.append_array([f.global_position + Vector3(0, 0.3, 0), f.global_position + Vector3(0, 1.6 * f.scale.y, 0)])
-	for o: OccluderInstance3D in _occl:
-		if not is_instance_valid(o) or not (o.occluder is BoxOccluder3D):
+	for oc in _occl:
+		if not is_instance_valid(oc) or not (oc.occluder is BoxOccluder3D):      # (a section taken down since they were listed)
 			continue
+		var o: OccluderInstance3D = oc
 		var half: Vector3 = (o.occluder as BoxOccluder3D).size * 0.5 + Vector3.ONE * 0.4
 		var inv := o.global_transform.affine_inverse()
 		var inside := false
@@ -1679,12 +1685,40 @@ func _occluder_guard() -> void:
 		if o.visible == inside:
 			o.visible = not inside
 
+## Whether the follow camera, standing `yaw` round the knight at its full distance, has all of them in a clear picture:
+## nothing drawn between the lens and the head, the chest, either shoulder's width or the knees, nor beside the lens.
+func _shot_ok(yaw: float) -> bool:
+	var rig := backdrop.rig
+	var b := Basis(Vector3.UP, yaw)
+	var k: float = rig.scale.y
+	var eye := rig.position + b * Vector3(1.05 * _cam_side, 1.55, 3.9)
+	var head := rig.position + Vector3(0, 1.6 * k, 0)
+	var chest := rig.position + Vector3(0, 1.15 * k, 0)
+	var wide := b * Vector3(0.9, 0, 0)
+	if not CamFollow.sight_clear(rig, [head, chest, chest + wide, chest - wide, rig.position + Vector3(0, 0.45 * k, 0)], eye):
+		return false
+	var lens := b * Vector3(0.45, 0, 0)
+	return CamFollow.sight_clear(rig, [head], eye + lens) and CamFollow.sight_clear(rig, [head], eye - lens)
+
+## Where the follow camera is cut to with no room behind the knight (leaving the winch, its house is behind them; out
+## of a room, the door): how far round from `yaw` the nearest clear place is (radians; 0 when behind is clear, or
+## when nowhere is and the pull-in must do).
+func _open_side(yaw: float) -> float:
+	if OS.has_environment("OLDCAM"):
+		return 0.0
+	for off: float in [0.0, 0.7, -0.7, 1.3, -1.3, 1.9, -1.9]:
+		if _shot_ok(yaw + off):
+			return off
+	return 0.0
+
 ## The camera that walks with the knight down the road: behind and to the sword side, a little above, looking ahead
 ## along the way; it comes round behind a turn slowly, and in front of anything that would come between.
 func _route_cam() -> void:
 	var rig := backdrop.rig
 	var dt := get_process_delta_time()
-	_cam_yaw = lerp_angle(_cam_yaw, rig.rotation.y, 1.0 - exp(-dt * 1.4))
+	if _cam_off != 0.0 and _shot_ok(rig.rotation.y + _cam_off * 0.5):
+		_cam_off = move_toward(_cam_off, 0.0, dt * 0.9)      # (round behind again as soon as there is room there)
+	_cam_yaw = lerp_angle(_cam_yaw, rig.rotation.y + _cam_off, 1.0 - exp(-dt * 1.4))
 	var b := Basis(Vector3.UP, _cam_yaw)
 	var u: float = float(_walk.get("u", 0.0)) if not Game.settings.reduce_motion else 0.0
 	var head := rig.position + Vector3(0, 1.6 * rig.scale.y, 0)
@@ -2026,9 +2060,19 @@ func _room_cam_tick() -> void:
 		backdrop.cam_speed = 3.0
 		backdrop.move_camera(_room.eye, look, first)
 		return
-	if bool(_room.get("in", false)) and Vector2(rig.position.x - door.x, rig.position.z - door.z).length() > 2.4:
+	if bool(_room.get("in", false)):
+		# on the way out: the room's camera watches them go through the door for as long as it can see them (the
+		# follow camera, starting from in here, slid out along the jamb and the pillar: PT03); then a cut to the road's
+		var head := rig.position + Vector3(0, 1.6 * rig.scale.y, 0)
+		var out := Vector2(rig.position.x - door.x, rig.position.z - door.z).length()
+		if out < 2.4 and not OS.has_environment("OLDCAM") and CamFollow.sight_clear(rig, [head, rig.position + Vector3(0, 1.0 * rig.scale.y, 0)], _room.eye):
+			backdrop.move_camera(_room.eye, rig.position + Vector3(0, 1.25, 0))
+			return
 		_room = {}
-		_cam_yaw = rig.rotation.y
+		_cam_off = _open_side(rig.rotation.y)
+		_cam_yaw = rig.rotation.y + _cam_off
+		_cam_pull = 1.0
+		_snap_cam = true
 		return
 	if not _walk.is_empty():
 		_route_cam()

@@ -502,7 +502,7 @@
   "id": "2097880b-80b8-4e37-bd63-255c9d1895bb",
   "lufs": -18.4,
   "model": "inworld",
-  "peak": -3.2,
+  "peak": -3.5,
   "role": "narrator",
   "status": "done",
   "voice": "Graham (en)"
@@ -522,9 +522,9 @@
   "credits": 2.0,
   "hash": "a41a2cf6b0fe",
   "id": "d8231482-c12e-422e-95d8-feb27f79351c",
-  "lufs": -18.4,
+  "lufs": -18.2,
   "model": "inworld",
-  "peak": -3.6,
+  "peak": -4.4,
   "role": "narrator",
   "status": "done",
   "voice": "Graham (en)"
@@ -535,7 +535,7 @@
   "id": "2ee212fc-26b6-42c5-99c4-4deb482e2bec",
   "lufs": -18.6,
   "model": "inworld",
-  "peak": -1.9,
+  "peak": -1.7,
   "role": "narrator",
   "status": "done",
   "voice": "Graham (en)"
@@ -557,7 +557,7 @@
   "id": "1287f546-433c-44ac-826a-d8fb0a78d011",
   "lufs": -18.4,
   "model": "inworld",
-  "peak": -1.6,
+  "peak": -2.0,
   "role": "narrator",
   "status": "done",
   "voice": "Graham (en)"
@@ -577,9 +577,9 @@
   "credits": 2.0,
   "hash": "b71bbe3a5a9d",
   "id": "06d10faf-1cdd-4c24-a299-18703000352c",
-  "lufs": -18.3,
+  "lufs": -18.4,
   "model": "inworld",
-  "peak": -2.0,
+  "peak": -2.1,
   "role": "narrator",
   "status": "done",
   "voice": "Graham (en)"
@@ -753,9 +753,9 @@
   "credits": 2.0,
   "hash": "bc0ce3fbfdf9",
   "id": "c8123c5a-67b2-4058-bd50-ef5dadc720ba",
-  "lufs": -18.4,
+  "lufs": -18.5,
   "model": "inworld",
-  "peak": -1.9,
+  "peak": -1.7,
   "role": "narrator",
   "status": "done",
   "voice": "Graham (en)"
@@ -766,7 +766,7 @@
   "id": "6a617896-f804-4e76-acf4-9bebdf8aa45e",
   "lufs": -18.5,
   "model": "inworld",
-  "peak": -1.7,
+  "peak": -1.8,
   "role": "narrator",
   "status": "done",
   "voice": "Graham (en)"
@@ -1382,7 +1382,7 @@
   "id": "69356626-0e57-404b-927f-a60f34235f65",
   "lufs": -18.5,
   "model": "inworld",
-  "peak": -1.8,
+  "peak": -1.7,
   "role": "narrator",
   "status": "done",
   "voice": "Graham (en)"

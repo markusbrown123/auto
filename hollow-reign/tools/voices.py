@@ -49,7 +49,7 @@ STERLING_FX = PLAYER_M_FX
 MASTER_ROLES = ("player_m", "kept_m", "effort_m")
 MASTERS = "art/vo_masters/player_m"          # lossless wav, gitignored
 ROLE_FX = {
- "player_f": CLEAR + "," + HELM_F, "witness": ROOM + ",aecho=0.9:0.25:11:0.12", "narrator": "bass=g=2:f=150,aecho=0.9:0.4:80|170:0.18|0.1",
+ "player_f": CLEAR + "," + HELM_F, "witness": ROOM + ",aecho=0.9:0.25:11:0.12", "narrator": "bass=g=2:f=150,aecho=0.9:0.3:38:0.05",   # PT03 review "too much echo": a close, nearly dry room (was 80|170 ms at 0.18|0.1)
  "player_m": STERLING_FX, "kept_m": STERLING_FX + SLOW, "kept_f": CLEAR + SLOW + "," + HELM_F,   # male knight: Sterling (cast_final.json), the Kept's extra 7% on top
  # the Widow (tools/cast_final.json): bass +2 at 160 Hz, presence +2.5 at 2.8 kHz, light room
  "widow": "bass=g=2:f=160,equalizer=f=2800:t=q:w=1.2:g=2.5,aecho=0.9:0.35:55|110:0.16|0.08",
@@ -273,7 +273,14 @@ if "--post" in ARGS:
 if "--remaster" in ARGS:
     # takes this tool made whose measured level is off: fetch the paid job's audio again (free) and master it again
     for f, rec in sorted(JOBS.items()):
-        if f == "_superseded" or rec.get("status") != "done" or abs(rec.get("lufs", TARGET_LUFS) - TARGET_LUFS) <= 0.5:
+        only = [a.split("=", 1)[1] for a in ARGS if a.startswith("--role=")]
+        if f == "_superseded" or rec.get("status") != "done":
+            continue
+        if only:
+            # --remaster --role=R: every take of that role, whatever its level (a changed ROLE_FX chain), free
+            if rec.get("role") not in only:
+                continue
+        elif abs(rec.get("lufs", TARGET_LUFS) - TARGET_LUFS) <= 0.5:
             continue
         lid = f[:-4] if f[:-4] in D["lines"] else f[:-6]
         if TAKES.get(f) != rec["hash"] or lid not in D["lines"]:

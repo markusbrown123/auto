@@ -96,9 +96,12 @@ func _ready() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, b)
 	if AudioServer.get_bus_effect_count(0) == 0:
-		var lim := AudioEffectLimiter.new()
+		# (PT03 review: the old AudioEffectLimiter let the Generation I mix through at up to 1.5x full scale, hundreds of
+		# clipped samples every half second, heard as crackle. The hard limiter holds its ceiling.)
+		var lim := AudioEffectHardLimiter.new()
 		lim.ceiling_db = -1.0
-		lim.threshold_db = -6.0
+		lim.pre_gain_db = 0.0
+		lim.release = 0.12
 		AudioServer.add_bus_effect(0, lim)
 	# whooshes are panned by sending them through two side buses that feed Combat
 	for side: Array in [["CombatL", -0.35], ["CombatR", 0.35]]:

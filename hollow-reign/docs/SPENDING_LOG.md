@@ -272,3 +272,13 @@ time, instrumental, on the PT03 theme: gen1_throne 105 s, three stings 10 s each
 642.44 -> **622.80** = **19.64 credits**, inside the approval. No failures, nothing repeated. Files as delivered in
 art/music_pt03/. Nobody has listened yet. Breathing and effort sounds: taken from the owner's packs (docs/sfx_picks_3.tsv),
 so none of the 15 approved credits has been spent.
+
+## 2026-11-29: owner's review decisions (review page, then questions)
+Approved: Witness voice audition, 3 original light voices with machine processing, about **3 credits**; female knight
+voice audition, 3 stronger commanding voices, about **3 credits**; 2-4 new narration lines for the Generation I ending
+and the time jump in the approved narrator voice, about **2 credits**. Full re-recordings of the Witness (103 lines,
+about 25-50 credits) and the female knight (55 lines, about 13-26 credits) are NOT approved: ask after the auditions.
+- Auditions recorded (`tools/review_audition.py`, ElevenLabs v4 presets, one two-line take each): Witness Miles, Evan,
+  Skye; female knight Karen, Linda, Vesper. Balance 622.80 -> **618.66 = 4.14 credits** for both (approved about 6).
+  Job ids in marketing/audition/review_round/jobs.json. Transcripts checked: all six read the lines correctly.
+  Audition page: https://claude.ai/artifact/EVADisJQJaGStn9g7Jab59. Nobody has listened yet.

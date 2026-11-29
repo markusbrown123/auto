@@ -909,8 +909,8 @@ func _wake_witness() -> void:
 	var kh := knight.position + Vector3(0, 1.62, 0)
 	var away := Vector3(kh.x - cup.x, 0, kh.z - cup.z).normalized()
 	var close := kh + away * 0.75 + side * 0.62 + Vector3(0, 0.1, 0)
-	var close_to := cup.lerp(kh, 0.12) + Vector3(0, -0.05, 0)
-	cam.cut(close, close_to, 40.0)
+	var close_to := cup.lerp(kh, 0.12) + Vector3(0, 0.1, 0)      # (aimed at the cup itself, the helmet's top was out of the frame)
+	cam.cut(close, close_to, 46.0)
 	cam.move(close + (close_to - close) * 0.12, close_to, 5.0)
 	create_tween().tween_property(_talk_key, "light_energy", 0.7, 0.8)   # (2.6, then 1.3, still washed the plate to cream clay at this range in the PT03 playthroughs)
 	# the hand on the lid; it gives, and slides up into the body

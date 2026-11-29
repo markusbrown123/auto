@@ -59,7 +59,10 @@ const FINISH_DEFAULT := {"rough_min": 0.4, "rough_max": 1.0, "rough_pivot": 0.38
 ##   HOOD_*        the cloth hood and cowl on the helm
 ## Dev flags: `--chrome` the generated chrome, all of it;  `--hood` the rejected cloth hood;
 ## `--neon` the second pass's coloured light back (FINISH_NEON, GLOW, FX_*): lines of light, lit visor, cast light, vents.
-const FINISH_COAT := {"coat": 1.0, "coat_color": Color(0.36, 0.37, 0.39), "coat_metal": 0.28, "coat_rough": 0.5, "edge_shine": 0.16,
+## PT03 (owner, 2026-11-29: "make sure the armour looks like actual metal, not plastic or clay"): the soft matte coat
+## (coat_metal 0.28, coat_rough 0.5, one even polish) read as grey clay under close warm light and as plastic in daylight.
+## Material study (chamber, road, duel, throne; marketing/pt03/material/): worked steel, still monochrome gunmetal.
+const FINISH_COAT := {"coat": 1.0, "coat_color": Color(0.42, 0.43, 0.45), "coat_metal": 0.72, "coat_rough": 0.33, "coat_rough_var": 1.0, "edge_shine": 0.25,
 	"wear": 0.85, "wear_edge": 0.0, "wear_color": Color(0.06, 0.06, 0.065), "spec": 0.42,
 	"etch": 1.0, "trim": 0.6, "motif": 0.0, "visor": 0.0, "fx": 0.0, "under_lift": 1.0}
 const FINISH_NEON := {"motif": 1.0, "motif_dark": Color(0.13, 0.13, 0.14), "motif_energy": 2.2, "visor": 4.5, "etch": 0.0, "fx": 1.0}

@@ -156,7 +156,7 @@ BEAST = dict(helm="beast", weapon="claws", hunch=0.45)
 def D(hide, belly, eye, glow, size): return dict(kind="dragon", scale=1.0+size, size=size, hide=hide, belly=belly, eye=eye, glow=glow)
 B += [
  # --- courtyard
- giant("gate_colossus","Gate Colossus","courtyard",230,13,R("#6a6860","#2a1a14","greatsword","#ffb060","great",scale=1.75,bulk=1.45),xp=160,gold=110),
+ giant("gate_colossus","Gate Colossus","courtyard",230,13,R("#6a6860","#2a1a14","greatsword","#ffb060","great",scale=1.75,bulk=1.45,weapon_scale=0.8),xp=160,gold=110),
  double("pike_sergeant","Pike Sergeant","courtyard",230,12,R("#8a8c90","#3a2a22","glaive","#ffb060","kettle"),xp=90,gold=60),
  # --- blackwood
  beast("maulbeast","Blackwood Maulbeast","blackwood",300,16,R("#3a3428","#2a2418","claws","#d8ff9a","beast",scale=1.35,bulk=1.5,hunch=0.5,antlers=True),speed=1.05,xp=170,gold=110),

@@ -5028,7 +5028,8 @@
     "weapon": "greatsword",
     "eye": "#ffb060",
     "helm": "great",
-    "bulk": 1.45
+    "bulk": 1.45,
+    "weapon_scale": 0.8
    },
    "music": "combat_a",
    "punish": {

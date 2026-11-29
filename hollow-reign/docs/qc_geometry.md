@@ -1,6 +1,6 @@
 # Geometry QC (automated)
 
-Made by `tools/qc_geometry.sh` (`src/dev/qc_check.gd`, headless) on the tree at `f8bea90` plus whatever was uncommitted. Runs: road:stage1, road:stage3, road:stage5, duel:hollow_soldier. Every number is measured from the built meshes and the posed skeleton; nothing here was judged by eye, so each finding is a candidate to look at, with the place to look.
+Made by `tools/qc_geometry.sh` (`src/dev/qc_check.gd`, headless) on the tree at `9246bdc` plus whatever was uncommitted. Runs: road:stage1, road:stage3, road:stage5, duel:hollow_soldier. Every number is measured from the built meshes and the posed skeleton; nothing here was judged by eye, so each finding is a candidate to look at, with the place to look.
 
 Thresholds: a chain end over 0.12 m from any solid geometry is attached to nothing; a standing prop with over 0.05 m of air under its lowest point floats; a grip over 0.04 m from the hand is off it. Coordinates are world metres (x, y, z).
 
@@ -9,10 +9,10 @@ Thresholds: a chain end over 0.12 m from any solid geometry is attached to nothi
 | check | measured | high | medium | low | info | ok |
 |---|---|---|---|---|---|---|
 | chain ends | 44 | 0 | 0 | 0 | 6 | 38 |
-| standing props (float / buried) | 857 | 0 | 0 | 40 | 0 | 817 |
+| standing props (float / buried) | 856 | 0 | 0 | 40 | 0 | 816 |
 | small hung pieces touching nothing | 109 | 0 | 0 | 0 | 0 | 109 |
 | props through a wall face | 6 | 3 | 1 | 0 | 2 | 0 |
-| held items (weapon, shield) | 24 | 7 | 1 | 0 | 1 | 15 |
+| held items (weapon, shield) | 22 | 8 | 1 | 0 | 1 | 12 |
 
 `wall` lists only pieces that crossed a wall face (the others are not rows).
 
@@ -88,28 +88,26 @@ Sampled every 0.1 s after the rig has fitted the hands: the weapon's grip origin
 
 | # | severity | max m | at (x, y, z) | placed by | finding |
 |---|---|---|---|---|---|
-| 1 | high | 0.342 | (0.23, 8.60, -211.62) | `foe(Foe6) off hand on handle` | mean 0.290, 22 of 22 samples over 0.04 m, worst at t=0.1 in GUARD |
-| 2 | high | 0.342 | (0.23, 8.60, -211.63) | `foe(Foe6) off hand on handle` | mean 0.267, 16 of 16 samples over 0.04 m, worst at t=0.1 in GUARD |
-| 3 | high | 0.143 | (-0.25, 0.92, 1.02) | `knight(wayfarer) shield grip to forearm line (on arm)` | mean 0.104, 251 of 251 samples over 0.04 m, worst at t=2.6 in FOLLOW |
-| 4 | high | 0.133 | (13.86, 3.64, -91.45) | `foe(Foe1) off hand on handle` | mean 0.116, 8 of 8 samples over 0.04 m, worst at t=0.1 in GUARD/walk |
-| 5 | high | 0.114 | (-0.45, 7.15, -183.74) | `knight(wayfarer) shield grip to forearm line (on arm)` | mean 0.103, 61 of 61 samples over 0.04 m, worst at t=0.1 in GUARD/walk |
-| 6 | high | 0.103 | (0.27, 4.22, -92.22) | `knight(wayfarer) shield grip to forearm line (on arm)` | mean 0.103, 61 of 61 samples over 0.04 m, worst at t=3.8 in GUARD |
-| 7 | high | 0.103 | (-0.29, 6.43, -140.93) | `knight(wayfarer) shield grip to forearm line (on arm)` | mean 0.103, 61 of 61 samples over 0.04 m, worst at t=0.1 in GUARD/walk |
-| 8 | medium | 0.049 | (-0.25, 0.92, 1.02) | `knight(wayfarer) shield grip to hand (on arm)` | mean 0.004, 1 of 251 samples over 0.04 m, worst at t=2.6 in FOLLOW; the hand is on average at (0.000, 0.000, -0.002) in the shield's own axes (x elbow to hand, y up the board, -z its face) |
-| 9 | info | 0.000 | (-1.03, 0.16, -4.19) | `foe(@Node3D@115) weapon_r sheathed/dead` | mean 0.000, 0 of 96 samples over 0.04 m, worst at t=18.4 in DEAD |
-| 10 | ok | 0.014 | (-0.45, 7.15, -183.74) | `knight(wayfarer) shield grip to hand (on arm)` | mean 0.005, 0 of 61 samples over 0.04 m, worst at t=0.1 in GUARD/walk; the hand is on average at (0.001, 0.000, -0.004) in the shield's own axes (x elbow to hand, y up the board, -z its face) |
-| 11 | ok | 0.006 | (-0.12, 4.22, -92.34) | `knight(wayfarer) shield grip to hand (on arm)` | mean 0.005, 0 of 61 samples over 0.04 m, worst at t=1.9 in GUARD; the hand is on average at (0.001, -0.000, -0.004) in the shield's own axes (x elbow to hand, y up the board, -z its face) |
-| 12 | ok | 0.006 | (0.19, 6.52, -141.30) | `knight(wayfarer) shield grip to hand (on arm)` | mean 0.005, 0 of 61 samples over 0.04 m, worst at t=2.1 in GUARD; the hand is on average at (0.001, 0.000, -0.004) in the shield's own axes (x elbow to hand, y up the board, -z its face) |
-| 13 | ok | 0.003 | (-0.28, 6.51, -167.41) | `foe(Foe4) off hand on handle` | mean 0.003, 0 of 25 samples over 0.04 m, worst at t=0.4 in GUARD/walk |
-| 14 | ok | 0.000 | (13.91, 3.66, -91.57) | `foe(Foe1) weapon_r in hand` | mean 0.000, 0 of 8 samples over 0.04 m, worst at t=3.0 in GUARD |
-| 15 | ok | 0.000 | (-4.82, 5.41, -123.59) | `foe(Foe2) weapon_r in hand` | mean 0.000, 0 of 24 samples over 0.04 m, worst at t=1.6 in GUARD |
-| 16 | ok | 0.000 | (-0.24, 6.64, -167.18) | `foe(Foe4) weapon_r in hand` | mean 0.000, 0 of 25 samples over 0.04 m, worst at t=0.3 in GUARD/walk |
-| 17 | ok | 0.000 | (0.03, 4.30, -91.71) | `knight(wayfarer) weapon_r in hand` | mean 0.000, 0 of 61 samples over 0.04 m, worst at t=5.3 in GUARD |
-| 18 | ok | 0.000 | (-0.05, 6.95, -166.98) | `foe(Foe4) weapon_r in hand` | mean 0.000, 0 of 22 samples over 0.04 m, worst at t=0.8 in GUARD |
-| 19 | ok | 0.000 | (-0.25, 8.67, -211.69) | `foe(Foe6) weapon_r in hand` | mean 0.000, 0 of 22 samples over 0.04 m, worst at t=0.3 in GUARD |
-| 20 | ok | 0.000 | (-0.22, 6.60, -140.82) | `knight(wayfarer) weapon_r in hand` | mean 0.000, 0 of 61 samples over 0.04 m, worst at t=4.8 in GUARD |
-| 21 | ok | 0.000 | (-0.26, 8.67, -211.69) | `foe(Foe6) weapon_r in hand` | mean 0.000, 0 of 16 samples over 0.04 m, worst at t=0.4 in GUARD |
-| 22 | ok | 0.000 | (-0.18, 7.28, -183.80) | `knight(wayfarer) weapon_r in hand` | mean 0.000, 0 of 61 samples over 0.04 m, worst at t=2.6 in GUARD |
-| 23 | ok | 0.000 | (0.34, 1.18, 0.29) | `knight(wayfarer) weapon_r in hand` | mean 0.000, 0 of 251 samples over 0.04 m, worst at t=6.0 in GUARD |
-| 24 | ok | 0.000 | (-0.62, 1.12, -0.66) | `foe(@Node3D@115) weapon_r in hand` | mean 0.000, 0 of 155 samples over 0.04 m, worst at t=7.4 in GUARD |
+| 1 | high | 0.619 | (0.21, 8.58, -211.61) | `foe(Foe6) off hand on handle` | mean 0.594, 22 of 22 samples over 0.04 m, worst at t=0.3 in GUARD |
+| 2 | high | 0.618 | (0.21, 8.58, -211.61) | `foe(Foe6) off hand on handle` | mean 0.585, 16 of 16 samples over 0.04 m, worst at t=0.3 in GUARD |
+| 3 | high | 0.569 | (-0.20, 9.49, -211.68) | `foe(Foe6) weapon_r in hand` | mean 0.537, 16 of 16 samples over 0.04 m, worst at t=0.1 in GUARD |
+| 4 | high | 0.568 | (-0.21, 9.49, -211.68) | `foe(Foe6) weapon_r in hand` | mean 0.540, 22 of 22 samples over 0.04 m, worst at t=0.1 in GUARD |
+| 5 | high | 0.143 | (-0.24, 0.92, 1.02) | `knight(wayfarer) shield grip to forearm line (on arm)` | mean 0.104, 251 of 251 samples over 0.04 m, worst at t=2.6 in FOLLOW |
+| 6 | high | 0.113 | (-0.45, 7.16, -183.75) | `knight(wayfarer) shield grip to forearm line (on arm)` | mean 0.103, 61 of 61 samples over 0.04 m, worst at t=0.1 in GUARD/walk |
+| 7 | high | 0.103 | (-0.33, 3.98, -92.10) | `knight(wayfarer) shield grip to forearm line (on arm)` | mean 0.103, 61 of 61 samples over 0.04 m, worst at t=0.3 in GUARD/walk |
+| 8 | high | 0.103 | (-0.29, 6.26, -141.09) | `knight(wayfarer) shield grip to forearm line (on arm)` | mean 0.103, 61 of 61 samples over 0.04 m, worst at t=0.3 in GUARD/walk |
+| 9 | medium | 0.049 | (-0.24, 0.92, 1.02) | `knight(wayfarer) shield grip to hand (on arm)` | mean 0.004, 1 of 251 samples over 0.04 m, worst at t=2.6 in FOLLOW; the hand is on average at (0.000, 0.000, -0.002) in the shield's own axes (x elbow to hand, y up the board, -z its face) |
+| 10 | info | 0.000 | (-0.71, 0.16, -4.25) | `foe(@Node3D@115) weapon_r sheathed/dead` | mean 0.000, 0 of 96 samples over 0.04 m, worst at t=18.3 in DEAD |
+| 11 | ok | 0.013 | (-0.45, 7.16, -183.75) | `knight(wayfarer) shield grip to hand (on arm)` | mean 0.005, 0 of 61 samples over 0.04 m, worst at t=0.1 in GUARD/walk; the hand is on average at (0.001, 0.000, -0.004) in the shield's own axes (x elbow to hand, y up the board, -z its face) |
+| 12 | ok | 0.006 | (-0.33, 3.98, -92.09) | `knight(wayfarer) shield grip to hand (on arm)` | mean 0.005, 0 of 61 samples over 0.04 m, worst at t=0.3 in GUARD/walk; the hand is on average at (0.001, -0.000, -0.004) in the shield's own axes (x elbow to hand, y up the board, -z its face) |
+| 13 | ok | 0.006 | (-0.25, 6.52, -141.26) | `knight(wayfarer) shield grip to hand (on arm)` | mean 0.005, 0 of 61 samples over 0.04 m, worst at t=1.7 in GUARD; the hand is on average at (0.001, -0.000, -0.004) in the shield's own axes (x elbow to hand, y up the board, -z its face) |
+| 14 | ok | 0.000 | (14.11, 3.64, -91.64) | `foe(Foe1) weapon_r in hand` | mean 0.000, 0 of 9 samples over 0.04 m, worst at t=3.1 in GUARD |
+| 15 | ok | 0.000 | (-4.82, 5.41, -123.59) | `foe(Foe2) weapon_r in hand` | mean 0.000, 0 of 24 samples over 0.04 m, worst at t=1.2 in GUARD |
+| 16 | ok | 0.000 | (0.01, 7.23, -166.82) | `foe(Foe4) weapon_r in hand` | mean 0.000, 0 of 25 samples over 0.04 m, worst at t=0.1 in GUARD/walk |
+| 17 | ok | 0.000 | (0.03, 4.30, -91.71) | `knight(wayfarer) weapon_r in hand` | mean 0.000, 0 of 61 samples over 0.04 m, worst at t=3.5 in GUARD |
+| 18 | ok | 0.000 | (0.01, 7.23, -166.82) | `foe(Foe4) weapon_r in hand` | mean 0.000, 0 of 22 samples over 0.04 m, worst at t=0.1 in GUARD/walk |
+| 19 | ok | 0.000 | (-0.22, 6.60, -140.82) | `knight(wayfarer) weapon_r in hand` | mean 0.000, 0 of 61 samples over 0.04 m, worst at t=3.5 in GUARD |
+| 20 | ok | 0.000 | (-0.23, 7.30, -183.83) | `knight(wayfarer) weapon_r in hand` | mean 0.000, 0 of 61 samples over 0.04 m, worst at t=3.0 in GUARD |
+| 21 | ok | 0.000 | (0.69, 1.38, 0.09) | `knight(wayfarer) weapon_r in hand` | mean 0.000, 0 of 251 samples over 0.04 m, worst at t=10.3 in STRIKE/cut |
+| 22 | ok | 0.000 | (-0.25, 1.29, -0.35) | `foe(@Node3D@115) weapon_r in hand` | mean 0.000, 0 of 155 samples over 0.04 m, worst at t=7.0 in RECOVER/cut |
 

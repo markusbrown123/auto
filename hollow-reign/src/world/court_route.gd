@@ -297,6 +297,10 @@ static func terrain(x: float, z: float) -> float:
 	h = lerpf(h, SEA - 4.0, c)
 	if z < -55.0 and x > -17.0 and x < 18.5:
 		h = minf(h, base - 0.3)       # inside the walls the yards are paved
+	elif z < -197.0 and z > -241.0 and x > -22.4 and x < 22.4:
+		# (the inner ward is wider than the yards, x -21.5..21.5: west of -17 the hill stood up to 6 m over its paving
+		# inside the wall, a bank of turf burying the wall's foot, its buttresses and whatever was put there)
+		h = minf(h, base - 0.3)
 	return h
 
 static func _road_x(z: float) -> float:

@@ -1060,6 +1060,8 @@ func _dev_boot() -> void:
 			Game.profile.ng = int(_args.get("ng", "0"))
 			for sid in str(_args.get("found", "")).split(",", false):
 				Game.profile.secrets[sid] = true
+			if _args.has("shortcut"):
+				Explore.arrive = {"shortcut": true}     # (dev) set out by the winch gate, as Continue does
 			show_stage()
 			if _args.has("tap") and current is Explore:
 				current.dev_tap(str(_args.tap), float(_args.get("tapat", "4")))

@@ -1603,11 +1603,24 @@ func _route_cam() -> void:
 	# the lens has width: a wall grazing beside it filled half the frame though the line to the head was open (PT03 road)
 	var lens := b * Vector3(0.35, 0, 0)
 	clear = minf(clear, minf(CamFollow.clear_from(rig, [head], eye + lens, 0.9), CamFollow.clear_from(rig, [head], eye - lens, 0.9)))
+	# and something standing right beside the lens (a post, the winch drum) filled a third of the frame though neither
+	# line touched it: the frame's edges are looked along for the first 1.6 m (PT03 winch gate)
+	var full := head.distance_to(eye)
+	for s: float in [1.0, -1.0]:
+		var edge := eye + (head + b * Vector3(1.4 * s, -0.4, 0) - eye).normalized() * 1.6
+		var h := CamFollow._first_hit(rig, eye, edge)
+		if h >= 0.0 and full > 1.0:
+			clear = minf(clear, clampf((full - 1.6 * h - 0.6) / full, 0.9 / full, 1.0))
 	_cam_pull = lerpf(_cam_pull, clear, 0.5 if clear < _cam_pull else 0.03)
 	eye = head.lerp(eye, _cam_pull)
 	if _cam_pull < 0.98:
 		# (in a tight place the glide itself would carry the lens through the wall it is avoiding: it is all but set)
 		backdrop.cam_speed = 7.0 if _cam_pull > 0.8 else 24.0
+	# where the lens, still gliding, has already gone behind a wall (rounding a corner), it cuts to the clear place
+	# instead of sliding along inside the wall (a full frame of stone: PT03 winch gate)
+	if not _snap_cam and backdrop.cam and not CamFollow.sight_clear(rig, [head], backdrop.cam.global_position) \
+			and CamFollow.sight_clear(rig, [head], eye):
+		_snap_cam = true
 	backdrop.move_camera(eye, look, _snap_cam)
 	_snap_cam = false
 

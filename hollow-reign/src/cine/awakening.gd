@@ -904,8 +904,12 @@ func _wake_witness() -> void:
 	var side := inward.cross(Vector3.UP)
 	# (PT03: from the knight's left, the lit side, with the face in the frame; from the right the knight's back filled
 	# the left of the picture as a black mass and the rest was the dark wall)
-	var close := cup + inward * 0.45 + side * 1.25 + Vector3(0, 0.3, 0)
-	var close_to := cup.lerp(knight.position + Vector3(0, 1.55, 0), 0.4)
+	# (PT03 playthrough: from cup height a metre off, the knight's chest filled half the picture with the head cut off;
+	# now over the lit shoulder at head height: helmet and shoulder in the near third, the housing beyond)
+	var kh := knight.position + Vector3(0, 1.62, 0)
+	var away := Vector3(kh.x - cup.x, 0, kh.z - cup.z).normalized()
+	var close := kh + away * 0.75 + side * 0.62 + Vector3(0, 0.1, 0)
+	var close_to := cup.lerp(kh, 0.12) + Vector3(0, -0.05, 0)
 	cam.cut(close, close_to, 40.0)
 	cam.move(close + (close_to - close) * 0.12, close_to, 5.0)
 	create_tween().tween_property(_talk_key, "light_energy", 0.7, 0.8)   # (2.6, then 1.3, still washed the plate to cream clay at this range in the PT03 playthroughs)

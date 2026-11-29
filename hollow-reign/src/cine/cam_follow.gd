@@ -101,7 +101,7 @@ func _clear_at(head: Vector3, chest: Vector3, base: Vector3, swing: float) -> bo
 # ---------------------------------------------------------------- the test, for any camera
 static var _tri := {}          # mesh RID -> TriangleMesh (null: not tested, too big)
 const MAX_FACES := 60000       # meshes with more triangles than this are not tested (built once each: a hitch)
-const MAX_TESTS := 8           # meshes tested exactly per sight line (nearest first)
+const MAX_TESTS := 24          # meshes tested exactly per sight line, nearest first (8 was used up on 34k sight lines of one road run: PT03)
 static var cut_short := 0      # sight lines given up with candidates still untested (dev: the slice bot reports it)
 static var too_big := {}       # names of meshes passed over as too big to test, seen on a sight line (dev: reported)
 

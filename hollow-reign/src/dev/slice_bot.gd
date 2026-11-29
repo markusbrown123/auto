@@ -109,7 +109,44 @@ func _process(delta: float) -> void:
 		if _black > 3.0:
 			say("  HELD FRAME %.1f s behind the fader (%s)" % [_black, _step])
 		_black = 0.0
+	_cam_audit(delta)
 	_fight(delta)
+
+# ---------------------------------------------------------------- the road camera, watched every frame
+var _cam_bad := {"off": 0.0, "blocked": 0.0}      # seconds in all
+var _cam_run := {"off": 0.0, "blocked": 0.0}      # the episode now going on
+var _cam_runs := {"off": 0, "blocked": 0}         # episodes over 0.3 s
+
+## On the road (not in a duel or a story beat that owns the screen): is the knight's chest in the picture, and can the
+## lens see the head and chest with nothing drawn in between? Each spell of either over 0.3 s is logged with what the
+## camera was doing, and the totals go in the run's last lines.
+func _cam_audit(delta: float) -> void:
+	var c = main.current
+	if not (c is Explore) or c.route == null or c._in_duel or c.backdrop == null or c.backdrop.rig == null:
+		return
+	var cam: Camera3D = c.backdrop.cam
+	if cam == null or not cam.is_current() or main._fader.color.a > 0.5:
+		return
+	var rig: Node3D = c.backdrop.rig
+	var head := rig.global_position + Vector3(0, 1.6 * rig.scale.y, 0)
+	var chest := rig.global_position + Vector3(0, 1.15 * rig.scale.y, 0)
+	var vp := cam.get_viewport().get_visible_rect().size
+	var on := not cam.is_position_behind(chest) and Rect2(Vector2.ZERO, vp).grow(-vp.y * 0.03).has_point(cam.unproject_position(chest))
+	var seen := on and CamFollow.sight_clear(rig, [head, chest], cam.global_position)
+	for k: String in ["off", "blocked"]:
+		var bad: bool = (not on) if k == "off" else (on and not seen)
+		if bad:
+			_cam_bad[k] += delta
+			_cam_run[k] += delta
+		elif _cam_run[k] > 0.0:
+			if _cam_run[k] > 0.3:
+				_cam_runs[k] += 1
+				var mode: String = "room" if not c._room.is_empty() else ("meeting" if c._meet_cam else ("walking" if not c._walk.is_empty() else "standing"))
+				say("  CAMERA %s %.1f s (%s): knight at %s, lens at %s, %.1f m off, pull %.2f, lens yaw %.0f vs knight %.0f" % [
+					"lost the knight" if k == "off" else "behind scenery", _cam_run[k], mode, str(rig.global_position.snapped(Vector3.ONE * 0.1)),
+					str(cam.global_position.snapped(Vector3.ONE * 0.1)), cam.global_position.distance_to(head), float(c._cam_pull),
+					rad_to_deg(cam.global_rotation.y), rad_to_deg(rig.rotation.y)])
+			_cam_run[k] = 0.0
 
 func _meter_report() -> void:
 	if _peaks.is_empty() or _step == "":
@@ -1050,6 +1087,7 @@ func _resume() -> void:
 func _end() -> void:
 	_meter_report()
 	say("camera sight lines given up with obstacles untested: %d; too big to test: %s" % [CamFollow.cut_short, str(CamFollow.too_big.keys())])
+	say("road camera: knight out of the picture %.1f s in %d spells, behind scenery %.1f s in %d spells" % [_cam_bad.off, _cam_runs.off, _cam_bad.blocked, _cam_runs.blocked])
 	var keys: Array = _audit.keys()
 	keys.sort()
 	say("SLICE RUN ENDED at step '%s'. fights %d, defeats %d, taps missed %d, stuck %d, longest held frame %.1f s, assist %s, audit notes %d" % [_step, fights, deaths, _missed, _stuck, _black_max, str(_assist), keys.size()])

@@ -122,8 +122,17 @@ func _process(delta: float) -> void:
 		var back: Transform3D = skin.root.transform * (skin.root.global_transform.affine_inverse() * skin.skel.global_transform)
 		var left: Vector3 = back * skin._palm("Left", skin.skel.get_bone_global_pose(skin.bone["LeftHand"]).origin)
 		if armed:
-			weapon_r.position = back * skin._palm("Right", skin.skel.get_bone_global_pose(skin.bone["RightHand"]).origin)
-			weapon_l.position = left
+			# (the hand is closed round the handle where the clip has put it: the weapon sat at the open palm before,
+			# 6 cm off the grip, and a long blade's second hand was left wherever the clip had it)
+			var dir := weapon_r.transform.basis.y.normalized()
+			var pr: Vector3 = skin.grip("Right", dir)
+			weapon_r.transform = Transform3D(_held_basis("Right", dir), pr)
+			weapon_l.position = pr if two_handed else left
+			if two_handed and mode != Mode.DEAD and _sheath_w <= 0.0:
+				var want := pr - dir * _off_grip
+				var arm_len: float = skin.point("LeftForeArm").distance_to(skin.point("LeftArm")) + skin.point("LeftHand").distance_to(skin.point("LeftForeArm"))
+				if skin.point("LeftArm").distance_to(want) < arm_len * 1.05:
+					skin.grip_at("Left", want, dir)
 		if shield:
 			shield.position = left + Vector3(-0.02, 0, -0.07)
 

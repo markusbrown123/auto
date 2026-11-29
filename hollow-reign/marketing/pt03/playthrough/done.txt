@@ -33,3 +33,5 @@ heirret_f2 godot rc=0
 heirret_f2 encoded
 awake_m godot rc=0
 awake_m encoded
+door_m godot rc=0
+door_m encoded

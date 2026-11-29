@@ -1498,6 +1498,10 @@ func _fit_props(hands: Dictionary) -> void:
 					need = maxf(need, (p3 - legb.origin).dot(out_n) + r3)
 		if _dock_w < 0.5 and not old_shield:
 			held.origin += out_n * minf(need, 0.2)
+		if strap and not old_shield:
+			# the hand stays closed on the grip bar wherever the board has ended up (kept off the trunk, stood out from
+			# the legs): the arm goes out with the board; the board is not left hanging in the air beside the hand
+			skin.grip_at("Left", held.origin, held.basis.y.normalized())
 		shield.transform = held
 	# --- right hand
 	var dir: Vector3 = weapon_r.transform.basis.y

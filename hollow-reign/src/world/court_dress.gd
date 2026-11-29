@@ -228,6 +228,10 @@ static func blocked(x: float, z: float, r: float = 0.5) -> bool:
 		return true
 	if x > 12.0 - r and x < 16.2 + r and z < -88.6 + r and z > -94.2 - r:
 		return true
+	# the chapel court's alcove (court_route.gd `_ward`: x -11.6..-6.5, z -190..-184): its own candles stand in it. (The
+	# court wall behind it put two buttresses through its back wall and into the candles, and its bays' stores.)
+	if x > -12.3 - r and x < -6.6 + r and z < -183.9 + r and z > -190.1 - r:
+		return true
 	return CourtRoute.near_way(x, z, 1.9 + r)
 
 # ================================================================ merged geometry
@@ -332,9 +336,137 @@ class Batch:
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		return m
 
+## A section's masonry as it was built (the kit's stone and trim, the well, the drum), so that what is put down can
+## be asked what it would stand in. (Geometry QC, docs/qc_geometry.md: things were set by the floor table and the
+## wall list alone, and ended in buttresses, plinths and door jambs neither of them knows.) Triangles in 2 m cells;
+## an outward normal is (c - a) x (b - a), as everything here is wound.
+class Solid:
+	const C := 2.0
+	var tv := PackedVector3Array()
+	var grid := {}
+
+	func add(host: Node3D) -> void:
+		for nm: String in ["Fu_pale", "Fu_alloy", "Well", "Drum"]:
+			var mi := host.get_node_or_null(nm) as MeshInstance3D
+			if mi == null or mi.mesh == null:
+				continue
+			var f := mi.mesh.get_faces()
+			var x := mi.transform
+			for i in f.size() / 3:
+				var a := x * f[i * 3]
+				var b := x * f[i * 3 + 1]
+				var c := x * f[i * 3 + 2]
+				var k := tv.size() / 3
+				tv.append(a)
+				tv.append(b)
+				tv.append(c)
+				for cx in range(floori(minf(a.x, minf(b.x, c.x)) / C), floori(maxf(a.x, maxf(b.x, c.x)) / C) + 1):
+					for cz in range(floori(minf(a.z, minf(b.z, c.z)) / C), floori(maxf(a.z, maxf(b.z, c.z)) / C) + 1):
+						var key := Vector2i(cx, cz)
+						if not grid.has(key):
+							grid[key] = []
+						(grid[key] as Array).append(k)
+
+	func _near(x0: float, x1: float, z0: float, z1: float) -> Array:
+		var out: Array = []
+		for cx in range(floori(x0 / C), floori(x1 / C) + 1):
+			for cz in range(floori(z0 / C), floori(z1 / C) + 1):
+				if grid.has(Vector2i(cx, cz)):
+					out.append_array(grid[Vector2i(cx, cz)])
+		return out
+
+	## How far something `r` wide and `h` tall standing at `q` has to move to be out of the masonry (zero: it is
+	## clear). One face at a time, the nearest; `settle` asks again from where that leaves it.
+	func _push(q: Vector3, r: float, h: float, reach: float) -> Vector3:
+		var y0 := q.y + 0.15
+		var y1 := q.y + h
+		var p2 := Vector2(q.x, q.z)
+		var over_y := 1e9         # the first surface over the point, and whether it is a top (the point is inside a block)
+		var over_top := false
+		var best_d := 1e9
+		var best := Vector3.ZERO
+		var back_d := 1e9         # the nearest face the point is behind (the way out of a block)
+		var back := Vector3.ZERO
+		for i: int in _near(q.x - reach, q.x + reach, q.z - reach, q.z + reach):
+			var a := tv[i * 3]
+			var b := tv[i * 3 + 1]
+			var c := tv[i * 3 + 2]
+			var n := (c - a).cross(b - a)
+			var nl := n.length()
+			if nl < 1e-6:
+				continue
+			n /= nl
+			var a2 := Vector2(a.x, a.z)
+			var b2 := Vector2(b.x, b.z)
+			var c2 := Vector2(c.x, c.z)
+			if absf(n.y) > 0.7:
+				if maxf(a.y, maxf(b.y, c.y)) > y0 and Geometry2D.point_is_inside_triangle(p2, a2, b2, c2):
+					var y := a.y - (n.x * (q.x - a.x) + n.z * (q.z - a.z)) / n.y
+					if y > y0 and y < over_y:
+						over_y = y
+						over_top = n.y > 0.0
+				continue
+			if maxf(a.y, maxf(b.y, c.y)) < y0 or minf(a.y, minf(b.y, c.y)) > y1:
+				continue
+			var cp := p2
+			if not Geometry2D.point_is_inside_triangle(p2, a2, b2, c2):
+				cp = Geometry2D.get_closest_point_to_segment(p2, a2, b2)
+				for e: Vector2 in [Geometry2D.get_closest_point_to_segment(p2, b2, c2), Geometry2D.get_closest_point_to_segment(p2, c2, a2)]:
+					if e.distance_squared_to(p2) < cp.distance_squared_to(p2):
+						cp = e
+			var d := cp.distance_to(p2)
+			var n2 := Vector2(n.x, n.z).normalized()
+			var s := (p2 - cp).dot(n2)
+			if d < r and d < best_d:
+				best_d = d
+				best = Vector3(n2.x, 0, n2.y) * (r - s + 0.02)
+			if s < 0.0 and d < back_d:
+				back_d = d
+				back = Vector3(n2.x, 0, n2.y) * (r - s + 0.02)
+		if best_d < 1e8:
+			return best
+		if over_top and back_d < 1e8:
+			return back
+		return Vector3.ZERO
+
+	func clear(q: Vector3, r: float, h: float = 0.8) -> bool:
+		return _push(q, r, h, maxf(r, 0.5)) == Vector3.ZERO
+
+	## `p` moved out of the masonry, kept on its floor and off the ways, at the same height over the ground
+	## (Vector3.INF: there is no room for it near there).
+	func settle(p: Vector3, r: float, h: float = 0.8) -> Vector3:
+		var q := p
+		var lift := p.y - CourtRoute.built_y(p.x, p.z)
+		var paved := not CourtRoute.floor_at(p.x, p.z).is_empty()
+		for it in 8:
+			var mv := _push(q, r, h, maxf(r, 0.5) if it == 0 else 3.0)
+			if mv == Vector3.ZERO:
+				if it == 0:
+					return p
+				if paved and CourtRoute.floor_at(q.x, q.z).is_empty():
+					return Vector3.INF
+				if CourtDress.blocked(q.x, q.z, minf(r, 0.6)) and not CourtDress.blocked(p.x, p.z, minf(r, 0.6)):
+					return Vector3.INF
+				return q
+			q += mv
+			q.y = CourtRoute.built_y(q.x, q.z) + lift
+			if Vector2(q.x - p.x, q.z - p.z).length() > 2.5:
+				break
+		return Vector3.INF
+
+	## Where the straight line from `a` to `b` first meets the masonry (Vector3.INF: it does not).
+	func ray(a: Vector3, b: Vector3) -> Vector3:
+		var best := Vector3.INF
+		for i: int in _near(minf(a.x, b.x), maxf(a.x, b.x), minf(a.z, b.z), maxf(a.z, b.z)):
+			var hit: Variant = Geometry3D.segment_intersects_triangle(a, b, tv[i * 3], tv[i * 3 + 1], tv[i * 3 + 2])
+			if hit != null and (best == Vector3.INF or a.distance_squared_to(hit) < a.distance_squared_to(best)):
+				best = hit
+		return best
+
 ## Batches by material, by 24 m cell for small things, and by whether they cast a shadow.
 class Bins:
 	var sets := {}
+	var solid := Solid.new()      # the section's masonry (empty: everything is clear)
 
 	## The batch for material `m` at `p`; `cell` false keeps it in one piece for the section (architecture).
 	func at(m: String, p: Vector3, cell: bool = true, cast: bool = false) -> Batch:
@@ -489,6 +621,9 @@ static func build(route: CourtRoute, i: int, host: Node3D, walls: Array = []) ->
 	var f0 := Engine.get_process_frames()
 	var t0 := Time.get_ticks_usec()
 	var B := Bins.new()
+	var tq := Time.get_ticks_usec()
+	B.solid.add(host)
+	print('DBG add ms ', (Time.get_ticks_usec() - tq) / 1000.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7300 + i * 31
 	var weeds: Array = []
@@ -559,8 +694,10 @@ static func _chips(B: Bins, rng: RandomNumberGenerator, x0: float, x1: float, z0
 		var q := Vector3(x, _gy(x, z) + s * 0.2, z)
 		B.at("rubble", q).box(Vector3(s * 1.4, s * 0.6, s), _xf(q, rng.randf() * TAU, rng.randf_range(-0.3, 0.3), rng.randf_range(-0.3, 0.3)), _shade(rng, 0.6, 0.95))
 
+## The ground as it was built under (x, z): the paving, or the land's own mesh (not the land's formula: between the
+## mesh's 2 m posts the two part by a hand's breadth on the hill, and by more at the foot of a wall).
 static func _gy(x: float, z: float) -> float:
-	return CourtRoute.ground_y(x, z)
+	return CourtRoute.built_y(x, z)
 
 static func _on(x: float, z: float, lift: float = 0.0) -> Vector3:
 	return Vector3(x, _gy(x, z) + lift, z)
@@ -573,20 +710,41 @@ static func _shade(rng: RandomNumberGenerator, lo: float = 0.8, hi: float = 1.1)
 	return Color(s, s * rng.randf_range(0.97, 1.02), s * rng.randf_range(0.95, 1.02))
 
 ## A fallen block of masonry, half in the ground.
-static func _block(B: Bins, rng: RandomNumberGenerator, p: Vector3, s: float) -> void:
+static func _block(B: Bins, rng: RandomNumberGenerator, p: Vector3, s: float) -> Vector3:
 	var size := Vector3(s * rng.randf_range(0.9, 1.6), s * rng.randf_range(0.55, 0.9), s * rng.randf_range(0.7, 1.1))
 	B.at("rubble", p).box(size, _xf(p + Vector3(0, size.y * 0.25, 0), rng.randf() * TAU, rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)), _shade(rng, 0.75, 1.05))
+	return size
 
-## A heap of fallen masonry and chips round `p`.
+## One more block on a pile: bedded in the ground at `q`, or on the blocks of `laid` it lands on ([x, z, reach, the
+## height the next one beds at]). (Geometry QC: heaps were lifted toward their middle by a formula, with nothing
+## under the lifted ones.)
+static func _pile(B: Bins, rng: RandomNumberGenerator, laid: Array, q: Vector3, s: float) -> void:
+	q.y = _gy(q.x, q.z)
+	for l: Array in laid:
+		if Vector2(q.x - float(l[0]), q.z - float(l[1])).length() < (float(l[2]) + s * 0.5) * 0.7:
+			q.y = maxf(q.y, float(l[3]))
+	var size := _block(B, rng, q, s)
+	laid.append([q.x, q.z, maxf(size.x, size.z) * 0.5, q.y + size.y * 0.5])
+
+## A heap of fallen masonry and chips round `p`. Each block stays on the floor `p` is on and out of the masonry
+## (thrown the other way from the middle if it would not be, or dropped in the middle).
 static func _heap(B: Bins, rng: RandomNumberGenerator, p: Vector3, radius: float, count: int) -> void:
+	var laid: Array = []
+	var paved := not CourtRoute.floor_at(p.x, p.z).is_empty()
 	for i in count:
 		var a := rng.randf() * TAU
 		var r := sqrt(rng.randf()) * radius
-		var q := Vector3(p.x + cos(a) * r, 0, p.z + sin(a) * r)
-		q.y = _gy(q.x, q.z) + (1.0 - r / maxf(radius, 0.01)) * radius * 0.25
-		_block(B, rng, q, rng.randf_range(0.18, 0.6) * (1.2 - r / maxf(radius, 0.01) * 0.5))
+		var q := Vector3(p.x, 0, p.z)
+		for c: Vector3 in [Vector3(p.x + cos(a) * r, 0, p.z + sin(a) * r), Vector3(p.x - cos(a) * r, 0, p.z - sin(a) * r)]:
+			if (not paved or not CourtRoute.floor_at(c.x, c.z).is_empty()) and B.solid.clear(Vector3(c.x, _gy(c.x, c.z), c.z), 0.12, 0.5):
+				q = c
+				break
+		_pile(B, rng, laid, q, rng.randf_range(0.18, 0.6) * (1.2 - r / maxf(radius, 0.01) * 0.5))
 
 static func _barrel(B: Bins, rng: RandomNumberGenerator, p: Vector3, lying: bool = false) -> void:
+	p = B.solid.settle(p, 0.55 if lying else 0.36)
+	if p == Vector3.INF:
+		return
 	var col := _shade(rng, 0.75, 1.1)
 	var xf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU), p)
 	if lying:
@@ -600,6 +758,9 @@ static func _barrel(B: Bins, rng: RandomNumberGenerator, p: Vector3, lying: bool
 		ib.prism(xf * Transform3D(Basis.IDENTITY, Vector3(0, y - 0.03, 0)), r, r, 0.06, 9, Color(0.8, 0.75, 0.7), false)
 
 static func _crate(B: Bins, rng: RandomNumberGenerator, p: Vector3, s: float, yaw: float) -> void:
+	p = B.solid.settle(p, s * 0.72, s)
+	if p == Vector3.INF:
+		return
 	var col := _shade(rng, 0.8, 1.15)
 	var wb := B.at("wood", p)
 	var xf := _xf(p + Vector3(0, s * 0.5, 0), yaw)
@@ -612,6 +773,12 @@ static func _crate(B: Bins, rng: RandomNumberGenerator, p: Vector3, s: float, ya
 		wb.box(Vector3(0.06, s * 1.3, 0.05), xf * Transform3D(Basis(Vector3.RIGHT, PI * 0.25), Vector3(sx2 * s * 0.51, 0, 0)), dk)
 
 static func _cart(B: Bins, rng: RandomNumberGenerator, p: Vector3, yaw: float, broken: bool) -> void:
+	p = B.solid.settle(p, 1.3, 1.2)
+	if p == Vector3.INF:
+		return
+	# its shafts lie 3 m out in front: turned end for end if that is where a wall stands
+	if not B.solid.clear(p + Basis(Vector3.UP, yaw) * Vector3(0, 0, 2.3), 0.75, 0.6) and B.solid.clear(p + Basis(Vector3.UP, yaw) * Vector3(0, 0, -2.3), 0.75, 0.6):
+		yaw += PI
 	var roll := 0.22 if broken else 0.0
 	var base := Transform3D(Basis(Vector3.UP, yaw) * Basis(Vector3.FORWARD, roll), p + Vector3(0, -0.2 if broken else 0.0, 0))
 	var wb := B.at("wood", p, true, true)
@@ -671,6 +838,13 @@ static func _corpse(B: Bins, rng: RandomNumberGenerator, p: Vector3, yaw: float,
 	var bone := B.at("bone", p)
 	var steel := Color(0.85, 0.85, 0.88) * rng.randf_range(0.7, 1.0)
 	var cloth := [Color(0.45, 0.12, 0.08), Color(0.2, 0.22, 0.3), Color(0.3, 0.28, 0.2)][rng.randi() % 3] as Color
+	# out of the masonry: a sitting man has his back to the face, not in it
+	var sat := pose == "sit"
+	var mid := Basis(Vector3.UP, yaw) * Vector3(0, 0, 0.25 if sat else 0.0)
+	var clear_p: Vector3 = B.solid.settle(p + mid, 0.42 if sat else 0.8, 0.7 if sat else 0.4)
+	if clear_p == Vector3.INF:
+		return
+	p = clear_p - mid
 	var root := Transform3D(Basis(Vector3.UP, yaw), p)
 	var parts: Array = []   # [batch, size, local transform, colour]
 	match pose:
@@ -700,13 +874,20 @@ static func _corpse(B: Bins, rng: RandomNumberGenerator, p: Vector3, yaw: float,
 	for pt: Array in parts:
 		(pt[0] as Batch).box(pt[1], root * (pt[2] as Transform3D), pt[3])
 	# his sword and his shield, near him
-	var sw := root * Vector3(rng.randf_range(0.4, 0.8) * (1.0 if rng.randf() < 0.5 else -1.0), 0.02, rng.randf_range(0.0, 0.9))
+	var sw := root * Vector3(rng.randf_range(0.4, 0.8) * (1.0 if rng.randf() < 0.5 else -1.0), 0.02, rng.randf_range(0.0, 0.9) + (0.25 if sat else 0.0))
 	var sy := rng.randf() * TAU
+	if not B.solid.clear(sw, 0.5, 0.3):
+		# no room beside him: it lies along his legs
+		sw = root * Vector3(0.32, 0.02, 0.8)
+		sy = yaw + 0.15
 	ib.box(Vector3(0.055, 0.012, 0.95), _xf(sw, sy), Color(1.15, 1.15, 1.2))
 	ib.box(Vector3(0.24, 0.035, 0.035), _xf(sw + Basis(Vector3.UP, sy) * Vector3(0, 0.01, 0.48), sy))
 	if rng.randf() < 0.65:
-		var sh := root * Vector3(rng.randf_range(-0.9, 0.9), 0.0, rng.randf_range(-0.5, 0.4))
-		ib.prism(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(0.0, 0.25)), sh + Vector3(0, 0.02, 0)), 0.38, 0.33, 0.05, 10, cloth.lightened(0.15))
+		var shz := rng.randf_range(-0.5, 0.4)
+		var sh := root * Vector3(rng.randf_range(-0.9, 0.9), 0.0, absf(shz) + 0.45 if sat else shz)
+		var shx := Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(0.0, 0.25)), sh + Vector3(0, 0.02, 0))
+		if B.solid.clear(sh, 0.42, 0.3):
+			ib.prism(shx, 0.38, 0.33, 0.05, 10, cloth.lightened(0.15))
 	if rng.randf() < 0.4:
 		_bones(B, rng, root * Vector3(rng.randf_range(-0.8, 0.8), 0, rng.randf_range(-0.8, 0.8)), 3)
 	_decal(B, root * Vector3(0, 0, 0.2), 1.6, Color(0.16, 0.06, 0.05, 0.5), rng)
@@ -763,6 +944,76 @@ static func _chain(B: Bins, a: Vector3, b: Vector3, sag: float, link: float = 0.
 		prev = q
 	if qc:
 		qc_chains.append([a, b, sag, qc_segs.size() - 1, ib.v.size()])
+
+## An iron staple driven into a face at `at`, standing `out` (its length too) from it on a square plate: what a
+## chain's end or a bar hangs from. Returns its head.
+static func _staple(B: Bins, at: Vector3, out: Vector3) -> Vector3:
+	var n := out.normalized()
+	var bas := Basis(Quaternion(Vector3(0, 0, 1), n))
+	var ib := B.at("iron", at, false)
+	ib.box(Vector3(0.16, 0.16, 0.025), Transform3D(bas, at + n * 0.012), Color(0.8, 0.75, 0.7))
+	ib.box(Vector3(0.05, 0.05, out.length() + 0.08), Transform3D(bas, at + out * 0.5 - n * 0.02), Color(0.8, 0.75, 0.7))
+	return at + out
+
+## The triangles of a placed model, for finding its surface (null: it is not there).
+static func _body(host: Node3D, nm: String) -> Array:
+	var out: Array = []
+	var n := host.get_node_or_null(nm)
+	if n == null:
+		return out
+	for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh != null:
+			var tm := mi.mesh.generate_triangle_mesh()
+			if tm != null:
+				out.append([tm, (host.global_transform.affine_inverse() * mi.global_transform).affine_inverse(), host.global_transform.affine_inverse() * mi.global_transform])
+	return out
+
+## Where the line from `a` to `b` first meets a model read by `_body` (Vector3.INF: nowhere).
+static func _body_hit(body: Array, a: Vector3, b: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for e: Array in body:
+		var inv: Transform3D = e[1]
+		var hit: Dictionary = (e[0] as TriangleMesh).intersect_segment(inv * a, inv * b)
+		if not hit.is_empty():
+			var w: Vector3 = (e[2] as Transform3D) * (hit.position as Vector3)
+			if best == Vector3.INF or a.distance_squared_to(w) < a.distance_squared_to(best):
+				best = w
+	return best
+
+## A banner's bar hung flat against a wall: `c` the bar's middle (off the wall), `along` the way it runs, `into` the
+## way to the wall, `len` its length, with the cloth of `drop` under it. The wall is found where it stands; the bar
+## moves along it to a flat stretch (clear of buttresses, top to bottom of the cloth) and hangs from two staples.
+## `bow`: how far the face may fall away along the bar (a round tower's does). False if there is no such place
+## within 1.5 m.
+static func _wall_banner(B: Bins, c: Vector3, along: Vector3, into: Vector3, len: float, drop: float, col: Color, bow: float = 0.12) -> bool:
+	for off: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+		var m := c + along * off
+		# the face behind it, at the bar, half way down the cloth and at its foot; at each end and in the middle
+		var hits: Array = []
+		var near := 1e9
+		var flat := true
+		for y: float in [0.0, -drop * 0.5, -drop + 0.4]:
+			var row: Array = []
+			for e: float in [-0.46, 0.0, 0.46]:
+				var from := m + along * len * e + Vector3(0, y, 0) - into * 2.5
+				var hit: Vector3 = B.solid.ray(from, from + into * 5.0)
+				hits.append(hit)
+				row.append((hit - m).dot(into) if hit != Vector3.INF else 1e9)
+			if row.max() > 1e8 or float(row.max()) - float(row.min()) > bow:
+				flat = false
+			near = minf(near, row.min())
+		if not flat or (hits[1] - m).dot(into) - near > 0.45 + bow:
+			continue
+		var stand := near - 0.14      # the bar's line: clear of the face all the way down
+		var yaw := atan2(along.x, along.z)
+		var bar := m + into * stand
+		B.at("iron", bar, false).box(Vector3(0.1, 0.1, len), _xf(bar, yaw))
+		for k: int in [0, 2]:
+			var on_wall: Vector3 = hits[k]
+			_staple(B, on_wall, -into * ((on_wall - m).dot(into) - stand))
+		B.at("cloth", bar, false).card(bar - along * (len * 0.5 - 0.15) - Vector3(0, 0.05, 0), along * (len - 0.3), Vector3(0, -drop, 0), 2, 10, col)
+		return true
+	return false
 
 ## A brazier of iron standing on the ground with its fire (the kit's brazier, but placed by the dressing).
 static func _brazier(B: Bins, p: Vector3, h: float, lit: bool) -> void:
@@ -867,20 +1118,29 @@ static func _drywall(B: Bins, rng: RandomNumberGenerator, pts: Array) -> void:
 			var t := (j + rng.randf_range(0.3, 0.7)) / n
 			var q := a.lerp(b, t)
 			var courses := rng.randi_range(0, 3)
+			var top := 0.0
 			for c in courses:
 				var s := Vector3(0.45, 0.26, 0.6) * rng.randf_range(0.75, 1.2)
-				var pp := Vector3(q.x, _gy(q.x, q.z) + 0.11 + c * 0.24, q.z)
+				# (each course beds on the one under it: they were laid at a fixed 0.24 m whatever the stones' sizes)
+				if c == 0:
+					top = _gy(q.x, q.z) - 0.04
+				var pp := Vector3(q.x, top + s.y * 0.5, q.z)
+				top = pp.y + s.y * 0.5 - 0.05
 				B.at("rubble", pp).box(s, _xf(pp, yaw + rng.randf_range(-0.25, 0.25), rng.randf_range(-0.1, 0.1), rng.randf_range(-0.12, 0.12)), _shade(rng, 0.65, 0.95))
 
 ## A heap of stones with a sword driven into its top (somebody buried a friend by the road).
 static func _cairn(B: Bins, rng: RandomNumberGenerator, p: Vector3) -> void:
+	var laid: Array = []
 	for i in 12:
 		var r := (1.0 - i / 12.0) * 0.75
 		var a := rng.randf() * TAU
-		var q := Vector3(p.x + cos(a) * r, 0, p.z + sin(a) * r)
-		q.y = _gy(q.x, q.z) + i * 0.06
-		_block(B, rng, q, 0.32)
-	var t := p + Vector3(0, _gy(p.x, p.z) - p.y + 0.6, 0)
+		_pile(B, rng, laid, Vector3(p.x + cos(a) * r, 0, p.z + sin(a) * r), 0.32)
+	# the sword stands in the top stones (it stood at a fixed height, over them)
+	var t := Vector3(p.x, _gy(p.x, p.z), p.z)
+	for l: Array in laid:
+		if Vector2(p.x - float(l[0]), p.z - float(l[1])).length() < 0.3:
+			t.y = maxf(t.y, float(l[3]))
+	t.y -= 0.12
 	var ib := B.at("iron", p)
 	var tilt := Basis.from_euler(Vector3(rng.randf_range(-0.1, 0.1), rng.randf() * TAU, rng.randf_range(-0.12, 0.12)))
 	ib.box(Vector3(0.06, 1.0, 0.014), Transform3D(tilt, t + tilt * Vector3(0, 0.3, 0)), Color(1.1, 1.1, 1.15))
@@ -893,6 +1153,8 @@ static func _candles(B: Bins, rng: RandomNumberGenerator, p: Vector3, count: int
 		q.y = _gy(q.x, q.z)
 		var h := rng.randf_range(0.08, 0.34)
 		var r := rng.randf_range(0.025, 0.05)
+		if not B.solid.clear(q, 0.07, 0.4):
+			continue
 		B.at("bone", q).prism(Transform3D(Basis.IDENTITY, q), r * 1.1, r, h, 6, Color(1.05, 1.0, 0.9))
 		if rng.randf() < 0.7:
 			B.at("flame", q, false).card(q + Vector3(-0.035, h + 0.13, 0), Vector3(0.07, 0, 0), Vector3(0, -0.13, 0), 1, 1, Color.WHITE)
@@ -974,6 +1236,9 @@ static func _bay(B: Bins, rng: RandomNumberGenerator, foot: Vector3, dir: Vector
 	if blocked(p.x, p.z, 0.6):
 		return
 	p.y = _gy(p.x, p.z)
+	p = B.solid.settle(p, 0.3)
+	if p == Vector3.INF:
+		return
 	# damp and earth along the foot, stains run down the face
 	if rng.randf() < 0.7:
 		_decal(B, p - face * 0.3, rng.randf_range(1.4, 2.6), Color(0.1, 0.1, 0.075, 0.55), rng)
@@ -1001,12 +1266,20 @@ static func _bay(B: Bins, rng: RandomNumberGenerator, foot: Vector3, dir: Vector
 		_crate(B, rng, p, rng.randf_range(0.55, 0.8), rng.randf() * PI)
 	# a chain hung from the wall-head, a torch bracket
 	if rng.randf() < 0.1 and h > 4.0:
+		# (on a staple in the face, found where the face is: it hung 0.12 m off where the wall list put the face)
 		var c0 := foot + dir * rng.randf_range(-0.3, 0.3) * w + up * (h - 0.6) + face * 0.12
-		_chain(B, c0, c0 - up * rng.randf_range(1.5, h * 0.6), 0.0, 0.1)
+		var drop := rng.randf_range(1.5, h * 0.6)
+		var on_wall: Vector3 = B.solid.ray(c0 + face, c0 - face * 1.5)
+		if on_wall != Vector3.INF:
+			c0 = _staple(B, on_wall, face * 0.1)
+			_chain(B, c0, c0 - up * drop, 0.0, 0.1)
 	if rng.randf() < 0.14 and h > 3.0:
 		var t0 := foot + up * 2.3 + face * 0.05 + dir * rng.randf_range(-0.3, 0.3) * w
-		B.at("iron", t0).box(Vector3(0.06, 0.06, 0.35), Transform3D(Basis(Vector3.UP, atan2(face.x, face.z)) * Basis(Vector3.RIGHT, -0.6), t0 + face * 0.12 + Vector3(0, 0.08, 0)))
-		B.at("iron", t0).prism(Transform3D(Basis.IDENTITY, t0 + face * 0.28 + Vector3(0, 0.15, 0)), 0.04, 0.08, 0.16, 6)
+		var on_face: Vector3 = B.solid.ray(t0 + face, t0 - face * 1.5)
+		if on_face != Vector3.INF:
+			t0 = on_face
+			B.at("iron", t0).box(Vector3(0.06, 0.06, 0.35), Transform3D(Basis(Vector3.UP, atan2(face.x, face.z)) * Basis(Vector3.RIGHT, -0.6), t0 + face * 0.13 + Vector3(0, 0.08, 0)))
+			B.at("iron", t0).prism(Transform3D(Basis.IDENTITY, t0 + face * 0.26 + Vector3(0, 0.15, 0)), 0.04, 0.08, 0.16, 6)
 
 ## A kit-built curtain wall (recorded by Future._court_wall).
 static func _dress_wall(B: Bins, rng: RandomNumberGenerator, w: Dictionary, sec: int, weeds: Array) -> void:
@@ -1022,9 +1295,13 @@ static func _dress_wall(B: Bins, rng: RandomNumberGenerator, w: Dictionary, sec:
 	for i in tops.size():
 		var t := float(tops[i])
 		var foot := from + dir * (i + 0.5) * seg + face * (th * 0.5)
+		# what stands of the bay over the ground at its foot (a wall run into the hillside is under it: its dressing,
+		# set by the wall's own height, hung chains and ivy in the air over the hill)
+		var head := foot.y + absf(t)
 		foot.y = _gy(foot.x, foot.z)
 		# (the buttress stands at each end of a bay: keep to its middle)
-		_bay(B, rng, foot, flat_dir, face, seg - 1.6, absf(t), t < 0.0, b.y.normalized(), sec, weeds)
+		if head - foot.y > 1.2:
+			_bay(B, rng, foot, flat_dir, face, seg - 1.6, head - foot.y, t < 0.0, b.y.normalized(), sec, weeds)
 		# the outer face gets ivy and stains too, less often
 		if rng.randf() < 0.22:
 			var of := from + dir * (i + 0.5) * seg + out * (th * 0.5 + 0.02)
@@ -1044,8 +1321,8 @@ static func _dress_box_wall(B: Bins, rng: RandomNumberGenerator, bw: Array, sec:
 	var seg := length / n
 	for i in n:
 		var foot := a + dir * (i + 0.5) * seg + face * 0.01
-		foot.y = _gy(foot.x - face.x * 0.3, foot.z - face.z * 0.3)
-		_bay(B, rng, foot, dir, face, seg, h, false, Vector3.UP, sec, weeds)
+		foot.y = _gy(foot.x + face.x * 0.3, foot.z + face.z * 0.3)
+		_bay(B, rng, foot, dir, face, seg, a.y + h - foot.y, false, Vector3.UP, sec, weeds)
 	if bool(bw[8]):
 		# crenels on the wall-head, a corbelled band under them
 		var top := h                                 # (a and e are already at the foot's height)
@@ -1173,7 +1450,7 @@ static func _portal(B: Bins, rng: RandomNumberGenerator) -> void:
 	var ib := B.at("iron", Vector3(0, 0, z0), false)
 	var dk := B.at("dark", Vector3.ZERO, false)
 	for sx3: float in [-1.0, 1.0]:
-		dk.box(Vector3(0.2, h, 3.4), _xf(Vector3(sx3 * (hw + 0.1), h * 0.5, z0 + 1.6)))
+		dk.box(Vector3(0.2, h + 0.4, 3.4), _xf(Vector3(sx3 * (hw + 0.1), h * 0.5 - 0.2, z0 + 1.6)))
 		for f in 3:
 			var fz := z0 + 1.0 + f * 1.0
 			ib.box(Vector3(0.24, h - 0.1, 0.22), _xf(Vector3(sx3 * (hw - 0.1), (h - 0.1) * 0.5, fz)), Color(0.55, 0.55, 0.58))
@@ -1275,10 +1552,20 @@ static func _barbican(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, d:
 		for k2 in 8:
 			st.box(Vector3(0.5, 0.85, 0.6), _xf(Vector3(side * 4.55, 14.92, -126.6 - k2 * 1.2)))
 	# chains hung either side of the arch, a banner on the east tower (the west has its own)
+	# (Geometry QC: the swags hung 0.35 m in front of the arch's own stones and through the west tower's banner, their
+	# ends on nothing. They hang now on the gate block's plain face over the arch, each end on a staple in the wall.)
 	for sx2: float in [-1.0, 1.0]:
-		_chain(B, Vector3(sx2 * 2.0, 9.9, zf + 0.35), Vector3(sx2 * 3.9, 9.6, zf + 0.35), 1.2, 0.12, false)
-	B.at("cloth", Vector3(6.2, 0, -127), false).card(Vector3(5.5, 14.2, -127.6), Vector3(1.4, 0, 0), Vector3(0, -5.2, 0), 2, 8, Color(0.36, 0.08, 0.06, 0.8))
-	B.at("iron", Vector3(6.2, 0, -127), false).box(Vector3(1.8, 0.1, 0.1), _xf(Vector3(6.2, 14.25, -127.65)))
+		var ends: Array = []
+		for ex: float in [1.2, 3.9]:
+			var from := Vector3(sx2 * ex, 11.7, zf + 1.5)
+			var on_wall: Vector3 = B.solid.ray(from, from + Vector3(0, 0, -3.0))
+			if on_wall != Vector3.INF:
+				ends.append(_staple(B, on_wall, Vector3(0, 0, 0.1)))
+		if ends.size() == 2:
+			_chain(B, ends[0], ends[1], 0.9, 0.12, false)
+	# (the east tower's banner: its bar hung 0.35 m off the tower, on nothing)
+	# (and its foot was in the gate block's shoulder: it is 4 m long now, clear of it)
+	_wall_banner(B, Vector3(6.2, 14.25, -127.0), Vector3(1, 0, 0), Vector3(0, 0, -1), 1.8, 4.0, Color(0.36, 0.08, 0.06, 0.8), 0.3)
 	# the forecourt: a barricade, the rack, stores, a cart, the dead, soot
 	if not blocked(8.4, -122.3, 1.6):
 		_barricade(B, rng, _on(6.2, -121.4), _on(10.6, -123.2))
@@ -1330,8 +1617,10 @@ static func _winch(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, d: No
 	var st := B.at("stone", Vector3(0, 0, -157), false, true)
 	var tr := B.at("trim", Vector3(0, 0, -157), false, true)
 	_arch(st, tr, Vector3(0, 5.5, -156.75), 2.9, 3.6, 5.8)
-	# the winch's chain along its beam to the gate, wrapped on the drum
-	_chain(B, Vector3(-10.0, 7.65, -145.0), Vector3(-2.9, 9.0, -157.0), 0.25, 0.14, false)
+	# the winch's chain along its beam to the gate, wrapped on the drum. (Geometry QC: it ended in the air at the
+	# gate's jamb; it runs now off the top of the drum along the beam and into the wall over the gate, through an
+	# iron-lined hole above the portcullis's slot, where it takes the gate's weight: court_route.gd `_winch`)
+	_chain(B, Vector3(-10.0, 7.65, -145.0), Vector3(-2.0, 12.05, -156.9), 0.12, 0.14, false)
 	for k in 5:
 		B.at("iron", Vector3(-10, 0, -145), false).prism(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-10.0, 6.9, -145.9 + k * 0.42)), 0.8, 0.8, 0.1, 14, Color(0.8, 0.75, 0.7), false)
 	# the well's frame, its rope and bucket
@@ -1348,8 +1637,9 @@ static func _winch(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, d: No
 	for bp: Array in [[-14.6, -153.3], [-13.9, -153.6], [-14.7, -154.2]]:
 		_barrel(B, rng, _on(float(bp[0]), float(bp[1])))
 	_crate(B, rng, _on(-12.6, -154.3), 0.7, 0.4)
-	if not blocked(10.2, -139.8, 1.6):
-		_cart(B, rng, _on(10.2, -139.8), PI * 0.5, false)
+	# (it stood at (10.2, -139.8) across the east wall's buttress, its shafts through the wall)
+	if not blocked(9.0, -141.0, 1.6):
+		_cart(B, rng, _on(9.0, -141.0), 0.0, false)
 	_scaffold(B, rng, Vector3(9.0, 5.5, -156.85), Vector3(1, 0, 0), Vector3(0, 0, 1), 5.5, 3)
 	for c: Array in [[-14.9, -147.0, "sit", PI * 0.5], [11.3, -150.5, "sit", -PI * 0.5], [5.5, -138.6, "back", 0.0]]:
 		if not blocked(float(c[0]), float(c[1]), 0.6):
@@ -1402,6 +1692,7 @@ static func _ward(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, host: 
 	# the kneeling colossus: chained where it knelt, the floor broken round it, the weapons of the dead heaped at it
 	var col := Vector3(-13.5, 8.0, -224.0)
 	var front := Vector3(sin(deg_to_rad(60.0)), 0, cos(deg_to_rad(60.0)))
+	var body := _body(host, "Fu_fu_colossus")
 	for k2 in 5:
 		var ang := deg_to_rad(20.0 + k2 * 72.0)
 		var ring := col + Vector3(cos(ang), 0, sin(ang)) * 5.2
@@ -1410,6 +1701,13 @@ static func _ward(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, host: 
 		B.at("iron", ring, false).prism(Transform3D(Basis.IDENTITY, ring), 0.3, 0.26, 0.2, 10)
 		B.at("iron", ring, false).prism(Transform3D(Basis(Vector3.RIGHT, PI * 0.5), ring + Vector3(0, 0.35, 0.03)), 0.22, 0.22, 0.06, 10, Color.WHITE, false)
 		var on_it := col + Vector3(cos(ang), 0, sin(ang)) * 1.6 + Vector3(0, rng.randf_range(3.0, 5.2), 0)
+		# (the end is on the figure itself, found on its surface: two of the five stopped short of it)
+		for lower: float in [0.0, 0.5, 1.0, 1.5, 2.0]:
+			var axis := Vector3(col.x, on_it.y - lower, col.z)
+			var skin := _body_hit(body, axis + Vector3(cos(ang), 0, sin(ang)) * 5.0, axis)
+			if skin != Vector3.INF:
+				on_it = skin - Vector3(cos(ang), 0, sin(ang)) * 0.05
+				break
 		_chain(B, ring + Vector3(0, 0.3, 0), on_it, 0.9, 0.2, false)
 	for k3 in 22:
 		var a2 := rng.randf() * TAU
@@ -1424,10 +1722,16 @@ static func _ward(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, host: 
 			_spear(B, rng, hp)
 		else:
 			var sy := rng.randf() * TAU
-			B.at("iron", hp).box(Vector3(0.055, 0.012, 0.95), _xf(hp + Vector3(0, 0.03 + k4 * 0.02, 0), sy, rng.randf_range(-0.2, 0.2), rng.randf_range(-0.2, 0.2)), Color(1.1, 1.1, 1.15))
+			var pitch := rng.randf_range(-0.2, 0.2)
+			# (its low end on the flags: each lay 2 cm over the last wherever it was, up to 0.19 m in the air)
+			hp.y = _gy(hp.x, hp.z) + 0.012 + absf(sin(pitch)) * 0.47
+			B.at("iron", hp).box(Vector3(0.055, 0.012, 0.95), _xf(hp, sy, pitch, rng.randf_range(-0.2, 0.2)), Color(1.1, 1.1, 1.15))
 	for k5 in 4:
 		var shp := heap + Vector3(rng.randf_range(-1.4, 1.4), 0.05, rng.randf_range(-1.4, 1.4))
-		B.at("iron", shp).prism(Transform3D(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(0.0, 0.5)), shp), 0.4, 0.35, 0.05, 10, [Color(0.45, 0.14, 0.1), Color(0.25, 0.27, 0.34)][k5 % 2])
+		var shy := rng.randf() * TAU
+		var tilt := rng.randf_range(0.0, 0.5)
+		shp.y = _gy(shp.x, shp.z) + 0.01 + sin(tilt) * 0.4      # (its low rim on the flags: it was tilted about its middle, half in them, half over)
+		B.at("iron", shp).prism(Transform3D(Basis(Vector3.UP, shy) * Basis(Vector3.RIGHT, tilt), shp), 0.4, 0.35, 0.05, 10, [Color(0.45, 0.14, 0.1), Color(0.25, 0.27, 0.34)][k5 % 2])
 	_candles(B, rng, col + front * 2.0 + Vector3(0.6, 0, 0.0), 9, 0.6)
 	_bones(B, rng, heap + Vector3(1.0, 0, 1.2), 5)
 	_decal(B, col, 9.0, Color(0.1, 0.13, 0.06, 0.55), rng)
@@ -1466,10 +1770,10 @@ static func _ward(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, host: 
 		route._lamp(host, bz + Vector3(0, 2.2, 0), FIRE, 1.7, 9.0, true)
 		_decal(B, bz, 2.2, Color(0.04, 0.035, 0.03, 0.75), rng)
 	for bn: Array in [[-21.0, -210.0, 1.0], [-21.0, -229.0, 1.0], [21.0, -213.0, -1.0], [21.0, -231.0, -1.0]]:
-		var bx := float(bn[0]) + float(bn[2]) * 0.82
+		# (Geometry QC: the bars stood 0.8 m off the wall at its very top, on nothing. Each hangs now under the
+		# wall-head's corbels on two staples, on a flat stretch of the face between the buttresses.)
 		var bzz := float(bn[1])
-		B.at("iron", Vector3(bx, 0, bzz), false).box(Vector3(0.1, 0.1, 1.8), _xf(Vector3(bx + float(bn[2]) * 0.1, 16.6, bzz)))
-		B.at("cloth", Vector3(bx, 0, bzz), false).card(Vector3(bx + float(bn[2]) * 0.16, 16.5, bzz - 0.75), Vector3(0, 0, 1.5), Vector3(0, -6.5, 0), 2, 10, Color([0.36, 0.2][int(bzz) % 2], 0.08, 0.06, rng.randf()))
+		_wall_banner(B, Vector3(float(bn[0]) + float(bn[2]) * 1.5, 15.4, bzz), Vector3(0, 0, 1), Vector3(-float(bn[2]), 0, 0), 1.8, 6.0, Color([0.36, 0.2][int(bzz) % 2], 0.08, 0.06, rng.randf()))
 
 ## The keep's face in the far layer (built once): windows, a rose, a gallery over the gate, banners, crenels.
 static func _far(route: CourtRoute, host: Node3D, walls: Array) -> void:

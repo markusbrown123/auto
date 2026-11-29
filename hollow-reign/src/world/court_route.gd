@@ -317,6 +317,26 @@ static func ground_y(x: float, z: float) -> float:
 		return _floor_h(f, x, z)
 	return terrain(x, z)
 
+## The ground as built at (x, z), for standing things on: a floor where there is one, elsewhere the land's mesh
+## (`_terrain`: posts every 2 m, each cell cut from its +x corner to its +z corner), which is not `terrain` between
+## its posts.
+static func built_y(x: float, z: float) -> float:
+	var f := floor_at(x, z)
+	if not f.is_empty():
+		return _floor_h(f, x, z)
+	var x0 := floorf(x * 0.5) * 2.0
+	var zo := float(SECTIONS[section_of(z)][1])      # (each section's posts start from its own far edge)
+	var z0 := zo + floorf((z - zo) * 0.5) * 2.0
+	var u := (x - x0) * 0.5
+	var v := (z - z0) * 0.5
+	var h10 := terrain(x0 + 2.0, z0)
+	var h01 := terrain(x0, z0 + 2.0)
+	if u + v <= 1.0:
+		var h00 := terrain(x0, z0)
+		return h00 + (h10 - h00) * u + (h01 - h00) * v
+	var h11 := terrain(x0 + 2.0, z0 + 2.0)
+	return h11 + (h01 - h11) * (1.0 - u) + (h10 - h11) * (1.0 - v)
+
 ## What is underfoot, for the footfalls.
 static func surface_at(p: Vector3) -> String:
 	var f := floor_at(p.x, p.z)
@@ -1256,7 +1276,11 @@ func _winch(n: Node3D, k: Future.Kit) -> void:
 	Future._box(drum, Vector3(0.3, 1.6, 0.3), wh + Vector3(-1.0, 0.7, 1.7))
 	Future._box(drum, Vector3(0.3, 1.6, 0.3), wh + Vector3(-1.0, 0.7, -1.7))
 	Highland._commit(n, "Drum", drum, _mat("iron"), true)
-	Highland._beam(k.alloy(false), wh + Vector3(-1.0, 2.1, -0.5), Vector3(-2.9, 9.0, -157.0), 0.12)
+	# the beam the chain rides on, from the winch-house roof to the wall over the gate; where the chain goes into the
+	# wall an iron plate lines the hole (Geometry QC: beam and chain stopped in the air at the gate's jamb)
+	Highland._beam(k.alloy(false), wh + Vector3(-1.0, 2.1, -0.5), Vector3(-2.0, 11.85, -157.0), 0.12)
+	Future._box(k.alloy(false), Vector3(0.46, 0.46, 0.06), Vector3(-2.0, 12.05, -156.97))
+	Future._box(k.tool("dim"), Vector3(0.2, 0.2, 0.02), Vector3(-2.0, 12.05, -156.93))
 	_lamp(n, wh + Vector3(1.0, 3.6, 0), Color("#ffc890"), 1.0, 6.0)
 	# the well
 	var well := Highland._flat_tool()

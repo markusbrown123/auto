@@ -1455,12 +1455,35 @@ func _dump_cost() -> void:
 		print("  %7d  %s" % r)
 	print("texture memory %.1f MB, buffer memory %.1f MB, video memory %.1f MB" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0])
-	# every texture resident in video memory, heaviest first: "tex <bytes> <w>x<h>x<depth> <format> <path>" (render
-	# targets and shadow maps have no path). tools/vram_estimate.py turns the list into a phone estimate.
-	var texs: Array = RenderingServer.texture_debug_usage()
-	texs.sort_custom(func(a, b): return int(a.bytes) > int(b.bytes))
-	for t: Dictionary in texs:
-		print("tex %d %dx%dx%d %s %s" % [int(t.bytes), int(t.width), int(t.height), int(t.depth), _FORMATS.get(int(t.format), str(t.format)), str(t.path)])
+	# every texture the scene on screen refers to, heaviest first: "tex <bytes> <w>x<h> <format> mips=<0|1> <path>"
+	# (the rest of texture memory is render targets, shadow maps and what screens keep loaded but do not show).
+	# tools/vram_estimate.py turns the list into a phone estimate.
+	var seen := {}
+	var texs: Array = []
+	for n: Node in find_children("*", "", true, false):
+		_dump_textures(n, seen, texs)
+	texs.sort_custom(func(a, b): return a[0] > b[0])
+	var sum := 0
+	for t: Array in texs:
+		sum += int(t[0])
+		print("tex %d %dx%d %s mips=%d %s" % t)
+	print("scene textures: %d, %.1f MB" % [texs.size(), sum / 1048576.0])
+
+func _dump_textures(o: Object, seen: Dictionary, out: Array) -> void:
+	for p: Dictionary in o.get_property_list():
+		if int(p.type) != TYPE_OBJECT or (int(p.usage) & PROPERTY_USAGE_STORAGE) == 0 and not str(p.name).begins_with("shader_parameter/"):
+			continue
+		var v = o.get(p.name)
+		if not v is Resource or seen.has(v):
+			continue
+		seen[v] = true
+		if v is Texture2D:
+			var img: Image = v.get_image()
+			if img:
+				out.append([img.get_data_size(), img.get_width(), img.get_height(), _FORMATS.get(img.get_format(), str(img.get_format())), int(img.has_mipmaps()),
+					v.resource_path if v.resource_path != "" else v.get_class()])
+		elif not v is Script:
+			_dump_textures(v, seen, out)
 
 const _FORMATS := {Image.FORMAT_L8: "L8", Image.FORMAT_R8: "R8", Image.FORMAT_RG8: "RG8", Image.FORMAT_RGB8: "RGB8", Image.FORMAT_RGBA8: "RGBA8",
 	Image.FORMAT_RF: "RF", Image.FORMAT_RH: "RH", Image.FORMAT_RGBAH: "RGBAH", Image.FORMAT_RGBAF: "RGBAF", Image.FORMAT_DXT1: "DXT1", Image.FORMAT_DXT5: "DXT5",

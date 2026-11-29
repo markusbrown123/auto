@@ -527,6 +527,13 @@ func _pieces() -> void:
 				touch_at = vs[i2]
 			if touch < 0.01:
 				break
+		if touch > FLOAT:
+			# no vertex of it is near anything, but it may still be set into something (a post planted in the turf, a
+			# stone bedded in the one under it, a bar through its staple): then it touches it
+			var met := _meets(o, lo, hi, cand)
+			if met >= 0:
+				touch = 0.0
+				touch_o = met
 		if grounded:
 			# the floor under each of its lowest vertices: the masonry or ground surface nearest the road's own floor
 			# table there; failing that the nearest one under the vertex, then the nearest over it. A piece may also
@@ -596,6 +603,33 @@ func _pieces() -> void:
 				row("lone", "high" if touch >= 0.4 else "medium", touch, mid, by, "%s (%s) touches nothing: nearest solid thing %s; size %s" % [str(d.name), str(d.mat), ("%.2f m away (%s)" % [touch, _oname(touch_o)]) if touch_o >= 0 else "over 0.4 m away", _v(size)])
 			else:
 				row("lone", "ok", touch, mid, by, str(d.name))
+
+## The owner of a solid triangle that crosses one of piece `o`'s (an edge of either through a face of the other),
+## -1 if none does.
+func _meets(o: int, lo: Vector3, hi: Vector3, cand: Array) -> int:
+	var first: int = int(owners[o].first) * 3
+	var n: int = int(owners[o].count) * 3
+	var box := AABB(lo, hi - lo).grow(0.005)
+	for ti: int in cand:
+		var ow := town[ti]
+		if ow == o or bool(owners[ow].soft):
+			continue
+		var a := tv[ti * 3]
+		var b := tv[ti * 3 + 1]
+		var c := tv[ti * 3 + 2]
+		if not box.intersects(AABB(a, Vector3.ZERO).expand(b).expand(c).grow(0.005)):
+			continue
+		for i in range(first, first + n, 3):
+			var p := tv[i]
+			var q := tv[i + 1]
+			var r := tv[i + 2]
+			for e: Array in [[p, q], [q, r], [r, p]]:
+				if Geometry3D.segment_intersects_triangle(e[0], e[1], a, b, c) != null:
+					return ow
+			for e2: Array in [[a, b], [b, c], [c, a]]:
+				if Geometry3D.segment_intersects_triangle(e2[0], e2[1], p, q, r) != null:
+					return ow
+	return -1
 
 ## How much of a standing piece is on the far side of a wall face from its own middle (a prop pushed through a wall).
 func _wall(o: int, d: Dictionary, vs: Array, mid: Vector3, by: String, cand: Array) -> void:

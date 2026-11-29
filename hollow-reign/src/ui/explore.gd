@@ -520,6 +520,21 @@ func _take_pouch(prop: Node3D, b: Button, index: int = 0) -> void:
 	b.queue_free()
 
 func _process(_dt: float) -> void:
+	if OS.has_environment("MAPDBG") and route and Engine.get_process_frames() == int(OS.get_environment("MAPFRAME")):
+		var r := OS.get_environment("MAPDBG").split_floats(",")      # x0,x1,z0,z1,y,step
+		var z := r[2]
+		while z >= r[3]:
+			var line := ""
+			var x := r[0]
+			while x <= r[1]:
+				var c := Vector3(x, r[4], z)
+				var hit := CamFollow._first_hit(backdrop.rig, c, c + Vector3(r[5], 0, 0)) >= 0.0 or CamFollow._first_hit(backdrop.rig, c, c + Vector3(0, 0, -r[5])) >= 0.0
+				line += "#" if hit else "."
+				x += r[5]
+			print("MAP %7.1f %s" % [z, line])
+			z -= r[5]
+	if route and not OS.has_environment("NOGUARD"):
+		_occluder_guard()
 	if _in_duel:
 		return                    # held under the duel fought here: it is not this screen's turn
 	_tick_secrets(_dt)
@@ -1314,6 +1329,10 @@ static func continuous() -> bool:
 func _route_ready() -> void:
 	var stage: int = int(Game.run.stage)
 	_cost = OS.get_cmdline_user_args().has("--routecost")
+	if OS.get_cmdline_user_args().has("--camaudit"):
+		var au := CamAudit.new()      # (dev) the road camera's audit without the slice bot
+		au._own = self
+		add_child(au)
 	angle = CourtRoute.anchor_yaw(stage)
 	origin = CourtRoute.anchor(stage)
 	var how: Dictionary = arrive
@@ -1325,7 +1344,9 @@ func _route_ready() -> void:
 		leg = CourtRoute.leg_points(-1, "intro")
 	elif how.has("shortcut"):
 		start = CourtRoute.SHORTCUT_IN
-		leg = CourtRoute.leg_points(-1, "shortcut")
+		# (along the winch-house's end wall and round its corner into the yard: CourtRoute's straight line to the stop
+		# goes through that wall and past the drum inside it, where no camera could follow her: PT03 winch gate)
+		leg = [Vector3(-5.6, 0, -138.7), Vector3(-1.2, 0, -146.0), Vector3(0, 0, -152.0)]
 	elif how.has("from") and int(how.from) == stage - 1:
 		start = how.at
 		leg = CourtRoute.leg_points(stage - 1, str(how.label))
@@ -1616,6 +1637,47 @@ func _gate_cam_tick() -> void:
 		return
 	backdrop.cam_speed = 3.0
 	backdrop.move_camera(at, head)
+
+## An occluder says "nothing behind this can be seen": one the knight is standing in, or the lens, says it of the
+## knight (an empty passage where they walk) or of the whole world (sky and the far hills only). The barbican's is a
+## solid block with the passage running through it, the guardhouse's fills the room that is walked into (PT03 road:
+## three seconds without the knight going into the barbican, three of bare horizon coming out). Whatever is authored,
+## no occluder is left on while the lens or a figure the picture is of is inside it, here or in a duel fought here.
+var _occl: Array = []
+var _occl_n := 0
+func _occluder_guard() -> void:
+	_occl_n -= 1
+	if _occl_n <= 0:
+		_occl_n = 30
+		_occl = route.find_children("*", "OccluderInstance3D", true, false)
+	var pts: Array = []
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		pts.append(cam.global_position)
+	var who: Array = [_meet_foe]
+	if _in_duel:
+		for d: Node in get_parent().get_children():
+			if d is Duel:
+				who.append_array([d.player_rig, d.foe_rig])
+	elif backdrop and backdrop.rig:
+		who.append(backdrop.rig)
+		pts.append(backdrop.cam_pos)      # (where the lens is going: a cut is there this very frame)
+	for f in who:
+		if f is Node3D and is_instance_valid(f):
+			pts.append_array([f.global_position + Vector3(0, 0.3, 0), f.global_position + Vector3(0, 1.6 * f.scale.y, 0)])
+	for o: OccluderInstance3D in _occl:
+		if not is_instance_valid(o) or not (o.occluder is BoxOccluder3D):
+			continue
+		var half: Vector3 = (o.occluder as BoxOccluder3D).size * 0.5 + Vector3.ONE * 0.4
+		var inv := o.global_transform.affine_inverse()
+		var inside := false
+		for p: Vector3 in pts:
+			var q := (inv * p).abs()
+			if q.x < half.x and q.y < half.y and q.z < half.z:
+				inside = true
+				break
+		if o.visible == inside:
+			o.visible = not inside
 
 ## The camera that walks with the knight down the road: behind and to the sword side, a little above, looking ahead
 ## along the way; it comes round behind a turn slowly, and in front of anything that would come between.

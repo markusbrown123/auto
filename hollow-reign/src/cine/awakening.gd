@@ -972,9 +972,13 @@ func _witness_line(who: String, line_id: String) -> void:
 		"witness_discovery_04", "witness_discovery_05":
 			# (from the side away from the knight, who stands a little to the other side of the housing)
 			# (PT03: from -0.8 the female knight's hip filled half the picture)
-			var c2 := cup + inward * 1.0 - side * 1.25 + Vector3(0, 0.18, 0)
-			cam.cut(c2, drone.global_position, 40.0)
-			cam.move(c2 + (drone.global_position - c2) * 0.1, drone.global_position, 5.0)
+			# (PT03 second pass: aimed at the Witness alone it left the knight's head cut off at the frame's edge; it
+			# is aimed between the two, a little back, so the helm and the Witness both sit in the picture)
+			var aim := drone.global_position.lerp(head, 0.4) + Vector3(0, 0.05, 0)
+			var c2 := cup + inward * 1.0 - side * 1.25 + Vector3(0, 0.3, 0)
+			c2 += (c2 - aim).normalized() * 0.35
+			cam.cut(c2, aim, 44.0)
+			cam.move(c2 + (aim - c2) * 0.08, aim, 5.0)
 		"witness_discovery_07":
 			# "Lift me down": the knight's hand to the prongs; they open; it comes up and out of the cup
 			_reach_at = cup + inward * 0.06
@@ -1026,7 +1030,7 @@ func _witness_line(who: String, line_id: String) -> void:
 			drone.idle()
 			drone.fly_to(Vector3(0.0, 1.75, Chamber.DOOR_Z + 0.85))
 			# (PT03: the knight kept in the frame, at its edge, watching it go to the lock)
-			cam.move(knight.position + Vector3(1.6, 1.5, 1.7), Vector3(-0.1, 1.6, Chamber.DOOR_Z).lerp(head, 0.5), 2.5, 54.0)
+			cam.move(knight.position + Vector3(1.6, 1.5, 1.7), Vector3(-0.1, 1.6, Chamber.DOOR_Z).lerp(head, 0.6), 2.5, 54.0)
 
 func _open_prongs() -> void:
 	var pr := arena.get_node_or_null("Housing/HousingClamps") as Node3D

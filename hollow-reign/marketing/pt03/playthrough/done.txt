@@ -6,3 +6,6 @@ road_f godot rc=0
 road_f encoded
 cam_f godot rc=0
 cam_f encoded
+wit_f godot rc=0
+wit_f encoded
+wit_f encoded

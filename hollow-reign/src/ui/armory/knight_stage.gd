@@ -72,6 +72,7 @@ func _init(bd: Backdrop, mood: String = "studio") -> void:
 	fl.position = Vector3(0, 0.004, 1.9)
 	fl.material_override = _mat(FLOOR_SHADER, m)
 	fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fl.visible = workshop == null      # (PT03: in the workshop the knight stands on the room's own flags, not on a pool of colour)
 	root.add_child(fl)
 	# the place's own scenery would stand in front of the cove: it is put away while the stage is up (the light stays)
 	if bd.arena:

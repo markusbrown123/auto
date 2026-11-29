@@ -51,6 +51,8 @@ func _ready() -> void:
 	_candle(Vector3(1.18, 0.96, -2.95))
 	_candle(Vector3(-2.75, 1.62, -4.55))
 	_candle(Vector3(-1.2, 0.98, -4.0))
+	_window(Vector3(1.35, 2.45, -4.99))
+	_lantern(Vector3(0.75, 2.55, -2.55))
 	orren = Orren.new()
 	add_child(orren)
 	orren.position = ORREN_AT
@@ -109,7 +111,10 @@ func _room() -> void:
 	for x: float in [-4.6, -1.0, 2.4]:
 		_box(Vector3(0.3, 3.8, 0.3), Vector3(x, 1.9, -4.9), _wood)
 	# a worn floor of flags under the far half of the room (the near half is the stage's lit floor)
-	var flags := _box(Vector3(12, 0.04, 4.2), Vector3(-1.0, 0.0, -3.4), Look.stone(Color("#2c2723"), 0.5, 0.95))
+	# PT03 (owner: "character looks good and clean, background doesn't"): the flags run under the whole room now, the
+	# knight's feet included (the stage's own flat pool of colour is put away in here: KnightStage), so the figure
+	# stands on the same floor as everything behind it and throws its shadow on it
+	var flags := _box(Vector3(14, 0.04, 12.6), Vector3(-1.0, -0.02, 0.9), Look.stone(Color("#2c2723"), 0.5, 0.95))
 	flags.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# cables from the old bench along the foot of the wall
 	for i in 3:
@@ -118,6 +123,95 @@ func _room() -> void:
 	# a low warm fill so nothing in the room is black
 	var fill := _light(Vector3(-1.4, 2.6, -2.0), Color("#ffb878"), 0.35, 7.0)
 	fill.light_specular = 0.0
+
+## PT03: the room was lit from one side in one colour (the forge's orange) and read as a flat brown behind the
+## knight. A tall window in the back wall, right of the racks: cold light through it onto the flags behind the anvil,
+## the one cool thing in a warm room, so the smith and the wares have an edge and the floor has a pool to read depth
+## by. A faint shaft hangs in it, and dust turns in the shaft.
+func _window(at: Vector3) -> void:
+	var n := Node3D.new()
+	n.position = at
+	add_child(n)
+	var pane := _box(Vector3(0.9, 1.6, 0.04), Vector3.ZERO, Look.glow(Color("#a9c6ee"), 1.5), Vector3.ZERO, n)
+	pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# the embrasure: a stone sill and lintel, wooden jambs, an iron cross of bars
+	_box(Vector3(1.3, 0.14, 0.3), Vector3(0, -0.87, 0.1), _stone, Vector3.ZERO, n)
+	_box(Vector3(1.3, 0.16, 0.26), Vector3(0, 0.88, 0.08), _stone, Vector3.ZERO, n)
+	for x: float in [-0.52, 0.52]:
+		_box(Vector3(0.12, 1.7, 0.2), Vector3(x, 0, 0.06), _wood, Vector3.ZERO, n)
+	_box(Vector3(0.04, 1.6, 0.04), Vector3(0, 0, 0.05), _dark_iron, Vector3.ZERO, n)
+	for y: float in [-0.35, 0.35]:
+		_box(Vector3(0.9, 0.04, 0.04), Vector3(0, y, 0.05), _dark_iron, Vector3.ZERO, n)
+	var fall := Vector3(-0.55, 0.0, -1.7)          # where its light lands: the flags behind the anvil, toward the knight
+	var sun := SpotLight3D.new()
+	sun.light_color = Color("#b4cdf5")
+	sun.light_energy = 7.0
+	sun.light_specular = 0.6
+	sun.spot_range = 9.0
+	sun.spot_angle = 24.0
+	sun.spot_attenuation = 0.5
+	add_child(sun)
+	sun.look_at_from_position(at + Vector3(0, 0.2, 0.25), fall)
+	# the shaft: two crossed sheets of faint light from the pane to the floor, brightest at the window
+	var dir := fall - at
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(0.7, 0.8, 1.0, 0.16), Color(0.7, 0.8, 1.0, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0.5, 0.0)
+	gt.fill_to = Vector2(0.5, 1.0)
+	gt.width = 8
+	gt.height = 64
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	sm.albedo_texture = gt
+	sm.disable_fog = true
+	for turn: float in [0.0, PI * 0.5]:
+		var q := QuadMesh.new()
+		q.size = Vector2(0.95 if turn == 0.0 else 1.5, dir.length())
+		var sheet := MeshInstance3D.new()
+		sheet.mesh = q
+		sheet.material_override = sm
+		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(sheet)
+		# the quad's +Y runs back up the beam to the window (the gradient's bright end)
+		var up := -dir.normalized()
+		var side := up.cross(Vector3.BACK).normalized()
+		sheet.global_transform = Transform3D(Basis(side, up, side.cross(up)).rotated(up, turn), to_global(at + dir * 0.5))
+	var dust := CPUParticles3D.new()
+	dust.amount = maxi(6, int(22.0 * Game.particle_scale()))
+	dust.lifetime = 7.0
+	dust.preprocess = 7.0
+	dust.mesh = QuadMesh.new()
+	(dust.mesh as QuadMesh).size = Vector2(0.014, 0.014)
+	dust.material_override = Look.particle(Color("#cfe0ff"))
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(0.45, 0.9, 0.9)
+	dust.direction = Vector3(0.3, -0.2, 0.2)
+	dust.spread = 60.0
+	dust.gravity = Vector3.ZERO
+	dust.initial_velocity_min = 0.01
+	dust.initial_velocity_max = 0.05
+	dust.position = at + dir * 0.45
+	add_child(dust)
+
+## A lantern hung from a beam over the anvil: Orren's own light, warm, from above and a little in front of him, so the
+## smith reads as a lit figure at his work and not as a shape against the hearth.
+func _lantern(at: Vector3) -> void:
+	var n := Node3D.new()
+	n.position = at
+	add_child(n)
+	_cyl(0.012, 0.012, 3.9 - at.y, Vector3(0, (3.9 - at.y) * 0.5 + 0.16, 0), _dark_iron, Vector3.ZERO, 6, n)
+	_box(Vector3(0.2, 0.03, 0.2), Vector3(0, 0.16, 0), _dark_iron, Vector3.ZERO, n)
+	_box(Vector3(0.2, 0.03, 0.2), Vector3(0, -0.14, 0), _dark_iron, Vector3.ZERO, n)
+	for c: Vector2 in [Vector2(-0.09, -0.09), Vector2(0.09, -0.09), Vector2(-0.09, 0.09), Vector2(0.09, 0.09)]:
+		_box(Vector3(0.015, 0.3, 0.015), Vector3(c.x, 0.01, c.y), _dark_iron, Vector3.ZERO, n)
+	var flame := _box(Vector3(0.1, 0.16, 0.1), Vector3(0, 0, 0), Look.glow(Color("#ffb45a"), 3.0), Vector3.ZERO, n)
+	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_light(at + Vector3(0, -0.1, 0.15), Color("#ffb86a"), 2.4, 4.2)
 
 func _forge(at: Vector3) -> void:
 	var n := Node3D.new()

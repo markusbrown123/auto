@@ -43,8 +43,12 @@ void fragment() {
 	float border = 1.0 - smoothstep(0.03, 0.045, min(uv.x, 1.0 - uv.x));
 	float dev = max(max(ring, bar * step(0.5, seed)), max(chev * step(seed, 0.5), border * 0.7));
 	c = mix(c, device, dev * 0.85);
-	// faded toward the hem, dirty, darker in its folds
-	c *= mix(1.0, 0.55, uv.y * 0.7) * (0.8 + 0.4 * n);
+	// faded toward the hem, dirty, darker in its folds; the folds themselves hang from the pole, deeper toward the hem
+	// and drifting with the wind (a flat card read as a painted board)
+	float fold = sin(uv.x * 17.0 + n * 3.5 + seed * 6.0 + TIME * 0.7 * wind);
+	float deep = 0.35 + 0.65 * uv.y;
+	c *= mix(1.0, 0.55, uv.y * 0.7) * (0.8 + 0.4 * n) * (0.82 + 0.18 * fold * deep);
+	NORMAL_MAP = vec3(0.5 + 0.3 * cos(uv.x * 17.0 + n * 3.5 + seed * 6.0 + TIME * 0.7 * wind) * deep, 0.5, 1.0);
 	ALBEDO = c;
 	ALPHA = a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;

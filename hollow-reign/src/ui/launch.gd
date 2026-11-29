@@ -34,7 +34,10 @@ func _ready() -> void:
 			_finish())
 	layer.add_child(bg)
 	_card = _center([UI.label(STUDIO.to_upper(), 30, UI.SILVER, "head"), UI.ornament(220, UI.GOLD_DIM), UI.label(STUDIO_LINE, 18, UI.DIM)])
-	_mark = _center([Emblem.new(150), UI.spacer(6), UI.label("HOLLOW REIGN", 46, UI.BONE, "title"), UI.ornament(300, UI.GOLD_DIM)])
+	# the game's mark as the menu sets it: the broken crown, the name, the rule
+	var name_l := UI.label("HOLLOW REIGN", 56, UI.BONE, "title")
+	name_l.add_theme_constant_override("outline_size", 0)
+	_mark = _center([Emblem.new(210, UI.GOLD, false, true), name_l, UI.ornament(420, UI.GOLD_DIM.lightened(0.15))])
 	_card.modulate.a = 0.0
 	_mark.modulate.a = 0.0
 	var tw := create_tween()

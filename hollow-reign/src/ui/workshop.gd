@@ -16,6 +16,8 @@ const ORREN_AT := Vector3(0.28, 0.0, -2.95)
 const ANVIL_AT := Vector3(0.22, 0.0, -2.42)
 
 var orren: Orren
+var anvil_top: Node3D              # on the anvil's face: where a piece is laid for the forge sequence (ForgeSeq)
+var anvil_bar: Node3D              # the hot bar Orren works between customers; put aside while a piece lies there
 var _forge_light: OmniLight3D
 var _candles: Array = []
 var _sparks: CPUParticles3D
@@ -259,6 +261,11 @@ func _anvil(at: Vector3) -> void:
 	# the bar on the face, still hot
 	var bar := _box(Vector3(0.34, 0.025, 0.04), Vector3(-0.02, 0.805, 0.03), Look.glow(Color("#ff7a2a"), 2.2), Vector3(0, 0.25, 0), n)
 	bar.name = "Bar"
+	anvil_bar = bar
+	anvil_top = Node3D.new()
+	anvil_top.name = "Top"
+	anvil_top.position = Vector3(0.0, 0.79, 0.0)
+	n.add_child(anvil_top)
 	_strike_light = _light(at + Vector3(0, 1.0, 0.3), Color("#ffb060"), 0.0, 3.0)
 	_sparks = CPUParticles3D.new()
 	_sparks.emitting = false

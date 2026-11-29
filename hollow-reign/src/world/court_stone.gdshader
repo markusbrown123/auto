@@ -55,7 +55,23 @@ void fragment() {
 	float bv = pave ? 0.12 : bevel;
 	float id;
 	vec3 b = coursed(p, ch, bl, id);
-	vec2 near = vec2(min(b.x, 1.0 - b.x) * b.z, min(b.y, 1.0 - b.y) * ch);
+	float chb = ch;
+	if (pave) {
+		// flagstones are not one size: some are laid as two narrow ones side by side, some as two short ones
+		float sp = h21(vec2(id, 4.4));
+		if (sp < 0.3) {
+			float hx = step(0.5, b.x);
+			b.x = fract(b.x * 2.0);
+			b.z *= 0.5;
+			id = h21(vec2(id * 3.7, 2.0 + hx));
+		} else if (sp < 0.48) {
+			float hy = step(0.5, b.y);
+			b.y = fract(b.y * 2.0);
+			chb = ch * 0.5;
+			id = h21(vec2(id * 5.3, 6.0 + hy));
+		}
+	}
+	vec2 near = vec2(min(b.x, 1.0 - b.x) * b.z, min(b.y, 1.0 - b.y) * chb);
 	float d = min(near.x, near.y);
 	vec3 rt = route_at(route_lut, wpos.z);
 
@@ -67,9 +83,12 @@ void fragment() {
 	float n2 = texture(noise_tex, p * 0.31 + vec2(0.3, 0.7)).r;
 	float n3 = texture(noise_tex, p * 0.53 + vec2(id * 0.37 + 0.61, id * 0.71 + 0.13)).r;
 
+	// far off the courses would read as a printed pattern (brick wallpaper): from about 25 m the blocks' own tones and
+	// joints give way to the wall's broad weathering, which is what the eye reads of a real wall at that distance
+	float fd = pave ? 0.0 : smoothstep(22.0, 70.0, distance(wpos, CAMERA_POSITION_WORLD));
 	// two stones, the block's own tone, the grain
-	vec3 c = mix(tint, tint_b, smoothstep(0.3, 0.75, h21(vec2(id, 1.7)) * 0.6 + n1 * 0.6 - 0.1));
-	c *= 1.0 + (id - 0.5) * vary * 2.0;
+	vec3 c = mix(tint, tint_b, smoothstep(0.3, 0.75, h21(vec2(id, 1.7)) * 0.6 * (1.0 - 0.5 * fd) + n1 * (0.6 + 0.3 * fd) - 0.1));
+	c *= 1.0 + (id - 0.5) * vary * 2.0 * (1.0 - 0.55 * fd);
 	c *= mix(1.0, 0.5 + gl * 1.35, grain);
 	c *= COLOR.rgb;
 	// a stone fallen out of the face here and there: a dark hole
@@ -77,15 +96,15 @@ void fragment() {
 	// arrises lighter and chipped, joints dark and recessed
 	float edge = 1.0 - smoothstep(0.0, bv, d - mo);
 	float chip = smoothstep(0.45, 0.72, n3);
-	c = mix(c, c * 1.18 + 0.015, edge * (0.35 + 0.65 * chip) * 0.45);
+	c = mix(c, c * 1.18 + 0.015, edge * (0.35 + 0.65 * chip) * 0.45 * (1.0 - 0.7 * fd));
 	float joint = 1.0 - smoothstep(mo * 0.6, mo * 1.5, d - chip * mo * 0.8);
 	float grassy = smoothstep(0.42, 0.68, n2) * moss_amt;
 	vec3 jcol = mix(c * 0.5 + vec3(0.02), moss * 0.75, grassy * (pave ? 1.0 : 0.5));
-	c = mix(c, jcol, joint * (pave ? 1.0 : 0.8));
+	c = mix(c, jcol, joint * (pave ? 1.0 : 0.8) * (1.0 - 0.6 * fd));
 	// age: broad stains and blackening that do not follow the blocks
 	float stain = texture(noise_tex, vec2(p.x * 0.045, p.y * 0.06) + vec2(0.17, 0.41)).r;
 	float stain2 = texture(noise_tex, wpos.xz * 0.05 + vec2(wpos.y * 0.03, 0.73)).r;
-	c *= mix(1.0, 0.55, smoothstep(0.4, 0.75, stain));
+	c *= mix(1.0, 0.55 - 0.08 * fd, smoothstep(0.4 - 0.08 * fd, 0.75, stain));
 	c *= mix(1.0, 0.75, smoothstep(0.5, 0.8, stain2));
 	float rough = mix(0.88, 0.97, joint);
 	float wetness = 0.0;
@@ -117,7 +136,9 @@ void fragment() {
 		c *= mix(1.0, 0.62, damp);
 		c = mix(c, c * 0.45, pud);
 		rough = mix(rough, 0.6, damp);
-		rough = mix(rough, 0.38, pud);
+		// (the water itself is a mirror of the sky: smooth and specular, so it reads as water from the road's camera,
+		// which looks along the paving, and not as a dark stain)
+		rough = mix(rough, 0.05, pud);
 	} else {
 		// rain streaks down upright faces
 		float st = texture(noise_tex, vec2(p.x * 0.33, wpos.y * 0.012)).r;
@@ -151,6 +172,6 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = clamp(c, vec3(0.0), vec3(1.0));
 	ROUGHNESS = clamp(rough, 0.04, 1.0);
-	SPECULAR = mix(0.35, 0.15, wetness);
+	SPECULAR = mix(0.35, 0.62, wetness);
 	METALLIC = 0.0;
 }

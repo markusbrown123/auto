@@ -164,7 +164,9 @@ func build(variant: String = "") -> void:
 
 ## The lamp's bloom: a soft disc in front of the pane that always faces the camera and fades as the lamp turns away,
 ## so that at the far edge of a fight one can still tell where the Witness is looking.
+const HALO_MAX_M := 0.15        # a ball's halo in a close shot: no wider than this (at a distance HALO_MIN_PX governs)
 func _build_flare(d: float) -> void:
+	d = minf(d, HALO_MAX_M) if _flare_all else d
 	var g := Gradient.new()
 	g.set_color(0, Color(1, 1, 1, 1))
 	g.set_color(1, Color(1, 1, 1, 0))
@@ -488,6 +490,7 @@ func _process(delta: float) -> void:
 	_aim_lookers(dt, target, calm)
 	_apply(dt)
 	_draw_trail(dt, calm)
+	_trace()
 
 ## The lamp leads: it turns to the target before the body has come round, and looks about by itself when idle.
 func _aim_lookers(dt: float, target: Vector3, calm: bool) -> void:
@@ -564,7 +567,9 @@ func _target() -> Vector3:
 		return _look
 	var story := get_node_or_null("/root/Story")
 	var who := str(story.get("speaker")) if story != null and story.get("speaker") != null else ""
-	if rig != null and (_forced_speech or who == "witness" or who == "player") and foe == null:
+	if rig != null and (_forced_speech or who == "witness" or who == "player"):
+		# whoever of the two is speaking, it turns to the knight (in a duel too: what the knight says, and what it says
+		# to the knight, is between them; a foe's own words turn it to the foe, below)
 		return rig.global_transform * Vector3(0, 1.74, 0)
 	if foe != null:
 		if _foe_down:
@@ -645,6 +650,7 @@ func _follow(dt: float, calm: bool) -> void:
 	to = _clear_body(to, k)
 	to = _clear_view(to)
 	to.y = maxf(to.y, 0.5)
+	to = _clear_walls(to, k, dt)
 	if not _placed:
 		# one Witness: a drone built for a new knight (a rebuilt rig, the next scene) starts where the last one was,
 		# not at the shoulder from nowhere
@@ -923,6 +929,26 @@ func _clear_body(p: Vector3, k: float) -> Vector3:
 		p = _push(p, Geometry3D.get_closest_point_to_segment(p, axis + Vector3(0, 0.3 * k, 0), top), (0.32 + radius) * k)
 	return p
 
+## Never in a wall, nor on the far side of one: where it wants to be is looked at from the knight's head (a few times a
+## second); if something solid stands in between, it comes in to this side of it. Free only: at the shoulder it is
+## beside the knight by design.
+var _wall_t := 0.0
+var _wall_k := 1.0
+func _clear_walls(to: Vector3, k: float, dt: float) -> Vector3:
+	if not _free_now() or not is_inside_tree():
+		_wall_k = 1.0
+		return to
+	var head: Vector3 = rig.global_position + Vector3(0, 1.6 * k, 0)
+	var span := head.distance_to(to)
+	if span < 0.6:
+		return to
+	_wall_t -= dt
+	if _wall_t <= 0.0:
+		_wall_t = 0.15
+		var hit := CamFollow._first_hit(rig, head, to + (to - head) / span * (radius + 0.12))
+		_wall_k = clampf(hit * (span + radius + 0.12) / span - (radius + 0.2) / span, 0.0, 1.0) if hit >= 0.0 else 1.0
+	return to if _wall_k >= 0.999 else head.lerp(to, _wall_k)
+
 func _push(p: Vector3, from: Vector3, clear: float) -> Vector3:
 	var off := p - from
 	var d := off.length()
@@ -1005,6 +1031,12 @@ func _clear_view(p: Vector3) -> Vector3:
 				var sq := cam.unproject_position(q)
 				if to.distance_to(sq) < m + 30.0:                              # something that can be touched: above it, not on it
 					to.y = sq.y - (m + 30.0)
+	var sub := _subtitle_rect()
+	if sub.size != Vector2.ZERO:
+		# the words being said: above them, never behind them (a remark on the road is lifted well up the screen)
+		var gs := sub.grow(m)
+		if gs.has_point(to):
+			to.y = gs.position.y
 	if not duel:
 		# a menu's panel is opaque: beside it, on the side with more room, never behind it
 		for r: Rect2 in _menu_rects(view):
@@ -1020,6 +1052,19 @@ func _clear_view(p: Vector3) -> Vector3:
 					to.y = g.position.y
 	var shift := (cam.global_transform.basis.x * (to.x - s.x) - cam.global_transform.basis.y * (to.y - s.y)) * per_px
 	return p + shift.limit_length(3.0)
+
+## Where the subtitle's name and words are on screen now (zero when nothing is being said).
+func _subtitle_rect() -> Rect2:
+	var story := get_node_or_null("/root/Story")
+	if story == null or not bool(story.get("busy")):
+		return Rect2()
+	var out := Rect2()
+	for nm: String in ["_name", "_text"]:
+		var l = story.get(nm)
+		if l is Label and (l as Label).is_visible_in_tree() and (l as Label).text != "":
+			var r := (l as Label).get_global_rect()
+			out = r if out.size == Vector2.ZERO else out.merge(r)
+	return out
 
 ## The large opaque panels on screen now (a menu's page: a tenth of the picture or more, and at least a third of its
 ## height), looked up twice a second. Small cards and bars are not counted: the margins above already keep it off them.
@@ -1061,3 +1106,37 @@ func _log() -> void:
 	_log_file.store_line("%.2f %s %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.1f %.1f %.0f %.0f %.1f" % [_clock, mood if mood != "" else "-", p.x, p.y, p.z,
 		rig.global_position.x, rig.global_position.z, f.x, f.z, cam.global_position.x, cam.global_position.z, s.x, s.y, view.x, view.y, half])
 	_log_file.flush()
+
+## Dev: HR_WITNESS_TRACE=<file>: every drone of the run (the road's, each duel's) appends ten lines a second of game
+## time to one file: frame, drone id, state, mood, shown, drone x y z, knight x y z (or -), camera x y z, screen x y,
+## view w h, whether a wall stands between the knight's head and it (1), and who is speaking.
+static var _trace_file: FileAccess
+var _trace_next := 0.0
+func _trace() -> void:
+	if not OS.has_environment("HR_WITNESS_TRACE") or _clock < _trace_next or not is_inside_tree():
+		return
+	_trace_next = _clock + 0.1
+	if _trace_file == null:
+		_trace_file = FileAccess.open(OS.get_environment("HR_WITNESS_TRACE"), FileAccess.WRITE)
+		if _trace_file == null:
+			return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var p := global_position
+	var s := cam.unproject_position(p) if not cam.is_position_behind(p) else Vector2(-999, -999)
+	var view := get_viewport().get_visible_rect().size
+	var k := "- - -"
+	var wall := 0
+	if rig != null:
+		var r: Vector3 = rig.global_position
+		k = "%.2f %.2f %.2f" % [r.x, r.y, r.z]
+		var head: Vector3 = r + Vector3(0, 1.6 * rig.scale.y, 0)
+		if head.distance_to(p) > 0.5 and CamFollow._first_hit(rig, head, p) >= 0.0:
+			wall = 1
+	var story := get_node_or_null("/root/Story")
+	var who := str(story.get("speaker")) if story != null and story.get("speaker") != null and bool(story.get("busy")) else "-"
+	var c := cam.global_position
+	_trace_file.store_line("%d %d %d %s %d %.2f %.2f %.2f %s %.2f %.2f %.2f %.0f %.0f %.0f %.0f %d %s" % [Engine.get_process_frames(), get_instance_id() % 100000,
+		state, mood if mood != "" else "-", 1 if is_visible_in_tree() else 0, p.x, p.y, p.z, k, c.x, c.y, c.z, s.x, s.y, view.x, view.y, wall, who if who != "" else "-"])
+	_trace_file.flush()

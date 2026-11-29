@@ -131,7 +131,10 @@ func _open_stop() -> void:
 		if opts[i].has("foe"):
 			x = clear_x(x - 0.3) + 0.3
 		var at := _at(angle, Vector3(x - 0.3, 0, -4.6))
-		backdrop.add_prop("marker", at).set_meta("stop_ui", true)
+		var mk := backdrop.add_prop("marker", at)
+		mk.set_meta("stop_ui", true)
+		if route:
+			_court_marker(mk)
 		markers.append(at)
 		_stand_foe(opts[i], at)
 		row.add_child(_card(opts[i], i))
@@ -182,6 +185,27 @@ func _open_stop() -> void:
 			var i := int(arg.trim_prefix("--choose="))
 			if is_inside_tree() and i < o.size():
 				_choose(o[i], i)
+
+## On the Courtyard's road a way's ring lies on the stones themselves (the anchor's height is not the ground's on a
+## slope: it floated or sank), in the Witness's own amber and quieter than the old screens' blue: a light the
+## instrument casts on the way, not a sign stood in a medieval yard.
+func _court_marker(mk: Node3D) -> void:
+	mk.position.y = CourtRoute.ground_y(mk.position.x, mk.position.z) + 0.01
+	for c: Node in mk.get_children():
+		if c is MeshInstance3D:
+			(c as MeshInstance3D).material_override = _marker_mat()
+			(c as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif c is OmniLight3D:
+			var l := c as OmniLight3D
+			l.light_color = WitnessDrone.AMBER
+			l.light_energy = 0.45
+			l.omni_range = 1.7
+			l.position.y = 0.35
+var _mk_mat: Material
+func _marker_mat() -> Material:
+	if _mk_mat == null:
+		_mk_mat = Look.glow(WitnessDrone.AMBER, 1.3)
+	return _mk_mat
 
 const CHOICES_AFTER := 1.6      # seconds of a companion's remark before the ways onward appear under it
 const ASIDE_LIFT := 236.0       # how far above the foot of the screen its words sit: clear of the prompt and the cards
@@ -1799,8 +1823,10 @@ func _meet_cam_tick(dt: float) -> void:
 	var side := Vector3(-dir.z, 0, dir.x)
 	var head := rig.position + Vector3(0, 1.6, 0)
 	var far := clampf(to.length() / 10.0, 0.0, 1.0)
-	var eye := rig.position - dir * (3.1 + far) + side * 1.15 + Vector3(0, 1.7 + 0.4 * far, 0)
 	var big := maxf(f.scale.y, 1.0)
+	# (one bigger than a man is looked up at: the lens comes down to the knight's shoulder and back, to keep all of them)
+	var low := clampf((big - 1.1) / 0.35, 0.0, 1.0)
+	var eye := rig.position - dir * (3.1 + far + 0.6 * low) + side * (1.15 + 0.15 * low) + Vector3(0, 1.7 + 0.4 * far - 0.55 * low, 0)
 	var clear := CamFollow.clear_from(rig, [head, rig.position + Vector3(0, 1.1, 0)], eye, 0.9)
 	eye = head.lerp(eye, clear)
 	var look := rig.position.lerp(f.global_position, 0.6) + Vector3(0, 1.2 * big, 0)

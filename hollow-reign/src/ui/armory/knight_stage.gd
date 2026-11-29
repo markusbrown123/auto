@@ -14,6 +14,18 @@ const MOODS := {
 	"forge": {"back_in": Color(0.17, 0.085, 0.04), "back_out": Color(0.012, 0.008, 0.007), "floor_in": Color(0.16, 0.095, 0.055),
 		"floor_out": Color(0.008, 0.006, 0.005), "ring": Color(0.95, 0.55, 0.22, 0.5)},
 }
+## The air of the stage while it is up (the place's own is given back on leaving). The sanctuary's is a flat warm
+## ambient at 1.5 with a near-black sky and warm fog: on the knight's coated plate that read as untextured grey clay
+## (docs/pt03/gear.md). Here the ambient is low, so the key and rim give the plate its shape; the reflections come
+## from a soft gradient (bright above, dark below), so the metal shows a sheen; and the fog is all but gone.
+## `place` scales the place's own lights (its sun, rim and fill, and the backdrop's front-right key): with the display
+## key from the front-left they lit the knight evenly from both sides, which is what left no shape on the plate.
+const AIR := {
+	"studio": {"amb": Color(0.17, 0.18, 0.2), "amb_e": 0.55, "top": Color(0.62, 0.64, 0.68), "hor": Color(0.13, 0.135, 0.15),
+		"low": Color(0.015, 0.015, 0.018), "fog": 0.2, "place": 0.2},
+	"forge": {"amb": Color(0.24, 0.17, 0.12), "amb_e": 0.75, "top": Color(0.5, 0.4, 0.3), "hor": Color(0.2, 0.11, 0.055),
+		"low": Color(0.012, 0.008, 0.006), "fog": 0.3, "place": 0.3},
+}
 const ZOOM_MIN := 0.32            # closest: about a third of the whole-body distance
 const ZOOM_MAX := 1.0
 const FOV := 36.0
@@ -30,6 +42,8 @@ var _pinch0 := 0.0
 var _focus_p := Vector3(0, 0.95, 0)
 var _arena_hidden: Array = []
 var workshop: Workshop           # the shop's room and Orren (mood "forge"), or null
+var _air_keep := {}              # the place's own environment settings, while the stage's are in
+var _light_keep: Array = []      # [light, energy] of the place's own lights, dimmed while the stage is up
 
 func _init(bd: Backdrop, mood: String = "studio") -> void:
 	backdrop = bd
@@ -70,6 +84,52 @@ func _init(bd: Backdrop, mood: String = "studio") -> void:
 				_arena_hidden.append(c)
 	if bd.props:
 		bd.props.visible = false
+	_air(AIR.get(mood, AIR.studio))
+
+## Puts the stage's air in (see AIR), keeping what was there for `close`.
+func _air(a: Dictionary) -> void:
+	var env: Environment = backdrop.arena.env if backdrop.arena else null
+	if env == null:
+		return
+	for k: String in ["ambient_light_color", "ambient_light_energy", "ambient_light_source", "reflected_light_source", "sky", "fog_density"]:
+		_air_keep[k] = env.get(k)
+	var sm := ProceduralSkyMaterial.new()
+	sm.sky_top_color = a.top
+	sm.sky_horizon_color = a.hor
+	sm.sky_curve = 0.3
+	sm.ground_horizon_color = (a.hor as Color).darkened(0.5)
+	sm.ground_bottom_color = a.low
+	sm.ground_curve = 0.06
+	sm.sun_angle_max = 0.0
+	sm.sun_curve = 0.0
+	var sky := Sky.new()
+	sky.sky_material = sm
+	sky.radiance_size = Sky.RADIANCE_SIZE_64
+	env.sky = sky
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = a.amb
+	env.ambient_light_energy = float(a.amb_e)
+	env.fog_density = float(_air_keep.fog_density) * float(a.fog)
+	var lights: Array = [backdrop.key] if backdrop.key else []
+	for c in backdrop.arena.get_children():
+		if c is Light3D:
+			lights.append(c)
+	for l: Light3D in lights:
+		_light_keep.append([l, l.light_energy])
+		l.light_energy *= float(a.place)
+
+func _air_back() -> void:
+	var env: Environment = backdrop.arena.env if backdrop and is_instance_valid(backdrop) and backdrop.arena else null
+	if env == null or _air_keep.is_empty():
+		return
+	for k: String in _air_keep:
+		env.set(k, _air_keep[k])
+	_air_keep.clear()
+	for lk: Array in _light_keep:
+		if is_instance_valid(lk[0]):
+			(lk[0] as Light3D).light_energy = float(lk[1])
+	_light_keep.clear()
 
 func _mat(code: String, m: Dictionary) -> ShaderMaterial:
 	var sh := Shader.new()
@@ -83,6 +143,7 @@ func _mat(code: String, m: Dictionary) -> ShaderMaterial:
 
 ## Takes the stage down and gives the place its scenery back.
 func close() -> void:
+	_air_back()
 	for c in _arena_hidden:
 		if is_instance_valid(c):
 			c.visible = true

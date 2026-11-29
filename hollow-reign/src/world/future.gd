@@ -106,6 +106,11 @@ static func _prop_mat(a: Arena, src: BaseMaterial3D, id: String, court: bool = f
 	m.set_shader_parameter("seam", Color(str(lk.seam)).darkened(0.55) if court else Color(str(lk.seam)))
 	if court:
 		m.set_shader_parameter("seam_e", 0.9)       # the makers' light, nearly out under the fortress's stone
+		# under the fortress the makers' ceramic has weathered with the stone round it: dulled, darkened to its tone,
+		# no sheen (it read as clean pale plastic beside the masonry)
+		m.set_shader_parameter("tint", Color(str(lk.prop)) * Color("#928c7e"))
+		m.set_shader_parameter("rough_min", 0.8)
+		m.set_shader_parameter("metal_max", 0.2)
 	m.set_shader_parameter("snow", float(lk.get("snow", 0.0)))
 	if id in AMBER_LIT:
 		m.set_shader_parameter("key", Vector3(1.0, 0.1, -1.25))

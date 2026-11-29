@@ -95,6 +95,7 @@ func _ready() -> void:
 	knight.time_scale = 0.0          # held on the clip's first frame: lying on the bed
 	_lay = 1.0
 	_stand_sword()
+	_stand_shield()
 	_dormant_witness()
 	_build_memory()
 	cam = CineCam.new()
@@ -183,6 +184,44 @@ func _dormant_witness() -> void:
 
 # ================================================================ the scene
 func _run() -> void:
+	if start_at == "getup":
+		# dev: the seal already open, straight into the get-up and on to the sword
+		Chamber.seal_open_now(arena)
+		_veil.color.a = 0.0
+		_key.light_energy = 5.0
+		Story.stop()
+		_lift = 0.28
+		_turn = -0.45
+		_curl_r = 0.35
+		_curl_l = 0.6
+		await _wait(0.6)
+		_getup_shot()
+		await _get_up()
+		_rack_light.light_energy = 3.0
+		_light_blade(0.0)
+		_frame_sword()
+		_face_to(_rack.position, 0.9)
+		_offer_sword()
+		return
+	if start_at == "witness":
+		# dev: sword in hand, at the housing: the tap that wakes it, and its whole scene
+		_stand_now()
+		_veil.color.a = 0.0
+		_key.light_energy = 3.2
+		Story.stop()
+		_rack_sword.visible = false
+		knight.set_armed(true)
+		_take_offhand_now()
+		var cup0 := Chamber.housing_cup()
+		var in0 := -Chamber.bay_dir(Chamber.HOUSING_BAY)
+		knight.position = Vector3(cup0.x, 0, cup0.z) + in0 * 1.4
+		_face_to(cup0, 0.0)
+		knight.rotation.y = atan2(-(cup0 - knight.position).x, -(cup0 - knight.position).z)
+		_flicker = 1.0
+		var ots0 := _over_shoulder(knight.position + Vector3(0, 1.7, 0), cup0, 1.85, -0.8)
+		cam.cut(ots0[0], ots0[1], 42.0)
+		_offer_witness()
+		return
 	if start_at == "sword" or start_at == "door":
 		_stand_now()
 		_rack_light.light_energy = 3.0
@@ -197,7 +236,7 @@ func _run() -> void:
 		else:
 			_rack_sword.visible = false
 			knight.set_armed(true)
-			_hide_shield()
+			_take_offhand_now()
 			knight.position = Vector3(0.4, 0, -2.6)
 			knight.rotation.y = 0.0
 			_to_door()
@@ -243,8 +282,7 @@ func _run() -> void:
 	await _line(2)
 	if _over:
 		return
-	cam.cut(Vector3(2.2, 1.25, 2.45), Vector3(0.0, 0.75, -0.1), 44.0)
-	cam.move(Vector3(2.3, 1.55, 2.9), Vector3(0.0, 1.15, 0.0), 6.0)
+	_getup_shot()
 	await _get_up()
 	if _over:
 		return
@@ -367,6 +405,11 @@ func _frame_sword() -> void:
 	cam.cut(Vector3(-0.2, 1.68, 2.15), Vector3(1.85, 1.0, -0.5), 40.0)
 	cam.move(Vector3(-0.05, 1.6, 1.95), Vector3(1.9, 0.95, -0.52), 6.0)
 
+## The shot the knight gets up in.
+func _getup_shot() -> void:
+	cam.cut(Vector3(2.2, 1.25, 2.45), Vector3(0.0, 0.75, -0.1), 44.0)
+	cam.move(Vector3(2.3, 1.55, 2.9), Vector3(0.0, 1.15, 0.0), 6.0)
+
 ## Gets up out of the cradle on the get-up clip, slowed; the lying layer hands over to it as it starts.
 func _get_up() -> void:
 	var tw := create_tween()
@@ -434,7 +477,7 @@ func _take_sword() -> void:
 	var face := Basis(Vector3.UP, deg_to_rad(Chamber.HOLDER_YAW))
 	var front := face * Vector3(0, 0, 1)
 	var side := face * Vector3(1, 0, 0)
-	var spot: Vector3 = Vector3(_hilt.x, 0, _hilt.z) + front * 0.56 + side * 0.12
+	var spot: Vector3 = Vector3(_hilt.x, 0, _hilt.z) + front * 0.5 + side * 0.12
 	var wait_at: Vector3 = _hilt + side * 1.35 + front * 0.55 + Vector3(0, -0.1, 0)
 	cam.move(wait_at, knight.position.lerp(spot, 0.7) + Vector3(0, 1.25, 0), 2.4, 44.0)
 	_look_w = 0.0
@@ -446,17 +489,21 @@ func _take_sword() -> void:
 	_look = _hilt
 	_look_w = 0.8
 	cam.move(wait_at + front * 0.15, _hilt + (spot - _hilt) * 0.35 + Vector3(0, 0.1, 0), 3.0, 40.0)
-	await _wait(0.55)
+	await _wait(0.45)
 	if _over:
 		return
-	# the reach: a bow over it, the hand to the grip, the fingers close
+	# PT03: the reach is a real motion under the hand (the pick-up clip, slowed: the weight goes onto the near foot,
+	# the shoulder drops, the body turns to it), with the hand drawn onto the grip by IK as it comes down; before, the
+	# arm alone was swung there on IK over a still body and it read as stiff
+	knight.hold(PICK, 0.45)
+	knight.time_scale = PICK_RATE
 	_reach_at = _hilt
 	_reach_dir = _rack_sword.global_transform.basis.y.normalized()
 	_reach_curl = 0.15
 	var r := create_tween()
-	r.tween_property(self, "_reach_w", 1.0, 0.85).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	r.parallel().tween_property(self, "_lean", 0.16, 0.85).set_trans(Tween.TRANS_SINE)
-	r.tween_property(self, "_reach_curl", 1.0, 0.22)
+	r.tween_property(self, "_reach_w", 1.0, PICK_REACH).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.2)
+	r.parallel().tween_property(self, "_lean", 0.07, PICK_REACH).set_trans(Tween.TRANS_SINE).set_delay(0.2)
+	r.tween_property(self, "_reach_curl", 1.0, 0.25)
 	await r.finished
 	if _over:
 		return
@@ -471,10 +518,12 @@ func _take_sword() -> void:
 	Sfx.play("rattle", -9.0, 0.8)
 	Chamber.open_clamps(arena, 0.4)
 	Sfx.play("thump", -12.0, 0.9)
-	await _wait(0.35)
+	await _wait(0.3)
 	if _over:
 		return
-	# drawn up out of the holder: the camera low and in front, the light on the blade
+	# drawn up out of the holder: the camera low and in front, the light on the blade; the body comes up out of the clip
+	knight.time_scale = 1.0
+	knight.release(1.1)
 	Sfx.play("draw", -4.0, 0.9)
 	var up := create_tween()
 	up.tween_property(self, "_reach_at", _hilt + Vector3(0, 0.26, 0) + front * 0.16, 1.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -489,11 +538,11 @@ func _take_sword() -> void:
 	await up.finished
 	if _over:
 		return
-	await _wait(0.5)
+	await _wait(0.4)
 	# the hand comes back to the knight's own carry, the blade with it, and settles into the rig's hold
 	var back := create_tween()
 	back.tween_property(self, "_reach_w", 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	back.tween_property(self, "_held_k", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+	back.parallel().tween_property(self, "_held_k", 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await back.finished
 	if _over:
 		return
@@ -502,24 +551,133 @@ func _take_sword() -> void:
 	_rack_sword.visible = false
 	knight.weapon_r.visible = true
 	_look_w = 0.0
-	await _wait(0.6)
+	await _take_shield()
 	if _over:
 		return
 	_to_door()
 
+# ---------------------------------------------------------------- the shield (PT03)
+## The knight's own shield (a copy of the one the rig carries, as the sword is) hangs on the stand beside the holder.
+## It is taken up on the way to the door, so it never appears or disappears on the arm: the courtyard outside picks
+## the knight up carrying it. (Dual blades: the second blade is not on the stand; it is simply in the hand when the
+## first is taken, as before.)
+var _shield_copy: Node3D
+var _shield_held := false
+var _shield_o := Transform3D.IDENTITY
+var _shield_k := 0.0
+var _try_dir := Vector3.RIGHT
+const PICK := "pickup_table"     # the reach for the sword (UAL 1 PickUp_Table)
+const PICK_RATE := 0.5
+const PICK_REACH := 0.85         # seconds until the hand is on the grip
+const TAKE := "interact"         # the reach for the shield (UAL 1 Interact: the free arm out at chest height)
+
+func _stand_shield() -> void:
+	if knight.shield == null or knight.dual:
+		return
+	var hook := _rack.get_node_or_null("ShieldHook") as Node3D
+	if hook == null:
+		return
+	_shield_copy = knight.shield.duplicate()
+	add_child(_shield_copy)
+	_shield_copy.top_level = true
+	_shield_copy.visible = true
+	var h := hook.global_transform
+	var sc := knight.shield.global_transform.basis.get_scale()
+	var b := h.basis.orthonormalized() * Basis(Vector3.UP, PI)
+	# (hung from its top on the hook: the foot of the board stands a little off the post)
+	b = Basis(b.x, -0.12) * b
+	var sh_c: Vector3 = knight.get("_sh_c")
+	_shield_copy.global_transform = Transform3D(b * Basis.from_scale(sc), h.origin - b * (sh_c * sc))
+
+## Dev starts: already taken.
+func _take_offhand_now() -> void:
+	if _shield_copy:
+		_shield_copy.visible = false
+	if knight.shield:
+		knight.shield.visible = true
+
+## Where the knight stands to take the shield, and the stand's face (world).
+func _shield_place() -> Array:
+	var hook := _rack.get_node("ShieldHook") as Node3D
+	var f := hook.global_transform.basis.z
+	f.y = 0.0
+	f = f.normalized()
+	var at := hook.global_position
+	return [Vector3(at.x, 0, at.z) + f * 0.62 + f.cross(Vector3.UP) * 0.08, at, f]
+
+func _take_shield() -> void:
+	if _shield_copy == null or not _shield_copy.visible:
+		return
+	var pl := _shield_place()
+	var stand_at: Vector3 = pl[0]
+	var hook_at: Vector3 = pl[1]
+	var f: Vector3 = pl[2]
+	# seen from out in the room, a little ahead of the knight: the stand, the shield on it, the knight coming to it
+	var cam_at := hook_at + f * 2.2 - f.cross(Vector3.UP) * 0.95 + Vector3(0, 0.35, 0)
+	cam.cut(cam_at, hook_at.lerp(stand_at + Vector3(0, 1.3, 0), 0.45), 42.0)
+	cam.move(cam_at + (hook_at - cam_at).normalized() * 0.3, hook_at.lerp(stand_at + Vector3(0, 1.3, 0), 0.55), 4.0)
+	_look = hook_at
+	_look_w = 0.7
+	await _walk_to(stand_at, 0.5)
+	if _over:
+		return
+	knight.walking = false
+	_face_to(hook_at, 0.45)
+	await _wait(0.35)
+	if _over:
+		return
+	# the free hand goes out to the shield's near rim; the body follows the reach (the interact clip, slowed)
+	var sb := _shield_copy.global_transform.basis.orthonormalized()
+	var sh_c: Vector3 = knight.get("_sh_c")
+	var centre := _shield_copy.global_transform * sh_c
+	var hw: float = knight.get("_sh_hw")
+	var left_sh: Vector3 = knight.global_position + knight.global_basis.x * -0.2 + Vector3(0, 1.45, 0)
+	var rim := centre + sb.x * (hw - 0.04)
+	if (centre - sb.x * (hw - 0.04)).distance_to(left_sh) < rim.distance_to(left_sh):
+		rim = centre - sb.x * (hw - 0.04)
+	_try_at = rim
+	_try_dir = sb.y
+	knight.hold(TAKE, 0.4)
+	knight._ta = 0.25
+	knight.time_scale = 0.8
+	var r := create_tween()
+	r.tween_property(self, "_try_w", 1.0, 0.75).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).set_delay(0.2)
+	await r.finished
+	if _over:
+		return
+	knight.time_scale = 1.0
+	_shield_held = true
+	_shield_o = _hand_xf("Left").affine_inverse() * _shield_copy.global_transform
+	Sfx.play("shield_scrape", -10.0, 0.9)
+	# lifted off the hook and in toward the body, then onto the arm the way the knight carries it
+	var lift := create_tween()
+	lift.tween_property(self, "_try_at", _try_at + Vector3(0, 0.1, 0) - f * 0.05, 0.35).set_trans(Tween.TRANS_SINE)
+	lift.tween_property(self, "_try_at", _try_at + Vector3(0, 0.02, 0) + f * 0.22, 0.4).set_trans(Tween.TRANS_SINE)
+	await lift.finished
+	if _over:
+		return
+	knight.release(0.9)
+	var on := create_tween()
+	on.tween_property(self, "_try_w", 0.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	on.parallel().tween_property(self, "_shield_k", 1.0, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await on.finished
+	_shield_held = false
+	_shield_copy.visible = false
+	knight.shield.visible = true
+	Sfx.play("armor", -12.0, 1.0)
+	_look_w = 0.0
+
 ## The hand's frame (world): the sword rides it once it is taken.
-func _hand_xf() -> Transform3D:
+func _hand_xf(side: String = "Right") -> Transform3D:
 	var s := knight.skin
 	if s == null:
-		return knight.weapon_r.global_transform
-	return s.skel.global_transform * s.skel.get_bone_global_pose(s.bone["RightHand"])
+		return (knight.weapon_r if side == "Right" else knight.weapon_l).global_transform
+	return s.skel.global_transform * s.skel.get_bone_global_pose(s.bone[side + "Hand"])
 
 func _hide_shield() -> void:
-	# (the shield is not in this room: it is taken up with the rest of the kit outside; nothing appears on the arm here)
+	# (the knight's own shield shows only once it has been taken off its stand: `_take_shield`)
 	if knight.shield:
 		knight.shield.visible = false
-	if knight.dual and knight.weapon_l:
-		knight.weapon_l.visible = false
 
 # ---------------------------------------------------------------- the door, and what is beside it
 ## To the door, past the housing (its lamp catches as the knight goes by); the door will not open.
@@ -972,7 +1130,7 @@ func _drive_body() -> void:
 		var wrist_l: Vector3 = sk.get_bone_global_pose(s.bone["LeftHand"]).origin
 		var palm_l: Vector3 = s._back * s._palm("Left", wrist_l)
 		var axis_l := s.hand_axis("Left")
-		var bar := (body_l.basis.inverse() * Vector3.RIGHT).normalized()
+		var bar := (body_l.basis.inverse() * _try_dir).normalized()
 		var wl := smoothstep(0.0, 1.0, _try_w)
 		s.grip_at("Left", palm_l.lerp(body_l.affine_inverse() * _try_at, wl), bar if axis_l == Vector3.ZERO or axis_l.dot(bar) < -0.95 else axis_l.slerp(bar, wl).normalized())
 		s.curl("Left", lerpf(0.12, 0.85, wl))
@@ -982,6 +1140,12 @@ func _drive_body() -> void:
 		if _held_k > 0.0:
 			o = _held_o.interpolate_with(h.affine_inverse() * knight.weapon_r.global_transform, smoothstep(0.0, 1.0, _held_k))
 		_rack_sword.global_transform = h * o
+	if _shield_held and _shield_copy:
+		var hl := _hand_xf("Left")
+		var ol := _shield_o
+		if _shield_k > 0.0:
+			ol = _shield_o.interpolate_with(hl.affine_inverse() * knight.shield.global_transform, smoothstep(0.0, 1.0, _shield_k))
+		_shield_copy.global_transform = hl * ol
 
 func _bone_at(s: SkinDriver, b: String) -> Vector3:
 	return s.skel.get_bone_global_pose(s.bone[b]).origin

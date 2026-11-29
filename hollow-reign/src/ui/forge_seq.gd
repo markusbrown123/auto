@@ -12,6 +12,9 @@ var REVEAL_AT := 3.0
 const SPOT := Vector3(-1.5, 0.0, 1.0)
 
 var backdrop: Backdrop
+## Orren's workshop, when the forge tab stands in it (ForgeScreen.stage_view): the piece is laid on his own anvil,
+## he strikes it, and the room's own forge and candles light it. Without it the older box anvil at SPOT stands in.
+var room: Workshop
 var item: Dictionary
 var heading := ""
 var rows: Array = []            # Game.compare()-style rows {label, now_text, then_text, better}, or the older [label, before, after, delta]
@@ -103,8 +106,19 @@ func _place(mod) -> void:
 func _ready() -> void:
 	UI.full(self)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var anvil := backdrop.forge_spot(SPOT)
-	var top: Node3D = anvil.get_node("Top")
+	var top: Node3D
+	if room and is_instance_valid(room) and room.anvil_top and room.orren:
+		top = room.anvil_top
+		if room.anvil_bar:
+			room.anvil_bar.visible = false
+		room.orren.forge(true)
+		# his blows set the time: the sparks, the flash and the sound land as the hammer meets the piece
+		HIT_AT = Orren.blow_times(HIT_AT.size())
+		REVEAL_AT = float(HIT_AT[-1]) + 0.6
+	else:
+		room = null
+		var anvil := backdrop.forge_spot(SPOT)
+		top = anvil.get_node("Top")
 	_piece = Node3D.new()
 	top.add_child(_piece)
 	_place(before_mod)
@@ -132,7 +146,13 @@ func _ready() -> void:
 	_flash.position = Vector3(0.05, 0.35, 0.15)
 	top.add_child(_flash)
 	_cam = [backdrop.cam_pos, backdrop.cam_look]
-	backdrop.move_camera(SPOT + Vector3(0.42, 1.42, 0.92), SPOT + Vector3(0.2, 0.86, 0.0), bool(Game.settings.reduce_motion))
+	if room:
+		# from in front of the anvil and to its right: the piece across the face, Orren over it, the hearth beyond;
+		# the knight stands behind the camera
+		var at: Vector3 = room.anvil_top.global_position
+		backdrop.move_camera(at + Vector3(0.95, 0.55, 0.95), at + Vector3(-0.08, 0.12, -0.12), bool(Game.settings.reduce_motion))
+	else:
+		backdrop.move_camera(SPOT + Vector3(0.42, 1.42, 0.92), SPOT + Vector3(0.2, 0.86, 0.0), bool(Game.settings.reduce_motion))
 	var m2 := UI.margin(get_viewport(), 10)
 	add_child(m2)
 	_hint = UI.label("Tap to skip", 22, UI.DIM)
@@ -166,6 +186,8 @@ func _process(delta: float) -> void:
 func _reveal() -> void:
 	_revealed = true
 	_hint.visible = false
+	if room and is_instance_valid(room):
+		room.orren.forge(false)       # the work is done: he leans on the anvil and looks it over with the knight
 	if before_mod != null:
 		_place(null)       # the same piece, as it is now: the engraving, the grip, the metal, the edge
 	Sfx.play("ui_confirm", -4.0)
@@ -212,6 +234,10 @@ func _reveal() -> void:
 	create_tween().tween_property(p, "modulate:a", 1.0, 0.01 if Game.settings.reduce_motion else 0.3)
 
 func _finish() -> void:
+	if room and is_instance_valid(room):
+		room.orren.forge(false)
+		if room.anvil_bar:
+			room.anvil_bar.visible = true
 	_piece.queue_free()
 	_sparks.queue_free()
 	_flash.queue_free()

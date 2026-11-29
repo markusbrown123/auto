@@ -69,8 +69,17 @@ func setup(from_stage: int) -> void:
 	for st: int in CourtRoute.ENCOUNTERS:
 		if st >= from_stage and not fallen(st):
 			var p: Array = CourtRoute.ENCOUNTERS[st].post
+			var d := Vector2(k.x, k.z).distance_to(Vector2(float(p[0]), float(p[1])))
+			if d > BUILD_M and not _no_lod:
+				_later.append(st)          # (read and stood once the knight is nearer: out of sight, like the rest)
+				continue
 			# (those near enough to be seen from where the road opens are stood at once, behind its opening)
-			stand(st, Vector2(k.x, k.z).distance_to(Vector2(float(p[0]), float(p[1]))) < 50.0)
+			stand(st, d < 50.0)
+
+## Who is stood only once the knight is this near (their models are not read and held in memory before then: from
+## the hillside the Sentinel is 270 m off, and from the breach 144 m, behind three walls).
+const BUILD_M := 105.0
+var _later: Array = []
 
 func stand(st: int, now: bool = false) -> void:
 	if foes.has(st) or state.has(st):
@@ -105,20 +114,64 @@ func stand(st: int, now: bool = false) -> void:
 		f.time_scale = 0.8
 		f.ground = CourtRoute.ground_y
 		f.footsteps = false
-		if str(e.how) == "wake":
+		if str(e.how) == "wake" or bool(e.get("seated", false)):
 			_seat(st, f, at)
 			f.hold("sit_idle", 0.0)
 			f.time_scale = 0.35
+		elif bool(e.get("vigil", false)):
+			_vigil(st, f)
 		f.visible = _built(at)
 		if f.visible and not now and ex._seen(at):
 			notes.append("stop %d: %s stood in view" % [st + 1, id])
 			f.visible = false
+		_shown[st] = f.visible
 		foes[st] = f
 		_beat[st] = {"i": 1, "wait": 0.0}
 	if now:
 		build.call()
 	else:
 		ex._read_ahead(CineActor.foe_files(id), build)
+
+## What a figure on the road costs to draw (Stage 3B's foes are ~32k-triangle models): one that is not in the
+## picture is not drawn at all (a margin round the frame, so nothing is drawn late at its edge); one far from the lens
+## casts no shadow (the sun's shadows end at 40 m and are a few pixels wide well before that); the meshes' own LODs
+## do the rest. `shown` is whether it may be seen at all (built, and stood out of sight). Never while it is met.
+const SHADOW_M := 20.0
+const CULL_PAD := 2.5
+var _shown := {}                  # stage -> whether the foe stood there may be seen (it is drawn only in the frame)
+static var _no_lod := OS.get_cmdline_user_args().has("--nolod")      # dev: measure the road without this
+func _lod(f: FighterRig, shown: bool, cam: Camera3D) -> void:
+	var draw := shown
+	if _no_lod:
+		if f.visible != draw:
+			f.visible = draw
+		return
+	var d := 0.0
+	if draw and cam != null:
+		var c := f.global_position + Vector3(0, 1.0 * f.scale.y, 0)
+		d = cam.global_position.distance_to(c)
+		if d > 4.0:
+			var r := 1.4 * f.scale.y + CULL_PAD
+			for pl: Plane in cam.get_frustum():
+				if pl.distance_to(c) > r:
+					draw = false
+					break
+	if f.visible != draw:
+		f.visible = draw
+	if not draw:
+		return
+	var cast := d < SHADOW_M * maxf(f.scale.y, 1.0)
+	if f.get_meta("cast", true) != cast or not f.has_meta("geo"):
+		var geo: Array = f.get_meta("geo", [])
+		if geo.is_empty():
+			for g: GeometryInstance3D in f.find_children("*", "GeometryInstance3D", true, false):
+				if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+					geo.append(g)
+			f.set_meta("geo", geo)
+		for g in geo:
+			if is_instance_valid(g):
+				(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.set_meta("cast", cast)
 
 func _ground(p: Array) -> Vector3:
 	var x := float(p[0])
@@ -138,13 +191,59 @@ func _seat(st: int, f: FighterRig, at: Vector3) -> void:
 	n.rotation.y = f.rotation.y + 0.12
 	var k := Future.Kit.new(ex.route.arena, n)
 	var h := 0.46 * f.scale.y
-	Future._box(k.pale(false), Vector3(1.5, h, 1.1), Vector3(0, h * 0.5, 0), Basis(Vector3.FORWARD, 0.04))
-	Future._box(k.alloy(false), Vector3(1.56, 0.12, 0.2), Vector3(0, h - 0.04, 0.45))
+	if f.scale.y < 1.3:
+		# a man's: the post's bench, a plank on two trestles, pulled into the doorway
+		var wood := k.tool("wood")
+		Future._box(wood, Vector3(1.1, 0.07, 0.36), Vector3(0, h - 0.035, 0))
+		for sx: float in [-0.42, 0.42]:
+			Future._box(wood, Vector3(0.07, h - 0.07, 0.3), Vector3(sx, (h - 0.07) * 0.5, 0), Basis(Vector3.FORWARD, sx * 0.08))
+	else:
+		Future._box(k.pale(false), Vector3(1.5, h, 1.1), Vector3(0, h * 0.5, 0), Basis(Vector3.FORWARD, 0.04))
+		Future._box(k.alloy(false), Vector3(1.56, 0.12, 0.2), Vector3(0, h - 0.04, 0.45))
 	RouteKit._commit(k)
 	seats[st] = n
 
+## The Sentinel keeps his vigil before the keep: down on his knees, head bowed, his sword planted point-down in front
+## of him with his hands off it, the light in his helm all but out. He is plainly not dead (his helm's light breathes);
+## he is waiting. (`meet` brings him up.)
+var _vigils := {}                 # stage -> {seat: CineSeat, blade: Node3D, eye: float}
+func _vigil(st: int, f: CineActor) -> void:
+	var seat := CineSeat.make(f)
+	seat.kneel = true
+	seat.slump = 0.55
+	f.time_scale = 0.3
+	var blade: Node3D = null
+	if f.weapon_r != null:
+		blade = f.weapon_r.duplicate()
+		blade.name = "Planted"
+		f.add_child(blade)
+		f.set_armed(false)
+		blade.visible = true
+		# point-down in the paving a forearm's length in front of him, the grip at his chest's height as he kneels
+		var sc := f.weapon_r.transform.basis.get_scale()
+		var reach := f.weapon_len * sc.y
+		blade.transform = Transform3D((Basis(Vector3.RIGHT, PI) * Basis(Vector3.FORWARD, 0.05)).scaled(sc), Vector3(0.12, reach * 0.92, -0.62))
+	var eye := 0.6
+	if f.eye_light != null:
+		eye = f.eye_light.light_energy
+		f.eye_light.light_energy = eye * 0.2
+		var tw := f.eye_light.create_tween().set_loops()
+		tw.tween_property(f.eye_light, "light_energy", eye * 0.32, 2.6).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(f.eye_light, "light_energy", eye * 0.12, 2.2).set_trans(Tween.TRANS_SINE)
+		f.set_meta("eye_tw", tw)
+	_vigils[st] = {"seat": seat, "blade": blade, "eye": eye}
+
 ## Called every frame with where the knight is.
 func tick(dt: float, knight: Vector3) -> void:
+	var cam := get_viewport().get_camera_3d()
+	for st0: int in _later.duplicate():
+		var p0: Array = CourtRoute.ENCOUNTERS[st0].post
+		if Vector2(knight.x, knight.z).distance_to(Vector2(float(p0[0]), float(p0[1]))) < BUILD_M - 5.0:
+			_later.erase(st0)
+			stand(st0, false)
+	for b in laid:
+		if b is FighterRig and is_instance_valid(b):
+			_lod(b, true, cam)
 	for st: int in foes.keys():
 		var fv = foes[st]
 		if not is_instance_valid(fv):
@@ -152,12 +251,22 @@ func tick(dt: float, knight: Vector3) -> void:
 			continue
 		var f: CineActor = fv
 		var built := _built(f.global_position)
-		if not f.visible and built and (state.get(st, "") != "post" or not ex._seen(f.global_position)):
-			f.visible = true
+		if not bool(_shown.get(st, f.visible)) and built and (state.get(st, "") != "post" or not ex._seen(f.global_position)):
+			_shown[st] = true
 		elif not built:
-			f.visible = false
-		var near := f.global_position.distance_to(knight) < ACTIVE_M and f.visible
-		f.process_mode = Node.PROCESS_MODE_INHERIT if near or state.get(st, "") != "post" else Node.PROCESS_MODE_DISABLED
+			_shown[st] = false
+		if state.get(st, "") == "post":
+			_lod(f, bool(_shown.get(st, f.visible)), cam)
+		elif state.get(st, "") == "meeting" and built:
+			_shown[st] = true
+			f.visible = true
+		var near := f.global_position.distance_to(knight) < ACTIVE_M and bool(_shown.get(st, f.visible))
+		# (a few frames of its own first, wherever it is: a figure held sitting or kneeling is posed by its frames, and
+		# held from the first one it would stand bolt upright until the knight came near)
+		var settle: int = f.get_meta("settle", 12)
+		if settle > 0:
+			f.set_meta("settle", settle - 1)
+		f.process_mode = Node.PROCESS_MODE_INHERIT if near or settle > 0 or state.get(st, "") != "post" else Node.PROCESS_MODE_DISABLED
 		f.footsteps = f.global_position.distance_to(knight) < FOE_STEPS_M
 		if _walks.has(st):
 			_walk_tick(st, f, dt)
@@ -237,6 +346,16 @@ func _face(f: Node3D, p: Vector3, secs: float) -> void:
 	tw.tween_property(f, "rotation:y", f.rotation.y + wrapf(to - f.rotation.y, -PI, PI), secs).set_trans(Tween.TRANS_SINE)
 	await tw.finished
 
+## Up off what it sat on (sit_exit, slowed), and into its own stance.
+func _rise(f: CineActor) -> void:
+	f.time_scale = 0.8
+	if SkinDriver.has_clip("sit_exit"):
+		f.hold("sit_exit", 0.5)
+		await get_tree().create_timer(maxf(SkinDriver.clip_length("sit_exit") / 0.8 - 0.5, 0.6)).timeout
+	f.release(0.6)
+	f.time_scale = 1.0
+	await get_tree().create_timer(0.6).timeout
+
 ## The foe of stop `st` comes to fight as itself, from where it is to `at` (the duel's opening place), facing `knight`
 ## (a Node3D: the knight, still walking up). Returns when it is there, in guard.
 func meet(st: int, at: Vector3, knight: Node3D) -> void:
@@ -261,7 +380,9 @@ func meet(st: int, at: Vector3, knight: Node3D) -> void:
 			await _face(f, knight.global_position, 0.7)
 			await get_tree().create_timer(0.35).timeout
 		"door":
-			# out of the post's door into the yard
+			# the guard sat in the post's door gets up off the bench, and comes out of the door into the yard
+			if bool(e.get("seated", false)):
+				await _rise(f)
 			await _face(f, outs[0], 0.4)
 			Sfx.play("armor", -9.0, 0.9)
 		"banner":
@@ -297,19 +418,46 @@ func meet(st: int, at: Vector3, knight: Node3D) -> void:
 		"wake":
 			# the guardian left sitting in the passage stirs, gets up, and comes out of the gate
 			Sfx.play("roar", -12.0, 0.55)
-			f.time_scale = 0.8
-			if SkinDriver.has_clip("sit_exit"):
-				f.hold("sit_exit", 0.5)
-				await get_tree().create_timer(maxf(SkinDriver.clip_length("sit_exit") / 0.8 - 0.5, 0.6)).timeout
-			f.release(0.6)
-			f.time_scale = 1.0
-			await get_tree().create_timer(0.6).timeout
+			await _rise(f)
 			f.roar()
 			Sfx.play("thump", -6.0, 0.6)
 			ex.shake_cam(0.25)
 			await get_tree().create_timer(1.2).timeout
-		"post":
+		"post" when not _vigils.has(st):
 			await _face(f, knight.global_position, 0.8)
+		"post":
+			# the light in his helm comes up first; then the head; then he takes the sword out of the stone, gets up off
+			# his knees under its weight, and stands to his full height before he comes down from his post
+			var v: Dictionary = _vigils.get(st, {})
+			var seat: CineSeat = v.get("seat")
+			f.time_scale = 0.8
+			if f.has_meta("eye_tw"):
+				(f.get_meta("eye_tw") as Tween).kill()
+			if f.eye_light != null:
+				var te := f.eye_light.create_tween()
+				te.tween_property(f.eye_light, "light_energy", float(v.get("eye", 0.6)) * 2.4, 0.5).set_trans(Tween.TRANS_EXPO)
+				te.tween_property(f.eye_light, "light_energy", float(v.get("eye", 0.6)), 1.6)
+			Sfx.play("bell", -14.0, 0.5)
+			await get_tree().create_timer(0.7).timeout
+			if seat != null and is_instance_valid(seat):
+				await seat.create_tween().tween_property(seat, "slump", 0.0, 1.1).set_trans(Tween.TRANS_SINE).finished
+			await get_tree().create_timer(0.4).timeout
+			var blade: Node3D = v.get("blade")
+			if blade != null and is_instance_valid(blade):
+				Sfx.play("armor", -6.0, 0.7)
+				blade.queue_free()
+				f.set_armed(true)
+			if seat != null and is_instance_valid(seat):
+				Sfx.play("armor", -8.0, 0.6)
+				await seat.create_tween().tween_property(seat, "amount", 0.0, 1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT).finished
+				seat.queue_free()
+			_vigils.erase(st)
+			f.time_scale = 1.0
+			await get_tree().create_timer(0.35).timeout
+			f.roar()
+			Sfx.play("roar", -8.0, 0.7)
+			ex.shake_cam(0.3)
+			await get_tree().create_timer(1.4).timeout
 	f.rest_carry = false
 	var speed := 1.25 if f.scale.y < 1.2 else 1.05
 	await _walk_to(st, outs, speed)

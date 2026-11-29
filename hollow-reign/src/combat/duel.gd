@@ -389,7 +389,7 @@ func setup(foe_id: String, opts: Dictionary = {}) -> void:
 	if opts.get("autoplay", false):
 		bot = DuelBot.new(sim, int(opts.get("bot_style", DuelBot.Style.SLOPPY)), 5)
 	Sfx.ambience(str(region.amb))
-	Sfx.music_for("boss_" + foe_id, str(foe.music))
+	Sfx.fight_music("boss_" + foe_id, str(foe.music), bool(foe.boss))
 	_noise.frequency = 2.0
 	_begin_intro(bool(opts.get("skip_intro", false)) or training)
 	# the weapon comes to the hand inside the intro (Recall or a draw); with no intro to fit in, the quick form
@@ -1306,7 +1306,7 @@ func _begin_finisher(d: Dictionary) -> void:
 		shake(0.8)
 		hitstop(0.16)
 		Game.haptic(150, 1.0)
-		Sfx.music("", 2.5)
+		Sfx.fight_over(2.5)
 		if foe.boss:
 			Sfx.play("bell", -3.0, 0.8))
 	get_tree().create_timer(1.6).timeout.connect(func(): Sfx.play("victory", -2.0))
@@ -1323,7 +1323,7 @@ func _begin_yield() -> void:
 	_slow = 0.9
 	foe_rig.stagger()
 	f_back_t = 1.4
-	Sfx.music("", 2.5)
+	Sfx.fight_over(2.5)
 	if foe_rig.eye_light:
 		create_tween().tween_property(foe_rig.eye_light, "light_energy", 0.0, 2.0)
 

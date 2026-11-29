@@ -40,6 +40,8 @@ const LIE_AT := Vector3(0, 0.035, 0.05)
 const HOLDER_AT := Vector3(2.05, 0, -0.55)
 const HOLDER_YAW := -52.0                    # its front turned toward the foot of the cradle (degrees, 0 faces +Z)
 const SLOT_TOP := 0.3                        # the blade's point stands in the block's slot at this height
+const SHIELD_STAND_AT := Vector3(-0.92, 0, -0.42)   # PT03: the shield's stand, in the holder's own frame
+const SHIELD_STAND_YAW := -50.0
 const DOOR_Z := -R
 const DOOR_W := 2.4
 const DOOR_H := 3.3
@@ -730,6 +732,18 @@ static func _holder(a: Arena, k: Kit) -> void:
 	spot.name = "SwordPoint"
 	spot.position = Vector3(0, SLOT_TOP, 0)
 	rack.add_child(spot)
+	# PT03: a stand beside the holder, on the side the knight's free hand is: the shield hangs on its hook (Awakening),
+	# so it is seen and taken up in the room instead of appearing on the arm outside. A post on a foot, a bronze arm.
+	# (beside the frame's left post, turned out toward the room: the way to the door passes in front of it)
+	var st_xf := Transform3D(Basis(Vector3.UP, deg_to_rad(SHIELD_STAND_YAW)), SHIELD_STAND_AT)
+	var sx := x * st_xf
+	bevel(dark, Vector3(0.34, 0.06, 0.34), sx * _xf(Vector3(0, 0.03, 0)), 0.02)
+	bevel(dark, Vector3(0.09, 1.62, 0.09), sx * _xf(Vector3(0, 0.81, -0.06)), 0.02)
+	tube(bronze, bez(sx * Vector3(0, 1.58, -0.06), sx * Vector3(0, 1.66, 0.04), sx * Vector3(0, 1.6, 0.1), sx * Vector3(0, 1.5, 0.12), 8), 0.022, 6)
+	var hook := Node3D.new()
+	hook.name = "ShieldHook"           # the middle of the hung shield's face, facing out (+Z here)
+	hook.transform = st_xf * Transform3D(Basis.IDENTITY, Vector3(0, 1.08, 0.08))
+	rack.add_child(hook)
 
 # ---------------------------------------------------------------- the Witness's housing
 static func _housing(a: Arena, k: Kit) -> void:

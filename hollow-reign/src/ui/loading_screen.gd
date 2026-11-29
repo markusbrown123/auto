@@ -129,7 +129,7 @@ func _build() -> void:
 		words.add_child(UI.wrapped(str(tip.text), 23, UI.BONE, 780))
 		m.add_child(words)
 	# the mark, bottom right: it turns while there is work, and that is all it claims
-	var mark := Emblem.new(54, UI.GOLD, true)
+	var mark := Emblem.new(72, UI.GOLD, true, true)
 	mark.size_flags_horizontal = Control.SIZE_SHRINK_END
 	mark.size_flags_vertical = Control.SIZE_SHRINK_END
 	m.add_child(mark)

@@ -90,8 +90,8 @@ const RAVINE_Z := -43.0
 const ENCOUNTERS := {
 	0: {"how": "patrol", "post": [-5.5, -72.6], "yaw": 90.0, "beat": [[-5.5, -72.6], [5.0, -72.6]], "meet": [0.0, -69.7], "face": 0.0,
 		"why": "a sentry of the old garrison, still walking the line of the breach it was set to watch"},
-	1: {"how": "door", "post": [14.0, -91.4], "yaw": 90.0, "out": [[12.2, -91.4], [11.2, -92.6]], "meet": [8.4, -93.2], "face": -90.0,
-		"why": "the stair-foot post: the way up to the wall-walk is watched from its door"},
+	1: {"how": "door", "seated": true, "post": [14.0, -91.4], "yaw": 90.0, "out": [[12.2, -91.4], [11.2, -92.6]], "meet": [8.4, -93.2], "face": -90.0,
+		"why": "the stair-foot post: the way up to the wall-walk is watched from its door, by a guard sat on its bench"},
 	2: {"how": "banner", "post": [-6.2, -124.0], "yaw": 180.0, "meet": [-2.0, -120.6], "face": 15.0,
 		"why": "the barbican's last officer, at attention under the banner he still keeps flying"},
 	4: {"how": "barricade", "post": [0.3, -167.0], "yaw": 180.0, "barricade": [0.0, -165.4], "out": [[0.2, -162.0], [0.3, -158.4]],
@@ -99,8 +99,8 @@ const ENCOUNTERS := {
 		"why": "the last of the defenders, behind the barricade they threw across the gate passage",
 		"by_foe": {"gate_colossus": {"how": "wake", "post": [0.0, -167.6], "yaw": 180.0, "out": [[0.0, -162.0], [0.2, -158.4]],
 			"why": "the gate's own guardian, left sitting in the passage when the garrison fell, waiting to be needed"}}},
-	6: {"how": "post", "post": [0.0, -212.2], "yaw": 180.0, "meet": [0.0, -209.2], "face": 0.0,
-		"why": "the Sentinel, standing where he was posted, in front of the keep"},
+	6: {"how": "post", "vigil": true, "post": [0.0, -212.2], "yaw": 180.0, "meet": [0.0, -209.2], "face": 0.0,
+		"why": "the Sentinel, keeping his vigil on his knees where he was posted, in front of the keep"},
 }
 
 ## The encounter of a stop for the foe met there ({} where nobody is met).
@@ -491,9 +491,10 @@ func _prop(n: Node3D, id: String, h: float, pos: Vector3, yaw: float, sink: floa
 	Future.into = null
 	return r
 
+const FIRE_K := 1.9               # a brazier's fire against the overcast day: its pool on the stone has to show
 func _lamp(n: Node3D, at: Vector3, c: Color, e: float, reach: float, fire: bool = false) -> OmniLight3D:
 	Future.into = n
-	var l := Future.lamp(arena, at, c, e, reach, fire)
+	var l := Future.lamp(arena, at, c, e * (FIRE_K if fire else 1.0), reach + (2.0 if fire else 0.0), fire)
 	Future.into = null
 	l.distance_fade_enabled = true
 	l.distance_fade_begin = 34.0

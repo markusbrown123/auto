@@ -24,6 +24,9 @@ const POOLS := {
 	"shield_hit": ["shield_hit_%d", 0, 0.03, 1.0, "shield"], "draw": ["draw_%d", 0, 0.03, 1.0, "foley"],
 	"sheath": ["sheath_%d", 0, 0.03, 1.0, "foley"], "body_fall": ["body_fall_%d", 0, 0.03, 1.0, "fall"],
 	"rustle": ["rustle_%d", 0, 0.05, 1.5, "foley"], "roll": ["roll_%d", 0, 0.04, 1.0, "foley"],
+	# the owner's pack armour-movement takes (armor_1..3, also played flat as "armor"), as a pool for the sidestep
+	"armor_mv": ["armor_%d", 3, 0.04, 1.5, "foley"],
+	"parry_perfect": ["parry_perfect_%d", 1, 0.02, 0.8, "parry"],
 }
 ## Voice families: [most voices at once (the oldest is stolen), minimum seconds between event starts].
 ## Rapid swipes therefore cannot stack into a wall, and one footstep call cannot become two steps.
@@ -43,7 +46,15 @@ const EVENTS := {
 	"hit_flesh": [{"pool": "hit_flesh"}],
 	"swing": [{"pool": "@whoosh"}],
 	"shield_hit": [{"pool": "shield_hit"}], "draw": [{"pool": "draw"}], "sheath": [{"pool": "sheath"}],
-	"body_fall": [{"pool": "body_fall"}], "rustle": [{"pool": "rustle"}], "roll": [{"pool": "roll"}],
+	"body_fall": [{"pool": "body_fall"}], "rustle": [{"pool": "rustle"}],
+	# PT03: the sidestep and the roll were the last synthesised movement noises in a fight (dodge.wav, a swept noise
+	# burst, and roll.wav, a "cloth and plate rush"): the owner's own pack picks play instead, the plate moving for a
+	# sidestep and the rustle of the whole body going over for a roll. roll_N.wav, if they are ever made, still win.
+	"dodge": [{"pool": "armor_mv"}],
+	"roll": [{"pool": "rustle"}],
+	# the owner chose a pack take for the perfect parry apart from the parry's own (docs/sfx_choices.json); it used to be
+	# played as an ordinary parry, so that pick was never heard
+	"parry_perfect": [{"pool": "parry_perfect"}],
 }
 const SURFACES := {"stone": "stone", "rock": "stone", "metal": "metal", "metal_deck": "metal", "deck": "metal", "grass": "grass",
 	"earth": "grass", "dirt": "grass", "grass_earth": "grass", "snow": "snow", "water": "water", "water_shallow": "water", "shallow": "water"}
@@ -127,9 +138,20 @@ func _ready() -> void:
 			_alog = FileAccess.open(a.trim_prefix("--audiolog="), FileAccess.WRITE)
 			if _alog:
 				_alog.store_line("t\tframe\tkind\tname\tbus\tvol_db\tpitch\twho\tstack")
+	if _alog and "--audiolog_motion" in OS.get_cmdline_user_args():
+		# dev: one `mot` line per rig per frame, taken after every node has posed (priority 1000): what is on screen
+		var m := _MotionLog.new()
+		m.process_priority = 1000
+		m.process_mode = Node.PROCESS_MODE_ALWAYS
+		m.sfx = self
+		add_child(m)
+	if _alog and "--audiolog_levels" in OS.get_cmdline_user_args():
+		_levels_on()
 
 func _process(delta: float) -> void:
 	_alog_t += delta
+	if not _caps.is_empty():
+		_levels_tick(delta)
 	if _alog and floori(_alog_t) != floori(_alog_t - delta):
 		# once a second: every rig in the tree that could put a foot down, and what it is doing
 		var rigs: Array = []
@@ -147,6 +169,93 @@ func _process(delta: float) -> void:
 func logging() -> bool:
 	return _alog != null
 
+## Dev (`--audiolog_motion`): per frame, after everything has moved, each rig's ankles over the ground, blade-tip speed,
+## chest height and the blade tip's distance to the nearest other rig's chest (`mot` lines in the audio log; read by
+## tools/sfx_sync_report.py against the sound starts).
+class _MotionLog extends Node:
+	var sfx: Node
+	var _tip := {}
+	func _process(dt: float) -> void:
+		if dt <= 0.0:
+			return
+		var rigs: Array = []
+		for n: Node in get_tree().root.find_children("*", "Node3D", true, false):
+			if n.has_method("blade_tip") and n.has_method("_log_name") and (n as Node3D).is_visible_in_tree():
+				rigs.append(n)
+		for r: Node3D in rigs:
+			var id := r.get_instance_id()
+			var tip: Vector3 = r.call("blade_tip")
+			var spd := 0.0
+			if _tip.has(id):
+				spd = tip.distance_to(_tip[id]) / dt
+			_tip[id] = tip
+			var near := 99.0
+			for o: Node3D in rigs:
+				if o != r:
+					near = minf(near, tip.distance_to(o.call("chest_point")))
+			var feet := ""
+			var sk: Variant = r.get("skin")
+			var bd: Variant = r.get("body")
+			if sk != null and is_instance_valid(sk) and bool(sk.get("ok")) and bd is Node3D:
+				var xf: Transform3D = (bd as Node3D).global_transform
+				var gr: Callable = r.get("ground")
+				for side: String in ["Left", "Right"]:
+					var w: Vector3 = xf * (sk.call("point", side + "Foot") as Vector3)
+					var gy: float = float(gr.call(w.x, w.z)) if gr.is_valid() else r.global_position.y
+					feet += " %s=%.3f" % [side.substr(0, 1), w.y - gy - float(sk.call("ankle_height", side)) * xf.basis.get_scale().y]
+			var who := "%s#%d%s tip=%.2f near=%.2f chest=%.3f walk=%.2f mode=%d" % [str(r.name), id % 100000, feet, spd, near,
+				(r.call("chest_point") as Vector3).y - r.global_position.y, float(r.get("_walk_amount")), int(r.get("mode"))]
+			sfx.log_who = who
+			sfx.alog("mot", str(r.name))
+		sfx.log_who = ""
+
+# ---------------------------------------------------------------- dev: bus levels (`--audiolog_levels`)
+## Every 100 ms, the RMS each bus put out over that time (dBFS after its fader and the master's), as `lvl` lines:
+## what the mix was, measured, not reckoned from file levels. Capture effects sit first on each bus (pre-fader), so
+## the bus's own volume is added back; the Music bus's low-pass is put before the capture (see set_intensity).
+const LEVEL_BUSES := ["Dialogue", "Music", "Ambience", "Combat", "Interface", "Cinematics"]
+var _caps := {}
+var _lvl_acc := {}
+var _lvl_t := 0.0
+
+func _levels_on() -> void:
+	for b: String in LEVEL_BUSES:
+		var idx := AudioServer.get_bus_index(b)
+		if idx < 0:
+			continue
+		var c := AudioEffectCapture.new()
+		c.buffer_length = 0.5
+		AudioServer.add_bus_effect(idx, c)
+		_caps[b] = c
+		_lvl_acc[b] = [0.0, 0]
+
+func _levels_tick(dt: float) -> void:
+	for b: String in _caps:
+		var c: AudioEffectCapture = _caps[b]
+		var n := c.get_frames_available()
+		if n <= 0:
+			continue
+		var buf := c.get_buffer(n)
+		var g := db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index(b)) + AudioServer.get_bus_volume_db(0))
+		var s := 0.0
+		for f: Vector2 in buf:
+			s += (f.x * f.x + f.y * f.y) * 0.5
+		_lvl_acc[b][0] += s * g * g
+		_lvl_acc[b][1] += n
+	_lvl_t += dt
+	if _lvl_t < 0.1:
+		return
+	_lvl_t = 0.0
+	var parts: Array = []
+	for b: String in _caps:
+		var a: Array = _lvl_acc[b]
+		parts.append("%s=%.1f" % [b, 10.0 * log(maxf(float(a[0]) / maxf(float(a[1]), 1.0), 1e-12)) / log(10.0)])
+		_lvl_acc[b] = [0.0, 0]
+	var vo: Variant = Story.get("_player")
+	log_who = " ".join(parts) + " voice=" + str(vo is AudioStreamPlayer and (vo as AudioStreamPlayer).playing)
+	alog("lvl", "")
+	log_who = ""
+
 ## Dev: one line of the audio log (see `_alog`). Callers outside this script use it for the players they own.
 func alog(kind: String, name: String, bus: String = "", vol_db: float = 0.0, pitch: float = 1.0) -> void:
 	if _alog == null:
@@ -161,11 +270,20 @@ func alog(kind: String, name: String, bus: String = "", vol_db: float = 0.0, pit
 	_alog.store_line("%.3f\t%d\t%s\t%s\t%s\t%.1f\t%.3f\t%s\t%s" % [_alog_t, Engine.get_process_frames(), kind, name, bus, vol_db, pitch, log_who, " < ".join(st)])
 	_alog.flush()
 
+## Where each generated music cue loops back to, in seconds (PT03, measured: tools/sfx_loops.py and docs/pt03/audio.md).
+## Their files begin with 35 to 40 ms of near-silence (the level-normalising pass faded the head in), so looping to 0
+## left a hole and a click every pass; each loops instead to the first point after that hole whose waveform carries on
+## from the file's last samples (a 40 to 54 ms skip, sample-to-sample step no bigger than the music's own median step).
+## The first pass still starts at 0, under its fade-in.
+const MUSIC_LOOP_FROM := {"theme": 0.0399, "explore_courtyard": 0.0538, "hub": 0.0496, "boss_ashen_sentinel": 0.0435}
+
 func _stream(path: String, loop: bool = false) -> AudioStream:
 	if not _cache.has(path):
 		var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
 		if s is AudioStreamOggVorbis and loop:
 			s.loop = true
+			if path.begins_with("res://assets/audio/music/"):
+				s.loop_offset = float(MUSIC_LOOP_FROM.get(path.get_file().get_basename(), 0.0))
 		_cache[path] = s
 	return _cache[path]
 
@@ -180,11 +298,9 @@ func play(sound: String, vol_db: float = 0.0, pitch: float = 1.0, jitter: float 
 		var inten := 1.4 if sound == "swing_heavy" else (0.4 if pitch >= 1.15 else (1.4 if pitch < 0.78 else 1.0))
 		event("swing", inten, vol_db, pow(pitch, 0.5), jitter)
 		return
-	if sound == "parry_perfect":
-		sound = "parry"
 	if sound.ends_with("_breath") and not breathing_ok(sound):
 		return
-	if EVENTS.has(sound) and _n(str(EVENTS[sound][0].pool)) > 0:     # "roll" keeps its old single file until roll_1.wav exists
+	if EVENTS.has(sound) and _n(str(EVENTS[sound][0].pool)) > 0:
 		event(sound, 1.0, vol_db, pitch, jitter)
 		return
 	var file := sound
@@ -401,12 +517,17 @@ func _launch(pool: String, idx: int, vol_db: float, pitch: float, jitter: float,
 		alog("pool", str(spec[0]) % idx, p.bus, p.volume_db, pt)
 
 ## Picks a bespoke track when one has been produced, else the fallback.
-func music_for(preferred: String, fallback: String, fade: float = 1.5) -> void:
-	music(preferred if ResourceLoader.exists("res://assets/audio/music/%s.ogg" % preferred) else fallback, fade)
+func music_for(preferred: String, fallback: String, fade: float = 1.5, restart: bool = false) -> void:
+	music(preferred if ResourceLoader.exists("res://assets/audio/music/%s.ogg" % preferred) else fallback, fade, restart)
 
-func music(track: String, fade: float = 1.5) -> void:
-	if track == _music_name:
+## `restart`: when this cue is already playing, play it again from its first bar (the opening takes the theme from the
+## top whatever the title had reached): the pass under way fades out first, then the new one starts, never one over the
+## other.
+func music(track: String, fade: float = 1.5, restart: bool = false) -> void:
+	if track == _music_name and not restart:
 		return
+	var again := track == _music_name and track != ""
+	_fight_cue = ""
 	_music_name = track
 	if _alog:
 		alog("music", track, "Music", -5.0)
@@ -419,12 +540,49 @@ func music(track: String, fade: float = 1.5) -> void:
 	tw.tween_property(old, "volume_db", -60.0, fade)
 	if track != "":
 		var s := _stream("res://assets/audio/music/%s.ogg" % track, true)
+		if s and again:
+			cur.stream = s
+			cur.volume_db = -60.0
+			tw.chain().tween_callback(old.stop)
+			tw.tween_callback(cur.play)
+			tw.chain().tween_property(cur, "volume_db", -5.0, 0.3)
+			return
 		if s:
 			cur.stream = s
 			cur.volume_db = -40.0
 			cur.play()
 			tw.tween_property(cur, "volume_db", -5.0, fade)
 	tw.chain().tween_callback(old.stop)
+
+## Music for a duel (Duel), PT03. A boss's cue waits for the fight: the walk's music goes to silence as the meeting
+## begins (the bell, the words before steel are said in the wind alone) and the boss cue comes in with the fight's
+## first moment (the first `set_intensity("combat")`, which Duel sends only once the fight is on). An ordinary fight
+## keeps the region's walk cue playing, opened up by the combat intensity, instead of cutting to the synthesised
+## placeholder loops (combat_a/b, which share nothing with the generated cues): the road and its skirmishes are one
+## piece of music, and the boss is the one change of cue. Where no region cue plays, the foe's track plays as before.
+const FIGHT_KEEPS_REGION := true
+var _fight_cue := ""            # a boss cue waiting for the fight to begin
+var _fight_kept := false        # the region's cue was kept under an ordinary fight
+
+func fight_music(preferred: String, fallback: String, boss: bool) -> void:
+	var cue := preferred if ResourceLoader.exists("res://assets/audio/music/%s.ogg" % preferred) else fallback
+	_fight_kept = false
+	if boss:
+		music("", 2.0)
+		_fight_cue = cue
+		return
+	if FIGHT_KEEPS_REGION and _music_name.begins_with("explore_"):
+		_fight_kept = true
+		return
+	music(cue)
+
+## The fight is over (won, or ended by the story): a kept region cue plays on, anything else fades to silence.
+func fight_over(fade: float = 2.5) -> void:
+	_fight_cue = ""
+	if _fight_kept:
+		_fight_kept = false
+		return
+	music("", fade)
 
 ## A second track played in sync over the current one (boss phase intensity).
 ## Adaptive music: the same cue is opened up, held back or muffled as the fight changes.
@@ -433,6 +591,10 @@ const INTENSITY := {"explore": [5200.0], "combat": [20000.0], "danger": [1500.0]
 var _intensity := ""
 var _filter: AudioEffectLowPassFilter
 func set_intensity(state: String, fade: float = 0.8) -> void:
+	if _fight_cue != "" and (state == "combat" or state == "danger"):
+		var cue := _fight_cue
+		_fight_cue = ""
+		music(cue, 0.4)           # the boss cue on the fight's first moment (see fight_music)
 	if state == _intensity or not INTENSITY.has(state):
 		return
 	_intensity = state
@@ -442,7 +604,7 @@ func set_intensity(state: String, fade: float = 0.8) -> void:
 	if _filter == null:
 		_filter = AudioEffectLowPassFilter.new()
 		_filter.cutoff_hz = 20000.0
-		AudioServer.add_bus_effect(idx, _filter)
+		AudioServer.add_bus_effect(idx, _filter, 0)      # first on the bus (a dev level capture measures after it)
 	create_tween().tween_property(_filter, "cutoff_hz", float(INTENSITY[state][0]), fade)
 
 func current_music() -> String:

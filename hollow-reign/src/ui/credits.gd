@@ -68,7 +68,7 @@ func show_roll() -> void:
 	(get_meta("toggle") as Button).text = "LICENCES"
 	_clear()
 	_col.add_child(UI.spacer(60))
-	var mark := Emblem.new(110)
+	var mark := Emblem.new(150, UI.GOLD, false, true)
 	mark.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_col.add_child(mark)
 	_line("HOLLOW REIGN", 44, UI.BONE, "title")

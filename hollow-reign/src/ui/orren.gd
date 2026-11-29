@@ -50,6 +50,25 @@ var _beat_prev := 0.0
 var _swing_hit := false
 var _scale := 1.0
 var _queue: Array = []
+## The forge sequence (ForgeSeq): he hammers, and nothing else, at `HAMMER_FORGE` a blow, until it is set back.
+var forging := false
+const HAMMER_IDLE := [0.8, 1.4]       # [lead before the first blow, seconds a blow] at his own work
+const HAMMER_FORGE := [0.9, 0.85]     # ... and while a piece the knight paid for is on the anvil
+
+## Seconds from `forge(true)` to each blow, so the sequence's sparks and sound land with the hammer.
+static func blow_times(count: int) -> Array:
+	var out: Array = []
+	for i in count:
+		out.append(HAMMER_FORGE[0] + float(HAMMER_FORGE[1]) * (0.75 + i))
+	return out
+
+func forge(on: bool) -> void:
+	forging = on
+	set_act("hammer" if on else "lean")
+	if on:
+		_len = 999.0
+	else:
+		_len = 2.5
 
 func _ready() -> void:
 	_rng.randomize()
@@ -118,7 +137,11 @@ func _process(delta: float) -> void:
 	_t += delta
 	_talk_t += delta
 	_clip_t += delta
-	if talking():
+	if forging:
+		if act != "hammer":
+			set_act("hammer")
+			_len = 999.0
+	elif talking():
 		if act != "talk":
 			set_act("talk")
 	elif act == "talk":
@@ -177,7 +200,8 @@ func _pose_for(a: String, t: float) -> Dictionary:
 		"hammer":
 			# a slow lift and a quick fall, every 1.4 s; between blows the bar is turned with the tongs
 			p.yaw = to_knight
-			var cyc := fmod(maxf(t - 0.8, 0.0), 1.4) / 1.4
+			var hm: Array = HAMMER_FORGE if forging else HAMMER_IDLE
+			var cyc := fmod(maxf(t - float(hm[0]), 0.0), float(hm[1])) / float(hm[1])
 			var up := smoothstep(0.0, 0.62, cyc) * (1.0 - smoothstep(0.66, 0.76, cyc))
 			p.chest_rot = Basis(Vector3.RIGHT, -0.32 + up * 0.12) * Basis(Vector3.UP, 0.12)
 			p.pelvis = Vector3(0, 0.97, 0.04)
@@ -187,7 +211,7 @@ func _pose_for(a: String, t: float) -> Dictionary:
 			p.hand_l = anvil + Vector3(-0.2, 0.2, 0.22) + Vector3(0, 0.015 * sin(t * 2.0), 0)
 			p.grip_r = 1.0
 			p.grip_l = 1.0
-			if t > 0.8 and cyc > 0.74 and cyc < 0.8 and not _swing_hit:
+			if t > float(hm[0]) and cyc > 0.74 and cyc < 0.8 and not _swing_hit:
 				_swing_hit = true
 				struck.emit(anvil_top)
 			elif cyc < 0.5:

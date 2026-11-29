@@ -295,6 +295,20 @@ static func barricade(parent: Node3D, arena: Arena, at: Vector3, w: float) -> No
 		var s := rng.randf_range(0.12, 0.3)
 		Future._box(kr.pale(false), Vector3(s * 1.4, s, s * 1.1), Vector3(rx, s * 0.4, rng.randf_range(-0.4, 0.8)), Basis.from_euler(Vector3(rng.randf(), rng.randf() * 3.0, rng.randf())))
 	_commit(kr)
+	# the fire the last of them kept burning behind it: it is what shows whoever holds the barricade in the gloom of the
+	# passage (one small unshadowed light, flickering with the place's other fires); it stays when the barricade goes
+	var kf := _kit(arena, n)
+	var bz := Vector3(w * 0.5 - 0.55, 0.0, -1.35)
+	Future._court_brazier(kf, bz, 1.05, 0.4)
+	_commit(kf)
+	var was := Future.into
+	Future.into = n
+	var fire := Future.lamp(arena, bz + Vector3(0, 1.0, 0), Color("#ff9248"), 1.9, 6.5, true)
+	Future.into = was
+	fire.shadow_enabled = false
+	fire.distance_fade_enabled = true
+	fire.distance_fade_begin = 34.0
+	fire.distance_fade_length = 8.0
 	return n
 
 ## Lies a barricade down as it was left once broken (a load of a run that already broke it).

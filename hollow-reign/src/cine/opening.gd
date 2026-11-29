@@ -79,7 +79,7 @@ func _ready() -> void:
 	tw.tween_interval(SKIP_AFTER)
 	tw.tween_property(_hint, "modulate:a", 0.55, 0.6)
 	Sfx.ambience("")
-	Sfx.music_for("theme", "menu", 2.0)
+	Sfx.music_for("theme", "menu", 2.0, true)      # from its first bar, whatever the title had reached
 	_grade(1.0, 0.0)
 	_run()
 

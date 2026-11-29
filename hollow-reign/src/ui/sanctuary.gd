@@ -36,6 +36,8 @@ var _panel: Control             # the right-hand panel the other tabs fill; the 
 var _smith_focus := ""          # item the armoury sent to the forge: listed first there
 var _shop_focus := ""           # item the armoury sent to the shop: in the middle of its row
 var _forging := false
+var forge_room: KnightStage     # Orren's workshop behind the forge tab (KnightStage "forge"): kept up while the tab is
+                                # shown again after a piece is worked, so the room is not built twice
 var _dev := {}                  # capture harness: --item=<id> --mastery=<n> --smith=<mode> --forge=<id>
 
 func _ready() -> void:
@@ -222,6 +224,9 @@ func show_tab(t: String) -> void:
 	if screen:
 		screen.call("leave")
 		screen = null
+	if forge_room and t != "Blacksmith":
+		forge_room.close()
+		forge_room = null
 	for holder: Control in [content, stage]:
 		for c in holder.get_children():
 			holder.remove_child(c)
@@ -354,6 +359,10 @@ func _orren_remark() -> void:
 		Story.play("orren_idle", false, true)
 
 func _tab_blacksmith() -> void:
+	if forge_room == null and not OS.get_cmdline_user_args().has("--noworkshop"):
+		# the forge is Orren's own room: his anvil, his hearth and his light (no display light, which washed the knight
+		# out to flat grey here); the bench's panels are laid over it
+		forge_room = KnightStage.new(backdrop, "forge")
 	_orren_remark()
 	var fs := ForgeScreen.new(self, _smith_focus)
 	if smith_mode == "Patterns":
@@ -442,6 +451,8 @@ func forge_work(id: String, track: String = "", ore_id: String = "") -> bool:
 	return true
 
 func _play_forge(seq: ForgeSeq) -> void:
+	if forge_room and forge_room.workshop:
+		seq.room = forge_room.workshop
 	frame.visible = false
 	layer.add_child(seq)
 	await seq.finished

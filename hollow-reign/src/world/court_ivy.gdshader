@@ -25,33 +25,47 @@ void fragment() {
 	float strand = step(0.6, texture(noise_tex, vec2(UV.x * size.x * 1.3 + COLOR.r * 5.0, 0.2)).r);
 	float body = smoothstep(0.95, 0.5, UV.y + (n - 0.5) * 0.7);
 	float grow = max(body * side, strand * smoothstep(1.0, 0.55, UV.y + n * 0.2)) * COLOR.a;
-	// two offset grids of leaves, each a pointed oval at its own angle; most cells of the body hold one
+	// three offset grids of leaves, each a pointed oval of its own angle, size and place in its cell; the lower layers
+	// are in each other's shade, so where it grows thick it reads as a mass with depth, not a pattern of dots. Under the
+	// thickest growth the gaps between leaves are the dark of the stems and the leaves behind (no wall shows through).
 	float a = 0.0;
 	vec2 qb = vec2(0.0);
 	float rb = 0.0;
-	for (int layer = 0; layer < 2; layer++) {
-		vec2 m = UV * size * 5.0 + float(layer) * vec2(0.5, 0.37);
+	float lit = 1.0;
+	for (int layer = 0; layer < 3; layer++) {
+		float fl = float(layer);
+		vec2 m = UV * size * (4.2 + fl * 0.9) + fl * vec2(0.5, 0.37);
 		vec2 cell = floor(m);
 		vec2 f = fract(m) - 0.5;
-		float r = h(cell + COLOR.r * 17.0 + float(layer) * 13.0);
+		float r = h(cell + COLOR.r * 17.0 + fl * 13.0);
 		float ang = r * 6.283;
-		vec2 q = mat2(vec2(cos(ang), sin(ang)), vec2(-sin(ang), cos(ang))) * (f + (vec2(h(cell + 3.1), h(cell + 7.7)) - 0.5) * 0.3);
-		float leaf = 1.0 - smoothstep(0.42, 0.48, length(q * vec2(1.0, 1.45)) + abs(q.y) * 0.25);
-		float here = leaf * step(r * 0.8 + 0.1, grow * 1.1);
-		if (here > a) {
-			a = here;
+		vec2 jit = (vec2(h(cell + 3.1 + fl), h(cell + 7.7 + fl)) - 0.5) * 0.55;
+		vec2 q = mat2(vec2(cos(ang), sin(ang)), vec2(-sin(ang), cos(ang))) * (f + jit);
+		float rad = 0.36 + 0.16 * h(cell + 11.3 + fl);
+		float leaf = 1.0 - smoothstep(rad - 0.05, rad, length(q * vec2(1.0, 1.5)) + abs(q.y) * 0.25);
+		float here = leaf * step(r * 0.7 + 0.12 + fl * 0.06, grow * 1.1);
+		// (the upper layer is drawn over the lower: a later layer's leaf wins where there is one)
+		if (here > 0.5) {
+			a = 1.0;
 			qb = q;
 			rb = r;
+			lit = 0.5 + 0.25 * fl;
 		}
 	}
+	float core = step(0.62 + (n2 - 0.5) * 0.3, grow);
 	vec3 c = mix(leaf_a, leaf_b, h(vec2(rb, 1.3)));
-	c = mix(c, dead, step(1.0 - COLOR.g * 0.45, h(vec2(rb, 5.5))));
-	c *= 0.65 + 0.5 * (0.5 - qb.y) * (0.8 + 0.4 * n2);
+	c = mix(c, dead, step(1.0 - COLOR.g * 0.3, h(vec2(rb, 5.5))));
+	c *= (0.65 + 0.5 * (0.5 - qb.y) * (0.8 + 0.4 * n2)) * lit;
+	if (a < 0.5 && core > 0.5) {
+		a = 1.0;
+		c = leaf_a * (0.22 + 0.12 * n);
+		qb = vec2(0.0);
+	}
 	ALBEDO = c;
 	ALPHA = a;
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
 	ROUGHNESS = 0.7;
 	SPECULAR = 0.35;
-	NORMAL_MAP = normalize(vec3(qb * 0.9 + 0.5, 1.0));
+	NORMAL_MAP = vec3(clamp(qb * 0.9 + 0.5, 0.0, 1.0), 1.0);
 	BACKLIGHT = c * 0.4;
 }

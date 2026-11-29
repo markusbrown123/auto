@@ -65,7 +65,7 @@ for res in 640x360 1280x720; do
 		printf '%-10s %-9s %9.2f %9.4f %9.1f\n' $sc $res "$T" "$spf" "$(echo "1 / (30 * $spf)" | bc -l)" | tee -a "$OUT.tmp"
 	done
 done
-echo "cloud box for comparison (4 cores, software Vulkan, 640x360): chamber 0.22 s/frame, courtyard 0.21 s/frame, about 0.15x realtime" | tee -a "$OUT.tmp"
+echo "cloud box for comparison (4 cores, software Vulkan, 640x360): 0.24 s/frame, 0.14x realtime (500 s of game in 3549 s); 0.55 s/frame when other jobs share the cores" | tee -a "$OUT.tmp"
 mv "$OUT.tmp" "$OUT"
 echo; echo "Written: $OUT"
 [ -n "$NOPUSH" ] && exit 0

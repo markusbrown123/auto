@@ -91,6 +91,8 @@ func _light(pos: Vector3, c: Color, e: float, r: float, shadow := false) -> Omni
 	l.omni_range = r
 	l.omni_attenuation = 1.4
 	l.shadow_enabled = shadow
+	# (two shadow maps instead of a cube's six: every ware on the wall was drawn six more times for the forge's glow)
+	l.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
 	l.position = pos
 	add_child(l)
 	return l

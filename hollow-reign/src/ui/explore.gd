@@ -532,6 +532,9 @@ func _process(_dt: float) -> void:
 		elif not _room.is_empty():
 			_room_cam_tick()
 	_follow_cam()
+	# the stop's own words step back while someone speaks (PT03: at the Breach they sat under Lyra's subtitle, three texts at once)
+	if prompt:
+		prompt.modulate.a = move_toward(prompt.modulate.a, 0.0 if Story.busy else 1.0, _dt * 3.0)
 	# keep each pouch's tap target over its place in the world
 	for e in pouches:
 		var p: Vector3 = e[0].global_position + Vector3(0, 0.15, 0)

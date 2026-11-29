@@ -1,0 +1,18 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.335 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+[    0.1s game |      0s wall] STEP on the road at stop 1 (checkpoint 0)
+[    8.2s game |     80s wall]   audio during 'on the road at stop 1 (checkpoint 0)': Master peak -1.0 mean -11.4 dB; Music peak -32.5 mean -40.9 dB; Dialogue peak -2.2 mean -16.6 dB; Combat peak -26.0 mean -52.7 dB; Ambience peak -22.6 mean -37.7 dB; Interface peak -200.0 mean -100.0 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[    8.2s game |     80s wall] STEP courtyard stop 1: The outer wall has fallen in on itself. Something in garriso
+[    8.2s game |     80s wall]   health 160 / 160, gold 0, level 1
+[    9.5s game |     89s wall]   continuous road: knight at (0.0, 3.0, -68.0), 0 m walked on this screen; render draws=297 primitives=461066 objects=803 video_mem=198.6MB
+[    9.5s game |     89s wall]   on the road: 1:hollow_soldier, 2:pike_sergeant, 3:banneret, 5:gate_colossus; lying where they fell: 0
+[    9.5s game |     89s wall]   tap 'a pouch' at (311, 487), target 84 x 84
+[   10.1s game |     94s wall]   pouch: gold 0 -> 16
+[   10.1s game |     94s wall]   ways onward: ["The Breach"]; taking 'The Breach' (fight)
+[   10.1s game |     94s wall]   tap 'The Breach' at (640, 639), target 1216 x 114
+[   11.6s game |    104s wall]   walking at (0.0, 3.0, -68.4) (section 1): draws=163 primitives=383899 objects=163 video_mem=198.7MB
+[   16.2s game |    135s wall]   duel begins: Hollow Soldier (knight 160 hp)
+[   16.3s game |    136s wall]   audio during 'courtyard stop 1: The outer wall has fallen in on itself. Something in garriso': Master peak -3.6 mean -20.0 dB; Music peak -21.5 mean -31.0 dB; Dialogue peak -200.0 mean -100.0 dB; Combat peak -11.9 mean -40.7 dB; Ambience peak -20.6 mean -28.8 dB; Interface peak -8.3 mean -47.2 dB; Cinematics peak -200.0 mean -100.0 dB; CombatL peak -200.0 mean -100.0 dB; CombatR peak -200.0 mean -100.0 dB
+[   16.3s game |    136s wall] STEP duel 1: Hollow Soldier — meaning to lose

@@ -908,7 +908,7 @@ func _wake_witness() -> void:
 	var close_to := cup.lerp(knight.position + Vector3(0, 1.55, 0), 0.4)
 	cam.cut(close, close_to, 40.0)
 	cam.move(close + (close_to - close) * 0.12, close_to, 5.0)
-	create_tween().tween_property(_talk_key, "light_energy", 2.6, 0.8)
+	create_tween().tween_property(_talk_key, "light_energy", 1.3, 0.8)   # (2.6 washed the plate to cream clay at this range in the PT03 playthrough)
 	# the hand on the lid; it gives, and slides up into the body
 	_reach_at = cup + inward * 0.12 + Vector3(0, 0.02, 0)
 	_reach_dir = side
@@ -1206,7 +1206,9 @@ func _process(delta: float) -> void:
 			_wlens.emission_energy_multiplier = 0.2 + k * stutter * 2.4 + _glow * 1.6
 	if _prompt:
 		_prompt.visible = not cam.is_position_behind(_prompt_at)
-		_prompt.position = cam.unproject_position(_prompt_at) - _prompt.size * 0.5
+		# kept whole on the screen (PT03: in the sword's close-up the hilt is at the top edge and the ring was half above it)
+		var room := _prompt.get_viewport_rect().size - _prompt.size - Vector2(8, 8)
+		_prompt.position = (cam.unproject_position(_prompt_at) - _prompt.size * 0.5).clamp(Vector2(8, 8), room.max(Vector2(8, 8)))
 	if _look_drone and drone:
 		_look = drone.global_position
 	_drive_body()

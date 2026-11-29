@@ -31,6 +31,11 @@ const FIRE := Color("#ff9a48")
 static var _mats := {}
 static var _lut: ImageTexture
 static var _rings: Array = []
+# Dev (`--qccheck`, src/dev/qc_check.gd): what placed each piece, recorded as it is built. Nothing built changes.
+static var qc := false
+static var qc_segs: Array = []      # [batch, its first vertex, material, the point it was asked for at, the stack]
+static var qc_objs: Array = []      # [index in qc_segs, material, point, stack, vertices, section] (Bins.commit)
+static var qc_chains: Array = []    # [a, b, sag, index in qc_segs, the batch's vertex count after the last link]
 
 static func off() -> bool:
 	return OS.get_cmdline_user_args().has("--nodress")
@@ -336,9 +341,13 @@ class Bins:
 		var key := "%s|%s|%s" % [m, "s" if cast else "", "%d,%d" % [floori(p.x / CourtDress.CELL), floori(p.z / CourtDress.CELL)] if cell else "-"]
 		if not sets.has(key):
 			sets[key] = [m, cell, cast, Batch.new()]
+		if CourtDress.qc:
+			CourtDress.qc_segs.append([sets[key][3], (sets[key][3] as Batch).v.size(), m, p, get_stack()])
 		return sets[key][3]
 
 	func commit(parent: Node3D) -> int:
+		if CourtDress.qc:
+			CourtDress._qc_close(self, parent)
 		# wood, iron, bone and dark pieces share one material: their batches are joined here, each vertex told what
 		# it is by its alpha; what casts a shadow is joined across cells
 		var groups := {}
@@ -734,6 +743,8 @@ static func _chain(B: Bins, a: Vector3, b: Vector3, sag: float, link: float = 0.
 			var bas := Basis(Quaternion(Vector3.UP, dir.normalized())) * Basis(Vector3.UP, PI * 0.5 * (i % 2))
 			ib.box(Vector3(link * 0.36, link, link * 0.14), Transform3D(bas, (prev + q) * 0.5), Color(0.85, 0.8, 0.75))
 		prev = q
+	if qc:
+		qc_chains.append([a, b, sag, qc_segs.size() - 1, ib.v.size()])
 
 ## A brazier of iron standing on the ground with its fire (the kit's brazier, but placed by the dressing).
 static func _brazier(B: Bins, p: Vector3, h: float, lit: bool) -> void:

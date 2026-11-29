@@ -16,6 +16,18 @@ W_DRY = "highpass=f=90,loudnorm=I=-18:TP=-2"
 H_FX = "highpass=f=70,aecho=0.9:0.3:35|70:0.06|0.03,loudnorm=I=-18:TP=-2"     # close and dry (the owner: too much echo)
 TAKES = [("witness", "Miles", W_TEXT), ("witness", "Evan", W_TEXT), ("witness", "Skye", W_TEXT),
          ("heroine", "Karen", H_TEXT), ("heroine", "Linda", H_TEXT), ("heroine", "Vesper", H_TEXT)]
+STAB = "0.6"
+if "--round2" in os.sys.argv:
+	# round 2 (owner, 2026-11-29, about 4 credits): none of round 1 chosen. The owner's references named real performers and
+	# characters; they are NOT imitated. Cast for the qualities only: the Witness a warm, natural, mid-pitched male
+	# companion, conversational and a little wry, a light machine shimmer; the female knight regal and composed, low-middle
+	# and warm, calm measured authority. ElevenLabs presets (Inworld takes are about 2 credits each: over the approval).
+	OUT = "marketing/audition/review_round2"
+	os.makedirs(OUT, exist_ok=True)
+	W_FX = "highpass=f=85,aecho=0.85:0.4:7|13:0.16|0.1,lowpass=f=11000,loudnorm=I=-18:TP=-2"
+	TAKES = [("witness", "Holden", W_TEXT), ("witness", "Julian", W_TEXT), ("witness", "Landon", W_TEXT),
+	         ("heroine", "Isabella", H_TEXT), ("heroine", "Helena", H_TEXT), ("heroine", "Livia", H_TEXT)]
+	STAB = "0.5"
 JOBS = OUT + "/jobs.json"
 jobs = json.load(open(JOBS)) if os.path.exists(JOBS) else {}
 def hf(*a, timeout=150):
@@ -32,7 +44,7 @@ for k, (role, name, text) in enumerate(TAKES, 1):
 			v = CAT[name]
 			f = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
 			json.dump([{"text": text, "voice_id": v["id"], "voice_type": v.get("voice_type", "preset")}], f); f.close()
-			out = hf("generate", "create", "elevenlabs_v4", "--dialogue", "@" + f.name, "--stability", "0.6")
+			out = hf("generate", "create", "elevenlabs_v4", "--dialogue", "@" + f.name, "--stability", STAB)
 			jid = out[0] if isinstance(out, list) and out and isinstance(out[0], str) else (out[0].get("id") if isinstance(out, list) and out else None)
 			if not jid:
 				print(name, "FAILED", out); continue

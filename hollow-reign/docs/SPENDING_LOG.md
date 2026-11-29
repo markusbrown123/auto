@@ -282,3 +282,8 @@ about 25-50 credits) and the female knight (55 lines, about 13-26 credits) are N
   Skye; female knight Karen, Linda, Vesper. Balance 622.80 -> **618.66 = 4.14 credits** for both (approved about 6).
   Job ids in marketing/audition/review_round/jobs.json. Transcripts checked: all six read the lines correctly.
   Audition page: https://claude.ai/artifact/EVADisJQJaGStn9g7Jab59. Nobody has listened yet.
+- Round 1 not chosen (owner's notes reference real performers/characters: not imitated). Round 2 approved about 4 credits:
+  `tools/review_audition.py --round2`, ElevenLabs v4 presets cast for the qualities only (Witness: warm, natural, mid-pitched
+  male companion, light machine shimmer: Holden, Julian, Landon; female knight: regal, composed, low-middle: Isabella,
+  Helena, Livia). Balance 618.66 -> **614.52 = 4.14 credits**. Inworld voices (about 2 credits a take) not used: over the
+  approval. Transcripts correct. Job ids in marketing/audition/review_round2/jobs.json.

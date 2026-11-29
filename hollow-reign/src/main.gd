@@ -36,16 +36,25 @@ func _ready() -> void:
 		# (dev) a fixed camera for close inspection captures: --camat=x,y,z --camlook=x,y,z [--camfov=deg]; it is
 		# set just before each frame is drawn, over whatever the screen's own camera did
 		RenderingServer.frame_pre_draw.connect(_dev_cam)
+	if _args.has("qccheck"):
+		add_child(QcCheck.new())      # dev: geometry QC in numbers (src/dev/qc_check.gd, tools/qc_geometry.sh)
 	if _args.has("demo") or _args.has("screen"):
 		_dev_boot()
 	else:
 		show_launch()
 
 var _cam_n := 0
+var _cam_logged := ""
 func _dev_cam() -> void:
 	# (the screens draw their 3D through their own viewports: every current camera is moved, not only the root's)
-	for c: Camera3D in get_tree().root.find_children("*", "Camera3D", true, false):
-		if c.current and c.is_visible_in_tree():
+	var cams := get_tree().root.find_children("*", "Camera3D", true, false)
+	var sig := str(cams.map(func(c): return [c.get_path(), c.current]))
+	if sig != _cam_logged:
+		_cam_logged = sig
+		for c: Camera3D in cams:
+			print("DEVCAM ", c.get_path(), " current=", c.current, " visible=", c.is_visible_in_tree(), " vp=", c.get_viewport())
+	for c: Camera3D in cams:
+		if c.current:
 			_dev_cam_set(c)
 
 func _dev_cam_set(c: Camera3D) -> void:

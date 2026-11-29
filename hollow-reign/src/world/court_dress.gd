@@ -406,6 +406,24 @@ class Bins:
 			print("DRESS %s: %d meshes, %d triangles %s" % [parent.get_parent().name, groups.size(), tris, str(by)])
 		return tris
 
+## Dev (qc): the vertices each recorded request put into its batch, before the batches are joined.
+static func _qc_close(B: Bins, parent: Node3D) -> void:
+	var mine := {}
+	for key: String in B.sets:
+		mine[B.sets[key][3]] = []
+	for i in qc_segs.size():
+		if qc_segs[i] != null and mine.has(qc_segs[i][0]):
+			(mine[qc_segs[i][0]] as Array).append(i)
+	for bt: Batch in mine:
+		var idx: Array = mine[bt]
+		for k in idx.size():
+			var s: Array = qc_segs[idx[k]]
+			var end: int = int(qc_segs[idx[k + 1]][1]) if k + 1 < idx.size() else bt.v.size()
+			if end > int(s[1]):
+				qc_objs.append([idx[k], s[2], s[3], s[4], bt.v.slice(int(s[1]), end), str(parent.get_parent().name)])
+		for j: int in idx:
+			qc_segs[j] = null      # (the batch is let go)
+
 ## A court kit's wood, iron and dark tools, joined into one mesh in the props material (fewer draws).
 static func merge_kit(k: Future.Kit) -> void:
 	var bt := Batch.new()

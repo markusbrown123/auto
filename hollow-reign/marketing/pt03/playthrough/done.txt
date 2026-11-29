@@ -29,3 +29,7 @@ fall2_f2 godot rc=0
 fall2_f2 encoded
 awake_f godot rc=0
 awake_f encoded
+heirret_f2 godot rc=0
+heirret_f2 encoded
+awake_m godot rc=0
+awake_m encoded

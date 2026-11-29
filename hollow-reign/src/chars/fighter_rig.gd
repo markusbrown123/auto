@@ -3190,9 +3190,11 @@ var rest_carry := false       # standing out of combat: sword low at the side in
 var _dock_w := 0.0            # 1: the shield is on the back (a roll), 0: on the arm
 var _dock_lift := 0.0         # metres the body is raised so that it rolls over the slung board, not through it
 
-## The blade of a sword carried on the walk: low, point forward and down, swinging a little with the arm that holds it.
+## The blade of a sword carried on the walk: the point down beside the leg and a little forward, swinging a little with
+## the arm that holds it. (PT03: it was carried all but level, point ahead like a lance; seen from the side or behind it
+## read as a tail.)
 func _carry_dir(clip_dir: Vector3) -> Vector3:
-	var d := (Vector3(0.16, -0.3, -0.94) if not loco else Vector3(0.26, -0.32, -0.91)).normalized()      # (clear of the thigh that swings past the hand, and of the bulkiest greaves)
+	var d := (Vector3(0.16, -0.3, -0.94) if not loco else CARRY_BLADE).normalized()      # (clear of the thigh that swings past the hand, and of the bulkiest greaves)
 	return d.slerp(clip_dir, 0.12).normalized() if d.dot(clip_dir) > -0.9 else d
 
 ## For a roll a strapped shield is slung onto the back (between the shoulders, face outward) so that nothing of it
@@ -3228,6 +3230,7 @@ var injury := 0.0
 var breath_hold := -1.0
 const EASE_CLIP := "idle"      # the free library's relaxed standing idle (UAL1 Idle_Loop), body only
 const EASE_W := 0.45
+const CARRY_BLADE := Vector3(0.14, -0.8, -0.58)   # the sword on the walk: point down and a little forward, out from the thigh (normalised where used)
 const EASE_BLADE := Vector3(0.62, -0.7, -0.42)      # the at-ease sword: down, out to the sword side and a little forward, the point by the foot, clear of thigh and greave (normalised where used)
 const CALM_MOTION := 0.12      # share of an idle loop's own motion played when calm (SkinDriver.idle_motion)
 const CALM_RATE := 0.32        # and of its pace (the packs' 1.33 s loop becomes about 4.2 s)

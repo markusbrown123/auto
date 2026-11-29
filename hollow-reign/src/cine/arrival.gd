@@ -26,6 +26,8 @@ func _ready() -> void:
 	add_child(road)
 	road.setup(gen)
 	road.walker(Duel.player_look())
+	if gen == 2:
+		road.walker_fill(1.6, Color("#f0cdb4"))      # (PT03: the dusk road; the knight read as a silhouette)
 	if not Game.profile.is_empty():
 		Game.profile.flags["generation"] = gen
 	Sfx.music_for("theme", "menu", 2.0)

@@ -35,6 +35,8 @@ func _ready() -> void:
 	(arena.get_node("Key") as SpotLight3D).light_energy = 2.4
 	knight = CineActor.knight(self)
 	knight.set_armed(false)
+	if knight.shield and not knight.dual:
+		knight.shield.visible = true      # (PT03: the heir walks in with their own shield, as the road showed them)
 	knight.footsteps = true
 	knight.position = Vector3(0, 0, -9.0)
 	knight.rotation.y = PI

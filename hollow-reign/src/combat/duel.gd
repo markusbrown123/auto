@@ -750,6 +750,7 @@ func _finish(won: bool) -> void:
 			await Story.play(_voice_key + "_memory")
 			if remembered and is_inside_tree():
 				await get_tree().create_timer(MEMORY_SILENCE).timeout     # nobody speaks: the record is left to sit
+		Sfx.after_boss(str(foe.id))      # its elegy (PT03: the Sentinel's "aftermath"), carried on into the walk back
 		if not story.get("quiet_end", false):
 			await Companion.on_victory(str(foe.id))
 		if not is_inside_tree():

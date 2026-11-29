@@ -115,13 +115,17 @@ func _process(delta: float) -> void:
 	skin.clip_t = keep[1]
 	skin.clip_w = keep[2]
 	skin.clip_full = keep[3]
-	if touched and armed:
-		# the weapons ride the hands the clips have just moved
+	var shield_only := not armed and shield != null and shield.visible
+	if touched and (armed or shield_only):
+		# the weapons ride the hands the clips have just moved (PT03: and a shield carried without the sword: the
+		# heir comes in with their own shield on the arm, only the blade was left behind)
 		var back: Transform3D = skin.root.transform * (skin.root.global_transform.affine_inverse() * skin.skel.global_transform)
-		weapon_r.position = back * skin._palm("Right", skin.skel.get_bone_global_pose(skin.bone["RightHand"]).origin)
-		weapon_l.position = back * skin._palm("Left", skin.skel.get_bone_global_pose(skin.bone["LeftHand"]).origin)
+		var left: Vector3 = back * skin._palm("Left", skin.skel.get_bone_global_pose(skin.bone["LeftHand"]).origin)
+		if armed:
+			weapon_r.position = back * skin._palm("Right", skin.skel.get_bone_global_pose(skin.bone["RightHand"]).origin)
+			weapon_l.position = left
 		if shield:
-			shield.position = weapon_l.position + Vector3(-0.02, 0, -0.07)
+			shield.position = left + Vector3(-0.02, 0, -0.07)
 
 func _layer(clip: String, t: float, w: float, arms_only: bool) -> void:
 	skin.clip = clip

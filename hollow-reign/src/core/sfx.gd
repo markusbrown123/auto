@@ -152,6 +152,8 @@ func _process(delta: float) -> void:
 	_alog_t += delta
 	if not _caps.is_empty():
 		_levels_tick(delta)
+	if not _after_one_shot.is_empty():
+		_one_shot_tick()
 	if _alog and floori(_alog_t) != floori(_alog_t - delta):
 		# once a second: every rig in the tree that could put a foot down, and what it is doing
 		var rigs: Array = []
@@ -270,17 +272,18 @@ func alog(kind: String, name: String, bus: String = "", vol_db: float = 0.0, pit
 	_alog.store_line("%.3f\t%d\t%s\t%s\t%s\t%.1f\t%.3f\t%s\t%s" % [_alog_t, Engine.get_process_frames(), kind, name, bus, vol_db, pitch, log_who, " < ".join(st)])
 	_alog.flush()
 
-## Where each generated music cue loops back to, in seconds (PT03, measured: tools/sfx_loops.py and docs/pt03/audio.md).
-## Their files begin with 35 to 40 ms of near-silence (the level-normalising pass faded the head in), so looping to 0
-## left a hole and a click every pass; each loops instead to the first point after that hole whose waveform carries on
-## from the file's last samples (a 40 to 54 ms skip, sample-to-sample step no bigger than the music's own median step).
-## The first pass still starts at 0, under its fade-in.
-const MUSIC_LOOP_FROM := {"theme": 0.0399, "explore_courtyard": 0.0538, "hub": 0.0496, "boss_ashen_sentinel": 0.0435}
+## Where each looping music cue goes back to at its end, in seconds: the PT03 soundtrack, made loopable by
+## tools/sfx_music.py (its intro plays once, then the body from here repeats; the file's last second is crossfaded into
+## the music just before this point). The numbers are that tool's output: rebuild the files and these change with them.
+const MUSIC_LOOP_FROM := {"theme": 0.0, "explore_courtyard": 18.0767, "boss_ashen_sentinel": 5.1316, "hub": 27.6201}
+## Cues that are heard once and end (they are written to end): never looped. While one plays, a region's walk cue asked
+## for (Explore at a stop or back from a fight) waits for it to finish, so it is never cut off (see `music`).
+const ONE_SHOT := ["awakening", "aftermath"]
 
 func _stream(path: String, loop: bool = false) -> AudioStream:
 	if not _cache.has(path):
 		var s: AudioStream = load(path) if ResourceLoader.exists(path) else null
-		if s is AudioStreamOggVorbis and loop:
+		if s is AudioStreamOggVorbis and loop and not (path.begins_with("res://assets/audio/music/") and path.get_file().get_basename() in ONE_SHOT):
 			s.loop = true
 			if path.begins_with("res://assets/audio/music/"):
 				s.loop_offset = float(MUSIC_LOOP_FROM.get(path.get_file().get_basename(), 0.0))
@@ -524,6 +527,10 @@ func music_for(preferred: String, fallback: String, fade: float = 1.5, restart: 
 ## top whatever the title had reached): the pass under way fades out first, then the new one starts, never one over the
 ## other.
 func music(track: String, fade: float = 1.5, restart: bool = false) -> void:
+	if track.begins_with("explore_") and one_shot_playing():
+		_after_one_shot = [track, fade]
+		return
+	_after_one_shot = []
 	if track == _music_name and not restart:
 		return
 	var again := track == _music_name and track != ""
@@ -554,6 +561,26 @@ func music(track: String, fade: float = 1.5, restart: bool = false) -> void:
 			tw.tween_property(cur, "volume_db", -5.0, fade)
 	tw.chain().tween_callback(old.stop)
 
+var _after_one_shot: Array = []      # [track, fade]: a walk cue waiting for a one-shot cue to end
+
+## True while a one-shot cue (ONE_SHOT) is still sounding.
+func one_shot_playing() -> bool:
+	return _music_name in ONE_SHOT and (_music[_music_i] as AudioStreamPlayer).playing
+
+func _one_shot_tick() -> void:
+	if not _after_one_shot.is_empty() and not one_shot_playing():
+		var t: Array = _after_one_shot
+		_after_one_shot = []
+		_music_name = ""           # (the one-shot has ended by itself: nothing to fade)
+		music(str(t[0]), float(t[1]))
+
+## After a boss has fallen and its record has been left to sit (Duel._finish): its elegy, once, carried on into the
+## walk back (the walk's cue waits for it to end). Bosses with no elegy of their own: nothing changes.
+const AFTERMATH := {"ashen_sentinel": "aftermath"}
+func after_boss(foe_id: String) -> void:
+	if AFTERMATH.has(foe_id) and ResourceLoader.exists("res://assets/audio/music/%s.ogg" % AFTERMATH[foe_id]):
+		music(str(AFTERMATH[foe_id]), 3.0)
+
 ## Music for a duel (Duel), PT03. A boss's cue waits for the fight: the walk's music goes to silence as the meeting
 ## begins (the bell, the words before steel are said in the wind alone) and the boss cue comes in with the fight's
 ## first moment (the first `set_intensity("combat")`, which Duel sends only once the fight is on). An ordinary fight
@@ -571,7 +598,7 @@ func fight_music(preferred: String, fallback: String, boss: bool) -> void:
 		music("", 2.0)
 		_fight_cue = cue
 		return
-	if FIGHT_KEEPS_REGION and _music_name.begins_with("explore_"):
+	if FIGHT_KEEPS_REGION and (_music_name.begins_with("explore_") or one_shot_playing()):
 		_fight_kept = true
 		return
 	music(cue)
@@ -587,7 +614,9 @@ func fight_over(fade: float = 2.5) -> void:
 ## A second track played in sync over the current one (boss phase intensity).
 ## Adaptive music: the same cue is opened up, held back or muffled as the fight changes.
 ## "explore" soft and distant · "combat" full · "danger" muffled, as if heard through blood.
-const INTENSITY := {"explore": [5200.0], "combat": [20000.0], "danger": [1500.0]}
+## (PT03: "explore" was a 5.2 kHz low-pass; the walk now has a cue written for it, whose harp, flute and piano carry
+## their brightness above that, so the walk only takes the very top off: 11 kHz.)
+const INTENSITY := {"explore": [11000.0], "combat": [20000.0], "danger": [1500.0]}
 var _intensity := ""
 var _filter: AudioEffectLowPassFilter
 func set_intensity(state: String, fade: float = 0.8) -> void:

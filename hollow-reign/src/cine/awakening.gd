@@ -13,7 +13,7 @@ extends Node3D
 ## Taps: the sword, the housing; a tap otherwise moves a line of dialogue on.
 ## Hand-off (Stage 3): `reached_exit(knight, witness)` fires at Chamber.EXIT_END. With `handoff` true the scene stops
 ## there and leaves both standing (the caller takes over and calls skip() when it is done with the scene); otherwise
-## it fades to white and emits `finished`, which is what the Approach expects today.
+## it emits `finished` at the doorway, which is what the Approach expects today.
 
 signal finished
 signal reached_exit(knight: CineActor, witness: WitnessDrone)
@@ -22,7 +22,7 @@ const SEAT := Vector3(0, 0, 1.78)      # the foot of the cradle (Prologue: where
 const WALK := FighterRig.ROAD_SPEED   # metres a second
 const GETUP := "getup"                # the get-up clip (Explosive, MIT; tools/bake_anims.gd)
 const GETUP_RATE := 0.72              # slowed: a body in armour after years
-const GETUP_END := 3.95               # seconds into the clip where the knight stands
+const GETUP_STOOD := 2.85             # seconds into the clip where the knight has come upright (after it: a guard)
 
 var auto := false                # dev captures: the prompts answer themselves
 var start_at := ""               # dev captures: "sword" (standing, the ring up), "door" (sword in hand, before the door)
@@ -97,6 +97,7 @@ func _ready() -> void:
 	_stand_sword()
 	_stand_shield()
 	_dormant_witness()
+	_scene_lights()
 	_build_memory()
 	cam = CineCam.new()
 	add_child(cam)
@@ -113,7 +114,7 @@ func _ready() -> void:
 	ui.add_child(_veil)
 	_key.light_energy = 0.0
 	Sfx.ambience("chamber")
-	Sfx.music("", 1.0)
+	Sfx.music_for("awakening", "", 1.0)      # PT03: the chamber's own cue, heard once from the dark; it ends into the ambience
 	_run()
 
 ## The equipped weapon, point down in the holder: a copy of the very model the knight's hand carries (whatever the
@@ -174,6 +175,45 @@ static func _rel(n: Node3D, up_to: Node3D) -> Transform3D:
 		c = c.get_parent()
 	return t
 
+## PT03: three lights the scene brings up where the room's own leave the knight dark (each motivated by something in
+## the frame): the walk to the door is lit from the door's lamp side, and at the housing a warm key comes from the
+## housing (its lamp, then the woken Witness) onto the face, with a low cool fill off the plating behind.
+var _walk_key: SpotLight3D
+var _talk_key: SpotLight3D
+var _talk_fill: OmniLight3D
+var _glow := 0.0                 # 0..1: the woken housing's steady light (its lamp stops failing once the Witness is up)
+func _scene_lights() -> void:
+	_walk_key = SpotLight3D.new()
+	_walk_key.light_color = Color("#ffd6a8")
+	_walk_key.light_energy = 0.0
+	_walk_key.spot_range = 7.5
+	_walk_key.spot_angle = 40.0
+	_walk_key.spot_attenuation = 0.8
+	_walk_key.light_specular = 0.6
+	add_child(_walk_key)
+	_walk_key.look_at_from_position(Vector3(1.1, 3.1, Chamber.DOOR_Z + 0.75), Vector3(0.0, 1.1, -3.3))
+	var cup := Chamber.housing_cup()
+	var inward := -Chamber.bay_dir(Chamber.HOUSING_BAY)
+	var side := inward.cross(Vector3.UP)
+	var stand := Vector3(cup.x, 0, cup.z) + inward * 0.62 + side * 0.1
+	_talk_key = SpotLight3D.new()
+	_talk_key.light_color = Color("#ffc890")
+	_talk_key.light_energy = 0.0
+	_talk_key.spot_range = 3.4
+	_talk_key.spot_angle = 42.0
+	_talk_key.spot_attenuation = 0.9
+	_talk_key.light_specular = 0.7
+	add_child(_talk_key)
+	_talk_key.look_at_from_position(cup + inward * 0.35 + side * 0.65 + Vector3(0, 0.45, 0), stand + Vector3(0, 1.45, 0))
+	_talk_fill = OmniLight3D.new()
+	_talk_fill.light_color = Color("#9fb4b8")
+	_talk_fill.light_energy = 0.0
+	_talk_fill.omni_range = 4.5
+	_talk_fill.omni_attenuation = 1.3
+	_talk_fill.light_specular = 0.1
+	_talk_fill.position = stand + inward * 1.6 - side * 0.9 + Vector3(0, 2.2, 0)
+	add_child(_talk_fill)
+
 ## The Witness lies dark in its cup in the housing, behind the closed lid.
 func _dormant_witness() -> void:
 	drone = WitnessDrone.new()
@@ -211,7 +251,7 @@ func _run() -> void:
 		Story.stop()
 		_rack_sword.visible = false
 		knight.set_armed(true)
-		_take_offhand_now()
+		_hide_shield()
 		var cup0 := Chamber.housing_cup()
 		var in0 := -Chamber.bay_dir(Chamber.HOUSING_BAY)
 		knight.position = Vector3(cup0.x, 0, cup0.z) + in0 * 1.4
@@ -236,7 +276,7 @@ func _run() -> void:
 		else:
 			_rack_sword.visible = false
 			knight.set_armed(true)
-			_take_offhand_now()
+			_hide_shield()
 			knight.position = Vector3(0.4, 0, -2.6)
 			knight.rotation.y = 0.0
 			_to_door()
@@ -316,11 +356,11 @@ func _run() -> void:
 	if _over:
 		return
 	# 6. "Then it worked": the holder lights; the whole room, the sword in its cradle beside the machine
-	Sfx.music_for("hub", "sanctuary", 2.5)
+	Sfx.music_for("awakening", "hub", 2.5)      # (the chamber's cue carries this moment; the hub only where it is missing)
 	create_tween().tween_property(_rack_light, "light_energy", 3.0, 1.8).set_trans(Tween.TRANS_SINE)
 	_light_blade(1.8)
 	Sfx.play("swell", -14.0, 0.7)
-	_frame_sword()
+	_sword_insert()
 	_look = _hilt
 	await _story_end()
 	if _over:
@@ -344,9 +384,11 @@ func _build_memory() -> void:
 	_memory.visible = false
 	_memory_red = OmniLight3D.new()
 	_memory_red.light_color = Color("#ff4a22")
-	_memory_red.light_energy = 1.6
-	_memory_red.omni_range = 7.0
-	_memory_red.position = SEAT + Vector3(0.8, 2.6, -1.6)
+	# (PT03: from in front and above on the sword side, the camera's side, so the figure reads; from behind it was a
+	# dark red shape)
+	_memory_red.light_energy = 2.6
+	_memory_red.omni_range = 6.0
+	_memory_red.position = SEAT + Vector3(-0.7, 2.2, 1.1)
 	_memory_red.visible = false
 	add_child(_memory_red)
 
@@ -371,11 +413,12 @@ func _memory_flash(back_at: Vector3, back_to: Vector3) -> void:
 	knight.visible = false
 	_memory.visible = true
 	_memory_red.visible = true
-	cam.cut(Vector3(0.75, 0.42, 3.45), Vector3(0.0, 0.72, 1.7), 40.0)
-	cam.move(Vector3(0.85, 0.46, 3.6), Vector3(0.0, 0.74, 1.7), 1.2)
+	# (PT03: from the forebear's sword side; from the other side the shield filled the foreground)
+	cam.cut(Vector3(-0.8, 0.5, 3.45), Vector3(0.0, 0.74, 1.7), 40.0)
+	cam.move(Vector3(-0.88, 0.54, 3.6), Vector3(0.0, 0.76, 1.7), 1.2)
 	Sfx.play("thump", -14.0, 0.45)
 	t = create_tween()
-	t.tween_property(white, "color:a", 0.22, 0.2)       # (a haze stays over it: it is remembered, not seen)
+	t.tween_property(white, "color:a", 0.12, 0.2)       # (a haze stays over it: it is remembered, not seen)
 	t.tween_interval(0.75)
 	t.tween_property(white, "color:a", 0.85, 0.09)
 	await t.finished
@@ -401,9 +444,29 @@ func _light_blade(time: float) -> void:
 
 ## The shot the sword is offered in: over the knight's shoulder to the holder, close enough that the blade is the
 ## brightest line in the picture (Stage 4: from further back it read as a thin dark line in the dark room).
+## PT03: first, close on the sword itself as its light comes up (the blade the full height of the frame, the
+## steel catching the key), then the over-the-shoulder shot it is offered in.
+func _sword_insert() -> void:
+	var face := Basis(Vector3.UP, deg_to_rad(Chamber.HOLDER_YAW))
+	var front := face * Vector3(0, 0, 1)
+	var side := face * Vector3(1, 0, 0)
+	var point: Vector3 = (_rack.get_node("SwordPoint") as Node3D).global_position
+	var mid := point.lerp(_hilt_top, 0.55)
+	var at := mid + front * 1.25 - side * 0.3 + Vector3(0, 0.12, 0)
+	cam.cut(at, mid, 36.0)
+	cam.move(at + (mid - at).normalized() * 0.18 + Vector3(0, 0.05, 0), mid + Vector3(0, 0.04, 0), 3.2)
+	await _wait(3.0)
+	if not _over and not _taken:
+		_frame_sword()
+
 func _frame_sword() -> void:
-	cam.cut(Vector3(-0.2, 1.68, 2.15), Vector3(1.85, 1.0, -0.5), 40.0)
-	cam.move(Vector3(-0.05, 1.6, 1.95), Vector3(1.9, 0.95, -0.52), 6.0)
+	# (PT03: nearer the knight's shoulder and longer in the lens: from 2 m behind the knight the sword was a small
+	# line 5 m off)
+	var mid := (_rack.get_node("SwordPoint") as Node3D).global_position.lerp(_hilt_top, 0.6)
+	var ots := _over_shoulder(knight.position + Vector3(0, 1.66, 0), mid, 1.05, -0.42)
+	var look: Vector3 = mid.lerp(knight.position + Vector3(0, 1.3, 0), 0.22)
+	cam.cut(ots[0], look, 34.0)
+	cam.move(ots[0] + (mid - ots[0]).normalized() * 0.3, look, 6.0)
 
 ## The shot the knight gets up in.
 func _getup_shot() -> void:
@@ -420,7 +483,7 @@ func _get_up() -> void:
 	Sfx.play("armor", -10.0, 0.8)
 	var t := 0.0
 	var rattled := false
-	while not _over and knight._ta < GETUP_END:
+	while not _over and knight._ta < GETUP_STOOD:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 		if not rattled and knight._ta > 2.0:
@@ -428,12 +491,19 @@ func _get_up() -> void:
 			Sfx.play("armor", -9.0, 0.9)
 	if _over:
 		return
-	# standing: the rig's own stance takes over from the clip's last frame
+	# standing. PT03: the clip's last second is a fighter's guard (arms up as if holding sword and shield) and the
+	# hand-over to the rig's stance was a quick snap from it; now the clip is held where the body has just come
+	# upright and eased into the relaxed standing loop, which settles before the rig's own stance takes over
 	knight.time_scale = 1.0
-	# (the clip ends standing: a short blend onto the rig's own stance, so nothing is seen to slide; it was 1.1 s)
-	knight.release(0.45)
+	knight.hold("idle", 1.2)
+	var e := 0.0
+	while not _over and e < 1.2:
+		knight._ta = GETUP_STOOD
+		await get_tree().process_frame
+		e += get_process_delta_time()
 	create_tween().tween_property(knight, "breath_hold", 0.25, 2.0)
-	await _wait(0.5)
+	await _wait(0.4)
+	knight.release(1.4)
 	get_tree().create_timer(2.5).timeout.connect(func(): knight.breath_hold = -1.0)
 
 ## Straight to standing at the foot of the bed (dev starts).
@@ -551,15 +621,13 @@ func _take_sword() -> void:
 	_rack_sword.visible = false
 	knight.weapon_r.visible = true
 	_look_w = 0.0
-	await _take_shield()
-	if _over:
-		return
 	_to_door()
 
 # ---------------------------------------------------------------- the shield (PT03)
-## The knight's own shield (a copy of the one the rig carries, as the sword is) hangs on the stand beside the holder.
-## It is taken up on the way to the door, so it never appears or disappears on the arm: the courtyard outside picks
-## the knight up carrying it. (Dual blades: the second blade is not on the stand; it is simply in the hand when the
+## The knight's own shield (a copy of the one the rig carries, as the sword is) hangs on the stand right of the door
+## (Chamber "ShieldHook"). It is taken up once the door is open, on the way out (the free hand is needed on the lock
+## bar before that), so it never appears or disappears on the arm: the courtyard outside picks the knight up
+## carrying it. (Dual blades: the second blade is not on the stand; it is simply in the hand when the
 ## first is taken, as before.)
 var _shield_copy: Node3D
 var _shield_held := false
@@ -574,7 +642,7 @@ const TAKE := "interact"         # the reach for the shield (UAL 1 Interact: the
 func _stand_shield() -> void:
 	if knight.shield == null or knight.dual:
 		return
-	var hook := _rack.get_node_or_null("ShieldHook") as Node3D
+	var hook := arena.get_node_or_null("ShieldHook") as Node3D
 	if hook == null:
 		return
 	_shield_copy = knight.shield.duplicate()
@@ -589,16 +657,9 @@ func _stand_shield() -> void:
 	var sh_c: Vector3 = knight.get("_sh_c")
 	_shield_copy.global_transform = Transform3D(b * Basis.from_scale(sc), h.origin - b * (sh_c * sc))
 
-## Dev starts: already taken.
-func _take_offhand_now() -> void:
-	if _shield_copy:
-		_shield_copy.visible = false
-	if knight.shield:
-		knight.shield.visible = true
-
 ## Where the knight stands to take the shield, and the stand's face (world).
 func _shield_place() -> Array:
-	var hook := _rack.get_node("ShieldHook") as Node3D
+	var hook := arena.get_node("ShieldHook") as Node3D
 	var f := hook.global_transform.basis.z
 	f.y = 0.0
 	f = f.normalized()
@@ -616,6 +677,7 @@ func _take_shield() -> void:
 	var cam_at := hook_at + f * 2.2 - f.cross(Vector3.UP) * 0.95 + Vector3(0, 0.35, 0)
 	cam.cut(cam_at, hook_at.lerp(stand_at + Vector3(0, 1.3, 0), 0.45), 42.0)
 	cam.move(cam_at + (hook_at - cam_at).normalized() * 0.3, hook_at.lerp(stand_at + Vector3(0, 1.3, 0), 0.55), 4.0)
+	_look_drone = false
 	_look = hook_at
 	_look_w = 0.7
 	await _walk_to(stand_at, 0.5)
@@ -690,6 +752,7 @@ func _to_door() -> void:
 	cam.cut(Vector3(1.7, 1.75, -5.0), Vector3(-0.3, 1.2, -2.6), 46.0)
 	cam.move(Vector3(1.55, 1.7, -4.8), Vector3(-0.4, 1.3, -3.6), 7.0)
 	# round the head of the cradle (its machine and the opened cage), then along the wall toward the door
+	create_tween().tween_property(_walk_key, "light_energy", 2.6, 1.5).set_trans(Tween.TRANS_SINE)
 	if knight.position.x > 0.8:
 		await _walk_to(Vector3(1.45, 0, -2.5))
 		if _over:
@@ -716,6 +779,11 @@ func _to_door() -> void:
 		return
 	# Stage 4: the knight tries it: the free hand closes on the lower lock bar and hauls at it, twice; it does not give
 	_try_at = Vector3(-0.12, 1.02, Chamber.DOOR_Z + 0.47)
+	_try_dir = Vector3.RIGHT
+	# (PT03: closer, from the knight's free side: the hand on the bar and the bar's bracket fill the lower frame)
+	var haul := knight.position + Vector3(-1.05, 1.32, 0.62)
+	cam.cut(haul, _try_at.lerp(knight.position + Vector3(0, 1.5, 0), 0.35), 40.0)
+	cam.move(haul + Vector3(0.12, 0.02, -0.08), _try_at.lerp(knight.position + Vector3(0, 1.5, 0), 0.3), 3.0)
 	var push := create_tween()
 	push.tween_property(self, "_try_w", 1.0, 0.55).set_trans(Tween.TRANS_SINE)
 	push.parallel().tween_property(self, "_lean", 0.1, 0.55).set_trans(Tween.TRANS_SINE)
@@ -738,6 +806,9 @@ func _to_door() -> void:
 		return
 	# and in the housing beside it, the light comes and goes, harder
 	create_tween().tween_property(self, "_flicker", 1.0, 0.6)
+	create_tween().tween_property(_talk_key, "light_energy", 1.2, 1.0)
+	create_tween().tween_property(_talk_fill, "light_energy", 0.6, 1.0)
+	create_tween().tween_property(_walk_key, "light_energy", 0.8, 1.5)
 	var cup := Chamber.housing_cup()
 	_face_to(cup, 1.0)
 	_look = cup
@@ -803,9 +874,13 @@ func _wake_witness() -> void:
 	_face_to(cup, 0.5)
 	# close on the housing, the knight's hand coming into frame
 	var side := inward.cross(Vector3.UP)
-	var close := cup + inward * 0.95 - side * 1.15 + Vector3(0, 0.22, 0)
-	cam.cut(close, cup + Vector3(0, -0.02, 0), 42.0)
-	cam.move(close + (cup - close) * 0.12, cup, 5.0)
+	# (PT03: from the knight's left, the lit side, with the face in the frame; from the right the knight's back filled
+	# the left of the picture as a black mass and the rest was the dark wall)
+	var close := cup + inward * 1.25 + side * 1.0 + Vector3(0, 0.3, 0)
+	var close_to := cup.lerp(knight.position + Vector3(0, 1.55, 0), 0.4)
+	cam.cut(close, close_to, 40.0)
+	cam.move(close + (close_to - close) * 0.12, close_to, 5.0)
+	create_tween().tween_property(_talk_key, "light_energy", 2.6, 0.8)
 	# the hand on the lid; it gives, and slides up into the body
 	_reach_at = cup + inward * 0.12 + Vector3(0, 0.02, 0)
 	_reach_dir = side
@@ -855,6 +930,7 @@ func _witness_line(who: String, line_id: String) -> void:
 			_look_drone = true
 			create_tween().tween_property(self, "_look_w", 0.9, 0.5)
 			_flicker = 0.0
+			create_tween().tween_property(self, "_glow", 1.0, 0.6)
 			Sfx.play("swell", -12.0, 1.6)
 		"witness_discovery_03", "witness_discovery_06":
 			# the knight's questions: in profile from the knight's left, a little ahead, the housing's light on the face
@@ -882,15 +958,32 @@ func _witness_line(who: String, line_id: String) -> void:
 			cam.cut(two, cup.lerp(head, 0.5) + Vector3(0, -0.1, 0), 44.0)
 			cam.move(two - side * 0.25, cup.lerp(head, 0.5) + Vector3(0, -0.1, 0), 6.0)
 		"witness_discovery_08":
-			# Lyra: it turns its ring to the grille
+			# Lyra: it turns its ring to the grille; the knight's face, past the Witness (PT03: the one two-shot held for
+			# half a minute; now the lines that follow it are cut on)
 			drone.look_at_point(Chamber.grille_at(), 3.0)
+			var dr := drone.global_position
+			var to_k := head - dr
+			to_k.y = 0.0
+			to_k = to_k.normalized()
+			var q := dr - to_k * 0.75 + to_k.cross(Vector3.UP) * -0.32 + Vector3(0, 0.02, 0)
+			cam.cut(q, head + Vector3(0, -0.04, 0), 34.0)
+			cam.move(q + to_k * 0.12, head + Vector3(0, -0.04, 0), 5.0)
 		"witness_discovery_09":
+			# the Witness, over the knight's shoulder
 			drone.look_at_point(head)
+			var dr2 := drone.global_position
+			var to_d := dr2 - head
+			to_d.y = 0.0
+			to_d = to_d.normalized()
+			var q2 := head - to_d * 0.85 + to_d.cross(Vector3.UP) * -0.42 + Vector3(0, 0.12, 0)
+			cam.cut(q2, dr2, 36.0)
+			cam.move(q2 + to_d * 0.1, dr2, 4.0)
 		"witness_chamber_01":
-			# the cradle, and the knight it kept
+			# the cradle, and the knight it kept: the reverse, out into the room past the two of them, the cradle lit
 			drone.look_at_point(Chamber.CRADLE_AT + Vector3(0, 0.4, 0), 2.2)
-			var p2 := cup.lerp(knight.position, 0.5) + side * 1.7 + inward * 0.9 + Vector3(0, 1.55, 0)
-			cam.move(p2, drone.global_position.lerp(head, 0.5), 3.0, 42.0)
+			var p2 := cup + inward * 0.55 + side * 1.15 + Vector3(0, 1.75, 0)
+			cam.cut(p2, Chamber.CRADLE_AT.lerp(knight.position, 0.45) + Vector3(0, 1.0, 0), 44.0)
+			cam.move(p2 + inward * 0.25, Chamber.CRADLE_AT.lerp(knight.position, 0.5) + Vector3(0, 0.95, 0), 6.0)
 		"witness_chamber_02":
 			# "This door answers to the old seals": it goes to the lock
 			drone.idle()
@@ -935,6 +1028,10 @@ func _open_door() -> void:
 	await _wait(t * 0.4 + 0.3)
 	if _over:
 		return
+	# PT03: the rest of the kit, on the stand by the door, on the way out
+	await _take_shield()
+	if _over:
+		return
 	_leave()
 
 ## The Witness's light is drawn for a figure seen at a distance; in this room's close shots its halo (the manifest's
@@ -954,6 +1051,9 @@ func _small_halo() -> void:
 func _leave() -> void:
 	_look_drone = false
 	_look_w = 0.0
+	create_tween().tween_property(_talk_key, "light_energy", 0.0, 1.5)
+	create_tween().tween_property(_walk_key, "light_energy", 0.0, 1.5)
+	create_tween().tween_property(_talk_fill, "light_energy", 0.0, 1.5)
 	Story.play("first_road", true)
 	cam.let_go()
 	cam.avoid = false
@@ -967,12 +1067,8 @@ func _leave() -> void:
 			cam.ride(knight, Vector3(0.35, 2.0, 3.3), Vector3(0.0, 1.4, -3.0))
 			cam.avoid = true
 			cam.fov = 50.0
-		if last and not handoff:
-			var d := knight.position.distance_to(p)
-			var tw2 := create_tween()
-			tw2.tween_interval(maxf(0.0, d / WALK - 1.4))
-			tw2.tween_callback(func(): _veil.color = Color(1.0, 0.97, 0.9, 0.0))
-			tw2.tween_property(_veil, "color:a", 1.0, 0.9)
+		# (PT03: no white veil any more at the doorway when the road does not take over here: the scene ends on the
+		# passage's own picture and the caller changes it; see docs/pt03/opening.md for the dissolve asked of main.gd)
 		await _walk_to(p, 0.5)
 		if _over:
 			return
@@ -1072,9 +1168,9 @@ func _process(delta: float) -> void:
 		var near := clampf(1.0 - knight.global_position.distance_to(Chamber.housing_cup()) / 3.5, 0.0, 1.0)
 		var k := maxf(_flicker, near * 0.6) if _flicker > 0.0 else 0.0
 		var stutter := 1.0 if fmod(_clock * (3.0 + k * 9.0), 1.0) < 0.35 + 0.3 * sin(_clock * 13.0) else 0.15
-		_wlamp.light_energy = k * stutter * 0.6
+		_wlamp.light_energy = k * stutter * 0.6 + _glow * 0.9
 		if _wlens:
-			_wlens.emission_energy_multiplier = 0.2 + k * stutter * 2.4
+			_wlens.emission_energy_multiplier = 0.2 + k * stutter * 2.4 + _glow * 1.6
 	if _prompt:
 		_prompt.visible = not cam.is_position_behind(_prompt_at)
 		_prompt.position = cam.unproject_position(_prompt_at) - _prompt.size * 0.5

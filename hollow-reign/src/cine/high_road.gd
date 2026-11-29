@@ -63,6 +63,26 @@ func _process(_delta: float) -> void:
 	if on_road and hero:
 		_place()
 	Highland.follow(arena, cam.global_position)
+	if _fill and hero:
+		# from the lens's side of the walker, a little above: it rides with them shot to shot
+		var to_cam := cam.global_position - hero.global_position
+		to_cam.y = 0.0
+		to_cam = to_cam.normalized() if to_cam.length() > 0.1 else Vector3(0, 0, 1)
+		_fill.global_position = hero.global_position + to_cam * 1.7 + to_cam.cross(Vector3.UP) * 0.5 + Vector3(0, 2.1, 0)
+
+## PT03: a soft light on the walker from the camera's side. Into the low sun of the dusk road (the second
+## generation's Arrival) the knight was a black silhouette against the sky in the climbing shots.
+var _fill: OmniLight3D
+func walker_fill(energy: float, c: Color) -> void:
+	if _fill == null:
+		_fill = OmniLight3D.new()
+		_fill.omni_range = 4.5
+		_fill.omni_attenuation = 1.1
+		_fill.light_specular = 0.35
+		_fill.shadow_enabled = false
+		add_child(_fill)
+	_fill.light_color = c
+	_fill.light_energy = energy
 
 ## The one composition that comes back in every generation: [camera, what it looks at, field of view].
 ## The walker stands thirty metres up the road (the menu puts the player's knight there too): the camera is behind

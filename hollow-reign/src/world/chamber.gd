@@ -19,6 +19,7 @@ extends RefCounted
 ##   - Lyra's grille ("Lyra", the light behind it) in the next bay;
 ##   - the door: a heavy slab ("Door", closed at y 1.65, open at y 5.2, as Prologue drops it) behind lock bars
 ##     ("DoorBars") in a bulkhead portal, a status lamp over it ("DoorLamp");
+##   - right of the door, a stand the knight's shield hangs on ("ShieldHook"; PT03);
 ##   - beyond it a short passage (ribbed, cabled, a fallen ceiling plate) to an outer doorway open on daylight
 ##     ("Daylight", "DoorGlow"): the hand-off to the world (EXIT_END; see docs/STAGE1_HANDOFF in the report).
 ## Two dead stasis pods (the kit's env_fu_pod) stand in bays: the others who did not wake.
@@ -40,8 +41,8 @@ const LIE_AT := Vector3(0, 0.035, 0.05)
 const HOLDER_AT := Vector3(2.05, 0, -0.55)
 const HOLDER_YAW := -52.0                    # its front turned toward the foot of the cradle (degrees, 0 faces +Z)
 const SLOT_TOP := 0.3                        # the blade's point stands in the block's slot at this height
-const SHIELD_STAND_AT := Vector3(-0.92, 0, -0.42)   # PT03: the shield's stand, in the holder's own frame
-const SHIELD_STAND_YAW := -50.0
+const SHIELD_STAND_AT := Vector3(2.5, 0, -4.7)     # PT03: the shield's stand, right of the door, inside the room
+const SHIELD_STAND_YAW := -71.0                   # its face toward the door's middle (degrees, 0 faces +Z)
 const DOOR_Z := -R
 const DOOR_W := 2.4
 const DOOR_H := 3.3
@@ -325,6 +326,7 @@ static func build(a: Arena) -> void:
 	_housing(a, k)
 	_grille(a, k)
 	_door(a, k)
+	_shield_stand(a, k)
 	_passage(a, k)
 	_pods(a)
 	k.commit(a, "Chamber", ["dark", "ceramic", "bronze"])
@@ -732,18 +734,22 @@ static func _holder(a: Arena, k: Kit) -> void:
 	spot.name = "SwordPoint"
 	spot.position = Vector3(0, SLOT_TOP, 0)
 	rack.add_child(spot)
-	# PT03: a stand beside the holder, on the side the knight's free hand is: the shield hangs on its hook (Awakening),
-	# so it is seen and taken up in the room instead of appearing on the arm outside. A post on a foot, a bronze arm.
-	# (beside the frame's left post, turned out toward the room: the way to the door passes in front of it)
-	var st_xf := Transform3D(Basis(Vector3.UP, deg_to_rad(SHIELD_STAND_YAW)), SHIELD_STAND_AT)
-	var sx := x * st_xf
+
+# ---------------------------------------------------------------- the shield's stand (PT03)
+## A post on a foot with a bronze arm, right of the door: the knight's shield hangs on it (Awakening), so it is taken
+## up in the room on the way out instead of appearing on the arm outside. "ShieldHook" is the middle of the hung
+## board's face, +Z out of it.
+static func _shield_stand(a: Arena, k: Kit) -> void:
+	var dark := k.sf("dark")
+	var bronze := k.sf("bronze")
+	var sx := Transform3D(Basis(Vector3.UP, deg_to_rad(SHIELD_STAND_YAW)), SHIELD_STAND_AT)
 	bevel(dark, Vector3(0.34, 0.06, 0.34), sx * _xf(Vector3(0, 0.03, 0)), 0.02)
 	bevel(dark, Vector3(0.09, 1.62, 0.09), sx * _xf(Vector3(0, 0.81, -0.06)), 0.02)
 	tube(bronze, bez(sx * Vector3(0, 1.58, -0.06), sx * Vector3(0, 1.66, 0.04), sx * Vector3(0, 1.6, 0.1), sx * Vector3(0, 1.5, 0.12), 8), 0.022, 6)
 	var hook := Node3D.new()
-	hook.name = "ShieldHook"           # the middle of the hung shield's face, facing out (+Z here)
-	hook.transform = st_xf * Transform3D(Basis.IDENTITY, Vector3(0, 1.08, 0.08))
-	rack.add_child(hook)
+	hook.name = "ShieldHook"
+	hook.transform = sx * Transform3D(Basis.IDENTITY, Vector3(0, 1.08, 0.08))
+	a.add_child(hook)
 
 # ---------------------------------------------------------------- the Witness's housing
 static func _housing(a: Arena, k: Kit) -> void:
@@ -970,13 +976,32 @@ static func _passage(a: Arena, k: Kit) -> void:
 	# daylight beyond (Prologue and Awakening use "Daylight" and "DoorGlow")
 	var day := MeshInstance3D.new()
 	day.name = "Daylight"
-	var q := BoxMesh.new()
-	q.size = Vector3(hw * 2.0 - 0.6, h - 0.3, 0.1)
+	var q := QuadMesh.new()              # (a quad, facing into the passage: its UVs carry the sky-to-ground gradient)
+	q.size = Vector2(hw * 2.0 - 0.6, h - 0.3)
 	day.mesh = q
-	day.material_override = Look.glow(Color("#f6eedc"), 3.2)
+	day.material_override = _daylight_mat(h - 0.3)
 	day.position = Vector3(0, (h - 0.3) * 0.5, z1 - 0.6)
 	day.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	a.add_child(day)
+
+## PT03: what is seen through the outer doorway: the causeway's pale sky over its green hillside, at the brightness
+## the courtyard opens on (it was a white card at 3.2: the knight walked into a blank white frame, and the dissolve
+## onto the courtyard read as a fade through white). `tall`: the card's height; the horizon is at eye height.
+static func _daylight_mat(tall: float) -> StandardMaterial3D:
+	var g := Gradient.new()
+	var horizon := clampf(1.0 - 1.6 / tall, 0.2, 0.8)       # (from the top: the texture's v runs downward)
+	g.offsets = PackedFloat32Array([0.0, horizon - 0.06, horizon, horizon + 0.05, 1.0])
+	g.colors = PackedColorArray([Color("#aebfca"), Color("#c9d2d4"), Color("#a8b09a"), Color("#869455"), Color("#5f6c3c")])
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.fill_from = Vector2(0, 0)
+	gt.fill_to = Vector2(0, 1)
+	gt.width = 4
+	gt.height = 64
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = gt
+	return m
 
 # ---------------------------------------------------------------- the others
 static func _pods(a: Arena) -> void:

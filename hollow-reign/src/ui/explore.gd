@@ -1428,6 +1428,7 @@ func _over_body() -> void:
 	from.y = 0.0
 	from = from.normalized() if from.length() > 0.1 else Vector3(0, 0, 1)
 	backdrop.move_camera(at + from * 2.6 + Vector3(0, 1.5, 0), at + Vector3(0, 0.1, 0))
+	_witness_inspect(at, BODY_HOLD + 4.0)      # (the Witness goes over to it too, and its light works over the plate)
 	await get_tree().create_timer(BODY_HOLD).timeout
 	if not is_inside_tree():
 		return

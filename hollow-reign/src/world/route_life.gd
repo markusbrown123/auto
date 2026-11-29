@@ -216,7 +216,7 @@ func _vigil(st: int, f: CineActor) -> void:
 	if f.weapon_r != null:
 		blade = f.weapon_r.duplicate()
 		blade.name = "Planted"
-		f.add_child(blade)
+		(f.body if f.body != null else f).add_child(blade)      # (the space the hands' weapons are held in)
 		f.set_armed(false)
 		blade.visible = true
 		# point-down in the paving a forearm's length in front of him, the grip at his chest's height as he kneels

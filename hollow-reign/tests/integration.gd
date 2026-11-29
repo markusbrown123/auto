@@ -133,7 +133,7 @@ func _ready() -> void:
 		var pr: Prologue = m.current
 		var mine: Dictionary = Game.profile
 		var dir_before: String = Game.save_dir_override
-		ok(pr.beat == 1 and pr.road != null and str(pr.road.hero.cfg.skin).contains("_f") and pr.road.gen == 1, "generation I: the forebear of a woman's line is a woman, on the kept road")
+		ok(pr.beat == 1 and pr.road != null and str(pr.road.hero.cfg.skin).contains("_m") and pr.road.gen == 1, "generation I: the forebear is the same knight whoever the heir is (PT03), on the kept road")
 		ok(str(Prologue.forebear().equipped.weapon) == str(mine.equipped.weapon), "generation I: the forebear carries the very sword the heir will take up")
 		# every beat can be passed over; the duels borrow the profile and give it back
 		pr.skip_beat()

@@ -477,7 +477,7 @@ func _voices() -> void:
 	for id: String in Story.data.lines:
 		if str(Story.data.lines[id].get("cast", "")) == "forebear" and fore == "":
 			fore = id
-	ok(fore != "" and Story.audio_path(fore).ends_with("_f.ogg") and ResourceLoader.exists(Story.audio_path(fore)), "voices: and the forebear's (%s)" % Story.audio_path(fore).get_file())
+	ok(fore != "" and Story.audio_path(fore).ends_with("_m.ogg") and ResourceLoader.exists(Story.audio_path(fore)), "voices: the forebear's are their own body's, not the heir's (PT03) (%s)" % Story.audio_path(fore).get_file())
 	# the third generation looks for its own take first, and plays the shared one until there is one
 	ok(Game.generation() == 2 and Story.take_candidates(shared) == [Story.VO + shared + ".ogg"], "voices: before the third generation a shared line has one place to be")
 	Game.profile.campaign.generation = 3

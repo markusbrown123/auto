@@ -1738,7 +1738,8 @@ func t_corridor() -> void:
 	ok(Corridor.moves.size() == 2, "corridor: what was moved is logged")
 	ok(absf(Corridor.side(0.4, 0.2)) >= Corridor.HALF + 0.2, "corridor: a roadside offset is pushed out")
 	Corridor.reset()
-	ok(FighterRig.ROAD_SPEED >= 1.0 and FighterRig.ROAD_SPEED <= 1.3, "road pace is in the 1.0 to 1.3 m/s range")
+	ok(FighterRig.ROAD_SPEED >= 1.4 and FighterRig.ROAD_SPEED <= 1.7, "road pace is a brisk march, 1.4 to 1.7 m/s (PT03: 1.12 was a stroll)")
+	ok(FighterRig.JOG_SPEED >= 2.0 * FighterRig.ROAD_SPEED, "held to hurry: the jog is at least twice the march")
 
 # ------------------------------------------------------------------ the continuous Courtyard: one place, walkable
 func t_court_route() -> void:

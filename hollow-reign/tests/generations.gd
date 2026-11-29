@@ -223,6 +223,17 @@ func t_new_journey() -> void:
 	ok(Game.generation_record().name == "Aldric" and Game.lineage().people[1].display == "Aldric" and Game.lineage().people[0].display == "The First", "the lineage names them")
 	ok(Game.slot_summary(1).generation == 2 and Game.slot_summary(1).generation_title == "The Broken Crown", "the slot list knows the generation")
 	round_trips("a new journey")
+	# PT03: a new legacy starts with the story; who wakes, their name and the blade are chosen in the chamber
+	fresh()
+	Game.profile.flags["heir_pending"] = true
+	var third: String = str(Db.equipment.basic_swords[2])
+	Game.choose_heir("f", "Maren")
+	ok(Game.profile.body == "f" and Game.generation_record().body == "f" and Game.generation_record().name == "Maren" and Game.generation_record(1).body == "m" and Game.profile.flags.has("heir_pending"),
+		"chosen on waking: the body and the name are the second generation's; the first is untouched; the blade is still to come")
+	Game.choose_blade(third)
+	ok(Game.profile.equipped.weapon == third and Game.owns(third) and not Game.owns("w_rusted_sword") and not Game.profile.flags.has("heir_pending") and Game.profile.inventory.size() == Game.default_profile().inventory.size(),
+		"the blade taken up replaces the one the journey began with, and the choosing is closed")
+	round_trips("a journey whose heir was chosen in the chamber")
 
 # ------------------------------------------------------------------ exactly two falls; a defeat is not one
 func t_falls_and_defeats() -> void:
@@ -420,11 +431,12 @@ func t_checkpoints() -> void:
 
 # ------------------------------------------------------------------ both lineages
 func t_bodies() -> void:
-	var want := {"m": [["Father", "Son", "Grandson"], ["Grandfather", "Father", "Yourself"]], "f": [["Mother", "Daughter", "Granddaughter"], ["Grandmother", "Mother", "Yourself"]]}
+	var want := {"m": [["Father", "Son", "Grandson"], ["Grandfather", "Father", "Yourself"]], "f": [["Father", "Daughter", "Granddaughter"], ["Grandfather", "Mother", "Yourself"]]}
 	for body: String in ["m", "f"]:
 		fresh(2, body)
 		Game.save()
-		ok(Game.generation_record(1).body == body, "%s: the forebear is of the same lineage" % body)
+		# PT03: the first of the house is one fixed knight (the heir is chosen on waking, after Generation I is played)
+		ok(Game.generation_record(1).body == Generations.FIRST_BODY and Game.generation_record(2).body == body, "%s: the forebear is the same knight whoever the heir is; the heir is %s" % [body, body])
 		Game.fall(2, "saved_the_records")
 		Game.inherit()
 		var people: Array = Game.lineage().people

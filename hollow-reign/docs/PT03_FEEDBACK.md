@@ -61,7 +61,7 @@ Status key: [ ] open · [~] in progress · [x] done and verified · [$] needs th
 - [ ] The shop's background behind the knight: as good as the knight (lighting, set dressing).
 
 ## W9. Environment (section 9)
-- [~] Floating chains and props: geometry fixes landed (9ad6a50); re-check by eye.
+- [~] Floating chains and props: the automated check is at 0 high / 0 medium for chains, standing props and hung pieces (9ad6a50, 4528003); 3 high + 1 medium "through a wall" left, all models set into masonry by design. Re-check by eye in the QC stills.
 
 ## Owner's notes, verbatim
 1 (major): why is he facing away from us at the start, should be a sound for the loading screen memorable like clash of clans, reduce wind, make it a lot more visual appealing start and maybe less text to start, maybe a start journey before inputting all this text, more clean

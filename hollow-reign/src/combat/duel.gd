@@ -684,6 +684,7 @@ func _process(delta: float) -> void:
 				_finish(false)
 	_footwork(delta * ts)
 	_camera(delta)
+	_dd_tick(delta)
 	_trauma = maxf(0.0, _trauma - delta * 1.8)
 
 ## Moves the pair: circling while the foe looks for an opening, stepping in to strike, giving ground when hurt.
@@ -1207,7 +1208,33 @@ func _creature(what: String, vol: float = 0.0, gap: float = 0.0) -> void:
 	elif what in ["roar", "death"]:
 		Sfx.play("roar", vol, 0.9 / maxf(float(foe.rig.scale) * 0.75, 0.8))
 
+var _dd := {}
+var _dd_hist: Array = []
+func _dd_tick(dt: float) -> void:
+	if not OS.has_environment("DODGEDBG") or not (foe_rig is FighterRig):
+		return
+	var feet := player_rig.global_position
+	var k: float = player_rig.scale.y
+	var seg := Geometry3D.get_closest_points_between_segments(feet + Vector3(0, 0.3 * k, 0), feet + Vector3(0, 1.7 * k, 0), foe_rig.weapon_r.global_position, foe_rig.blade_tip())
+	_dd_hist.append(seg[0].distance_to(seg[1]))
+	if _dd_hist.size() > 12:
+		_dd_hist.pop_front()
+	if _dd.is_empty():
+		return
+	_dd.t += dt
+	_dd.min = minf(_dd.min, seg[0].distance_to(seg[1]))
+	if _dd.t > 0.5:
+		var tf: Vector3 = player_rig.global_position - foe_rig.global_position
+		var fwd: Vector3 = foe_rig.global_basis.z
+		print("DODGEDBG %s %s nearest %.2f m; apart %.2f reach %.2f side %.2f aimoff %.0f" % [_dd.res, _dd.kind, _dd.min, _dd.apart, foe_rig.reach(), _dd.side, _dd.aim])
+		_dd = {}
+
 func _on_strike(d: Dictionary) -> void:
+	if OS.has_environment("DODGEDBG") and foe_rig is FighterRig:
+		var tf0: Vector3 = player_rig.global_position - foe_rig.global_position
+		var fw0: Vector3 = foe_rig.global_basis.z
+		_dd = {"t": 0.0, "res": str(d.result), "kind": str(d.attack.get("kind", "")), "min": _dd_hist.min() if not _dd_hist.is_empty() else 99.0, "side": p_side + p_side_owed, "apart": tf0.length(),
+			"aim": 180.0 - absf(rad_to_deg(Vector2(fw0.x, fw0.z).angle_to(Vector2(tf0.x, tf0.z))))}
 	var a: Dictionary = d.attack
 	var heavy := float(a.dmg) >= 30.0
 	hud.cue.clear()

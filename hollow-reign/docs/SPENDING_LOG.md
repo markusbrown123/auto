@@ -293,3 +293,7 @@ about 25-50 credits) and the female knight (55 lines, about 13-26 credits) are N
   1.9. Qwen takes 0.06-0.07 each (13 takes plus a 0.01 test). Lesson: price the exact text with `generate cost` before
   running. 12 Qwen takes failed with no charge ("Voice preset is not available for Qwen Audio": Archie, Karen, Linda,
   Ginger). Reported to the owner.
+
+## 2026-11-29: ElevenLabs library audition (owner's own ElevenLabs account, connected tonight)
+Not Higgsfield credits: the owner's ElevenLabs Starter plan (51,710 characters a month). 11 one-take auditions of library
+voices on our lines: 1,501 characters, about $0.30 at the plan's rate. Details: marketing/audition/elevenlabs_round/README.md.

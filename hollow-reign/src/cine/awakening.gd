@@ -198,7 +198,7 @@ func _scene_lights() -> void:
 	var side := inward.cross(Vector3.UP)
 	var stand := Vector3(cup.x, 0, cup.z) + inward * 0.62 + side * 0.1
 	_talk_key = SpotLight3D.new()
-	_talk_key.light_color = Color("#ffc890")
+	_talk_key.light_color = Color("#ffdcc4")      # (PT03: deeper amber turned the steel to brass in the close shots)
 	_talk_key.light_energy = 0.0
 	_talk_key.spot_range = 3.4
 	_talk_key.spot_angle = 42.0

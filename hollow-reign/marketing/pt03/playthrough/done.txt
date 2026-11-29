@@ -9,3 +9,7 @@ cam_f encoded
 wit_f godot rc=0
 wit_f encoded
 wit_f encoded
+shop_f godot rc=0
+shop_f encoded
+wit_m godot rc=0
+wit_m encoded

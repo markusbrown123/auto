@@ -90,7 +90,8 @@ func _run() -> void:
 		if not await _w(1.9):
 			return
 		monarch.hold("idle", 2.6)
-		cam.cut(Vector3(1.3, 0.55, -0.2), monarch.position + Vector3(0, 1.5, 0), 38.0)
+		# (PT03: aimed at his chest from this low the crown was cut off for the first second; aimed at the face)
+		cam.cut(Vector3(1.3, 0.55, -0.2), monarch.position + Vector3(0, 1.9, 0), 38.0)
 		cam.move(Vector3(1.0, 0.7, 0.3), monarch.position + Vector3(0, 2.0, 0), 5.0)
 		if not await _w(2.4):
 			return
@@ -154,11 +155,17 @@ func _run() -> void:
 	cam.move(hero.position + Vector3(0.7, 0.65, 1.5), SEAL + Vector3(-4.3, 1.8, 3.4), 6.0)
 	if not await _spoken():
 		return
-	await walk(monarch, hero.position + Vector3(-1.3, 0, 1.5), 1.3).finished
+	# (PT03 second pass: the aim stayed where it was while he came on, and the frame ended on his waist; it now rises
+	# with him to his head, the lens easing back as he arrives)
+	var stop := hero.position + Vector3(-1.3, 0, 1.5)
+	cam.move(hero.position + Vector3(0.95, 0.95, 2.3), stop + Vector3(0, 2.05, 0), 1.3)
+	await walk(monarch, stop, 1.3).finished
 	if _over:
 		return
 	face(monarch, hero.position, 0.2)
-	cam.cut(monarch.position + Vector3(-2.1, 0.7, 3.0), monarch.position + Vector3(0, 2.0, 0), 34.0)       # from the hall, up at him: he stands between us and the seal
+	# from the hall, up at him: he stands between us and the seal (PT03: from 0.7 m up on a 34 lens his crown left the
+	# top of the frame; a little higher and wider, aimed at the face)
+	cam.cut(monarch.position + Vector3(-2.2, 1.0, 3.2), monarch.position + Vector3(0, 2.1, 0), 38.0)
 	monarch.telegraph(Vector2(-0.8, -0.5), 0.7, 0.3)
 	if not await _w(0.72):
 		return
@@ -170,7 +177,7 @@ func _run() -> void:
 	create_tween().tween_property(cards.veil, "color:a", 0.0, 0.5)
 	create_tween().tween_property(_seal, "light_energy", 0.25, 1.8)
 	monarch.guard()
-	cam.move(cam.pos + Vector3(-0.3, 0.1, 0.5), monarch.position + Vector3(0, 2.0, 0), 5.0)
+	cam.move(cam.pos + Vector3(-0.3, 0.1, 0.5), monarch.position + Vector3(0, 2.1, 0), 5.0)
 	if _held("fall"):
 		return
 	if not await _w(3.6):

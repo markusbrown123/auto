@@ -103,8 +103,10 @@ func _run() -> void:
 		return
 	face(knight, Vector3(0, 0, 0.0), 0.7)
 	# the cradle, with nobody at its foot
-	cam.cut(Vector3(-1.9, 1.35, 3.6), Vector3(0.0, 0.4, 0.0), 40.0)
-	cam.move(Vector3(-1.5, 1.4, 3.8), Vector3(0.1, 0.45, -0.2), 8.0)
+	# (PT03: aimed at the cradle alone, the heir stood cut in half at the frame's edge, head out of the top, through
+	# the Witness's line; aimed between the two, the heir's head and the empty cradle are both in the picture)
+	cam.cut(Vector3(-1.9, 1.35, 3.6), Vector3(0.6, 1.0, 0.72), 40.0)
+	cam.move(Vector3(-1.5, 1.4, 3.8), Vector3(0.65, 1.02, 0.6), 8.0)
 	if not await _w(1.2):
 		return
 	if not await _say("gen3_engine"):
@@ -211,8 +213,8 @@ func _closing() -> void:
 	if not Game.profile.is_empty():
 		Game.profile.flags["gen3_arrived"] = true
 		Game.save()
-	if cards:
-		cards.veil.color = Color(1.0, 0.97, 0.9, 1.0)       # the Approach opens out of the white of the door
+	# (PT03: the veil is no longer turned white here: show_approach dissolves from the frame on screen, and it held a
+	# full white frame that cut in hard from the dark passage)
 
 
 ## Who the last heir is: one field, over the family's mark. `named(name)` when it is answered.

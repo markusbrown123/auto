@@ -233,3 +233,7 @@ first; all three music directions and the Phone Test 03 soundtrack (estimate 80-
 - Archivist audition, `tools/archivist_audition.py`: Knox, Ines, Xenia on elevenlabs_v4, both memory lines as one take:
   **2.07 credits** (733.18 -> 731.11), above the ~1.5 estimated on the page (the longer two-line take). Jobs
   9efa1eb4, 6e58151e, dc4d92c7. Files marketing/audition/archivist_round/.
+- Phone Test 03 soundtrack, `tools/music_pt03.py`: six instrumental cues on ElevenLabs Music v2.5 via Higgsfield
+  (theme 110 s, awakening 80 s, explore_courtyard 120 s, boss_ashen_sentinel 120 s, aftermath 60 s, hub 90 s; 580 s):
+  **84.30 credits** (731.11 -> 646.81), inside the owner's approved 80-90. As delivered in art/music_pt03/. Nobody has
+  listened yet.

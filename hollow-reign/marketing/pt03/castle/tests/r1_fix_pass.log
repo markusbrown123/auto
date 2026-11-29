@@ -1,0 +1,255 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+• campaign fix pass
+  ok    Throne Guard: its look names armour pieces on the base body, not the class's one-piece model
+  ok    Throne Guard: dressed from the modular parts (court helm and cuirass), no kettle helm
+  ok    Throne Guard: the primitive body and its helm are not drawn
+  ok    Royal Gatekeeper (Generation I) is the same dressed guardian
+  ok    road: no foe waits behind the knight's back, with one, two or three ways onward (nearest 9.5 degrees)
+  ok    road: only the one that was hidden is moved, and outward
+  ok    road: at the gate passage the Rampart Breaker stands clear of the knight
+  ok    shrine: a stepped stele with the ring in its head, turned from stone (20 pieces, not a box)
+  ok    road: the choices are up 3.8 s after arriving, while the remark is still being made
+  ok    road: the remark takes no touches and sits above the cards
+  ok    road: a remark still being made is not yet counted as heard
+  ok    road: choosing a way ends the remark, and it will be said another time
+  ok    an ordinary line is back at the foot of the screen
+  ok    road: a remark heard to its end is not repeated
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    the Witness's first scene cuts between 4 set-ups (7 cuts: ["hatch", "instrument", "knight", "instrument", "knight", "instrument", "pair", "pair"])
+  ok    pouch: found once and paid
+  ok    pouch: the same one pays nothing a second time
+  ok    pouch (O7): after a defeat the pouch already taken has not come back (0 here, 1 before)
+  ok    pouch (O7): it lies where it lay before the defeat (the seed has no death count in it)
+  ok    save version 5: a new journey has no road in progress and no pouches taken
+  ok    road (O5): the stop reached is in the save
+  ok    road (O5): Continue stands the knight at that stop with the health they had, and gives nothing
+  ok    road (O5): the router's Continue opens the road at stop 3, not the sanctuary
+  ok    road: a defeat ends the road in the save too (the route resets, as it always has)
+  ok    road: turning back leaves no road to resume
+  ok    save_v3: brought to version 5 with no road and no pouches taken, nothing else changed
+  ok    save_v4 (fixture): a road in progress and its taken pouches are read back whole
+  ok    save_v4: pouch indexes are whole numbers again after JSON
+  ok    save_v4: resumed at the gate passage, its first pouch already taken
+  ok    a road the data does not know is not resumed
+  ok    nor a stop the road does not have
+  ok    continuous: the road opens at the winch yard
+  ok    continuous: the knight stands at the anchor of the stop reached (run.stage)
+  ok    continuous: the sections either side are built, the hillside far behind is not ([3, 2, 4, 1])
+  ok    continuous: chests, the winch and the shrine stand in the place before they are used
+  ok    continuous: the knight walks to the winch and it can be pulled
+  ok    continuous: and the way on is offered
+  ok    continuous: the walk ends at the next stop
+  ok    continuous: the same screen and place, at the gate passage (nothing rebuilt, no fade)
+  ok    continuous: the stop reached is saved
+  ok    continuous: the murder hole is offered at the gate passage
+  ok    continuous: the knight goes in through the gap to the chest in the hidden room
+  ok    continuous: standing in the murder hole ((5.0, 5.7, -163.4))
+  ok    continuous: inside the murder hole the camera is in the room with the knight, not behind the jamb
+  ok    continuous: out of the room and back to the passage's mouth, where its holder still stands
+  ok    continuous: and the only way on now is through them (["The Gate Passage"])
+  ok    continuous: down the passage to the chapel
+  ok    continuous: the yard far behind has been freed ([1])
+  ok    continuous: the chapel is a checkpoint, passed
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    continuous: Retry stands the knight at the checkpoint's anchor (true @Node@4489:<Node#1200846015105> 5 (0.0, 6.2, -184.0))
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    continuous: Continue stands the knight at the anchor of the stop saved
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    continuous: Turn Back leaves for the sanctuary
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    continuous: through the winch gate the road begins at the postern and walks to the gate passage
+  ok    continuous: and stops there
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    continuous: after a fight the knight walks on from the place it was fought
+  ok    continuous: to the next stop
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    hand-off: the chamber is told the road will take over at its doorway
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    hand-off: the knight walks out of the hillside door onto the causeway (no Approach, no white) (@Node@5959:<Node#1479599460321>, (0.046628, -0.036686, 54.60115))
+  ok    hand-off: the Witness comes out with the knight
+  ok    hand-off: the shield is back on the arm outside
+  ok    in place: the road opens at the barbican
+  ok    in place: the banneret stands under his banner before anyone has chosen to fight him
+  ok    in place: the gate passage's holder and the Sentinel are at their posts ahead already
+  ok    in place: nobody was stood in view ([])
+  ok    in place: the banneret steps out from under the banner to meet the knight
+  ok    in place: the duel is fought in the road's own place (no arena of its own, the road held under it)
+  ok    in place: the duel's knight stands where the road's knight stood (0.03 m)
+  ok    in place: no separate arena is built
+  ok    in place: won, and the victory is shown over the place
+  ok    in place: the same road screen carries on after it (nothing rebuilt)
+  ok    in place: the banneret lies where he fell
+  ok    in place: and is remembered as fallen for this run
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    in place: the knight walks on from where the fight was to the winch yard
+  ok    in place: the body is still lying there after the walk on
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    in place: opened again in the same run, the banneret lies where he fell
+  ok    in place: from a checkpoint before him, he stands again
+  ok    Sentinel: at a phase change the knight is in front of the camera and in the frame (19 degrees off its aim)
+  ok    after the Sentinel falls the camera stays within 3.0 m of the knight, 40 s on (it used to climb away)
+  ok    after the fall, sentinel speaking: shot 'victory_fallen', 2.2 m from the knight
+  ok    after the fall, player speaking: shot 'victory_knight', 2.2 m from the knight
+  ok    after the fall, archivist speaking: shot 'victory_record', 2.1 m from the knight
+  ok    after the fall, lyra speaking: shot 'victory_record', 2.1 m from the knight
+  ok    after the fall, witness speaking: shot 'victory_pair', 2.4 m from the knight
+  ok    after the fall, nobody speaking: shot 'victory', 3.0 m from the knight
+  ok    after the fall the camera cuts between 5 set-ups
+  ok    no cut is shorter than 1.3 s
+  ok    the pause between the blow and the first of the last words is shorter
+  ok    voices: in a woman's lineage the Kept speaks with her take (kept_intro_01_f.ogg)
+  ok    voices: and in a man's with his
+  ok    voices: a by_body line with no take for the body falls back to the plain file
+  ok    voices: the heir's own lines resolve by body (gen3_arrive_02_f.ogg)
+  ok    voices: and the forebear's (gen1_throne_01_f.ogg)
+  ok    voices: before the third generation a shared line has one place to be
+  ok    voices: the last heir's generation asks for <line>_g3 first and falls back to the shared take
+  ok    voices: for the knight's lines, <line>_g3_<body>, then <line>_g3, then the shared take
+  ok    (the last heir, the story open)
+  ok    the Monarch felled and "Not yet" answered: the road is done, the story is not, and nothing offers the next cycle
+  ok    asking for the next cycle with no ending chosen is refused and changes nothing
+  ok    the sanctuary's Journey tab has no "Return Again" while the Crown is undecided
+  ok    once an ending is chosen the legacy journey is offered and begins
+  ok    nor can the second generation turn the world over past the heir
+  ok    the Kept stands in the Inner Ward
+  ok    letting the Kept go is a fact of the world
+  ok    walked again, the post is empty: the Kept does not reappear (The post is empty. Two sets of footprints, and one blade's mark in the stone.)
+  ok    and the road offers only the way on
+  ok    it stays so after a load
+  ok    King's Remnant is classed as the one-handed sword it is modelled as
+  ok    and wielding it leaves the shield on the arm
+  ok    its edge sits between the Rimeglass Sabre and the Monarch's own (48)
+  ok    the Awakened Beast fights in three phases with 8 patterns the Maulbeast never had
+  ok    every blow of it has an answer and can be read (quickest 0.35 s)
+  ok    its change of temper is told
+  ok    balance, forgotten_monarch: a late knight's fight lasts 101 s on average, costs 179% of their health, is won 2 times in 4 carelessly, and always with care
+  ok    balance, frostbound_king: a late knight's fight lasts 70 s on average, costs 89% of their health, is won 4 times in 4 carelessly, and always with care
+  ok    balance, monarch_iii: a late knight's fight lasts 222 s on average, costs 326% of their health, is won 1 times in 4 carelessly, and always with care
+  ok    balance, awakened_beast: a late knight's fight lasts 134 s on average, costs 196% of their health, is won 2 times in 4 carelessly, and always with care
+  ok    balance, laboratory_guardian: a late knight's fight lasts 97 s on average, costs 131% of their health, is won 4 times in 4 carelessly, and always with care
+  ok    ending silence: its lines exist, each with a voice id
+  ok    ending silence: subtitles only for now (marked not recorded, so no stale take plays)
+  ok    ending silence plays through as a scene: 6 camera set-ups (["chamber", "coupling", "heir", "racks", "witness", "road"]), the heir in it
+  ok    The Final Silence ends on the high road
+  ok    ending steward: its lines exist, each with a voice id
+  ok    ending steward: subtitles only for now (marked not recorded, so no stale take plays)
+  ok    ending steward plays through as a scene: 7 camera set-ups (["chamber", "coupling", "crown", "heir", "witness", "hall", "seat"]), the heir in it
+  ok    The Last Steward ends in the throne hall
+  ok    ending cities: its lines exist, each with a voice id
+  ok    ending cities: subtitles only for now (marked not recorded, so no stale take plays)
+  ok    ending cities plays through as a scene: 5 camera set-ups (["chamber", "coupling", "crown", "witness", "door"]), the heir in it
+  ok    The Free Cities ends on a doorway with someone standing in it
+  ok    an ending skipped ends once
+  ok    old-make machinery: rings are true rings, an engine carries six lamp rings, a rack has its cells, the vault's ribs cast no shadow on the fight
+  ok    the final hall's engines still carry the seal's twelve rings
+  ok    and still count the seal down
+  ok    Facility builds with the new dressing
+  ok    Aftermath builds with the new dressing
+  ok    SecondFall builds with the new dressing
+
+fix pass: PASS
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

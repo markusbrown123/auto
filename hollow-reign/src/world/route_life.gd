@@ -73,8 +73,9 @@ func setup(from_stage: int) -> void:
 			if d > BUILD_M and not _no_lod:
 				_later.append(st)          # (read and stood once the knight is nearer: out of sight, like the rest)
 				continue
-			# (those near enough to be seen from where the road opens are stood at once, behind its opening)
-			stand(st, d < 50.0)
+			# (those near enough to be seen from where the road opens are stood at once, behind its opening: from the
+			# barbican the gate's guardian sits 51 m off, seen down both passages between the portcullis's bars)
+			stand(st, d < 60.0)
 
 ## Who is stood only once the knight is this near (their models are not read and held in memory before then: from
 ## the hillside the Sentinel is 270 m off, and from the breach 144 m, behind three walls).

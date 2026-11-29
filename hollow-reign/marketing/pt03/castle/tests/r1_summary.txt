@@ -1,0 +1,2 @@
+tests rc=0 0 FAIL lines, 0 script errors
+fix_pass rc=0 0 FAIL lines, 0 script errors

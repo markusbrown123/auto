@@ -1,0 +1,86 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+• t_data
+• t_parry
+• t_dodge
+• t_block
+• t_attack
+• t_punish
+• t_phases
+• t_adaptive
+• t_elements
+• t_meters_combos
+• t_seams
+• t_drain
+• t_revive
+• t_bots
+    hollow_soldier       skilled:   6.1s  taken   0  parries 2/2  dodges 0
+    ashen_sentinel       skilled:  39.0s  taken   0  parries 7/7  dodges 1
+    ashen_sentinel       sloppy-timing win rate: 6/6
+    ashen_sentinel       turtle win rate: 0/4
+    pale_huntsman        skilled:  36.1s  taken   0  parries 9/9  dodges 0
+    pale_huntsman        sloppy-timing win rate: 6/6
+    pale_huntsman        turtle win rate: 0/4
+    hollow_executioner   skilled:  34.2s  taken   0  parries 6/6  dodges 0
+    hollow_executioner   sloppy-timing win rate: 5/6
+    hollow_executioner   turtle win rate: 0/4
+    crimson_widow        skilled:  35.4s  taken   0  parries 9/9  dodges 0
+    crimson_widow        sloppy-timing win rate: 6/6
+    crimson_widow        turtle win rate: 0/4
+    cathedral_beast      skilled:  33.3s  taken   0  parries 7/7  dodges 1
+    cathedral_beast      sloppy-timing win rate: 6/6
+    cathedral_beast      turtle win rate: 0/4
+    gravewarden          skilled:  51.1s  taken   0  parries 9/9  dodges 0
+    gravewarden          sloppy-timing win rate: 6/6
+    gravewarden          turtle win rate: 0/4
+    cinder_whelp         skilled:   7.7s  taken   0  parries 1/1  dodges 1
+    cinder_wyrm          skilled:  92.0s  taken   0  parries 12/12  dodges 13
+    cinder_wyrm          sloppy-timing win rate: 5/6
+    cinder_wyrm          turtle win rate: 0/4
+    rimewyrm             skilled:  94.2s  taken   0  parries 13/13  dodges 12
+    rimewyrm             sloppy-timing win rate: 6/6
+    rimewyrm             turtle win rate: 0/4
+    frostbound_king      skilled: 109.5s  taken   0  parries 23/23  dodges 0
+    frostbound_king      sloppy-timing win rate: 3/6
+    frostbound_king      turtle win rate: 0/4
+    soul_eater           skilled:   6.6s  taken   0  parries 2/2  dodges 0
+    devourer             skilled:  82.0s  taken   0  parries 20/20  dodges 2
+    devourer             sloppy-timing win rate: 6/6
+    devourer             turtle win rate: 0/4
+    forgotten_monarch    skilled: 119.3s  taken   0  parries 27/27  dodges 3
+    forgotten_monarch    sloppy-timing win rate: 2/6
+    forgotten_monarch    turtle win rate: 0/4
+    gate_colossus        skilled:  22.6s  taken   0  parries 2/2  dodges 3
+    pike_sergeant        skilled:   8.9s  taken   0  parries 2/2  dodges 0
+    veil_dancer          skilled:   6.0s  taken   0  parries 1/1  dodges 1
+    maulbeast            skilled:   6.4s  taken   0  parries 2/2  dodges 0
+    bell_ringer          skilled:  17.1s  taken   0  parries 2/2  dodges 2
+    tomb_mummer          skilled:   6.1s  taken   0  parries 1/1  dodges 1
+    frost_drake          skilled:  10.7s  taken   0  parries 1/1  dodges 2
+    the_unburied         skilled:  12.7s  taken   0  parries 2/2  dodges 1
+    herald               skilled:   7.8s  taken   0  parries 2/2  dodges 0
+• t_progression
+• t_endings
+• t_save
+• t_runs
+• t_lore_quests
+• t_companion
+• t_inventory_settings
+• t_save_slots
+• t_poise
+• t_struggle
+• t_story_beat
+    story-beat scenes not yet written (the pause is skipped for these): widow_beat, frostking_beat, monarch_beat, huntsman_beat
+• t_story_options
+• t_lesson
+• t_corridor
+• t_court_route
+• t_sfx
+• t_free_combat
+• t_block_rules
+
+3957 passed, 0 failed
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

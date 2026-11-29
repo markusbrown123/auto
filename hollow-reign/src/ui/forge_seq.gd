@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
 		return
 	while _hits < HIT_AT.size() and _t >= HIT_AT[_hits] and _t < REVEAL_AT:
 		_sparks.restart()
-		_flash.light_energy = 2.5 if Game.settings.reduce_flash else 7.0
+		_flash.light_energy = (2.5 if Game.settings.reduce_flash else 7.0) * (0.4 if room else 1.0)   # (the room's anvil flashes too)
 		Sfx.play("clash", -5.0, 0.86 + 0.09 * _hits)
 		Game.haptic(25, 0.5)
 		_hits += 1

@@ -1,0 +1,3 @@
+ROUTEWALK stop 1: taking The Breach (fight)
+ROUTEWALK stop 2 reached; walked 24 m
+ERROR: 4 resources still in use at exit (run with --verbose for details).

@@ -587,7 +587,9 @@ func _follow_cam() -> void:
 	if _walk.is_empty() or backdrop == null or backdrop.rig == null:
 		return
 	if route:
-		if not _meet_cam and _room.is_empty():
+		if not _gate_cam.is_empty():
+			_gate_cam_tick()
+		elif not _meet_cam and _room.is_empty():
 			_route_cam()
 		return
 	var rig := backdrop.rig
@@ -1368,6 +1370,8 @@ func _route_ready() -> void:
 		backdrop.move_camera(rig.position + b * Vector3(0.3, 1.8, 2.7), rig.position + b * Vector3(0.0, 1.35, -3.0), true)
 	else:
 		backdrop.move_camera(rig.position + b * Vector3(0.9, 1.6, 3.9), rig.position + b * Vector3(-0.2, 1.3, -3.0), true)
+	if how.has("shortcut"):
+		_gate_shot(start, first)
 	# the Witness comes out of the passage with the knight: it keeps its place and its motion (WitnessDrone.continue_from)
 	var w0 = how.get("witness")
 	if w0 is WitnessDrone and is_instance_valid(w0) and rig.drone != null:
@@ -1573,6 +1577,43 @@ func _seen(p: Vector3) -> bool:
 
 func _blocked(p: Vector3) -> bool:
 	return not CamFollow.sight_clear(backdrop.rig, [p], backdrop.cam.global_position)
+
+## Out through the winch gate: the walls stand close on both sides of it, and a camera behind her had no room (it was
+## pulled in to her head, swapped shoulders and filled the frame with the gate's stone: PT03). The camera waits out in
+## the yard instead and watches her come through; the follow camera takes over once there is room behind her.
+var _gate_cam := {}
+func _gate_shot(start: Vector3, toward: Vector3) -> void:
+	var fwd := Vector3(toward.x - start.x, 0, toward.z - start.z).normalized()
+	var right := fwd.cross(Vector3.UP)
+	var head := start + Vector3(0, 1.5, 0)
+	var on := start + fwd * 3.0 + Vector3(0, 1.5, 0)
+	for o: Vector2 in [Vector2(7.5, 2.5), Vector2(7.5, -2.0), Vector2(6.0, 3.5), Vector2(9.0, 1.0), Vector2(5.5, 1.5)]:
+		var at := start + fwd * o.x + right * o.y
+		at.y = CourtRoute.ground_y(at.x, at.z) + 1.7
+		if CamFollow.sight_clear(backdrop.rig, [head, on], at):
+			_gate_cam = {"at": at, "start": start}
+			backdrop.cam_fov = 46.0
+			backdrop.move_camera(at, head.lerp(on, 0.3), true)
+			return
+
+func _gate_cam_tick() -> void:
+	var rig := backdrop.rig
+	var head := rig.position + Vector3(0, 1.45 * rig.scale.y, 0)
+	var at: Vector3 = _gate_cam.at
+	var out := Vector2(rig.position.x - _gate_cam.start.x, rig.position.z - _gate_cam.start.z).length()
+	var b := Basis(Vector3.UP, rig.rotation.y)
+	var follow := rig.position + b * Vector3(1.05, 1.55, 3.9)
+	var near := Vector2(rig.position.x - at.x, rig.position.z - at.z).length() < 2.6
+	if near or not _walking_in or (out > 6.5 and CamFollow.clear_from(rig, [head], follow, 0.9) > 0.95):
+		# handed over: the follow camera starts from behind her as she is now, at its full distance (a cut when she
+		# has come right up to the lens, a glide otherwise)
+		_gate_cam = {}
+		_cam_yaw = rig.rotation.y
+		_cam_pull = 1.0
+		_snap_cam = near
+		return
+	backdrop.cam_speed = 3.0
+	backdrop.move_camera(at, head)
 
 ## The camera that walks with the knight down the road: behind and to the sword side, a little above, looking ahead
 ## along the way; it comes round behind a turn slowly, and in front of anything that would come between.

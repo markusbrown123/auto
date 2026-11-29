@@ -15,3 +15,7 @@ wit_m godot rc=0
 wit_m encoded
 gate_f godot rc=0
 gate_f encoded
+wit_f2 godot rc=0
+wit_f2 encoded
+fall2_f godot rc=0
+fall2_f encoded

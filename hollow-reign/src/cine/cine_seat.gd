@@ -76,8 +76,9 @@ func _process(_delta: float) -> void:
 			_aim(skel, sk.bone[side[0] + "ForeArm"], sk.bone[side[0] + "Hand"], (fwd * 0.75 + Vector3.DOWN * 0.55 - out2 * 0.1).normalized(), sk2)
 	# the weapons ride the hands the pose has just moved (as CineActor does for its clips)
 	var into: Transform3D = sk.root.transform * (sk.root.global_transform.affine_inverse() * skel.global_transform)
-	rig.weapon_r.position = into * sk._palm("Right", skel.get_bone_global_pose(sk.bone["RightHand"]).origin)
-	rig.weapon_l.position = into * sk._palm("Left", skel.get_bone_global_pose(sk.bone["LeftHand"]).origin)
+	rig.refit_held()
+	if not rig.two_handed:
+		rig.weapon_l.position = into * sk._palm("Left", skel.get_bone_global_pose(sk.bone["LeftHand"]).origin)
 	if rig.shield:
 		rig.shield.position = rig.weapon_l.position + Vector3(-0.02, 0, -0.07)
 

@@ -1588,6 +1588,22 @@ func _on_forearm(grip_at: Vector3, x: Vector3) -> Vector3:
 	var w: Vector3 = skin.point("LeftHand")
 	return w + x * maxf((grip_at - w).dot(x), 0.05)
 
+## The weapon put back in hands that something has moved after the rig's own fit (a held clip, a seat): the right hand
+## is closed round the handle where it now is, and a long blade's second hand goes back onto it where it can reach.
+## (The weapon sat at the open palm before, 6 cm off the grip, and the second hand was left wherever the pose had it.)
+func refit_held() -> void:
+	var dir := weapon_r.transform.basis.y.normalized()
+	var pr: Vector3 = skin.grip("Right", dir)
+	weapon_r.transform = Transform3D(_held_basis("Right", dir), pr)
+	if not two_handed:
+		return
+	weapon_l.position = pr
+	if mode != Mode.DEAD and _sheath_w <= 0.0:
+		var want := pr - dir * _off_grip
+		var arm_len: float = skin.point("LeftForeArm").distance_to(skin.point("LeftArm")) + skin.point("LeftHand").distance_to(skin.point("LeftForeArm"))
+		if skin.point("LeftArm").distance_to(want) < arm_len * 1.05:
+			skin.grip_at("Left", want, dir)
+
 ## How a held weapon is turned about its own length. Hand-modelled gear has a true edge and a knuckle side (+X):
 ## it lies over the knuckles of the hand that holds it, so a cut leads with the edge and a knuckle bow guards the
 ## fingers. (A mirrored left-hand blade has its knuckle side on -X.) Fitted and built weapons keep the old rule.

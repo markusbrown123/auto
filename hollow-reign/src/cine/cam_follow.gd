@@ -129,6 +129,26 @@ static func sight_clear(figure: Node3D, points: Array, eye: Vector3) -> bool:
 			return false
 	return true
 
+## What is drawn whose bounds the line crosses. Without a renderer (`--headless`: the camera audits and tests) the
+## server knows no bounds, and the scene's own meshes are gone through instead (listed once a frame).
+static var _all: Array = []
+static var _all_frame := -1
+static func _on_line(figure: Node3D, a: Vector3, b: Vector3, w: World3D) -> Array:
+	var out: Array = []
+	if DisplayServer.get_name() != "headless":
+		for id: int in RenderingServer.instances_cull_ray(a, b, w.scenario):
+			out.append(instance_from_id(id))
+		return out
+	if _all_frame != Engine.get_process_frames():
+		_all_frame = Engine.get_process_frames()
+		_all = figure.get_tree().root.find_children("*", "MeshInstance3D", true, false)
+	for mi: MeshInstance3D in _all:
+		if is_instance_valid(mi) and mi.mesh != null and mi.is_inside_tree() and mi.is_visible_in_tree():
+			var wb: AABB = mi.global_transform * mi.get_aabb()
+			if wb.has_point(a) or wb.intersects_segment(a, b) != null:
+				out.append(mi)
+	return out
+
 ## How far along from `a` to `b` (0..1) the first drawn surface lies, or -1.
 static func _first_hit(figure: Node3D, a: Vector3, b: Vector3) -> float:
 	var w := figure.get_world_3d()
@@ -138,8 +158,7 @@ static func _first_hit(figure: Node3D, a: Vector3, b: Vector3) -> float:
 	# order, and in a crowded place (the gate passage, the winch) the wall that mattered could be the ninth (PT03 road)
 	var cands: Array = []
 	var span := maxf(a.distance_to(b), 0.0001)
-	for id: int in RenderingServer.instances_cull_ray(a, b, w.scenario):
-		var o := instance_from_id(id)
+	for o: Object in _on_line(figure, a, b, w):
 		var mi := o as MeshInstance3D
 		if mi == null or mi.mesh == null or not mi.is_visible_in_tree():
 			continue

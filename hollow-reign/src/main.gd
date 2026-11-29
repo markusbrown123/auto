@@ -1455,3 +1455,14 @@ func _dump_cost() -> void:
 		print("  %7d  %s" % r)
 	print("texture memory %.1f MB, buffer memory %.1f MB, video memory %.1f MB" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0])
+	# every texture resident in video memory, heaviest first: "tex <bytes> <w>x<h>x<depth> <format> <path>" (render
+	# targets and shadow maps have no path). tools/vram_estimate.py turns the list into a phone estimate.
+	var texs: Array = RenderingServer.texture_debug_usage()
+	texs.sort_custom(func(a, b): return int(a.bytes) > int(b.bytes))
+	for t: Dictionary in texs:
+		print("tex %d %dx%dx%d %s %s" % [int(t.bytes), int(t.width), int(t.height), int(t.depth), _FORMATS.get(int(t.format), str(t.format)), str(t.path)])
+
+const _FORMATS := {Image.FORMAT_L8: "L8", Image.FORMAT_R8: "R8", Image.FORMAT_RG8: "RG8", Image.FORMAT_RGB8: "RGB8", Image.FORMAT_RGBA8: "RGBA8",
+	Image.FORMAT_RF: "RF", Image.FORMAT_RH: "RH", Image.FORMAT_RGBAH: "RGBAH", Image.FORMAT_RGBAF: "RGBAF", Image.FORMAT_DXT1: "DXT1", Image.FORMAT_DXT5: "DXT5",
+	Image.FORMAT_RGTC_R: "RGTC_R", Image.FORMAT_RGTC_RG: "RGTC_RG", Image.FORMAT_BPTC_RGBA: "BPTC_RGBA", Image.FORMAT_DXT5_RA_AS_RG: "DXT5_RA_AS_RG",
+	Image.FORMAT_ETC2_RGB8: "ETC2_RGB8", Image.FORMAT_ETC2_RGBA8: "ETC2_RGBA8", Image.FORMAT_ETC2_RA_AS_RG: "ETC2_RA_AS_RG", Image.FORMAT_ASTC_4x4: "ASTC_4x4"}

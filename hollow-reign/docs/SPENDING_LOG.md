@@ -297,3 +297,11 @@ about 25-50 credits) and the female knight (55 lines, about 13-26 credits) are N
 ## 2026-11-29: ElevenLabs library audition (owner's own ElevenLabs account, connected tonight)
 Not Higgsfield credits: the owner's ElevenLabs Starter plan (51,710 characters a month). 11 one-take auditions of library
 voices on our lines: 1,501 characters, about $0.30 at the plan's rate. Details: marketing/audition/elevenlabs_round/README.md.
+
+## 2026-11-29: ElevenLabs designed voices (owner's Starter plan, no Higgsfield credits)
+- Round 1, Voice Design: 18 previews (three per character), about 1,600 characters; four picks saved to the voice
+  library (4 of 10 slots). marketing/audition/designed_round1/README.md.
+- Round 2, emotional audition of the picks: 20 one-take lines (eleven_v4), 1,497 characters.
+  marketing/audition/designed_emotions/README.md.
+- Plan usage after both: 4,711 of 51,710 characters this month, no overage. The female-knight helmet and Lyra
+  machine variants are local ffmpeg processing (free).

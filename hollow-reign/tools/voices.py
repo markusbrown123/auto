@@ -54,6 +54,7 @@ ROLE_FX = {
  # the Widow (tools/cast_final.json): bass +2 at 160 Hz, presence +2.5 at 2.8 kHz, light room
  "widow": "bass=g=2:f=160,equalizer=f=2800:t=q:w=1.2:g=2.5,aecho=0.9:0.35:55|110:0.16|0.08",
  "devourer": "aecho=0.8:0.8:60|130|210:0.4|0.3|0.2,chorus=0.6:0.9:55|70:0.4|0.3:0.25|0.4:2|1.3",
+ "archivist": "aecho=0.85:0.3:40|80:0.12|0.06",   # Knox, the room of the audition the owner picked (tools/archivist_audition.py)
 }
 
 def load(name, default):
@@ -223,8 +224,8 @@ for sid in sorted(wanted, key=lambda s: (priority(s), list(D["scenes"]).index(s)
         continue      # found-secret lines stay text only unless named with --files= (the owner approved the Courtyard's four)
     for lid in D["scenes"][sid]["lines"]:
         line = D["lines"][lid]; sp = line["speaker"]
-        if sp == "archivist":
-            continue  # provisional voice, not in the owner's cast: its four takes are left as they are
+        if sp == "archivist" and not FILES:
+            continue  # Knox (owner's pick 2026-11-29): only takes named with --files=; the older Onyx takes are left as they are
         if sp == "player" or line.get("by_body"):
             cast = line.get("cast", sp)
             roles = [(cast + "_" + b, "_" + b) for b in (["m", "f"] if "body" not in line else [line["body"]])]

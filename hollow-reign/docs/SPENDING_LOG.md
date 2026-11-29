@@ -240,3 +240,7 @@ first; all three music directions and the Phone Test 03 soundtrack (estimate 80-
 
 ## 2026-11-29: Orren re-recorded in the voice the owner picked (owner approved 6–8 credits for Orren)
 Four ElevenLabs v4 takes (Barrett, brogue tag, not lowered): orren_intro_01–03, orren_idle_01. Balance 646.81 -> 643.13 = **3.68 credits** (0.92 each). Two takes trimmed for repeated words at no cost.
+
+## 2026-11-29: the Archivist's two Sentinel memory lines (owner picked Knox on the decide page)
+`tools/voices.py --files=sentinel_memory_01.ogg,sentinel_memory_02.ogg --ceiling=239`, ElevenLabs v4, Knox, stability 0.8:
+**0.69 credits** (643.13 -> 642.44; tool total 238.0). Transcripts match the script, no repeats. Unauditioned in the game.

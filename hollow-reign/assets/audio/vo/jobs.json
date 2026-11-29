@@ -1459,6 +1459,28 @@
   "status": "done",
   "voice": "Sterling"
  },
+ "sentinel_memory_01.ogg": {
+  "credits": 0.46,
+  "hash": "fe7ece4274b4",
+  "id": "9b15acbf-fde2-4bf9-a6c4-c424af8054ee",
+  "lufs": -18.5,
+  "model": "eleven",
+  "peak": -1.9,
+  "role": "archivist",
+  "status": "done",
+  "voice": "Knox"
+ },
+ "sentinel_memory_02.ogg": {
+  "credits": 0.46,
+  "hash": "072df0453728",
+  "id": "c486c5d4-527a-4ea4-91e0-d027576aff03",
+  "lufs": -18.6,
+  "model": "eleven",
+  "peak": -1.8,
+  "role": "archivist",
+  "status": "done",
+  "voice": "Knox"
+ },
  "sentinel_memory_03.ogg": {
   "credits": 2.0,
   "hash": "52dda7ffed81",

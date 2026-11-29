@@ -522,7 +522,7 @@ COMPANION = {"discovery": {"scene": "witness_discovery", "region": "courtyard", 
 # Cast. The owner's final casting is tools/cast_final.json (2026-11-27) on top of the voices approved earlier (Witness,
 # narrator, the second generation's knight, the plain challenge of the Sentinel and Executioner). "inworld:<voice>" is the
 # Inworld model (about 2 credits a take); a bare name is a preset on the second model (about half a credit).
-# NOT chosen by the owner, provisional: archivist (Onyx) and devourer (Luna). The Kept is the second generation's own voice.
+# NOT chosen by the owner, provisional: devourer (Luna). The archivist is Knox (cast_final.json, owner 2026-11-29). The Kept is the second generation's own voice.
 VOICES = {
  "witness": "inworld:Hamish (en)", "narrator": "inworld:Graham (en)",
  "player_m": "inworld:Malcolm (en)", "player_f": "inworld:Victoria (en)",

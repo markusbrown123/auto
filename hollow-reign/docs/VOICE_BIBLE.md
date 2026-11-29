@@ -101,7 +101,8 @@ Grandson Blake (lowered 3), granddaughter Olivia, Lyra Claire (lowered 2; the ow
 | `widow` | Giselle, stability 0.15 | second model | 0 | bass +2 at 160 Hz, presence +2.5 at 2.8 kHz, light room |
 | `orren`, `monarch`, `frostking`, `huntsman`, `gravewarden` | Callum, Hades, Josef, Victor, Dominus | Inworld | -3 each | light room |
 | `witness`, `narrator`, `sentinel`/`executioner` | Hamish, Graham, Mortimer | Inworld | 0 | unchanged |
-| `archivist`, `devourer` | Onyx, Luna | second model | 0 | **provisional, not chosen by the owner** |
+| `archivist` | Knox | second model, stability 0.8, light room | 0 | owner's pick 2026-11-29 (sentinel_memory_01/02; gravewarden_death_01/02 are still older Onyx takes) |
+| `devourer` | Luna | second model | 0 | **provisional, not chosen by the owner** |
 
 - **Who speaks with which protagonist voice.** A knight's line carries `"cast"` in the data: `forebear` for Generation I's four lines, `heir` for the knight's lines in Generation III's own scenes (`gen3_arrive`, `kept_*`, `monarch_g3_intro`, `monarch_g3_death`, `facility`); everything else is the second generation. The forebear's lines now have speaker `player` so the game picks `<line>_m` / `<line>_f` by the lineage's body, as it does for the knight.
 - **Not solved, needs a code decision:** scenes shared by Generations II and III (road remarks, guardian challenges, sanctuary talks, `devourer_death`) have one take per body, in the second generation's voice. The Last Heir therefore speaks those lines as Malcolm / Victoria. Fixing it needs either `_g3` copies of those scenes (about 35 lines x 2 bodies, about 140 credits) or a per-generation file suffix in `src/core/story.gd`.

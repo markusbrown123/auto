@@ -2876,7 +2876,7 @@
   "kept_f": "inworld:Victoria (en)",
   "sentinel": "inworld:Mortimer (en)",
   "executioner": "inworld:Mortimer (en)",
-  "archivist": "Onyx",
+  "archivist": "Knox",
   "devourer": "Luna",
   "forebear_m": "Gideon",
   "forebear_f": "Celine",
@@ -2904,6 +2904,7 @@
   "widow": 0.15,
   "orren": 0.35,
   "player_m": 0.7,
+  "archivist": 0.8,
   "kept_m": 0.7
  },
  "voice_tempo": {

@@ -183,8 +183,8 @@ Source for every row: **generated speech (provisional)**, made through `tools/vo
 | `assets/audio/vo/sentinel_intro_02_f.ogg` | 1.72 s | player (Imogen) | `sentinel_intro` | `src/combat/duel.gd` (`Story.play("sentinel_intro")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
 | `assets/audio/vo/sentinel_intro_02_m.ogg` | 1.88 s | player (Callum) | `sentinel_intro` | `src/combat/duel.gd` (`Story.play("sentinel_intro")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
 | `assets/audio/vo/sentinel_intro_03.ogg` | 2.07 s | sentinel (Sterling) | `sentinel_intro` | `src/combat/duel.gd` (`Story.play("sentinel_intro")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
-| `assets/audio/vo/sentinel_memory_01.ogg` | 5.30 s | archivist (Onyx) | `sentinel_memory` | `src/combat/duel.gd` (`Story.play("sentinel_memory")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
-| `assets/audio/vo/sentinel_memory_02.ogg` | 8.50 s | archivist (Onyx) | `sentinel_memory` | `src/combat/duel.gd` (`Story.play("sentinel_memory")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
+| `assets/audio/vo/sentinel_memory_01.ogg` | 4.76 s | archivist (Knox) | `sentinel_memory` | `src/combat/duel.gd` (`Story.play("sentinel_memory")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
+| `assets/audio/vo/sentinel_memory_02.ogg` | 7.89 s | archivist (Knox) | `sentinel_memory` | `src/combat/duel.gd` (`Story.play("sentinel_memory")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
 | `assets/audio/vo/sentinel_memory_03.ogg` | 6.10 s | lyra (Vesper) | `sentinel_memory` | `src/combat/duel.gd` (`Story.play("sentinel_memory")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
 | `assets/audio/vo/sentinel_retry_01.ogg` | 2.72 s | sentinel (Sterling) | `sentinel_retry` | `src/combat/duel.gd` (`Story.play("sentinel_retry")` via `VOICE_KEYS`); `src/cine/cine_duel.gd` |
 | `assets/audio/vo/widow_death_01.ogg` | 4.30 s | widow (Sloane) | `widow_death` | `src/combat/duel.gd` (`Story.play("widow_death")` via `VOICE_KEYS`) |

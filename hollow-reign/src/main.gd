@@ -879,6 +879,8 @@ func _dev_boot() -> void:
 		# dev: --quality=0|1|2 measures a scene on a given graphics preset without touching the settings file
 		Game.settings.quality = int(_args.quality)
 		Game.apply_settings()
+	if _args.has("lod"):
+		get_viewport().mesh_lod_threshold = float(_args.lod)      # dev: --lod=<pixels> measures a coarser or finer mesh LOD threshold
 	if _args.has("rich"):
 		Game.profile.gold = 4200
 		Game.profile.shards = 30

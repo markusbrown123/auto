@@ -463,7 +463,6 @@ func _slice_qa() -> void:
 	add_child(fresh)
 	await get_tree().process_frame
 	var rows: Array = fresh.menu.find_children("*", "Button", true, false)
-	print("DBG has_save=", Game.has_save(), " empty=", Game.profile.is_empty(), " dir=", Game.save_dir_override, " slot=", Game.slot)
 	ok(rows.size() == 3 and rows[1].custom_minimum_size.y >= 60.0, "first launch: three menu rows, each at least 60 high (%d rows)" % rows.size())
 	fresh.queue_free()
 	Game.profile = keep

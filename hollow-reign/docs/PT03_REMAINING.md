@@ -24,8 +24,10 @@ the numbered QC report (images in scratchpad qcreport/img).
 - [ ] Floating/sunk props and unattached ends from the geometry check.
 - [ ] Sword carried trailing horizontally behind her after the pickup (awakening, female, ~17-18 s of `awake_f`).
 - [ ] Scabbard (new, a5dc6f4): verify on both bodies at the hip, at the winch, in the Armory.
-- [ ] Winch-gate arrival after Continue: the yard camera (eae87df + a5dc6f4); verify with `--screen=explore --stage=5
-      --shortcut --body=f` (660 frames).
+- [x] Winch-gate arrival after Continue: verified in v_gate_f (she comes through the passage toward the lens, then a
+      clean hand-over to the follow camera; no wall in shot).
+- [ ] The empty scabbard at her left hip reads like a second blade while the sword is drawn (v_gate_f frames 5-6):
+      shorter/lighter, or hide it while the sword is in hand.
 - [ ] The Monarch's after-blow shot aimed at his face (a5dc6f4): verify with `--screen=gen2fall --won --auto` 1500 frames.
 
 ## 2. Environment and memory (prioritised together)
@@ -59,6 +61,15 @@ the numbered QC report (images in scratchpad qcreport/img).
 - [ ] Full filmed playthroughs at normal speed: male and female, opening and road (deaths, retries, quit/Continue,
       shop, equip persistence). Review, fix, re-check only what changed.
 - [ ] `docs/IPHONE_BUILD_3.md`: fill CHECK_TESTS / CHECK_OPEN_F / CHECK_ROAD_F; list today's changes; final commit.
+
+## Verified by measurement or footage (late evening)
+- [x] Generation I mix no longer clips: v_gen1 film peak -1.0 dBFS, 0 clipped samples (was 1.5x full scale).
+- [x] Heir's exit: no white or black frame in 1,150 frames of v_heirexit (per-frame brightness).
+
+## Voices (owner's ElevenLabs plan; current voices stay as placeholders)
+- Round 2 casting page (https://claude.ai/artifact/35tK8WKhxLZpA8hLgBNzKD): picked Witness C, Monarch B, Narrator C,
+  Lyra B in five situations; female knight through the male helmet chain; Lyra B with two machine edges. Waiting for
+  the owner's verdicts. No bulk re-recording until a voice is approved.
 
 ## Owner decisions still open
 - Orren's voice, by ear (listening pack: marketing/pt03/orren_check/).

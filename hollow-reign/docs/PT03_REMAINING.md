@@ -2,12 +2,18 @@
 
 Resume here. Each item: what, where, how it is verified. Done items move to the bottom with their commit.
 
-## In flight (check first after a break)
-- QC stills along the Courtyard (fixed cameras, `--camat`): runs A (winch yard) B (barbican) C (gatehouse ruin, colossus,
-  chapel) D/E (the breach, stop 1). Script: scratchpad `qcshoot.sh`; output scratchpad `qc/`.
-- Fable agent: capture speed (`tools/film.sh` PREVIEW mode, `tools/mac_bench.sh`); results to come.
-- Fable agent: automated geometry check (`src/dev/qc_check.gd`, `--qccheck`, report `docs/qc_geometry.md`).
-- Films waiting on the render lock: `door_m` (door, male), Armory stills (both bodies).
+## In flight (check first after a break) — 2026-11-29 night
+Fable 5.2 agents (each commits its own work to this branch; reports come back to the coordinator):
+- Capture speed: `tools/film.sh` (PREVIEW mode), `tools/mac_bench.sh`.
+- Grips and carry: sword carried trailing behind after the pickup; shield hand 7-9 cm off the grip; two-handed foes'
+  off hand off the handle (src/chars/fighter_rig.gd, skin_driver.gd, awakening.gd).
+- Environment geometry: every finding in docs/qc_geometry.md (chains, floating/sunk props, hung pieces, props through
+  walls), incl. the winch chain into the wall over the gate (src/world/court_dress.gd, court_route.gd).
+- Performance and memory: ground textures lossless/no mipmaps, iPhone-estimated video memory, draws/primitives.
+- Cameras and combat visuals: winch-gate arrival, guardhouse/winch grazing, after-fight camera, Witness hidden behind
+  the foe, dodged blows through empty space (src/ui/explore.gd, cam_follow.gd, duel.gd, witness_drone.gd).
+Coordinator: QC stills A-E (dev camera fixed in 77fd5ef), re-films v_shield_f / v_heirexit / v_gate_f / v_fall2,
+the numbered QC report (images in scratchpad qcreport/img).
 
 ## 1. Visual QC report and fixes (owner asked: numbered screenshots, problems shown, fix every issue)
 - [ ] Publish the numbered QC report (artifact) from the stills and film frames, by location and scene.

@@ -28,6 +28,19 @@ CUES = {
  "aftermath": (60, "Elegy after a long-dead guardian finally falls. A solo cello plays the theme slowly and completely for the first "
                "time, joined by soft high strings and a distant choir hum, then fading to a single sustained note. Grief, release, "
                "quiet respect. " + THEME),
+ # owner approved 21 credits (2026-11-29) for these four: about 135 s at ~0.145 credits a second, about 19.6 credits
+ "gen1_throne": (105, "Throne-room battle music for the first knight of a dynasty facing an immortal crowned king in a vast dark hall "
+                 "of machines. Slow, heavy and regal rather than frantic: low brass and cellos carry the theme in a minor-mode march, "
+                 "timpani and deep frame drums, a solemn wordless male choir, sharp string stabs when blades meet; a hollow, "
+                 "dignified dread, the sense of a fight that cannot be won; 80 beats per minute, steady for the whole cue so it "
+                 "loops. " + THEME),
+ "sting_fight": (10, "A short orchestral sting for the moment a sword fight begins: a single taiko and timpani hit with a rising "
+                 "low brass stab stating the first three notes of the theme, then a sharp cut to silence after about four seconds. "
+                 + THEME),
+ "sting_victory": (10, "A short orchestral victory sting after a hard-won sword fight: horns state the theme once, broad and "
+                   "resolute but tired, over a sustained string chord, ending cleanly within about eight seconds. " + THEME),
+ "sting_defeat": (10, "A short orchestral defeat sting when a knight falls: a low cello and contrabass descend through the theme "
+                  "in slow notes over a dark drone, a distant muffled drum, fading out within about six seconds. " + THEME),
  "hub": (90, "Sanctuary music: a safe stone refuge with a warm forge fire. Felt piano and solo cello, gentle harp, a soft string "
          "bed, a distant bell; the theme played tenderly; warm, calm, a little melancholy; no percussion. " + THEME),
 }

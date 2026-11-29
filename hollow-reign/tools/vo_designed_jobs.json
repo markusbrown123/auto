@@ -1,0 +1,642 @@
+{
+ "gen1_throne_02": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "6VnfBN5Tf8MKO7ZV519k",
+  "generation_id": "NKqQHxPp1mH1M5rWAPhM",
+  "status": "ok",
+  "credits": 73.0
+ },
+ "gen1_throne_04": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "sOLXVjPCOeox5p7GIcjC",
+  "generation_id": "uHz1qyw1p6Ysnam71IsA",
+  "status": "ok",
+  "credits": 57.0
+ },
+ "gen1_guard_01": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "QNYP23hGOUZyhF1kehs0",
+  "generation_id": "7ab3zHJUKdcj3FA1TP7g",
+  "status": "ok",
+  "credits": 43.0
+ },
+ "gen1_records_02": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "lAQCaFOCOxKX8b6rPRL5",
+  "generation_id": "DpjhdrmY8FvMzK0wzDGa",
+  "status": "ok",
+  "credits": 38.0
+ },
+ "gen1_seal_01": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "E8eumaDUeisyUD7Ljtku",
+  "generation_id": "QlYcfkdeVJPkpbdsa1r4",
+  "status": "ok",
+  "credits": 29.0
+ },
+ "gen1_seal_02": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "y2cX8TkQtgn7cugeYNBI",
+  "generation_id": "BLExcxNDgYNLgEJO0T7Y",
+  "status": "ok",
+  "credits": 69.0
+ },
+ "monarch_blade_01": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "o01mfFkGGkgnR3O5wW6J",
+  "generation_id": "9QshD4dYBhZXroh9443X",
+  "status": "ok",
+  "credits": 94.0
+ },
+ "monarch_restored_01": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "4VzLgk0YIG2qVopdFEPD",
+  "generation_id": "ZugXCs3fBx0NPXjpdUR1",
+  "status": "ok",
+  "credits": 90.0
+ },
+ "gen2_seal_02": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "4FqtAs2RxPAOkQryTMIT",
+  "generation_id": "DQTpJusY8OecYqZY2boj",
+  "status": "ok",
+  "credits": 40.0
+ },
+ "monarch_g3_intro_01": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "Fdd8i42ZJhCuXgjuaxnu",
+  "generation_id": "pLxf1hw6c3FPvshfiJA9",
+  "status": "ok",
+  "credits": 67.0
+ },
+ "monarch_g3_intro_03": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "7nKQVdymhPZ04ynZwjBi",
+  "generation_id": "qUzGK3p8AcKwnnYqQSMT",
+  "status": "ok",
+  "credits": 64.0
+ },
+ "monarch_g3_intro_05": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "JEe3jBfR9DyypdGsiV4f",
+  "generation_id": "LVBQoMSFA7m3GnY344Jl",
+  "status": "ok",
+  "credits": 92.0
+ },
+ "monarch_intro_01": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "3LRJBwppUBE40kcEYofl",
+  "generation_id": "SbbQiGnCuMWI7xNBIujQ",
+  "status": "ok",
+  "credits": 63.0
+ },
+ "monarch_intro_03": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "LTcDbNSWBKXob6BfWB6j",
+  "generation_id": "p3ZF1TknZq98AFaMkzTa",
+  "status": "ok",
+  "credits": 79.0
+ },
+ "monarch_intro_05": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "0cCiA15LkQ3AjMKOs6DQ",
+  "generation_id": "hESAOVAXDmCHZQKDGEq5",
+  "status": "ok",
+  "credits": 80.0
+ },
+ "monarch_retry_01": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "7CETDb92r5ZIdJevP8F2",
+  "generation_id": "2Pe61OXT2WuTt8ZzY8el",
+  "status": "ok",
+  "credits": 65.0
+ },
+ "monarch_death_01": {
+  "role": "monarch",
+  "voice": "F6tGPL5SpuKxRDMmTf3h",
+  "session_id": "388rxseIStnB7SKeGgFU",
+  "generation_id": "XOPgGa0m9xwMXU2F764c",
+  "status": "ok",
+  "credits": 100.0
+ },
+ "opening_01": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "KGC2SodMAQWjz6WFvopS",
+  "generation_id": "kdtby8bKbxcQjxYDzg1c",
+  "status": "ok",
+  "credits": 65.0
+ },
+ "opening_02": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "9XW5zZeLGvqaCuyc4XWA",
+  "generation_id": "nUJINN1YOS9EE6piK6xb",
+  "status": "ok",
+  "credits": 33.0
+ },
+ "opening_03": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "myLQQmDOBf9rTBCwgeXV",
+  "generation_id": "nB8OYyNCwZSkFToYkhAW",
+  "status": "ok",
+  "credits": 127.0
+ },
+ "opening_04": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "gBzWNJ1vTOfIpBK4pjMp",
+  "generation_id": "SEa0KrqkFX9H6r7JS8Oc",
+  "status": "ok",
+  "credits": 90.0
+ },
+ "opening_05": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "ETjdoElubvWLBqDml4sI",
+  "generation_id": "49DwOFimnjfPy7q2ULBe",
+  "status": "ok",
+  "credits": 127.0
+ },
+ "opening_06": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "tlFQjrCiL8FFvO6HxA7Z",
+  "generation_id": "UkQXxiyCrlRui49tbI2k",
+  "status": "ok",
+  "credits": 29.0
+ },
+ "gen1_open_01": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "tXw5jtc09t0W2wMIIOa6",
+  "generation_id": "dlR6OfDPRof73bg3UseR",
+  "status": "ok",
+  "credits": 81.0
+ },
+ "gen1_open_02": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "iIFypj1An3H5TvHMD1tS",
+  "generation_id": "2SXApRLrjjwkvYSKPNaD",
+  "status": "ok",
+  "credits": 118.0
+ },
+ "gen1_open_03": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "MdRQhf2SY520I3oV2Y3N",
+  "generation_id": "01FyxtSmLgXpxBtLCeTU",
+  "status": "ok",
+  "credits": 80.0
+ },
+ "gen1_kneel_01": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "DjudOfJFCO8k5moYBj7t",
+  "generation_id": "uwnaADzlwhVV35rfwFCS",
+  "status": "ok",
+  "credits": 104.0
+ },
+ "gen1_kneel_02": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "QtXB1AatYF9OZbRrNZT9",
+  "generation_id": "VR7H2aaNBJ7YKJDCeOKa",
+  "status": "ok",
+  "credits": 114.0
+ },
+ "gen1_years_01": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "XaAYzEYS40iVkGNY6P1r",
+  "generation_id": "CPqOhouIy4nGqmysIFCZ",
+  "status": "ok",
+  "credits": 123.0
+ },
+ "gen1_years_02": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "zqTa0Fi89lJikqkRDseh",
+  "generation_id": "6HCljy2kjs1nkIp6oyEX",
+  "status": "ok",
+  "credits": 117.0
+ },
+ "gen1_close_m_02": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "KzZywmHxTy12M5OJjUhN",
+  "generation_id": "xfns1ZipjXC6KHLaoUwC",
+  "status": "ok",
+  "credits": 47.0
+ },
+ "gen1_close_f_01": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "BsrC7mxAJcZbXdobCegw",
+  "generation_id": "x2yDzZvkWVaM49CKIPeW",
+  "status": "ok",
+  "credits": 56.0
+ },
+ "gen1_close_f_02": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "FT8bPo1OOIPnkp7lvp0y",
+  "generation_id": "LLY6776U45evDuZ33OCJ",
+  "status": "ok",
+  "credits": 47.0
+ },
+ "gen2_close_01": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "QPAKMXINyxaseqY6ytFJ",
+  "generation_id": "cbimSmmRnmSAVXoFbX9M",
+  "status": "ok",
+  "credits": 64.0
+ },
+ "gen2_close_02": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "5FuyVL1UXUk1QESKXRt1",
+  "generation_id": "duK08UpEMV2HFj68uwAU",
+  "status": "ok",
+  "credits": 80.0
+ },
+ "awakening_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "S3g9mo9KlfABldU5MsNu",
+  "generation_id": "pHtUTmXyYYM6uTUDyWhv",
+  "status": "ok",
+  "credits": 51.0
+ },
+ "awakening_03": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "uVuhXIZbSCgG5GFB668y",
+  "generation_id": "1xMpZOBUaPIowWjpbPHm",
+  "status": "ok",
+  "credits": 65.0
+ },
+ "awakening_05": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "aWWJFqc5QlBmZfDf6wv2",
+  "generation_id": "YRDTpU6ybQEFUaobDzhs",
+  "status": "ok",
+  "credits": 45.0
+ },
+ "awakening_07": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "OJhZ9cNDp9nq9lWLDFkR",
+  "generation_id": "Qlj01RAMjRaJMr5WC7S5",
+  "status": "ok",
+  "credits": 30.0
+ },
+ "gen1_close_m_01": {
+  "role": "narrator",
+  "voice": "wBCAfWwUsOSkOreXF8jI",
+  "session_id": "VtfdHWTTcjwiUiDr8CkK",
+  "generation_id": "MqQEfH5MHFXoEgAo9nAX",
+  "status": "ok",
+  "credits": 56.0
+ },
+ "first_road_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "NpZ7BIAQ0iCnFDPDLDYl",
+  "generation_id": "7j39q8qLd5GxaJpP5LMU",
+  "status": "ok",
+  "credits": 109.0
+ },
+ "first_road_02": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "SixCWiOAlaZbP43tRfxu",
+  "generation_id": "UfrqLFRSjHPGMkagfMv3",
+  "status": "ok",
+  "credits": 103.0
+ },
+ "courtyard_0_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "XLAQvvR1jxLP7Cs0NKfQ",
+  "generation_id": "5LCeZ1s89eUMD2beAuzt",
+  "status": "ok",
+  "credits": 82.0
+ },
+ "courtyard_1_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "5ezayoF0LyzmIt7OFqy4",
+  "generation_id": "4N4R9npEF0fue6YEONht",
+  "status": "ok",
+  "credits": 119.0
+ },
+ "courtyard_2_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "xI0qJVNWQqglXjpzA8zJ",
+  "generation_id": "mdm3JVjdO7s7v4pepOiQ",
+  "status": "ok",
+  "credits": 138.0
+ },
+ "courtyard_3_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "KEnPraJNqvAVjwJaDKHP",
+  "generation_id": "xG8iK2OqbwRfHErBbEke",
+  "status": "ok",
+  "credits": 113.0
+ },
+ "courtyard_4_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "TT89NRrH8arfVqECdxPb",
+  "generation_id": "VepiaG5Om4bZsdHSMlst",
+  "status": "ok",
+  "credits": 89.0
+ },
+ "courtyard_5_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "MrspU1684yUbjQ78pjzy",
+  "generation_id": "lW1DHDRTTjF5GAI6rB4d",
+  "status": "ok",
+  "credits": 67.0
+ },
+ "courtyard_6_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "TzsbHVKdPP5NCHkhC5pP",
+  "generation_id": "zidQh8qJxEcby0fzx2kp",
+  "status": "ok",
+  "credits": 90.0
+ },
+ "gen2_seal_burns_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "y4PWBfOvMiLKv4Pg9l5s",
+  "generation_id": "01WomdoY9zCopBOPEiHH",
+  "status": "ok",
+  "credits": 123.0
+ },
+ "gen3_arrive_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "PdQIt3As9XoVMmojVMUS",
+  "generation_id": "IjPIohGMYHmRyXNTDQs3",
+  "status": "ok",
+  "credits": 83.0
+ },
+ "gen3_arrive_03": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "HoGa79J9tDX3a9XHojlV",
+  "generation_id": "sQ5k5kziVcR7F7C5gcFq",
+  "status": "ok",
+  "credits": 19.0
+ },
+ "gen3_engine_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "bfzcNiUB3gDBWsqQW2rd",
+  "generation_id": "SuD5Pg27EnVT9RZ0OOqx",
+  "status": "ok",
+  "credits": 46.0
+ },
+ "facility_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "GZSFiRd2JsnulU3yH8bc",
+  "generation_id": "FIjJNj6mBOCiIB6x82ka",
+  "status": "ok",
+  "credits": 41.0
+ },
+ "facility_03": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "tTrepDrW86eS0voSh8RH",
+  "generation_id": "tFgE68KZZQJb7fSquyph",
+  "status": "ok",
+  "credits": 37.0
+ },
+ "courtyard_0_g3_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "SP3Ma9iSfbnqu0hh2Kz3",
+  "generation_id": "LPKMlVD52uV724Gvn7SL",
+  "status": "ok",
+  "credits": 77.0
+ },
+ "cathedral_0_g3_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "hyBozpO3cVp9eVeF4beB",
+  "generation_id": "mcQpmOPmMyxZQEvP2oJu",
+  "status": "ok",
+  "credits": 79.0
+ },
+ "throne_0_g3_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "BvTzYh3f4codsIo0urKr",
+  "generation_id": "ukwr29htDWFYbxOfUXcY",
+  "status": "ok",
+  "credits": 79.0
+ },
+ "deep_0_g3_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "x8fSiELhxrkHQzlPO8Y0",
+  "generation_id": "FcSHmyQtD593Y0Kdp4UL",
+  "status": "ok",
+  "credits": 55.0
+ },
+ "sentinel_memory_03": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "Vw5LXkFsixBKid3tEqzV",
+  "generation_id": "82S7epHeE8KkvNESYRdA",
+  "status": "ok",
+  "credits": 67.0
+ },
+ "sanctuary_return_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "zyquwSTuCMGrshHXRNcl",
+  "generation_id": "vzny6Y8OfapMlkInWNrH",
+  "status": "ok",
+  "credits": 56.0
+ },
+ "sanctuary_return_02": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "81VSsxEydCrVvWbhJ2Dx",
+  "generation_id": "kguQXvr8vQsM6PNltnjv",
+  "status": "ok",
+  "credits": 99.0
+ },
+ "rebirth_0_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "aLuyS8YmG2fZfDcuIncD",
+  "generation_id": "5EiYTOod9JalGJArTesE",
+  "status": "ok",
+  "credits": 54.0
+ },
+ "rebirth_1_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "DI02ZC4p3G41UjjXSQIc",
+  "generation_id": "YrO23H40tueYhJNUyGPL",
+  "status": "ok",
+  "credits": 76.0
+ },
+ "rebirth_2_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "lacK43cRikVFGsIkLzMD",
+  "generation_id": "8jA2x72EkewMUHNNrsoc",
+  "status": "ok",
+  "credits": 65.0
+ },
+ "rebirth_3_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "fkr1WnYjnUn8UfzVdtQG",
+  "generation_id": "rbzKCmIQTPI3hj7KiEcr",
+  "status": "ok",
+  "credits": 50.0
+ },
+ "rebirth_4_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "auDlQimjJVrKU0Go8HUm",
+  "generation_id": "TQOTlOGd2WWYDB3jbEw9",
+  "status": "ok",
+  "credits": 60.0
+ },
+ "rebirth_5_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "eME4Ac8Q5nTljXIgsefc",
+  "generation_id": "hV9lmaTi8b3MIFTDC6Ca",
+  "status": "ok",
+  "credits": 83.0
+ },
+ "executioner_death_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "VjhdeVShgoGKlDNwp1KB",
+  "generation_id": "Gqce5fg4RmYzVDXu8eot",
+  "status": "ok",
+  "credits": 111.0
+ },
+ "widow_death_02": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "Dh0aIP6MEzBrF12EJc3f",
+  "generation_id": "xaDrRvRRYtEl0gdt0GPB",
+  "status": "ok",
+  "credits": 40.0
+ },
+ "beast_intro_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "GRGuaMBTqDJbnbZJudTq",
+  "generation_id": "Ixvnf9FDKrizabYIlRd0",
+  "status": "ok",
+  "credits": 66.0
+ },
+ "beast_death_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "CVrvkBLzdj7ZwjAeTluV",
+  "generation_id": "F445Ohwo9mvcda22oIRJ",
+  "status": "ok",
+  "credits": 31.0
+ },
+ "beast_death_03": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "cCorTHnStQEdzFGVf2aX",
+  "generation_id": "MEQUIJsUzipziOG17oXg",
+  "status": "ok",
+  "credits": 21.0
+ },
+ "wyrm_intro_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "sJRs9KVtpzd95wv5ZlMG",
+  "generation_id": "cR13OUlsQgBuiBDfkYgv",
+  "status": "ok",
+  "credits": 88.0
+ },
+ "monarch_death_02": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "LogYueeVd7FBFdZAQxLq",
+  "generation_id": "KGE0HJZHY4sUsVVikQ3A",
+  "status": "ok",
+  "credits": 38.0
+ },
+ "witness_discovery_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "9in9NkQdsFDVt0k2aWr9",
+  "generation_id": "SWlOKWjNrMXsVMS4Z5Cy",
+  "status": "ok",
+  "credits": 95.0
+ },
+ "witness_discovery_08": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "HCTBhJ876F06uekdYfBu",
+  "generation_id": "pr69RFd894LqSjk6xMyy",
+  "status": "ok",
+  "credits": 75.0
+ },
+ "witness_call_01": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "bGFIOwUVWKYp2gxU2nxt",
+  "generation_id": "4fpQsU7ZrPgujfw6fuCa",
+  "status": "ok",
+  "credits": 139.0
+ },
+ "w_deep_stair_02": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "kOX4enxJoaeLvRaDFRyO",
+  "generation_id": "eMTrmfUPMfzI13fHLqnl",
+  "status": "ok",
+  "credits": 23.0
+ },
+ "w_talk_lyra_02": {
+  "role": "lyra",
+  "voice": "Y3o5JdaFLXXh61P8GBzw",
+  "session_id": "rc2nLjgYRWN60BidlP1E",
+  "generation_id": "8tZdVSFSltSligT4bpcX",
+  "status": "ok",
+  "credits": 17.0
+ }
+}

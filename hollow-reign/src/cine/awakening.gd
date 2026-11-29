@@ -190,25 +190,42 @@ func _auto_choice(which: String) -> void:
 		panel.confirmed.emit(panel.heraldry, panel.body, "")
 
 ## The camera for a question. "body": above the cradle's foot on the open side, the whole figure under the lamp,
-## right of the words. "blade": past the knight's shoulder to the holder, the blade tall in the right of the frame.
+## right of the words. "blade": from behind the holder, so that the knight who will take it and the blade are in one
+## picture: the knight standing in the middle distance, facing us across it, and the blade tall on the right.
 func select_frame(which: String, snap: bool) -> void:
 	var f := _select_frames(which)
-	if snap:
-		cam.cut(f[0], f[1], f[2])
+	if snap or which == "blade":
+		cam.cut(f[0], f[1], f[2])        # (the blade's is on the other side of the holder from the shot before it: a cut)
+		cam.move(f[0] + (f[1] - f[0]).normalized() * 0.12, f[1], 8.0)
 	else:
 		cam.move(f[0], f[1], 2.2, f[2])
+	if which == "blade" and _select_key == null:
+		# the face of the blade this camera sees is its back, away from the holder's own light: a key of its own
+		_select_key = SpotLight3D.new()
+		_select_key.light_color = Color("#fff1dc")
+		_select_key.light_energy = 6.0
+		_select_key.light_specular = 2.0
+		_select_key.spot_range = 5.0
+		_select_key.spot_angle = 14.0
+		_select_key.spot_attenuation = 0.4
+		add_child(_select_key)
+		_select_key.look_at_from_position(f[0] + Vector3(0, 0.9, 0), f[6])
+var _select_key: SpotLight3D
 
-## [camera, look, fov] for a question (and, for the blade, [3..5]: the close frame it goes in to when the blade changes).
+## [camera, look, fov] for a question (and, for the blade, [3..5]: the close frame it goes in to when the blade
+## changes, [6]: the middle of the blade).
 func _select_frames(which: String) -> Array:
 	if which == "body":
-		return [Vector3(-1.75, 1.7, 1.55), Vector3(0.45, 0.2, -0.35), 40.0]
+		return [Vector3(-1.75, 1.7, 1.55), Vector3(0.19, 0.2, -0.65), 40.0]
 	var face := Basis(Vector3.UP, deg_to_rad(Chamber.HOLDER_YAW))
 	var front := face * Vector3(0, 0, 1)
 	var side := face * Vector3(1, 0, 0)
 	var point: Vector3 = (_rack.get_node("SwordPoint") as Node3D).global_position
 	var mid := point.lerp(_hilt_top, 0.55)
-	return [mid + front * 2.0 + side * 0.25 + Vector3(0, 0.2, 0), mid - side * 0.55 + Vector3(0, 0.05, 0), 44.0,
-		mid + front * 1.15 + side * 0.1 + Vector3(0, 0.1, 0), mid - side * 0.3, 40.0]
+	var at := mid - front * 1.5 + side * 1.5 + Vector3(0, 0.3, 0)
+	var look := knight.position * Vector3(1, 0, 1) + Vector3(0.05, 1.05, 0.26)
+	var left := (look - at).normalized().cross(Vector3.UP) * -1.0
+	return [at, look, 44.0, at.lerp(mid, 0.5), mid + left * 0.35, 40.0, mid]
 
 ## Another of the two lies in the cradle: a pulse of the lamp covers the change.
 func select_body(b: String) -> void:
@@ -240,6 +257,10 @@ func select_weapon(id: String) -> void:
 	var flare := create_tween()
 	flare.tween_property(_blade_key, "light_energy", 12.0, 0.15)
 	flare.tween_property(_blade_key, "light_energy", 7.0, 0.9)
+	if _select_key:
+		var flare2 := create_tween()
+		flare2.tween_property(_select_key, "light_energy", 11.0, 0.15)
+		flare2.tween_property(_select_key, "light_energy", 6.0, 0.9)
 	if Game.settings.reduce_motion:
 		return
 	cam.move(f[3], f[4], 0.7, f[5])
@@ -684,6 +705,9 @@ func _offer_sword() -> void:
 			return
 		Game.choose_blade(str(blade[3]))
 		choosing = false
+		if _select_key:
+			_select_key.queue_free()
+			_select_key = null
 		_take_sword()
 		return
 	_prompt = _Hotspot.new()

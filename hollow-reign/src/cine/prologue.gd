@@ -137,7 +137,7 @@ static func forebear_look() -> Dictionary:
 ## (Awakening). `time` 0 puts the figure straight there.
 const KNEEL_CLIP := "getup"
 const KNEEL_UP := 2.85            # the clip's time where the body is upright (Awakening.GETUP_STOOD)
-const KNEEL_DOWN := 1.9           # and where it is on one knee
+const KNEEL_DOWN := 1.8           # and where it is down on a knee, hips at half a metre (measured off the clip)
 static func kneel(who: CineActor, time: float) -> void:
 	if not SkinDriver.has_clip(KNEEL_CLIP):
 		who.hold("wounded", maxf(time, 0.0))

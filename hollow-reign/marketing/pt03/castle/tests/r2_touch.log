@@ -1,0 +1,33 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.335 - Forward Mobile - Using Device #0: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio/audio_server.cpp:247)
+
+  ok    touch swipes are recognised: ["L", "R", "U", "DR"]
+  ok    a zig-zag chains cuts without lifting: ["L", "R"]
+  ok    a slow drag is ignored
+  ok    a short jitter is ignored
+  ok    dodge button dodges right
+  ok    holding the shield button blocks
+  ok    a second finger can cut while the first holds block (state 1, far false, stamina 87, got ["L"])
+  ok    releasing the shield button lowers the guard
+  ok    the pause button answers a second finger while the shield is held (1)
+  ok    the sword in the block is in plain view from the chamber camera (blocked by: [])
+  ok    the TAKE UP YOUR SWORD ring is on screen
+  ok    a finger on the ring takes up the sword (under it: @Button@349:<Button#266573187641>)
+
+touch:PASS
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

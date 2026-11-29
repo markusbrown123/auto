@@ -1,0 +1,4 @@
+fix_pass rc=0 0 FAIL lines, 0 script errors
+integration rc=0 0 FAIL lines, 0 script errors
+campaign rc=0 0 FAIL lines, 0 script errors
+touch rc=0 0 FAIL lines

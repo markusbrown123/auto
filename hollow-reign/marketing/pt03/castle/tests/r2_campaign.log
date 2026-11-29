@@ -1,0 +1,529 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+
+• the daughter's line, the second beats him
+  ok    New Legacy opens on Generation I; the save is the second generation's, the first recorded as fallen
+  ok    Generation I leads to twenty-two years
+  ok    then the second generation's arrival
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    then the Inheritance Engine
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    then the walk out, down the hillside road of the one continuous Courtyard
+  ok    Generation II's road begins in the Courtyard (f)
+  ok    save/load at the start of Generation II: the save read back is the save written
+  ok    the Throne is open, and its guardian is the second meeting
+  ok    the last stop of the Throne is the Monarch
+  ok    the second meeting: "That blade." first, and a beat at the threshold
+  ok    lost to him: an ordinary defeat. Nobody falls, nothing is inherited, no time passes
+  ok    the defeat screen says what it is and nothing of the lineage
+  ok    and the road is already at the checkpoint (the stop before the Monarch), at full health
+  ok    Retry walks the road on from the checkpoint, not at the Monarch's door
+  ok    at the threshold the choice was put, and the fight pressed
+  ok    he was beaten: the win is recorded, the rewards are paid (+3000 gold) and shown
+  ok    and the generation has not yet fallen
+  ok    save/load after the win, before the fall: the save read back is the save written
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    then the hall's machines stand him up: the second fall, told as a win
+ERROR: Lambda capture at index 0 was freed. Passed "null" instead.
+   at: call (modules/gdscript/gdscript_lambda_callable.cpp:242)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    Continue after the win and before the fall: the fall, as a win
+  ok    save/load before the second fall: the save read back is the save written
+  ok    nothing has fallen until the scene says so
+  ok    the second fall is recorded (skipped or played): fallen, to be answered by the third
+  ok    and it remembers honestly whether he had been beaten (true)
+  ok    the Throne's road counts as cleared only for the one who beat its guardian
+  ok    the snapshot of the second is what was worn and carried (w_knight_sword +3)
+  ok    then twenty-four years
+  ok    save/load between the fall and the inheritance: the save read back is the save written
+  ok    Continue between the fall and the inheritance: the years, then the heir
+  ok    the heir is asked for a name, and nothing else
+  ok    the Last Heir: Ilse, of the same line (f)
+  ok    nothing the family earned was lost at the transition (gold, gear and its records, mastery, combos, lore)
+  ok    the roads are to be walked again; the Witness comes with the heir
+  ok    the heir's arrival: the winter road, their own lines, no title card
+  ok    save/load after the inheritance: the save read back is the save written
+  ok    Continue after the inheritance and before the road: the arrival
+  ok    then the Inheritance Engine, walked into
+  ok    the blade that was left stands in the block: the same record (tier, mods, edge, mastery)
+  ok    taken up: it is in the heir's hand, as it was
+  ok    and the road begins in the Courtyard, walked out of the door on the hillside
+  ok    Generation III's first stop
+  ok    save/load at the start of Generation III: the save read back is the save written
+  ok    Continue on the road: back at the stop that was reached
+  ok    and a road that was left is the sanctuary on Continue, as always
+  ok    the map is the last heir's: only the Courtyard is open, and its card does not name the second generation's guardian
+  ok    the Lineage page: three of the house, each standing in what they wore, the second's blade named (3 views) CHRONICLE|HOUSE MARREK|3 of 8 inheritance records|THE FIRST OATH   ·   YOUR GRANDMOTHER|THE FIRST|The mother   ·   46 years ago   ·   Fell|Sealed in the hall, sending out what was found.|Carried:  Courtyard Longsword|What they did was not written down.|THE BROKEN CROWN   ·   YOUR MOTHER|MAREN, THE SECOND|The daughter   ·   24 years ago   ·   Fell beneath the throne|Cut down at the seal, with the r
+  ok    the menu: Continue, New Legacy; the status line names the generation
+  ok    the slot summary carries generation, chapter title and family
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.486023, 0.443893, 0.752838), Y: (0.752825, -0.650167, -0.102661), Z: (0.44389, 0.616639, -0.650188)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.325315, 0.534136, 0.780323), Y: (0.780308, -0.617744, 0.097543), Z: (0.534128, 0.577142, -0.617764)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+  ok    the Inner Ward: a guardian in the Sentinel's post, and it is the Kept
+  ok    first meeting: the reveal is staged before the duel
+  ok    it wears what the second wore, and carries what the second carried { "helm": "garrison", "chest": "garrison", "shoulders": "crownless", "arms": "garrison", "legs": "garrison", "boots": "crownless", "body": "f" }
+  ok    then the duel
+  ok    in the duel it is dressed through the player's own parts and gear path (chest garrison, shield true)
+  ok    it fights with the combinations the second used most, and it will yield, not die
+  ok    beaten, it is not cut down: the aftermath is the story's
+  ok    it gives The Second's Edge: a copy of the second's blade (sword) with its forge work
+  ok    with its reward, and the record One Who Was Kept
+  ok    the Courtyard is cleared: the roads beyond open, the Throne not yet
+  ok    save/load after the Kept: the save read back is the save written
+  ok    let go, it is not staged a second time
+  ok    blackwood is kept by The Awakened Beast now
+  ok    cathedral is kept by The Laboratory Guardian now
+  ok    two of three is enough for the Throne; the Deep is sealed
+  ok    the last meeting: three phases, the hall with its machinery showing, his lines, a seal of 5
+  ok    phase three: the seal is on the HUD, the engines are lit, the phase is named
+  ok    he is ended by breaking what restores him (5 seal events, stood up again 0 times)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    no victory screen after it: the hall, and the quiet
+  ok    he is felled; the door under the throne is open
+  ok    save/load after the last duel: the save read back is the save written
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    Continue after the last duel and before the door: the aftermath
+  ok    the door opens on the facility: a shaft of rings, racks, the Crown
+  ok    afterwards, and only then, what the duel gave is told
+  ok    the Crown: two endings open, the third not yet earned, and the choice may wait
+  ok    left for later: nothing is chosen
+  ok    Continue after the facility: the sanctuary
+  ok    the Deep's endgame encounters are open (4 fights)
+  ok    clearing the road under the throne comes to the choice again
+  ok    the last heir chooses: The Final Silence
+  ok    silence is the canon's ending
+  ok    silence is played as a scene, not a panel
+  ok    and it ends at the sanctuary, with the last word on what is elsewhere
+  ok    the last heir chooses: The Last Steward
+  ok    steward is the canon's ending
+  ok    steward is played as a scene, not a panel
+  ok    and it ends at the sanctuary, with the last word on what is elsewhere
+  ok    The Free Cities is shut without the side roads
+  ok    and opens with the records, the Roost, the Devourer, and the Kept let go
+  ok    but not for an heir who never faced the Kept
+  ok    the last heir chooses: The Free Cities
+  ok    cities is the canon's ending
+  ok    cities is played as a scene, not a panel
+  ok    and it ends at the sanctuary, with the last word on what is elsewhere
+  ok    a legacy journey: the roads again, and none of the family's scenes
+  ok    nothing it does is written into the lineage or the canon's ending
+  ok    save/load on a legacy journey: the save read back is the save written
+• the son's line, the second leaves the fight for the seal
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    New Legacy opens on Generation I; the save is the second generation's, the first recorded as fallen
+  ok    Generation I leads to twenty-two years
+  ok    then the second generation's arrival
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    then the Inheritance Engine
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    then the walk out, down the hillside road of the one continuous Courtyard
+  ok    Generation II's road begins in the Courtyard (m)
+  ok    save/load at the start of Generation II: the save read back is the save written
+  ok    the Throne is open, and its guardian is the second meeting
+  ok    the last stop of the Throne is the Monarch
+  ok    the second meeting: "That blade." first, and a beat at the threshold
+  ok    lost to him: an ordinary defeat. Nobody falls, nothing is inherited, no time passes
+  ok    the defeat screen says what it is and nothing of the lineage
+  ok    and the road is already at the checkpoint (the stop before the Monarch), at full health
+  ok    Retry walks the road on from the checkpoint, not at the Monarch's door
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    near falling, the seal was offered and chosen: the duel was left, not lost
+  ok    the second fall, told as it was: he was not beaten, and nobody says he was
+  ok    no reward is paid for a fight that was left
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    Continue after the choice and before the fall: the fall
+  ok    save/load before the second fall: the save read back is the save written
+  ok    nothing has fallen until the scene says so
+  ok    the second fall is recorded (skipped or played): fallen, to be answered by the third
+  ok    and it remembers honestly whether he had been beaten (false)
+  ok    the Throne's road counts as cleared only for the one who beat its guardian
+  ok    the snapshot of the second is what was worn and carried (w_ashen_great +3)
+  ok    then twenty-four years
+  ok    save/load between the fall and the inheritance: the save read back is the save written
+  ok    Continue between the fall and the inheritance: the years, then the heir
+  ok    the heir is asked for a name, and nothing else
+  ok    the Last Heir: Corin, of the same line (m)
+  ok    nothing the family earned was lost at the transition (gold, gear and its records, mastery, combos, lore)
+  ok    the roads are to be walked again; the Witness comes with the heir
+  ok    the heir's arrival: the winter road, their own lines, no title card
+  ok    save/load after the inheritance: the save read back is the save written
+  ok    Continue after the inheritance and before the road: the arrival
+  ok    then the Inheritance Engine, walked into
+  ok    the blade that was left stands in the block: the same record (tier, mods, edge, mastery)
+  ok    taken up: it is in the heir's hand, as it was
+  ok    and the road begins in the Courtyard, walked out of the door on the hillside
+  ok    Generation III's first stop
+  ok    save/load at the start of Generation III: the save read back is the save written
+  ok    Continue on the road: back at the stop that was reached
+  ok    and a road that was left is the sanctuary on Continue, as always
+  ok    the map is the last heir's: only the Courtyard is open, and its card does not name the second generation's guardian
+  ok    the Lineage page: three of the house, each standing in what they wore, the second's blade named (3 views) CHRONICLE|HOUSE MARREK|2 of 8 inheritance records|THE FIRST OATH   ·   YOUR GRANDFATHER|THE FIRST|The father   ·   46 years ago   ·   Fell|Sealed in the hall, sending out what was found.|Carried:  Courtyard Longsword|What they did was not written down.|THE BROKEN CROWN   ·   YOUR FATHER|ALDRIC, THE SECOND|The son   ·   24 years ago   ·   Fell beneath the throne|Cut down at the seal, with the recor
+  ok    the menu: Continue, New Legacy; the status line names the generation
+  ok    the slot summary carries generation, chapter title and family
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.171353, 0.598465, 0.782617), Y: (0.782609, -0.565217, 0.260871), Z: (0.598466, 0.567776, -0.565219)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+  ok    the Inner Ward: a guardian in the Sentinel's post, and it is the Kept
+  ok    first meeting: the reveal is staged before the duel
+  ok    it wears what the second wore, and carries what the second carried { "helm": "frost", "chest": "black", "shoulders": "crownless", "arms": "regal", "legs": "ash", "boots": "crownless", "body": "m" }
+  ok    then the duel
+  ok    in the duel it is dressed through the player's own parts and gear path (chest black, shield false)
+  ok    it fights with the combinations the second used most, and it will yield, not die
+  ok    beaten, it is not cut down: the aftermath is the story's
+  ok    it gives The Second's Edge: a copy of the second's blade (greatsword) with its forge work
+  ok    with its reward, and the record One Who Was Kept
+  ok    the Courtyard is cleared: the roads beyond open, the Throne not yet
+  ok    save/load after the Kept: the save read back is the save written
+  ok    let go, it is not staged a second time
+  ok    blackwood is kept by The Awakened Beast now
+  ok    cathedral is kept by The Laboratory Guardian now
+  ok    two of three is enough for the Throne; the Deep is sealed
+  ok    the last meeting: three phases, the hall with its machinery showing, his lines, a seal of 6
+  ok    phase three: the seal is on the HUD, the engines are lit, the phase is named
+  ok    he is ended by breaking what restores him (6 seal events, stood up again 0 times)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    no victory screen after it: the hall, and the quiet
+  ok    he is felled; the door under the throne is open
+  ok    save/load after the last duel: the save read back is the save written
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    Continue after the last duel and before the door: the aftermath
+  ok    the door opens on the facility: a shaft of rings, racks, the Crown
+  ok    afterwards, and only then, what the duel gave is told
+  ok    the Crown: two endings open, the third not yet earned, and the choice may wait
+  ok    left for later: nothing is chosen
+  ok    Continue after the facility: the sanctuary
+  ok    the Deep's endgame encounters are open (4 fights)
+  ok    clearing the road under the throne comes to the choice again
+  ok    the last heir chooses: The Final Silence
+  ok    silence is the canon's ending
+  ok    silence is played as a scene, not a panel
+  ok    and it ends at the sanctuary, with the last word on what is elsewhere
+  ok    the last heir chooses: The Last Steward
+  ok    steward is the canon's ending
+  ok    steward is played as a scene, not a panel
+  ok    and it ends at the sanctuary, with the last word on what is elsewhere
+  ok    The Free Cities is shut without the side roads
+  ok    and opens with the records, the Roost, the Devourer, and the Kept let go
+  ok    but not for an heir who never faced the Kept
+  ok    the last heir chooses: The Free Cities
+  ok    cities is the canon's ending
+  ok    cities is played as a scene, not a panel
+  ok    and it ends at the sanctuary, with the last word on what is elsewhere
+  ok    a legacy journey: the roads again, and none of the family's scenes
+  ok    nothing it does is written into the lineage or the canon's ending
+  ok    save/load on a legacy journey: the save read back is the save written
+  ok    two different saves give two different Kept ({ "helm": "garrison", "chest": "garrison", "shoulders": "cro / { "helm": "frost", "chest": "black", "shoulders": "crownless)
+  ok    what the house gathered shortens the seal: 5 marks for the house that beat him, 6 for the one that did not
+• a migrated version-2 save
+  ok    it loads as Generation II in progress, with what it had done
+  ok    Continue: the sanctuary
+  ok    its throne is the second meeting, not the old ending
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    it falls at the seal and is inherited, with everything it owned
+  ok    and its Kept carries the migrated save's own shield
+  ok    save/load migrated, in Generation III: the save read back is the save written
+
+campaign: PASS
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2641)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:169)

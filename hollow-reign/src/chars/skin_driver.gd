@@ -635,6 +635,8 @@ func _scan(mi: MeshInstance3D, best: Dictionary) -> void:
 		binds.append([bi, (skel.get_bone_global_rest(bi) * mi.skin.get_bind_pose(b2)) if bi >= 0 else Transform3D.IDENTITY])
 	for s in mi.mesh.get_surface_count():
 		var arr := mi.mesh.surface_get_arrays(s)
+		if arr.size() <= Mesh.ARRAY_VERTEX:
+			continue
 		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var bones = arr[Mesh.ARRAY_BONES]
 		var weights = arr[Mesh.ARRAY_WEIGHTS]

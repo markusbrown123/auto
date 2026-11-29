@@ -164,6 +164,7 @@ func build(variant: String = "") -> void:
 
 ## The lamp's bloom: a soft disc in front of the pane that always faces the camera and fades as the lamp turns away,
 ## so that at the far edge of a fight one can still tell where the Witness is looking.
+const ROAD_HALO := 1.1          # the least its halo shows while it roams the road (glow; idle is 0.5-0.8)
 const HALO_MAX_M := 0.15        # a ball's halo in a close shot: no wider than this (at a distance HALO_MIN_PX governs)
 func _build_flare(d: float) -> void:
 	d = minf(d, HALO_MAX_M) if _flare_all else d
@@ -539,7 +540,12 @@ func _apply(_dt: float) -> void:
 		elif cam != null:
 			var fwd := -_flare.get_parent_node_3d().global_transform.basis.z.normalized()
 			facing = clampf(fwd.dot((cam.global_position - _flare.global_position).normalized()), 0.0, 1.0)
-		_flare_mat.albedo_color = Color(HALO if _flare_all else AMBER, clampf((0.8 if _flare_all else 0.55) * glow * facing * facing, 0.0, 0.9))
+		# (out on the road, free and with nothing to fight, its halo never goes thinner than this: the road's camera has it
+		# five or six metres off against a pale overcast, where an idle glow mixed in at half strength all but vanished)
+		var g := glow
+		if _flare_all and state == State.FOLLOW and foe == null and _free_now():
+			g = maxf(g, ROAD_HALO)
+		_flare_mat.albedo_color = Color(HALO if _flare_all else AMBER, clampf((0.8 if _flare_all else 0.55) * g * facing * facing, 0.0, 0.9))
 		_flare.visible = glow > 0.05 and facing > 0.02
 	# the panels: parted by attention, breathing when idle, nudged by the voice
 	for m: Array in _moving:

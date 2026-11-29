@@ -9,3 +9,7 @@ recorded enc0_breach Sun Nov 29 10:11:08 UTC 2026 2957549 bytes 74.033333s
 recorded enc6_sentinel Sun Nov 29 10:29:31 UTC 2026 2972723 bytes 70.000000s
 recorded walk_out Sun Nov 29 10:48:27 UTC 2026 2870904 bytes 75.000000s
 recorded enc4_barricade Sun Nov 29 11:02:15 UTC 2026 3020640 bytes 60.000000s
+recorded enc1_seated Sun Nov 29 11:12:06 UTC 2026 2929181 bytes 55.000000s
+recorded enc4_colossus Sun Nov 29 11:25:42 UTC 2026 3010522 bytes 60.000000s
+recorded enc2_banner Sun Nov 29 11:40:58 UTC 2026 2941036 bytes 50.000000s
+recorded walk_out_long Sun Nov 29 12:13:24 UTC 2026 2986200 bytes 150.000000s

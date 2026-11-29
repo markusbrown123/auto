@@ -621,9 +621,10 @@ static func build(route: CourtRoute, i: int, host: Node3D, walls: Array = []) ->
 	var f0 := Engine.get_process_frames()
 	var t0 := Time.get_ticks_usec()
 	var B := Bins.new()
-	var tq := Time.get_ticks_usec()
 	B.solid.add(host)
-	print('DBG add ms ', (Time.get_ticks_usec() - tq) / 1000.0)
+	await _yield(route)
+	if not is_instance_valid(d):
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7300 + i * 31
 	var weeds: Array = []

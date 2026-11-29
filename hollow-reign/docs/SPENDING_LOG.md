@@ -214,3 +214,12 @@ opening_04, opening_05 (Graham); awakening_06_m (Sterling), awakening_06_f (Vict
 account **772.33 -> 757.18 = 15.15 credits (about $0.63)**. These are the game's takes (assets/audio/vo/), so approved ones
 are not paid twice. Unauditioned: nobody has listened to them. Audition page: https://claude.ai/artifact/25kt5rjMp1w5D7wk2BZ4z2
 Not spent: the remaining 15 Chapter I takes (about 25-27 credits) wait for the owner's approval on that page.
+
+## 2026-11-29: sound packs bought by the owner (paid directly)
+The owner downloaded four packs into git-ignored `art/sfx_src/` on the Mac:
+- Gamemaster Audio, Pro Sound Collection v1.3 (16-bit, 44.1 kHz): paid. Approved above at about $39-47.
+- Double Trouble Audio, Medieval Armor Impacts & Movement 1.2: paid. Approved above at about $20-35.
+- Swordfighter 01: **paid**, beyond the approved core pair. Price not yet given by the owner.
+- Dreamscapes Vol. 1: **free**.
+Exact prices paid have not been confirmed; the core-pair estimate was $59-82. Raw files stay on the Mac; only processed
+in-game sounds are committed. Listed with `tools/sfx_catalog.sh` (names and lengths only).

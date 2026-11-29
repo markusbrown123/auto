@@ -1,0 +1,9 @@
+# run 3b: Generation I in real time (--screen=prologue --auto), AFTER the ramp fix in Story._duck
+-                            no speech; bed median -39.1 dBFS (7 windows)
+ALL                          speech 83.0 s: dialogue median -22.1 dBFS; bed under it median -39.2 (music -40.6, ambience -47.3), bed with no speech -29.1; margin median 19.3 dB, p10 4.5, under 10 dB in 138 of 709 windows; combat under speech median -120.0
+                               while the words sound (dialogue within 10 dB of its median): margin median 20.4 dB, p10 11.4, under 10 dB in 42 of 611 windows
+prologue.gd                  speech 79.6 s: dialogue median -22.1 dBFS; bed under it median -39.2 (music -40.5, ambience -47.5), bed with no speech -27.8; margin median 19.3 dB, p10 4.4, under 10 dB in 133 of 683 windows; combat under speech median -120.0
+                               while the words sound (dialogue within 10 dB of its median): margin median 20.4 dB, p10 11.4, under 10 dB in 40 of 588 windows
+time_jump.gd                 no speech; bed median -31.2 dBFS (93 windows)
+arrival.gd                   speech  3.4 s: dialogue median -22.2 dBFS; bed under it median -39.2 (music -40.8, ambience -43.8), bed with no speech -29.0; margin median 19.3 dB, p10 7.0, under 10 dB in 5 of 26 windows; combat under speech median -120.0
+                               while the words sound (dialogue within 10 dB of its median): margin median 21.0 dB, p10 11.0, under 10 dB in 2 of 23 windows

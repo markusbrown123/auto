@@ -237,3 +237,6 @@ first; all three music directions and the Phone Test 03 soundtrack (estimate 80-
   (theme 110 s, awakening 80 s, explore_courtyard 120 s, boss_ashen_sentinel 120 s, aftermath 60 s, hub 90 s; 580 s):
   **84.30 credits** (731.11 -> 646.81), inside the owner's approved 80-90. As delivered in art/music_pt03/. Nobody has
   listened yet.
+
+## 2026-11-29: Orren re-recorded in the voice the owner picked (owner approved 6–8 credits for Orren)
+Four ElevenLabs v4 takes (Barrett, brogue tag, not lowered): orren_intro_01–03, orren_idle_01. Balance 646.81 -> 643.13 = **3.68 credits** (0.92 each). Two takes trimmed for repeated words at no cost.

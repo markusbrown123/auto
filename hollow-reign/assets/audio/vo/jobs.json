@@ -118,6 +118,30 @@
    "role": "player_m",
    "status": "done",
    "voice": "Sterling"
+  },
+  {
+   "credits": 0.46,
+   "file": "orren_intro_01.ogg",
+   "hash": "c1de2ec418b7",
+   "id": "a8f5fd89-0a4b-4774-be90-02168471d8d7",
+   "lufs": -18.5,
+   "model": "eleven",
+   "peak": -3.5,
+   "role": "orren",
+   "status": "done",
+   "voice": "Barrett"
+  },
+  {
+   "credits": 0.46,
+   "file": "orren_intro_02.ogg",
+   "hash": "49c18a4e6685",
+   "id": "8c9e7a84-8bbe-4350-8ee4-8644cad55c09",
+   "lufs": -18.4,
+   "model": "eleven",
+   "peak": -3.4,
+   "role": "orren",
+   "status": "done",
+   "voice": "Barrett"
   }
  ],
  "awakening_02_m.ogg": {
@@ -1363,24 +1387,52 @@
   "status": "done",
   "voice": "Graham (en)"
  },
- "orren_intro_01.ogg": {
-  "credits": 0.46,
-  "hash": "c1de2ec418b7",
-  "id": "a8f5fd89-0a4b-4774-be90-02168471d8d7",
+ "orren_idle_01.ogg": {
+  "credits": 0.92,
+  "hash": "4348d78e0c71",
+  "id": "fb1c087a-c8ba-40c4-a367-6eb343d92d31",
   "lufs": -18.5,
   "model": "eleven",
-  "peak": -3.5,
+  "note": "the service read the line twice; trimmed to the second reading (3.66-7.85 s), checked by transcription",
+  "peak": -1.9,
+  "prefix": "[thick Scottish brogue, big hearty boisterous blacksmith, warm and gruff, laughing a little] ",
+  "role": "orren",
+  "status": "done",
+  "voice": "Barrett"
+ },
+ "orren_intro_01.ogg": {
+  "credits": 0.92,
+  "hash": "c1de2ec418b7",
+  "id": "54538f7c-aa78-403f-88e8-632876821f4c",
+  "lufs": -18.5,
+  "model": "eleven",
+  "peak": -2.9,
+  "prefix": "[thick Scottish brogue, big hearty boisterous blacksmith, warm and gruff, laughing a little] ",
   "role": "orren",
   "status": "done",
   "voice": "Barrett"
  },
  "orren_intro_02.ogg": {
-  "credits": 0.46,
+  "credits": 0.92,
   "hash": "49c18a4e6685",
-  "id": "8c9e7a84-8bbe-4350-8ee4-8644cad55c09",
-  "lufs": -18.4,
+  "id": "3a6e2f91-0418-407f-ae07-2feab48ab8fb",
+  "lufs": -18.5,
   "model": "eleven",
-  "peak": -3.4,
+  "peak": -2.6,
+  "prefix": "[thick Scottish brogue, big hearty boisterous blacksmith, warm and gruff, laughing a little] ",
+  "role": "orren",
+  "status": "done",
+  "voice": "Barrett"
+ },
+ "orren_intro_03.ogg": {
+  "credits": 0.92,
+  "hash": "2ebb4b1fc182",
+  "id": "db764caa-d22e-4004-a50f-26ae6e5188ea",
+  "lufs": -18.5,
+  "model": "eleven",
+  "note": "the service repeated 'I just remind'; trimmed after the first full reading (ends 6.62 s), checked by transcription",
+  "peak": -2.5,
+  "prefix": "[thick Scottish brogue, big hearty boisterous blacksmith, warm and gruff, laughing a little] ",
   "role": "orren",
   "status": "done",
   "voice": "Barrett"

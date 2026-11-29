@@ -65,7 +65,7 @@ What that changes:
 | Mother | option 3 | Celine (second model) |
 | Lyra | option 4 | Claire (Inworld) lowered 2 semitones — her existing recorded lines need the same lowering applied, not re-recording |
 | The Crimson Widow | Lyra's option 3 | Elodie (second model) |
-| Orren the smith | option 4 | Callum (Inworld) lowered 3 semitones — apply to existing takes |
+| Orren the smith | option 4 | Callum (Inworld) lowered 3 semitones — SUPERSEDED 2026-11-28: Barrett, Scottish brogue, not lowered (see below) |
 | The Forgotten Monarch | option 4 | Hades (Inworld) lowered 3 semitones — apply to existing takes |
 | The Frostbound King | option 4 | Josef (Inworld, German voice) lowered 3 semitones |
 | The Gravewarden | option 4 | Dominus (Inworld) lowered 4 semitones |
@@ -112,3 +112,10 @@ Grandson Blake (lowered 3), granddaughter Olivia, Lyra Claire (lowered 2; the ow
 - **The Witness is a free-roaming drone.** The sanctuary topic "The Mask" (`w_talk_mask`) was removed and `w_monarch_approach_03` now reads "And here I drift at your shoulder." Still mask-flavoured and left as written, for the owner to rule on: `witness_discovery_07` ("a happier ornament. Lift me down. I weigh very little"), `w_talk_smith_02` ("trusting nobody in a mask"), `w_talk_smith_03` ("looking at my rivets").
 - **The Crimson Widow** was rewritten for the mean, commanding delivery (three lines, in `tools/gen_dialogue.py`). She still yields at the end; Lyra's and the Witness's lines about that are unchanged.
 - **Text only by design:** the thirteen secret lines (`sx_*`); `tests/secrets.gd` requires that they have no audio.
+
+## Orren restored to the owner's pick (2026-11-29)
+The owner chose Barrett with the Scottish-brogue tag (`marketing/audition/hero_merchant_round/merchant_7_Barrett_brogue.mp3`). In the game
+he had drifted from it: the old Callum lowering (−3) was still applied, the two rewritten intro lines were re-recorded without the
+tag, and two brogue takes said their line twice (found by transcription). Now: `tools/voices.py` sends the role's `text_prefix`,
+no lowering, all four lines re-recorded and checked by transcription; idle_01 and intro_03 trimmed to one reading.
+Listening set: `marketing/audition/orren_fix/`. Not yet approved by ear.

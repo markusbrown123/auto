@@ -27,10 +27,11 @@ Runs (the full audio logs, gzipped, and their summaries are in `marketing/pt03/a
    timing are not phone-like. It is counted for requests, sync in frames, and armour and step counts.
 2. **Road to the Sentinel and back, in real time.** `--screen=slice --road=5`, headless at 60 fps, real time: the
    last stops, the Sentinel, its death and memory, the aftermath, the sanctuary. It met the Sentinel at 109 s, the fight ran 128.8 to 176.2 s, then its death and
-   memory lines, the aftermath at 205.1 s and the sanctuary at 216.1 s, where the bot's `--road` run ends. Three
-   changes came after this run and are not in it: the sanctuary's cue waiting for the aftermath, the `plate` gate,
-   the louder-cue duck (sections 1, 5, 6).
-3. **Generation I in real time** (`--screen=prologue --auto`, levels only), after the duck change: PROLOGUE_NOTE
+   memory lines, the aftermath at 205.1 s and the sanctuary at 216.1 s, where the bot's `--road` run ends. Changes
+   made after this run and not in it: the sanctuary's cue waiting for the aftermath, the `plate` gate, the duck's
+   ramp fix and louder-cue depth, the perfect parry played as one file (sections 1, 5, 6).
+3. **Generation I in real time** (`--screen=prologue --auto`, levels only, 220 s): 3a with the louder-cue duck, which
+   found the duck bug in section 5; 3b after that fix.
 
 ## What changed (summary)
 
@@ -43,6 +44,7 @@ Runs (the full audio logs, gzipped, and their summaries are in `marketing/pt03/a
 | Body fall | `body_fall` was on a fixed 0.6 s timer; the bodies were measured to land 1.6 to 1.7 s after it. It now waits for the landing itself (`Sfx.when_landed`: the chest has dropped 0.25 m and its fall has slowed to a third of its fastest). | `src/combat/duel.gd` (Sfx line), `src/core/sfx.gd` |
 | Fire loop | Re-cut from the pack loop with a 1.0 s equal-power crossfade (was 40 ms). Chamber re-cut the same way (2.0 s equal power). Wind left as it was (measured clean). | `tools/sfx_loops.py`, `assets/audio/amb/fire.ogg`, `chamber.ogg` |
 | Soundtrack | The six owner-approved PT03 cues placed: looped where they loop, levelled, encoded; `awakening` under the Awakening (once), `aftermath` after the Sentinel's memory silence, carried into the walk back. | `tools/sfx_music.py`, `assets/audio/music/*`, `src/core/sfx.gd`, Sfx lines in `awakening.gd`, `duel.gd`, `prologue.gd`, `opening.gd` |
+| Dialogue ducking | A scene started while another was playing was heard with no duck at all (two ramps on the same bus, the longer one back up won); fixed, one ramp per bus. The music's duck now also follows the cue's loudness (9 dB under a -18 LUFS cue, up to 14 dB under louder ones). | `src/core/story.gd`, `Sfx.music_duck_db` |
 | Music use | Boss cue waits for the fight (silence under the meeting); ordinary road fights keep the walk's cue instead of the synthesised `combat_a`; one-shot cues are never cut off by the walk's cue; the journey's opening takes the theme from its first bar; the walk's low-pass opened from 5.2 to 11 kHz. | `src/core/sfx.gd`, Sfx lines in `duel.gd`, `prologue.gd` |
 
 ## 1. The original shuffling noise
@@ -191,7 +193,15 @@ margin median **21.3 dB**, 10th percentile 11.2 dB, 35 windows (6 %) under 10 dB
 59 windows under 10 dB, the narration over the title theme and Generation I's lines over the synthesised `final` and
 `combat_a`, which are 2 to 4 dB louder than the new cues (-14 LUFS).
 
-Changed: the music's duck now follows the cue's loudness (`Sfx.music_duck_db`, used by `Story._duck`): 9 dB under a
+Run 3a, Generation I in real time with the louder-cue duck: no better (while the words sounded: median 16.3 dB, p10
+4.7 dB, 155 of 589 windows under 10 dB). Line by line, `gen1_open_01..03`, `gen1_guard_01` and `gen1_records_01..02`
+had the music at -28 to -26 dBFS under them, the same as just before each line: **not ducked at all**. Each of those
+scenes starts while the scene before it is still playing; `Story.play` then calls `stop()`, whose 0.6 s ramp back up
+ran beside the new scene's 0.18 s ramp down on the same bus, and the longer ramp won. Fixed in `Story._duck` (one ramp
+per bus: a new one ends the old). Run 3b, after the fix, same run: while the words sounded, margin median **20.4 dB**,
+10th percentile 11.4 dB, 40 of 588 windows (6.8 %) under 10 dB (from 26 %).
+
+Changed: the ramp fix above, and the music's duck now follows the cue's loudness (`Sfx.music_duck_db`, used by `Story._duck`): 9 dB under a
 -18 LUFS cue, 1 dB more for each dB the cue is louder, at most 14 dB (theme and boss 11, the old synthesised cues 13);
 the ambience stays at 9. Not changed: ducking for the whole scene (not line by line), the ramps, the dialogue level.
 

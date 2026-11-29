@@ -39,12 +39,11 @@
  },
  "orren": {
   "voice": "Barrett",
-  "pitch": -3,
-  "who": "Orren. Existing takes lowered in place.",
+  "who": "Orren. Not lowered: the brogue audition the owner liked (merchant_7_Barrett_brogue) was at the voice's own pitch.",
   "provider": "eleven",
   "stability": 0.35,
   "text_prefix": "[thick Scottish brogue, big hearty boisterous blacksmith, warm and gruff, laughing a little] ",
-  "note": "Owner's choice 2026-11-28 (audition merchant_7_Barrett_brogue). Lines recorded by a one-off script with the text prefix; old Callum takes in art/vo_masters/orren_prev/."
+  "note": "Owner's choice 2026-11-28 (audition merchant_7_Barrett_brogue). tools/voices.py sends text_prefix before the line (2026-11-29); takes are checked by transcription for a repeated line. Old Callum takes in art/vo_masters/orren_prev/."
  },
  "monarch": {
   "voice": "Hades (en)",

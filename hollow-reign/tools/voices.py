@@ -206,6 +206,9 @@ def priority(sid):
     early = sid.startswith(("opening", "awakening", "first_road", "gen2_arrive", "courtyard", "sentinel", "witness_discovery", "w_courtyard", "w_sentinel"))
     return 1 if early else 2
 
+def prefix_of(role):
+    return D.get("voice_prefix", {}).get(role, "") if model_of(role)[0] == "eleven" else ""
+
 def model_of(role):
     c = D["voices"][role]
     return ("inworld", c[8:]) if c.startswith("inworld:") else ("eleven", c)
@@ -233,7 +236,8 @@ for sid in sorted(wanted, key=lambda s: (priority(s), list(D["scenes"]).index(s)
                 continue
             seen.add(f)
             recast = bool(ONLY) and JOBS.get(f, {}).get("voice") != model_of(role)[1]   # --only=: a take made with another voice is redone
-            if not os.path.exists(os.path.join(VO, f)) or TAKES.get(f) != text_hash(line) or recast:
+            retag = JOBS.get(f, {}).get("prefix", "") != prefix_of(role)                # a take made without the role's delivery tag
+            if not os.path.exists(os.path.join(VO, f)) or TAKES.get(f) != text_hash(line) or recast or retag:
                 jobs.append((lid, role, sp, f, sid))
 
 def paid():
@@ -242,8 +246,10 @@ def paid():
 
 def has_job(lid, role, f):
     rec = JOBS.get(f)
-    return bool(rec and rec.get("hash") == text_hash(D["lines"][lid]) and rec.get("voice") == model_of(role)[1] and rec.get("status") != "failed")
-plan = sum(COST[model_of(r)[0]] for lid, r, _, f, _ in jobs if not has_job(lid, r, f))
+    return bool(rec and rec.get("hash") == text_hash(D["lines"][lid]) and rec.get("voice") == model_of(role)[1]
+                and rec.get("prefix", "") == prefix_of(role) and rec.get("status") != "failed")
+PREFIX_COST = 1.15    # a tagged second-model take was billed 1.15, not 0.46 (merchant brogue round, 2026-11-28)
+plan = sum((PREFIX_COST if prefix_of(r) else COST[model_of(r)[0]]) for lid, r, _, f, _ in jobs if not has_job(lid, r, f))
 print("%d takes wanted; about %.1f credits still to pay; %.1f paid so far by this tool; ceiling %.0f" % (len(jobs), plan, paid(), CEILING), flush=True)
 if PLAN:
     for lid, role, sp, f, sid in jobs:
@@ -287,19 +293,23 @@ for lid, role, sp, f, sid in jobs[:LIMIT]:
     line = D["lines"][lid]; h = text_hash(line); out = os.path.join(VO, f)
     model, voice = model_of(role)
     stability = D.get("voice_stability", {}).get(role) if model == "eleven" else None
+    prefix = prefix_of(role)
     try:
         rec = JOBS.get(f)
-        if not (rec and rec.get("hash") == h and rec.get("voice") == voice and rec.get("status") != "failed"):
+        if not (rec and rec.get("hash") == h and rec.get("voice") == voice and rec.get("prefix", "") == prefix and rec.get("status") != "failed"):
             if rec:       # a take of other words or another voice: keep the record of what was paid
                 JOBS.setdefault("_superseded", []).append(dict(rec, file=f))
-            if paid() + COST[model] > CEILING:
+            cost = PREFIX_COST if prefix else COST[model]
+            if paid() + cost > CEILING:
                 print(f, "NOT RECORDED: ceiling of %.0f credits reached (%.1f paid)" % (CEILING, paid()), flush=True)
                 continue
-            jid, note = create(model, voice, line["text"], stability)
+            jid, note = create(model, voice, prefix + line["text"], stability)
             if not jid:
                 print(f, "FAILED to create:", note.replace("\n", " "), flush=True)
                 continue
-            rec = {"id": jid, "model": model, "voice": voice, "hash": h, "status": "created", "credits": COST[model], "role": role}
+            rec = {"id": jid, "model": model, "voice": voice, "hash": h, "status": "created", "credits": cost, "role": role}
+            if prefix:
+                rec["prefix"] = prefix
             JOBS[f] = rec; save("jobs.json", JOBS)
         status, url = wait(rec["id"])
         if not url:

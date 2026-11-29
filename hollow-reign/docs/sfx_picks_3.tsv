@@ -1,0 +1,45 @@
+slot	kind	take	source
+stagger	one	1	Medieval Armor Impacts and Movement 1.2/Plate_Impact_Hard_01.wav
+stagger	one	2	Medieval Armor Impacts and Movement 1.2/Plate_Impact_Hard_03.wav
+stagger	one	3	Medieval Armor Impacts and Movement 1.2/Chainmail_Impact_Hard_01.wav
+finisher	one	1	Medieval Armor Impacts and Movement 1.2/Person_Impact_Kill_06.wav
+finisher	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Sword Surface Impacts/Sword surface impacts - Metal armour B 08.wav
+death	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Foley/foley_soldier_gear_equip_metal_cloth_move_strong_06.wav
+death	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Foley/foley_soldier_gear_equip_metal_cloth_move_strong_08.wav
+bell	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Miscellaneous/Bell/bell_large_ringing_01.wav
+bell	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Miscellaneous/Bell/bell_med_ringing_02.wav
+crack	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Impacts_Smashable/rock_smashable_hit_impact_large_01.wav
+crack	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Impacts_Smashable/rock_smashable_hit_impact_large_02.wav
+crack	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Impacts_Smashable/rock_smashable_hit_impact_large_03.wav
+thump	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Miscellaneous/Object Deep Thud/impact_deep_thud_bounce_05.wav
+thump	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Doors/door_old_wooden_close_thud_01.wav
+shield_heavy	one	1	Swordfighter_01/Swordfighter - Video Games/wav/Sword Surface Impacts/Sword surface impacts - Wood shield B 03.wav
+shield_heavy	one	2	Swordfighter_01/Swordfighter - Video Games/wav/Sword Surface Impacts/Sword surface impacts - Wood shield B 06.wav
+shield_scrape	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Metal/metal_scrape_deep_grind_squeak_01.wav
+shield_scrape	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Metal/metal_scrape_deep_grind_squeak_03.wav
+step_water	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_water_walk_01.wav
+step_water	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_water_splash_med_wading_02.wav
+step_water	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_water_splash_heavy_wading_01.wav
+step_water	one	4	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Footsteps/footstep_water_splash_light_wading_03.wav
+roar	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Troll Monster/troll_monster_battle_shout_01.wav
+roar	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Troll Monster/troll_monster_battle_shout_02.wav
+breath_m	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male B/voice_male_b_breath_quick_03.wav
+breath_m	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male C/voice_male_c_breath_single_01.wav
+breath_m	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male C/voice_male_c_breath_fast_single_01.wav
+breath_m	one	4	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male B/voice_male_b_breath_struggle_02.wav
+breath_f	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female A/voice_female_a_breath_quick_01.wav
+breath_f	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female A/voice_female_a_breath_run2_01.wav
+breath_f	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female A/voice_female_a_breath_tired_01.wav
+breath_f	one	4	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female A/voice_female_a_breath_deep_01.wav
+effort_m	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male A/voice_male_effort_grunt_01.wav
+effort_m	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male C/voice_male_c_effort_short_01.wav
+effort_m	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male B/voice_male_b_effort_quick_action_02.wav
+effort_m	one	4	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male B/voice_male_b_effort_action_release_01.wav
+effort_f	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female A/voice_female_a_effort_quick_action_02.wav
+effort_f	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female A/voice_female_a_effort_quick_action_04.wav
+effort_f	one	3	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female B/voice_female_b_effort_quick_action_01.wav
+effort_f	one	4	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female B/voice_female_b_effort_quick_action_03.wav
+pain_m	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male D/voice_male_d_hurt_pain_low_01.wav
+pain_m	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Male A/voice_male_grunt_pain_01.wav
+pain_f	one	1	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female B/voice_female_b_hurt_pain_low_01.wav
+pain_f	one	2	Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44.1k/Gamemaster Audio - Pro Sound Collection v1.3 - 16bit 44k/Voice/Human Female A/voice_female_a_hurt_pain_01.wav

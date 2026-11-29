@@ -244,3 +244,24 @@ Four ElevenLabs v4 takes (Barrett, brogue tag, not lowered): orren_intro_01–03
 ## 2026-11-29: the Archivist's two Sentinel memory lines (owner picked Knox on the decide page)
 `tools/voices.py --files=sentinel_memory_01.ogg,sentinel_memory_02.ogg --ceiling=239`, ElevenLabs v4, Knox, stability 0.8:
 **0.69 credits** (643.13 -> 642.44; tool total 238.0). Transcripts match the script, no repeats. Unauditioned in the game.
+
+## Reconciliation, 2026-11-29 (before the Generation I music and the breathing/effort sounds)
+Live balances read today (free reads): **Higgsfield 642.44 credits** (`higgsfield account status`), **Tripo 5,830.00
+credits = $58.30**, frozen 0 (`GET /v3/account/balance`).
+- **Higgsfield matches the log exactly.** The last entry above ends at 642.44; the 100 most recent transactions
+  (back to 2026-11-27) are all `spend` lines of logged jobs, with no unlogged spend and no new top-up.
+- **Higgsfield since the owner's 1,000-credit top-up** (472.68 → 1,472.68 on 2026-11-26): 1,472.68 − 642.44 =
+  **830.24 credits spent**, about $34 at this log's estimated $0.041 a credit. All of it is itemised above (casts,
+  voices, music, concepts, sound pilot).
+- **The original $100 cap** stands where it was closed on 2026-11-26: Tripo $56.15 + Higgsfield ≈ $30.20 ≈
+  **$86.35**. Nothing has been charged to it since; later Higgsfield work was paid from the top-up, as authorised.
+  (The two figures quoted in chat, "about $79" and "about $86", came from valuing the same credits two ways; $86.35
+  is the logged one.)
+- **Tripo graphics allocation ($100, Tripo only):** $35.55 spent; nothing since 2026-11-28. The wallet holds $58.30,
+  which is the hard limit on further Tripo work.
+- **Paid directly by the owner, outside these pools:** the animation bundle ($59.97) and the sound packs (prices not
+  yet confirmed).
+
+**Approved next (owner, 2026-11-29):** Generation I throne/duel music and stings, **21 credits**; natural breathing and
+effort sounds, **up to 15 credits** (taken from the purchased packs first, at no cost, if they have suitable takes).
+Gravewarden lines: deferred until that part of the game. Nothing else is approved.

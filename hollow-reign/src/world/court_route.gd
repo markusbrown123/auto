@@ -544,9 +544,7 @@ func _tune(n: Node3D) -> void:
 
 ## An occluder says "nothing behind this is drawn": it covers solid masonry only, never a passage that is walked
 ## through or a room that is walked into (a figure or a lens inside one is hidden, or sees nothing).
-var _tt_skip := false  # TEMPTRACE
 func _occluder(n: Node3D, centre: Vector3, size: Vector3, turn: Basis = Basis.IDENTITY) -> void:
-	if OS.get_environment("HR_OCCL") == "none" or (OS.get_environment("HR_OCCL") == "old" and _tt_skip): return  # TEMPTRACE
 	var o := OccluderInstance3D.new()
 	var b := BoxOccluder3D.new()
 	b.size = size
@@ -1190,8 +1188,6 @@ func _outer(n: Node3D, k: Future.Kit) -> void:
 	_lamp(n, gh + Vector3(-1.0, 3.3, 0), Color("#ffc890"), 1.2, 6.5)
 	# (its walls and roof, each a slab inside the masonry: the room and the doorway are open, so what is in the room is
 	# drawn when it is looked into through the door, and the knight is when she is in it)
-	if OS.get_environment("HR_OCCL") == "old": _occluder(n, gh + Vector3(0, 2.1, 0), Vector3(7.4, 3.8, 9.4))  # TEMPTRACE
-	_tt_skip = true  # TEMPTRACE
 	for z4: float in [-5.0, 5.0]:
 		_occluder(n, gh + Vector3(0, 2.0, z4), Vector3(8.2, 4.0, 0.3))
 	_occluder(n, gh + Vector3(-4.0, 2.0, 0), Vector3(0.3, 4.0, 10.2))
@@ -1199,7 +1195,6 @@ func _outer(n: Node3D, k: Future.Kit) -> void:
 		_occluder(n, gh + Vector3(4.0, 2.0, z5), Vector3(0.3, 4.0, 3.8))
 	_occluder(n, gh + Vector3(4.0, 3.7, 0), Vector3(0.3, 0.8, 2.4))
 	_occluder(n, gh + Vector3(0, 4.4, 0), Vector3(9.0, 0.3, 11.0), Basis(Vector3.RIGHT, 0.04))
-	_tt_skip = false  # TEMPTRACE
 	# the fallen head in the rubble (where the Witness is found), the old wall lengths, a wreck
 	await _prop(n, "statue_head", 2.4, MONUMENT + Vector3(0.6, 0, -0.4), -50.0, 0.04, 1)
 	await _prop(n, "fu_wall", 5.8, Vector3(-13.0, 3.2, -86.0), 90.0, 0.03, 1)
@@ -1247,13 +1242,10 @@ func _barbican(n: Node3D, k: Future.Kit) -> void:
 	Future._box(k.pale(false), Vector3(4.4, 6.0, 1.4), c + Vector3(11.0, 3.0, 2.0))
 	# (the masonry either side of the passage and over it, and the towers' cores: the passage itself, x -2.6..2.6 under
 	# the lintel at 5.5, is open, the knight walks through it with the lens behind her)
-	if OS.get_environment("HR_OCCL") == "old": _occluder(n, c + Vector3(0, 5.0, 0), Vector3(14.0, 10.0, 9.0))  # TEMPTRACE
-	_tt_skip = true  # TEMPTRACE
 	for sx4: float in [-1.0, 1.0]:
 		_occluder(n, c + Vector3(sx4 * 4.2, 2.8, 0), Vector3(3.0, 5.6, 9.6))
 		_occluder(n, c + Vector3(sx4 * 6.2, 6.0, 0), Vector3(4.0, 12.0, 4.0))
 	_occluder(n, c + Vector3(0, 7.725, 0), Vector3(8.6, 4.35, 9.6))
-	_tt_skip = false  # TEMPTRACE
 	_clutter(n, -12.0, 12.0, -106.0, -127.0, 62)
 	# the banner that still flies, hung on the face of the west tower beside the gate (the banneret stands under it)
 	await _prop(n, "banner", 4.6, c + Vector3(-4.2, 1.4, 5.4), 0.0, 0.0, 0)
@@ -1479,46 +1471,3 @@ static func cost_line() -> String:
 		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0]
 
-func _tt_report() -> void:  # TEMPTRACE
-	var occ: Array = []  # TEMPTRACE
-	for o: OccluderInstance3D in find_children("*", "OccluderInstance3D", true, false):  # TEMPTRACE
-		if o.occluder is BoxOccluder3D:  # TEMPTRACE
-			var sz: Vector3 = (o.occluder as BoxOccluder3D).size  # TEMPTRACE
-			occ.append([o.global_transform.affine_inverse(), AABB(-sz * 0.5, sz)])  # TEMPTRACE
-	var inst: Array = []  # TEMPTRACE
-	for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):  # TEMPTRACE
-		if g.is_visible_in_tree():  # TEMPTRACE
-			var bb: AABB = g.global_transform * g.get_aabb()  # TEMPTRACE
-			if bb.size.length() < 60.0:  # TEMPTRACE
-				var pts: Array = [bb.get_center()]  # TEMPTRACE
-				for i in 8:  # TEMPTRACE
-					pts.append(bb.get_endpoint(i))  # TEMPTRACE
-				inst.append(pts)  # TEMPTRACE
-	var cams := [["yard>guardhouse door", Vector3(0, 5.2, -99), Vector3(-12, 4.6, -101)], ["north of guardhouse", Vector3(-12, 5.2, -88), Vector3(-12, 4.6, -101)], ["yard>barbican", Vector3(0, 5.2, -100), Vector3(0, 8, -131)], ["passage mouth", Vector3(0, 6.2, -123), Vector3(0, 6.5, -140)], ["in passage", Vector3(0, 6.6, -131), Vector3(0, 6.5, -150)], ["in guardhouse>door", Vector3(-10, 4.8, -101), Vector3(0, 4.6, -101)], ["winch yard>barbican", Vector3(0, 7.5, -141), Vector3(0, 6, -116)], ["breach>yard", Vector3(0, 4.8, -78), Vector3(0, 5, -116)]]  # TEMPTRACE
-	for c: Array in cams:  # TEMPTRACE
-		var xf := Transform3D(Basis.IDENTITY, c[1]).looking_at(c[2], Vector3.UP).affine_inverse()  # TEMPTRACE
-		var ty := tan(deg_to_rad(25.0))  # TEMPTRACE
-		var seen := 0  # TEMPTRACE
-		var hid := 0  # TEMPTRACE
-		for pts: Array in inst:  # TEMPTRACE
-			var inside := false  # TEMPTRACE
-			for p: Vector3 in pts:  # TEMPTRACE
-				var q: Vector3 = xf * p  # TEMPTRACE
-				if q.z < -0.1 and absf(q.x / q.z) < ty * 16.0 / 9.0 and absf(q.y / q.z) < ty:  # TEMPTRACE
-					inside = true  # TEMPTRACE
-			if not inside:  # TEMPTRACE
-				continue  # TEMPTRACE
-			seen += 1  # TEMPTRACE
-			var all_hid := true  # TEMPTRACE
-			for p: Vector3 in pts:  # TEMPTRACE
-				var h := false  # TEMPTRACE
-				for o: Array in occ:  # TEMPTRACE
-					if (o[1] as AABB).intersects_segment(o[0] * c[1], o[0] * p) != null and not (o[1] as AABB).grow(0.6).has_point(o[0] * p):  # TEMPTRACE
-						h = true  # TEMPTRACE
-						break  # TEMPTRACE
-				if not h:  # TEMPTRACE
-					all_hid = false  # TEMPTRACE
-					break  # TEMPTRACE
-			if all_hid:  # TEMPTRACE
-				hid += 1  # TEMPTRACE
-		print("CULLREP %s | %s: in frustum %d, hidden by occluders %d, drawn %d (occluders %d)" % [OS.get_environment("HR_OCCL"), c[0], seen, hid, seen - hid, occ.size()])  # TEMPTRACE

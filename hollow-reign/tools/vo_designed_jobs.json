@@ -958,5 +958,165 @@
   "generation_id": "4gnyExjcGX36D6iNJe91",
   "status": "ok",
   "credits": 57.0
+ },
+ "w_executioner_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "OIqCxYv9QEIBLkmcJ7aC",
+  "generation_id": "YhLIyYkCXTK87CSSYgDG",
+  "status": "ok",
+  "credits": 122.0
+ },
+ "w_cathedral_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "a1iPTxC2DPCVcGzxvhPU",
+  "generation_id": "7oQGTZwJmaJZhUxe52q7",
+  "status": "ok",
+  "credits": 134.0
+ },
+ "w_cathedral_censer_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "E6vllqOUOBtiyaZuFKB0",
+  "generation_id": "XmDUAxESaYGgUXQMss0N",
+  "status": "ok",
+  "credits": 92.0
+ },
+ "w_widow_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "Q29sRTiAMxvu9EN5DJrt",
+  "generation_id": "vCW6MG9iRVc8HIDQ1z8t",
+  "status": "ok",
+  "credits": 78.0
+ },
+ "w_widow_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "bfinch42fcaOroMljTKi",
+  "generation_id": "lYqhBgZvCqDyHpl5g6AF",
+  "status": "ok",
+  "credits": 68.0
+ },
+ "w_widow_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "eO0kBnh6T9dZFWLRZtfO",
+  "generation_id": "xMfHADXqPsNJeYyKq1zd",
+  "status": "ok",
+  "credits": 82.0
+ },
+ "w_cathedral_nave_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "ToOKSvEUlre9pZpP4sfD",
+  "generation_id": "o1OEIyyUSly2MnDbzF4o",
+  "status": "ok",
+  "credits": 157.0
+ },
+ "w_cathedral_choir_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "HhFgel5p1Ddo7FrU07u1",
+  "generation_id": "Ni9us1pYrSBmuembPrO1",
+  "status": "ok",
+  "credits": 83.0
+ },
+ "w_beast_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "ilk7EBQM9l8fJ1U1MjMU",
+  "generation_id": "t8dlt1Wszh9KXC3Vm0YQ",
+  "status": "ok",
+  "credits": 87.0
+ },
+ "w_beast_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "TYMw15vXpKfJgSvDQnpl",
+  "generation_id": "v5FlraCHigW7w9yFIdzx",
+  "status": "ok",
+  "credits": 111.0
+ },
+ "w_crypt_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "AkxXL5LopitW1v86y5WT",
+  "generation_id": "X5CMz1UVSebkR4tJzsgc",
+  "status": "ok",
+  "credits": 125.0
+ },
+ "w_crypt_ossuary_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "PvBwxafAHqtlkXgnRDLc",
+  "generation_id": "ejCFINAZVsVERHHctsec",
+  "status": "ok",
+  "credits": 102.0
+ },
+ "w_crypt_sluice_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "b5AU6lSxngMS1vmuZlYJ",
+  "generation_id": "tV61lHliPuRMtyxpr5Wk",
+  "status": "ok",
+  "credits": 110.0
+ },
+ "w_crypt_door_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "C2F7JL27lCzQ8mQBL1Zj",
+  "generation_id": "wNsDNejyemWAPeWAOtnj",
+  "status": "ok",
+  "credits": 131.0
+ },
+ "w_gravewarden_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "XX6FnLMLSyjQ0XeAFc7x",
+  "generation_id": "zoZRUh7abInp2QZUVdJO",
+  "status": "ok",
+  "credits": 94.0
+ },
+ "w_gravewarden_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "bkqlmb1KD5c7GDpC7V19",
+  "generation_id": "YnSH60bstHQzkUKCvEn0",
+  "status": "ok",
+  "credits": 56.0
+ },
+ "w_roost_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "l9SGHOXdJB8PFWLKblOL",
+  "generation_id": "EGcrtSvQMiQMdvMsD9KX",
+  "status": "ok",
+  "credits": 83.0
+ },
+ "w_roost_mews_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "uQs3fdrY9ssNQmQnnPPW",
+  "generation_id": "txFUuXexBdzxxJLRnML2",
+  "status": "ok",
+  "credits": 102.0
+ },
+ "w_beast_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "NHbxuqE06gh35ZOMikh8",
+  "generation_id": "tJhVmKXYH7cLvYaDADdy",
+  "status": "ok",
+  "credits": 24.0
+ },
+ "w_gravewarden_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "qE88BMo8QCqC4sX2v3KZ",
+  "generation_id": "eRwIrm2cwg8Hgob21b0J",
+  "status": "ok",
+  "credits": 97.0
  }
 }

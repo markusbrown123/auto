@@ -1,0 +1,18 @@
+{
+ "name": "mp2_fin1",
+ "kind": "shots",
+ "at": "9,10",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "d783ad8bcd3ad3900bc19faaae0b51c92c748303",
+ "args": [
+  "--savedir=_mp_fin1",
+  "--screen=explore",
+  "--stage=1",
+  "--body=m",
+  "--camat=1.4,4.6,-90.0;-1.4,4.6,-94.0",
+  "--camlook=0,4.4,-92;0,4.4,-92",
+  "--camfov=40",
+  "--finish=coat_color=0.5:0.51:0.53,coat_rough=0.45"
+ ]
+}

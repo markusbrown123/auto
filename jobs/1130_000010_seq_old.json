@@ -1,0 +1,25 @@
+{
+ "name": "seq_old",
+ "kind": "film",
+ "frames": 7200,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "b1e5d4c7d400a845decb026f82df414b0daa949e",
+ "wav": false,
+ "crf": 20,
+ "args": [
+  "--screen=routewalk",
+  "--from=2",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--body=m",
+  "--want=4:gate_colossus",
+  "--quality=1",
+  "--oldgfx",
+  "--oldmat",
+  "--oldmotion",
+  "--oldtiming"
+ ]
+}

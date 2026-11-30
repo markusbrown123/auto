@@ -575,3 +575,211 @@ Honest reading:
   not weeks, most of it carries over, and they address the two things the owner named: crispness (1, 2) and the
   plastic, pale plate (3, 4, 5). The step that changes "prototype" into "game" is rank 10, and it needs artist-made
   geometry.
+
+## 16. The phone settings and texture import pass (fixes 1, 2, 7 and 8, settings side)
+
+Applied on 2026-11-30 in commits `2a0c232` (settings), `6ffc09d` (imports) and `b0a7954` (probe atlas). The baked
+occlusion, the materials, the probes and the sky light (fixes 3 to 6) are the materials pass's and are not described
+here. Nothing below has run on an iPhone: the pictures and counters are from the cloud's software renderer and the
+texture figures are computed from the phone's own formats. Frame rate on the phone is not known.
+
+### 16.1 What changed
+
+Presets (`Game.GRAPHICS`, `src/core/game.gd`; the Settings row now has four choices):
+
+| Stored value | Preset | 3D resolution | MSAA | Sun shadows | Spot and omni shadows | Shadow filter | Anisotropic | Model detail (LOD px) |
+|---|---|---|---|---|---|---|---|---|
+| 0 | Performance (unchanged) | 0.75 | none | 1024 map, one cascade, 16 m | off | hard | 8x | 4 |
+| 1 | **Balanced (first launch)** | native | 2x | 2048 map, **two cascades to 80 m** | 2048 atlas | soft low | 8x | 1 |
+| 2 | High | **native** (was 1.15) | 4x | 4096 map, two cascades to 80 m | 4096 atlas | soft low | 16x | 0.5 |
+| 3 | **Ultra (new)** | native | 4x | 4096 map, four cascades to 120 m, blended | 4096 atlas | soft medium | 16x | 0.25 |
+
+- **First launch is Balanced** on a phone (`Game.default_quality`), no longer Performance.
+- **Save compatibility.** The setting is stored as the preset's index in `settings.json`. Indices 0 to 2 mean what
+  they always did and Ultra was added as 3. A settings file that holds a quality keeps it (tests: "a saved quality of
+  N is kept"); only a missing file or a file with no quality starts on Balanced. Consequence: **a phone that already
+  has a settings file stays on the preset stored in it.** The game writes the whole file whenever any setting is
+  changed, so a tester who once moved a volume slider has `quality: 0` stored and stays on Performance until
+  Balanced is chosen in Settings. That is the rule as asked (the file cannot tell a chosen Performance from the old
+  default).
+- **High is now native resolution.** It was 1.15 scale with a bilinear downscale, which cost 32% more pixels than
+  Ultra would have and does not sharpen a non-integer ratio. This changes what an existing High player gets
+  (fewer pixels, the same MSAA). It is the one preset whose meaning moved; put `"scale": 1.15` back in the table if
+  that is not wanted.
+- **Sun cascades** (`Game._fit_sun`): from Balanced up, a scene whose sun has one short cascade (the Courtyard road
+  and the duel arenas: 30 to 70 m) gets two cascades to 80 m (Ultra: four to 120 m). The first split stays at the
+  scene's own distance or 22 m, whichever is less, so shadows near the camera keep about their old sharpness
+  (2 cm a texel on Balanced). A scene that already asks for more (the highland: 85 m, two cascades) is left alone;
+  Balanced's cap went from 45 to 85 m so that it gets it.
+- **Project settings** (`project.godot`): `soft_shadow_filter_quality.mobile=2` for sun and positional shadows (was
+  the engine's hard filter), `sky_reflections/ggx_samples.mobile=32` (16), `reflection_atlas/reflection_size.mobile=256`
+  (128), `reflection_atlas/reflection_count=8` (64; asked for by the materials pass: the first probe allocates the
+  whole atlas, 27 MB at this size against 215 MB), and `texture_mipmap_bias` back to 0 (was -0.6).
+- **Foliage**: alpha-to-coverage on the ivy (`court_ivy.gdshader`), the grass (`grass_sway.gdshader`,
+  `highland_grass.gdshader`) and the highland's ivy cards (`highland.gd`). The scissor threshold is halved and the
+  feather centred on the old threshold, so the cut-outs keep their size. It needs MSAA: on Performance the edge is
+  the old hard cut. The dressing layout is untouched.
+- **Dev switch `--oldgfx`**: the three old presets, the old phone default, mip bias -0.6, the hard filter on phones,
+  one cascade, no alpha-to-coverage. It does not undo the imports or the reflection atlas (start-up settings).
+  It also works from `user://dev_args.txt`. `--quality=3` selects Ultra. `--gfx=texdump:<frame>` prints video
+  memory split into textures and buffers and lists the texture files in memory.
+
+Texture imports (`tools/texture_import.gd`, 106 textures reimported):
+
+| Change | Textures | Phone format before | After |
+|---|---|---|---|
+| Normal maps flagged as normal maps | 27: the 11 future-kit sets, `knight_m_v4`, `forgotten_monarch`, `merchant_v1`, the relic bone, 12 gear detail normals (the audit counted 28; there are 27) | ETC2 RGB8 (gear: RGB8) | ETC2 RG11 (gear: RGB8, mips renormalised) |
+| 2048 instead of 1024 | 7 figures, 21 textures: `knight_m_v4`, `knight_f_v3` (the starting suit of each body), `ashen_sentinel`, `cls_humanoid`, `cls_heavy`, `cls_giant`, `cls_double_weapon` (the Courtyard's foes) | 1024, ETC2 | 2048; colour and ORM ASTC 4x4, normal ETC2 RG11 |
+| High quality format on ORM maps | every figure, 48 with the above: all 21 knight suits, the 7 classes, the bosses, the merchant | ETC2 RGB8 (4 bits) | ASTC 4x4 (8 bits) |
+| Mipmaps | the 37 gear detail textures (`assets/models/gear/tex`) | none | generated |
+
+- **How.** No `.import` file was edited as text. The script runs in the headless editor and does what the Import
+  dock does: it sets the parameter in the file's import configuration with `ConfigFile` and has
+  `EditorFileSystem.reimport_files` reimport it, which rewrites the whole `.import` and both imported copies. Godot
+  4.6 has no other scripting entry for a single file's import parameters (`ResourceImporterTexture` exposes no
+  methods). A second run changes nothing. No source image was changed or removed.
+- **Not everything is in the repository.** Textures that Godot extracts from a model file are ignored by git, with
+  their `.import` (the knights, the future kit and the ORM maps are exceptions and are committed). The colour and
+  normal maps of the five Courtyard foes and the normal maps of the merchant and the Monarch therefore get their
+  settings from the script on each machine: `tools/mac_import.sh` now runs it as a third pass and the render worker
+  runs it once per version of the script. Committing only their `.import` does not work: with the `.import` there
+  and the image not yet extracted, the model import does not extract it and embeds the texture uncompressed
+  (tried in a scratch project). If the script is not run, those textures are simply as they were.
+- Normal maps stay ETC2 RG11 on purpose: it is the same 8 bits a pixel as ASTC 4x4 and better for two channels.
+- ASTC is used where it pays. Measured against the 2048 source (PSNR, higher is closer):
+
+  | Texture | Old phone copy (1024, ETC2) | New phone copy |
+  |---|---|---|
+  | `knight_m_v4` colour | 36.6 dB | 56.4 dB (2048, ASTC) |
+  | `knight_m_v4` ORM | 28.7 dB | 45.2 dB (2048, ASTC) |
+  | `knight_m_v4` normal | 34.5 dB (stored as colour) | 51.9 dB (2048, RG11) |
+  | `knight_f_v3` colour | 37.3 dB | 54.7 dB |
+  | `knight_f_v3` ORM | 30.7 dB | 46.2 dB |
+  | `knight_f_v3` normal | 35.3 dB (1024, RG11) | 50.3 dB |
+  | ORM kept at 1024 (the other suits and foes) | 28 to 31 dB | 41 to 43 dB (ASTC) |
+
+### 16.2 Cost
+
+Memory, computed from the phone's formats (a 2048 set is 16.0 MB with mipmaps against 2.7 MB: +13.3 MB a figure;
+an ORM map moved to ASTC at 1024 is +0.7 MB; a flagged normal map +0.7 MB):
+
+| Where | Figures at 2048 in memory | Texture memory added |
+|---|---|---|
+| A duel (`--demo=gate_colossus`, female knight) | the knight, the foe | **+32 MB** |
+| The Courtyard road at the winch (stops 4 to 5) | the knight, the Sentinel, one class foe | **+48 MB** |
+| The same once a road fight has loaded a second class foe | four | about +61 MB |
+| App size (all phone copies under `assets/models`) | | about +127 MB (386 to 513 MB) |
+
+The owner's limit was about 60 MB. A duel and the road are inside it; the road with two different class foes in
+memory at once touches it. To come back down, take names out of `HERO` in `tools/texture_import.gd` and run it
+(each is 13.3 MB in memory and in the app). The other suits a player can wear are still 1024 (only their ORM
+changed): giving all 21 suits 2048 would add 250 MB to the app and up to 80 MB in memory for a mixed outfit.
+
+The presets also cost render-target and shadow memory, which is not texture detail: MSAA 4x at 2868 x 1320 and the
+4096 maps. Counters at the winch yard (`--screen=routewalk --from=3 --until=5 --body=m`, t = 3 s, 2868 x 1320, the
+cloud's software renderer, desktop texture formats; draw calls and objects vary by about 30 between runs because the
+yard is still filling at 3 s):
+
+| Preset | Draw calls | Primitives a frame | Video memory |
+|---|---|---|---|
+| Old Performance (`--oldgfx --quality=0`) | 225 | 313k | 422 MB |
+| Old Balanced (`--oldgfx --quality=1`) | 284 | 390k | 489 MB |
+| Old High (`--oldgfx --quality=2`, 1.15 scale) | 284 | 441k | 661 MB |
+| **Balanced** | 260 | **573k** | 489 MB |
+| **High** | 289 | 542k | 600 MB |
+| **Ultra** | 260 | **874k** | 600 MB |
+
+- The "old" rows are the old settings on today's textures and probe atlas, so they isolate the settings.
+- **The second cascade is the real cost on Balanced: about 45% more primitives** (the walls and towers out to 80 m
+  drawn once more, depth only). `court_route.gd` had cut the road's shadow distance to 30 m to stay under its own
+  550k line, and Balanced is now over that line in this view. The brief asked for about 80 m; if the phone does not
+  hold 60 fps on Balanced, `sun_reach` in the Balanced row is the first number to lower (0 restores one cascade).
+- Ultra draws 2.2 times old Balanced's primitives. It is the preset to test, not to ship as a default.
+- Video memory on Balanced is unchanged by the settings (same maps, same samples). High and Ultra hold 111 MB more
+  than Balanced (4x samples and the 4096 maps); old High was larger still (1.15 scale).
+
+### 16.3 Pictures (`marketing/graphics_pass/`)
+
+All at 2868 x 1320 from the cloud's software renderer. The Courtyard sequence at 30, 62 and 70 s was queued on the
+RTX worker for every preset, old and new (`gp_*` jobs), but the worker took the first of them (`gp_old_q0`,
+`--quality=0 --oldgfx`) at 17:47 UTC and did not return it, which holds every job behind it until that job's two
+hour limit. The software renderer needs hours to reach those moments at this size, so the stills here are the same
+sequence at its start (the winch yard, 3 s). When the worker is free again, `python3 tools/hr_jobs.py fetch` brings
+the sequence stills; the jobs `gp_c_q1`, `gp_c_q2`, `gp_c_q3` and `gp_c_old_q1` are the final state.
+
+- `yard_old_q0.jpg`, `yard_old_q1.jpg`, `yard_old_q2.jpg`: the old Performance (the phone's old first launch),
+  Balanced and High. `yard_new_q1.jpg`, `yard_new_q2.jpg`, `yard_new_q3.jpg`: Balanced, High, Ultra now.
+- `yard_crop_gate.jpg`: the gate and the ivy from each, at the frame's own pixels. `yard_crop_knight.jpg`: the knight.
+- `knight_m_upper.jpg`, `knight_f_upper.jpg`: both knights close (`--screen=partsbench --cam=upper`), new imports.
+- `tex_knight_m_v4_source_old_new.png`, `tex_knight_f_v3_source_old_new.png`: a 256 px square of each knight's
+  colour, ORM and normal map, enlarged twice: the 2048 source, the old phone copy, the new phone copy.
+
+What they show, honestly:
+
+1. **Old Performance against new Balanced is the large step**, and it is the step a first launch now gets: 1.8 times
+   the pixels, edges anti-aliased, shade beyond 16 m.
+2. **Old Balanced against new Balanced is a change of look more than of sharpness.** The far wall and the gatehouse
+   are now in the shade the near walls cast, so the wide view is darker and flatter there: with one flat ambient
+   colour, shade has no shape. This is correct light, and it leans on the materials pass's sky ambient and probes to
+   look good. Stone texture is slightly softer in a still (mip bias 0); that was bought to stop shimmer in motion,
+   which stills cannot show.
+3. **Balanced, High and Ultra are hard to tell apart in a still** at this size: 4x against 2x MSAA on thin lines (the
+   portcullis, the rope), slightly firmer far shadows on Ultra.
+4. **The texture sheets show the old copies were softer than the sources and the new ones match them**, and also
+   that the sources themselves are soft paintings: 2048 makes the knight's panel lines and seams firmer, it does not
+   add detail that was never painted (audit section 2).
+5. Alpha-to-coverage cannot be judged from stills on a software renderer with two samples; it is a motion fix, to
+   be looked at on the phone (the ivy and grass while walking).
+
+Seen once and not explained: one software-renderer run of `--quality=0 --oldgfx` at 2868 x 1320 took its still and
+then never exited (no processor use for 25 minutes); the worker's stuck job has the same arguments. Eight later runs
+of Performance, with and without `--oldgfx`, at both sizes, exited normally, and no run on Balanced, High or Ultra
+has hung. It is recorded here in case it returns; on a phone an app is not asked to exit, so a hang on exit would not
+show there.
+
+### 16.4 iPhone test steps for the Mac session (not run)
+
+Goal: Balanced, High and Ultra for ten minutes each on the iPhone 17 Pro Max: frame time, memory, heat. Run only
+when the owner says the phone is free; each launch closes the game. The owner's save is not touched (the dev screens
+use their own save folder and the preset is given on the command line, not stored).
+
+1. Build as in section 11, step 1 (debug export, signing values untouched). `tools/mac_import.sh` now has a third
+   step, "Texture import settings": the first time it re-encodes about 100 textures (several minutes); it must end
+   with a line `TEXIMPORT 0 of 230 textures to reimport` on a second run. Check free disk space first.
+2. Let the phone cool for ten minutes off the charger's heat, screen brightness at half, Low Power Mode off, and note
+   the starting thermal state. Same conditions before each preset.
+3. For each preset `Q` in 1 (Balanced), 2 (High), 3 (Ultra), run the whole Courtyard road with its fights. One pass
+   takes a few minutes and the game then quits, so it is launched again until ten minutes have passed:
+   ```sh
+   ID=<the iPhone's identifier>; Q=1
+   END=$(( $(date +%s) + 600 )); N=0
+   xcrun xctrace record --device $ID --template "Activity Monitor" --instrument "Thermal State" --instrument "Display" \
+     --all-processes --time-limit 620s --output ~/hr-build/pass_q$Q.trace &
+   while [ $(date +%s) -lt $END ]; do
+     N=$((N+1))
+     echo "--screen=routewalk --fight --bot=3 --body=m --quality=$Q --gfx=perf" > /tmp/dev_args.txt
+     xcrun devicectl device copy to --device $ID --domain-type appDataContainer \
+       --domain-identifier com.hollowreign.game --source /tmp/dev_args.txt --destination Documents/dev_args.txt
+     xcrun devicectl device process launch --device $ID --terminate-existing --console com.hollowreign.game 2>&1 \
+       | tee -a ~/hr-build/pass_q$Q.log
+   done; wait
+   ```
+   (`--console` returns when the game quits. If a pass does not quit by itself, stop it with Ctrl+C; the loop goes
+   on. Use `--body=f` on every second pass if both knights should be covered.)
+4. One short comparison run on the old settings, so the phone's before and after are on record:
+   `--screen=routewalk --from=3 --until=5 --fight --bot=3 --body=m --want=4:gate_colossus --quality=0 --oldgfx --gfx=perf`
+   (the old first launch) and the same with `--quality=1` and no `--oldgfx`.
+5. From each log, `grep GFXPERF`: one line every two seconds with the average and worst frame interval, the frames
+   over 20 ms, the resolution, MSAA, draw calls, primitives and the engine's video memory. Wanted on each preset:
+   average at 16.7 ms, no growing count of frames over 20 ms in the last five minutes, video memory flat.
+6. From each trace: the thermal state over the ten minutes (Nominal or Fair is the target; Serious means the preset
+   will not hold), dropped frames from the Display instrument, and the game's memory footprint at the start and the
+   end (the 2026-11-29 sample was about 800 MiB; expect 50 to 110 MB more on Balanced, more on High and Ultra).
+   Xcode's Debug navigator memory gauge gives the same footprint if the trace does not.
+7. Look at, on the phone's own screen: the ivy and grass while walking (shimmer), the stone at a glancing angle
+   (mip bias), shadow edges under the fighters (soft filter), the far walls (now shaded), the knight's plate close in
+   a fight (the 2048 set), and whether High or Ultra is visibly better than Balanced at arm's length.
+8. Bring back the three logs, the trace summaries and one still from each preset at the same place; put the numbers
+   in a table under this section and the stills in `marketing/graphics_pass/phone/`.
+9. Decide the default from the numbers: Balanced stays the first launch only if it holds 16.7 ms for the ten
+   minutes at Nominal or Fair. If it does not, lower `sun_reach` first (16.2), then MSAA.

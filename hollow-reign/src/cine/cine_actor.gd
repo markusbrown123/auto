@@ -101,6 +101,8 @@ func _process(delta: float) -> void:
 			_mix = 0.0
 	var keep := [skin.clip, skin.clip_t, skin.clip_w, skin.clip_full]
 	var touched := false
+	var placed := skin.hand_place
+	skin.hand_place = false      # (rig pass: a held story clip's hands stay as its scenes were staged round them, turned, not placed)
 	if not armed and _walk_amount > 0.01 and SkinDriver.has_clip("walk"):
 		# empty hands swing with the stride instead of holding a guard
 		_layer("walk", _walk_phase / TAU * SkinDriver.clip_length("walk") / WALK_CYCLES, _walk_amount, true)
@@ -111,6 +113,7 @@ func _process(delta: float) -> void:
 		if _b != "":
 			_layer(_b, _tb, w * smoothstep(0.0, 1.0, _mix), false)
 		touched = true
+	skin.hand_place = placed
 	skin.clip = keep[0]
 	skin.clip_t = keep[1]
 	skin.clip_w = keep[2]

@@ -50,7 +50,7 @@ const EX := "art/anim_src/explosive_rpg_free/extracted/Unarmed.glb"
 ## source file -> [bone map ("" = Mixamo names), {clip in file: [name in game, loops]}]
 var SOURCES := {
 	"art/anim/knight_set_b.glb": ["", {"fall": ["fall", false], "dive": ["dive", false], "hurt": ["wounded", true]}],
-	U1: ["ual", {"Walk_Loop": ["walk", true], "Walk_Formal_Loop": ["walk_formal", true], "Idle_Talking_Loop": ["idle_talk", true], "Jog_Fwd_Loop": ["jog", true], "Sprint_Loop": ["sprint", true], "Idle_Loop": ["idle", true],
+	U1: ["ual", {"Walk_Loop": ["walk", true], "Idle_Talking_Loop": ["idle_talk", true], "Jog_Fwd_Loop": ["jog", true], "Sprint_Loop": ["sprint", true], "Idle_Loop": ["idle", true],
 		"Sword_Idle": ["sword_idle", true], "Sword_Attack": ["sword_attack", false], "Roll": ["roll_fwd", false], "Death01": ["death", false],
 		"Hit_Chest": ["hit_chest", false], "Hit_Head": ["hit_head", false],
 		# the awakening chamber (Stage 1): seated in the cradle, rising out of it, reaching for the sword
@@ -65,7 +65,7 @@ var SOURCES := {
 		"UnarmedStunned": ["stunned", true], "UnarmedBlockGetHit1": ["block_hit", false], "UnarmedKnockdown1": ["knockdown", false], "UnarmedDeath1": ["death_b", false],
 		"UnarmedGetup1": ["getup", false], "UnarmedPickup": ["pickup_low", false],
 		# rig pass: the only turns on the spot we own
-		"UnarmedTurnLeft90": ["turn_l90", false], "UnarmedTurnRight90": ["turn_r90", false], "UnarmedTurn180Left": ["turn_l180", false], "UnarmedTurn180Right": ["turn_r180", false],
+		"UnarmedTurnLeft90": ["turn_l90", false], "UnarmedTurnRight90": ["turn_r90", false],
 		}],
 }
 

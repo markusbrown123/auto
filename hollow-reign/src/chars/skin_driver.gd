@@ -1078,9 +1078,11 @@ func _place_hands(a: Animation, map: Dictionary, t: float, a2: Animation, map2: 
 	var hips: Vector3 = skel.get_bone_global_pose(bone["Hips"]).origin
 	var back := _canon.inverse()
 	for side: String in ["Left", "Right"]:
-		var bw: float = clip_w * (arm_r if side == "Right" else arm_l)
+		var bw: float = clip_w
 		var key := "@" + side + "Hand"
-		if bw <= 0.0 or not map.has(key):
+		# (an arm that takes only a share of the clip is kept on its own guard by the rig, a shield arm through a cut:
+		# its hand is not placed, or the hand went through the board it holds)
+		if bw <= 0.0 or (arm_r if side == "Right" else arm_l) < 0.999 or not map.has(key):
 			continue
 		var off: Vector3 = a.position_track_interpolate(map[key], t)
 		if a2 != null:

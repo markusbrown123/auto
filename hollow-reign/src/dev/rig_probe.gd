@@ -31,10 +31,10 @@ func _ready() -> void:
 		print("      feet apart along the way (left ahead +): first frame %+.2f m, last %+.2f m; across: %.2f m, %.2f m" % [(a0.Right as Vector3).z - (a0.Left as Vector3).z, (a1.Right as Vector3).z - (a1.Left as Vector3).z, absf((a0.Right as Vector3).x - (a0.Left as Vector3).x), absf((a1.Right as Vector3).x - (a1.Left as Vector3).x)])
 	var w0 := sk._clip_ankles(FighterRig.WALK_CLIP, 0.0)
 	print("  walk loop feet across: %.2f m" % absf((w0.Right as Vector3).x - (w0.Left as Vector3).x))
-	for cn: String in ["turn_l90", "turn_r90", "turn_l180", "turn_r180"]:
+	for cn: String in ["turn_l90", "turn_r90"]:
 		var l := SkinDriver.clip_length(cn)
 		print("  %s  %.2f s  turns the hips %+.0f deg (quarter points %+.0f %+.0f %+.0f)" % [cn, l, rad_to_deg(SkinDriver.clip_yaw(cn, l)), rad_to_deg(SkinDriver.clip_yaw(cn, l * 0.25)), rad_to_deg(SkinDriver.clip_yaw(cn, l * 0.5)), rad_to_deg(SkinDriver.clip_yaw(cn, l * 0.75))])
-	for cn: String in [FighterRig.EASE_CLIP, FighterRig.EASE_CLIP_B, "walk_formal", "ss_idle", "ss_idle2"]:
+	for cn: String in [FighterRig.EASE_CLIP, FighterRig.EASE_CLIP_B, "ss_idle", "ss_idle2"]:
 		var a := sk._clip_ankles(cn, 0.0)
 		# what the loop itself moves: hip height, and the chest's turn (the breath)
 		var an: Animation = SkinDriver._lib.get_animation(cn)

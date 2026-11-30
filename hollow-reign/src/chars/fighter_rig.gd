@@ -1101,6 +1101,7 @@ func _process(delta: float) -> void:
 	# stride phase advances with ground actually covered, so feet never slide
 	var moved := _travel(dt)
 	_speed_now = moved / maxf(dt, 0.0001)
+	_join_tick(moved, dt)
 	_last_world = global_position
 	if (walking or _lag_on) and moved < 1.0:
 		_gait_tick()
@@ -1128,7 +1129,6 @@ func _process(delta: float) -> void:
 func _out_of_helm(p: Vector3) -> Vector3:
 	var helm := Vector3(0, 1.74 - hunch * 0.3, 0.04)
 	var off := p - helm
-	_join_tick(moved, dt)
 	if off.length() < 0.38:
 		off.z = minf(off.z, -0.02)
 		return helm + off.normalized() * 0.38
@@ -1900,6 +1900,13 @@ func _pick_clip() -> void:
 	var full := false
 	var dtt := get_process_delta_time() * time_scale
 	skin.clip_travel = 1.0
+	skin.clip2 = ""
+	skin.clip2_mix = 0.0
+	skin.clip2_for = ""
+	skin.clip2_body = false
+	skin.clip2_legs = false
+	skin.clip2_mirror = false
+	skin.clip2_unyaw = false
 	if test_clip != "":
 		n = test_clip; t = _clock; w = 1.0; full = true
 	elif not use_clips:
@@ -1927,13 +1934,6 @@ func _pick_clip() -> void:
 				n = "sword_attack" if _arc_dir.y < -0.7 else ("cut_a" if _arc_dir.x < 0.0 else "cut_b")
 				if two_handed:
 					# long blades are swung from the hips with the whole body behind them
-	skin.clip2 = ""
-	skin.clip2_mix = 0.0
-	skin.clip2_for = ""
-	skin.clip2_body = false
-	skin.clip2_legs = false
-	skin.clip2_mirror = false
-	skin.clip2_unyaw = false
 					n = "cut_c" if absf(_arc_dir.x) > 0.5 else "sword_attack"
 				var sig: String = FINISH_CLIP.get(_finish, "")
 				if sig != "" and SkinDriver.has_clip(sig):
@@ -1948,6 +1948,8 @@ func _pick_clip() -> void:
 					# standing at ease: the free library's relaxed idle under the body (legs, hips, trunk, head), its breathing
 					# played small and slow (SkinDriver.idle_motion); the arms stay on the carry at rest
 					n = EASE_CLIP; t = _clock; w = EASE_W
+					if _rig_on():
+						w = _ease_blend(dtt)
 				elif combat_steps:
 					n = "shield_idle" if has_shield else "sword_idle"
 					t = _clock; w = 0.55 * (1.0 - _walk_amount)
@@ -1990,8 +1992,6 @@ func _basis_y(y: Vector3, ref: Vector3) -> Basis:
 
 func _ik(a: Vector3, b: Vector3, la: float, lb: float, pole: Vector3) -> Vector3:
 	var d := b - a
-					if _rig_on():
-						w = _ease_blend(dtt)
 	var dist := clampf(d.length(), 0.02, la + lb - 0.001)
 	var n := d.normalized()
 	var x := (la * la - lb * lb + dist * dist) / (2.0 * dist)
@@ -2727,6 +2727,7 @@ func _au_other() -> void:
 				_hit_n = ""
 		"walk":
 			skin.clip_w = _walk_amount
+			_join_apply(n)
 			if two_handed:
 				skin.arm_r = 0.0
 				skin.arm_l = 0.0
@@ -2903,7 +2904,6 @@ func present_weapon(style: String = "auto", opts: Dictionary = {}) -> float:
 	_present_stop()
 	var only_shield := str(opts.get("slot", "weapon")) == "shield"
 	var sh_adv: bool = shield != null and cfg.get("shield") is Dictionary and bool(cfg.shield.get("advanced", false)) and not old_look
-			_join_apply(n)
 	if style == "auto":
 		var key := str(opts.get("key", ""))
 		var seen := key != "" and _presented.has(key)
@@ -3759,6 +3759,10 @@ func _ease_tick(dt: float) -> void:
 		if _shift_t <= 0.0:
 			_shift_t = _rng_ease.randf_range(6.0, 13.0)
 			_shift_to = (0.016 if _shift_to <= 0.0 else -0.016) * _rng_ease.randf_range(0.6, 1.0)
+			if _rig_on() and SkinDriver.has_clip(EASE_CLIP_B):
+				# (rig pass) the weight goes over by giving way to the second standing idle and back, not by a coded shift
+				_shift_to = 0.0
+				_ease_mix_to = 0.0 if _ease_mix_to > 0.0 else _rng_ease.randf_range(0.45, 0.75)
 		_glance_t -= dt
 		if _glance_t <= 0.0:
 			_glance_t = _rng_ease.randf_range(5.0, 11.0)
@@ -3778,6 +3782,7 @@ func _turn_tick(dt: float, on: bool) -> void:
 		_yaw_prev = yaw
 		_yaw_ok = true
 		_face_off = 0.0
+		_tn = ""
 		return
 	var d := wrapf(yaw - _yaw_prev, -PI, PI)
 	_yaw_prev = yaw
@@ -3785,6 +3790,8 @@ func _turn_tick(dt: float, on: bool) -> void:
 		_face_off = 0.0
 		return
 	_face_off = clampf(_face_off - d, -2.6, 2.6)
+	if _turn_clip_tick(d, dt):
+		return
 	var rate := clampf(absf(_face_off) * 5.0, 0.4, 3.3)
 	_face_off = move_toward(_face_off, 0.0, rate * dt)
 
@@ -3809,13 +3816,6 @@ func _foot_ground(at: Vector3, basis: Basis) -> Array:
 		pitch = atan(rise / (0.22 * s))
 		top = maxf(ga, (gh + gb) * 0.5)
 	return [top, pitch]
-			if _rig_on() and SkinDriver.has_clip(EASE_CLIP_B):
-				# (rig pass) the weight goes over by giving way to the second standing idle and back, not by a coded shift
-				_shift_to = 0.0
-				_ease_mix_to = 0.0 if _ease_mix_to > 0.0 else _rng_ease.randf_range(0.45, 0.75)
-		_tn = ""
-	if _turn_clip_tick(d, dt):
-		return
 
 # ================================================================ rig pass: clips joined in step (2026-11-30)
 ## docs/ANIMATION_AUDIT.md, section 10. With SkinDriver's two-clip blend the road walk is joined by the bought pack's
@@ -3864,7 +3864,7 @@ func _ease_blend(dtt: float) -> float:
 		# a turn on the spot: the turn clip's hips and legs over the idle, its own turn taken out (the rig turns the body)
 		var p := clampf(_tn_t / maxf(_tn_len, 0.01), 0.0, 1.0)
 		skin.clip2 = _tn
-		skin.clip2_t = p * SkinDriver.clip_length(_tn)
+		skin.clip2_t = _turn_time()
 		skin.clip2_mix = TURN_W * smoothstep(0.0, 0.18, p) * (1.0 - smoothstep(0.8, 1.0, p))
 		skin.clip2_for = EASE_CLIP
 		skin.clip2_body = true
@@ -3970,13 +3970,11 @@ func _turn_clip_tick(d: float, dt: float) -> bool:
 	var length := SkinDriver.clip_length(_tn)
 	var p := clampf(_tn_t / _tn_len, 0.0, 1.0)
 	# (the free library's turns begin in its own bladed stance, 59 degrees round: the turn is what the hips do from there)
-	# and the half turns pass the back: the turn is summed frame by frame)
-	var y := SkinDriver.clip_yaw(_tn, p * length)
-	_tn_sum += wrapf(y - _tn_yaw, -PI, PI) * (1.0 if _tn.begins_with("turn_l") else -1.0)
-	_tn_yaw = y
-	_tn_done = maxf(_tn_done, clampf(_tn_sum / (PI if _tn.ends_with("180") else PI * 0.5), 0.0, 1.0))
-	var done := _tn_done
-	_face_off = _tn_from * (1.0 - done)
+	var lt := _turn_time()
+	var rel := wrapf(SkinDriver.clip_yaw(_tn, lt) - SkinDriver.clip_yaw(_tn, 0.0), -PI, PI) * (1.0 if _tn == "turn_l90" else -1.0)
+	var k := minf(floorf(p * _tn_reps), _tn_reps - 1.0)
+	_tn_done = maxf(_tn_done, (k + clampf(rel / (PI * 0.5), 0.0, 1.0)) / _tn_reps)
+	_face_off = _tn_from * (1.0 - _tn_done)
 	if p >= 1.0:
 		_tn = ""
 		_face_off = 0.0

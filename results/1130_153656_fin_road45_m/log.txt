@@ -1,0 +1,531 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+ROUTEWALK press CONTINUE frame=1739
+ROUTEWALK stop 6: taking Kneel (shrine)
+ROUTEWALK press REST frame=3388
+ROUTEWALK press ONWARD frame=3618
+ROUTEWALK stop 7 reached; walked 64 m
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\brown\hr-worker\tmp\1130_153656_fin_road45_m\movie.avi
+4438 frames at 30 FPS (movie length: 00:02:27:28), recorded in 00:02:07 (115% of real-time speed).
+CPU render time: 3.80 seconds (average: 0.86 ms/frame)
+GPU render time: 5.11 seconds (average: 1.15 ms/frame)
+Encoding time: 42.49 seconds (average: 9.57 ms/frame)
+--------------------------------------------------------------------------------
+
+---stderr---
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+ERROR: Basis [X: (0.410047, 0.598465, 0.688269), Y: (0.824943, -0.565217, -0.0), Z: (0.389016, 0.567776, -0.725466)] must be normalized in order to be casted to a Quaternion. Use get_rotation_quaternion() or call orthonormalized() if the Basis contains linearly independent vectors.
+   at: get_quaternion (core/math/basis.cpp:716)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://src/cine/cine_seat.gd:61)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

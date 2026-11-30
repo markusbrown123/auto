@@ -12,6 +12,11 @@ any face is modelled, someone must listen to the voice beside the concept (the a
 **Names.** Existing names are kept: House Marrek, Lyra, Orren, Rook (the Witness), the Forgotten Monarch, and every boss
 name. New names are **PROPOSALS (owner to approve)**, listed again at the end.
 
+**Costume detail.** Where `docs/ART_DIRECTION_PLAN.md` (section 2) gives a more specific costume or face than this
+bible (the father's oxblood half-cloak and sallet, Lyra's ivory sash, Orren's spectacles), the art plan's design is
+used; this bible fixes age, history, voice and what each look must say. Differences are listed in
+`STORY_COMPARISON.md`, section 5.
+
 **Helmets.** Helmet removal is used only in the scenes named under each knight. Until faces exist in the engine (see
 `CHAPTER1_IMPLEMENTATION_PLAN.md`, technical limits), the fallback is visor raised, face in shadow.
 
@@ -274,9 +279,10 @@ name. New names are **PROPOSALS (owner to approve)**, listed again at the end.
 - **Age and appearance.** Born S.-58; body held at 62 since S.4. A realistic older man: tall, heavy-shouldered, still
   powerful; a lean, lined face with deep-set pale eyes, a high forehead, close-cut white hair and a short white beard
   trimmed like a statesman's; a mouth that rarely moves more than it must. Bare-faced (agreeing with the art plan).
-  Evidence of reconstruction: fine pale seams at the temples, under the jaw and down the throat; a ceramic plate under
-  the skin at the left collarbone visible at the gorget; seam lines across the backs of the hands; when he is restored,
-  light runs in the seams for a moment.
+  Evidence of reconstruction, kept off the face (as in the art plan): a fine seam from behind the left ear down the neck
+  under the gorget; a ceramic plate under the skin at the left collarbone; the left hand a shade too even in colour,
+  with seam lines across the back; a fine dark mesh underlayer at neck and inner arm; when he is restored, light runs
+  in the seams for a moment.
 - **Voice and accent.** Designed voice B: powerful, ancient, intimidating, controlled. Plain, educated British; he
   never shouts. Delivery as recorded: regal, unhurried, patient; cold when he must be; "almost pity".
 - **Personality.** Intelligent, dignified, exhausted; courteous; utterly certain. Makes arguments that are hard to

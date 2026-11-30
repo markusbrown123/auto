@@ -1,0 +1,20 @@
+{
+ "name": "ga_c_taa1440",
+ "kind": "shots",
+ "at": "6,20,30,42,50,56,62,70,80",
+ "res": "2560x1440",
+ "tag": "rtx",
+ "sha": "e0545a8b747ff9133ad9bb6dac9b61674b557c02",
+ "args": [
+  "--screen=routewalk",
+  "--from=3",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--body=m",
+  "--want=4:gate_colossus",
+  "--quality=2",
+  "--gfx=msaa:0,taa,sun:8192,splits:4,sdist:120,atlas:8192,aniso:16,soft:5,lod:0,ssao,ssil,ssr,sdfgi,volfog,deband"
+ ],
+ "method": "forward_plus"
+}

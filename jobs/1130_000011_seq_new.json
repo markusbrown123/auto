@@ -18,5 +18,6 @@
   "--want=4:gate_colossus",
   "--quality=1",
   "--newtiming"
- ]
+ ],
+ "priority": 10
 }

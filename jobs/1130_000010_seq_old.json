@@ -21,5 +21,6 @@
   "--oldmat",
   "--oldmotion",
   "--oldtiming"
- ]
+ ],
+ "priority": 10
 }

@@ -7,5 +7,6 @@
  "sha": "1f678f1c9a0d97646464b125591957985680024a",
  "args": [
   "--screen=sanctuary"
- ]
+ ],
+ "priority": 10
 }

@@ -13,5 +13,6 @@
   "--bot=3",
   "--body=m",
   "--want=4:gate_colossus"
- ]
+ ],
+ "priority": 10
 }

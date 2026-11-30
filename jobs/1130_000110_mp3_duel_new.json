@@ -10,5 +10,6 @@
   "--bot=3",
   "--skip_intro",
   "--body=f"
- ]
+ ],
+ "priority": 10
 }

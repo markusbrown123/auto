@@ -8,5 +8,6 @@
  "args": [
   "--screen=sanctuary",
   "--probes"
- ]
+ ],
+ "priority": 10
 }

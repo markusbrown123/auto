@@ -11,5 +11,6 @@
   "--skip_intro",
   "--body=f",
   "--probes"
- ]
+ ],
+ "priority": 10
 }

@@ -14,5 +14,6 @@
   "--body=m",
   "--want=4:gate_colossus",
   "--oldmat"
- ]
+ ],
+ "priority": 10
 }

@@ -11,5 +11,6 @@
   "--skip_intro",
   "--body=f",
   "--oldmat"
- ]
+ ],
+ "priority": 10
 }

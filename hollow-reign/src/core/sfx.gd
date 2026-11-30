@@ -29,13 +29,22 @@ const POOLS := {
 	"rustle": ["rustle_%d", 0, 0.05, 1.5, "foley"], "roll": ["roll_%d", 0, 0.04, 1.0, "foley"],
 	# the owner's pack armour-movement takes (armor_1..3, also played flat as "armor"), as a pool for the sidestep
 	"armor_mv": ["armor_%d", 3, 0.04, 1.5, "foley"],
+	# the owner's pack takes, round 3 (tools/sfx_install3.py, docs/sfx_picks_3.tsv): blows that land hard, the last blow
+	# and the fall, the shield taking a heavy hit or grinding, and the knight's own breath, effort and pain (per body)
+	"stagger": ["stagger_%d", 0, 0.03, 1.0, "hit"], "finisher": ["finisher_%d", 0, 0.02, 0.8, "break"],
+	"death": ["death_%d", 0, 0.03, 1.0, "fall"],
+	"shield_heavy": ["shield_heavy_%d", 0, 0.03, 1.0, "shield"], "shield_scrape": ["shield_scrape_%d", 0, 0.04, 1.0, "shield"],
+	"effort_m": ["effort_m_%d", 0, 0.03, 1.5, "voice"], "effort_f": ["effort_f_%d", 0, 0.03, 1.5, "voice"],
+	"pain_m": ["pain_m_%d", 0, 0.03, 1.0, "voice"], "pain_f": ["pain_f_%d", 0, 0.03, 1.0, "voice"],
+	"breath_m": ["breath_m_%d", 0, 0.04, 1.5, "voice"], "breath_f": ["breath_f_%d", 0, 0.04, 1.5, "voice"],
 }
 ## Voice families: [most voices at once (the oldest is stolen), minimum seconds between event starts].
 ## Rapid swipes therefore cannot stack into a wall, and one footstep call cannot become two steps.
 const FAMILIES := {"metal": [4, 0.04], "parry": [2, 0.12], "break": [2, 0.2], "hit": [4, 0.04], "flesh": [4, 0.04],
 	"whoosh": [3, 0.07], "layer": [8, 0.0], "step": [2, 0.08],
 	"shield": [3, 0.06], "foley": [3, 0.08], "fall": [2, 0.3], "armour": [1, 2.5], "breath": [1, 14.0],
-	"plate": [1, 1.0]}
+	"plate": [1, 1.0],
+	"voice": [1, 0.45]}       # the knight's own breath, effort and pain: one at a time, not a grunt on every blow of a flurry
 ## Named events: the first layer is the sound itself (it takes the retrigger gap), the rest are added with an
 ## optional delay "at" (s), a "vol" trim (dB), a minimum "min" intensity and a "chance".
 const EVENTS := {

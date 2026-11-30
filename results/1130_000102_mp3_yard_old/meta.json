@@ -1,0 +1,28 @@
+{
+ "id": "1130_000102_mp3_yard_old",
+ "name": "mp3_yard_old",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "priority": 10,
+ "started_utc": "2026-11-30T23:28:58Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 240,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "1f678f1c9a0d97646464b125591957985680024a",
+ "import_s": 172.3,
+ "render_s": 12.8,
+ "godot_rc": 0,
+ "ok": true,
+ "attempts": 1,
+ "total_s": 186.1,
+ "finished_utc": "2026-11-30T23:32:04Z"
+}

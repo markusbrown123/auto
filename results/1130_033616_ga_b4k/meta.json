@@ -1,0 +1,15 @@
+{
+ "id": "1130_033616_ga_b4k",
+ "name": "ga_b4k",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "3840x2160",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "28b59cf6ff6159d244008c22160900887b9a2d7c",
+ "import_s": 81.0,
+ "render_s": 73.4,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 155.5
+}

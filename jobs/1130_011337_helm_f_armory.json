@@ -1,0 +1,13 @@
+{
+ "name": "helm_f_armory",
+ "kind": "shots",
+ "at": "3.5,6.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "args": [
+  "--screen=sanctuary",
+  "--tab=Armory",
+  "--body=f"
+ ]
+}

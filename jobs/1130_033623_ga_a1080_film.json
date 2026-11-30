@@ -1,0 +1,20 @@
+{
+ "name": "ga_a1080_film",
+ "kind": "film",
+ "frames": 3500,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "e0545a8b747ff9133ad9bb6dac9b61674b557c02",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--from=3",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--body=m",
+  "--want=4:gate_colossus"
+ ],
+ "crf": 23
+}

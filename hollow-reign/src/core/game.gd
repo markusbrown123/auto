@@ -26,6 +26,8 @@ var slot := 1                  # the save slot the profile in memory belongs to
 
 func _ready() -> void:
 	rng.randomize()
+	if oldgfx:
+		OldGfx.foliage()
 	load_settings()
 	apply_settings()
 	apply_subtitles.call_deferred()
@@ -1183,11 +1185,16 @@ func start_ng_plus(force: bool = false) -> bool:
 	return true
 
 # ================================================================ settings
-## The graphics preset a device starts on, before the player has chosen one: Performance on a phone or tablet
-## (three-quarter resolution, no MSAA, no spot or omni shadows), Balanced elsewhere. Nothing has been measured on a
-## phone, so the first launch errs toward a steady frame; Settings offers Balanced and High.
+## The graphics preset a device starts on, before the player has chosen one: Balanced everywhere (native
+## resolution, 2x MSAA, positional shadows). It was Performance on phones until the graphics audit
+## (docs/GRAPHICS_AUDIT.md, fix 1). A settings file that already holds a quality keeps it (load_settings).
 static func default_quality(mobile: bool) -> int:
-	return 0 if mobile else 1
+	return (0 if mobile else 1) if oldgfx else 1
+
+## Dev (`--oldgfx`): the image settings as they were before the phone settings pass, for side-by-side stills:
+## the three old presets (Ultra falls back to the old High), the old phone default, mip bias -0.6, the hard shadow
+## filter on phones, one sun cascade, no alpha-to-coverage on foliage. Texture imports are not affected.
+static var oldgfx: bool = OS.get_cmdline_user_args().has("--oldgfx")
 
 func load_settings() -> void:
 	settings.quality = default_quality(OS.has_feature("mobile"))
@@ -1217,9 +1224,24 @@ func save_settings() -> void:
 	if f:
 		f.store_string(JSON.stringify(settings))
 
-## What each graphics preset really sets. shadow_atlas 0 turns spot and omni shadows off;
-## shadow_dist caps how far sun shadows are drawn; lod is the mesh LOD pixel threshold (higher = coarser sooner).
+## What each graphics preset really sets. The stored setting is the index: 0 to 2 are as they always were, 3 (Ultra)
+## was added after them, so an older settings file means the same preset it did.
+## shadow_atlas 0 turns spot and omni shadows off; shadow_dist caps how far sun shadows are drawn; splits is the
+## number of sun shadow cascades and sun_reach the distance they are stretched to where a scene asks for less
+## (0 = the scene's own distance and one cascade stay); soft is the shadow filter (0 hard, 2 soft low, 3 soft
+## medium); aniso the anisotropic filter; lod the mesh LOD pixel threshold (higher = coarser sooner).
 const GRAPHICS := [
+	{"name": "Performance", "scale": 0.75, "msaa": Viewport.MSAA_DISABLED, "shadow_atlas": 0, "sun_atlas": 1024, "shadow_dist": 16.0, "particles": 0.5, "lod": 4.0,
+		"splits": 1, "sun_reach": 0.0, "soft": 0, "aniso": Viewport.ANISOTROPY_8X},
+	{"name": "Balanced", "scale": 1.0, "msaa": Viewport.MSAA_2X, "shadow_atlas": 2048, "sun_atlas": 2048, "shadow_dist": 85.0, "particles": 0.8, "lod": 1.0,
+		"splits": 2, "sun_reach": 80.0, "soft": 2, "aniso": Viewport.ANISOTROPY_8X},
+	{"name": "High", "scale": 1.0, "msaa": Viewport.MSAA_4X, "shadow_atlas": 4096, "sun_atlas": 4096, "shadow_dist": 400.0, "particles": 1.0, "lod": 0.5,
+		"splits": 2, "sun_reach": 80.0, "soft": 2, "aniso": Viewport.ANISOTROPY_16X},
+	{"name": "Ultra", "scale": 1.0, "msaa": Viewport.MSAA_4X, "shadow_atlas": 4096, "sun_atlas": 4096, "shadow_dist": 400.0, "particles": 1.0, "lod": 0.25,
+		"splits": 4, "sun_reach": 120.0, "soft": 3, "aniso": Viewport.ANISOTROPY_16X},
+]
+## The presets before the phone settings pass (`--oldgfx`).
+const GRAPHICS_OLD := [
 	{"name": "Performance", "scale": 0.75, "msaa": Viewport.MSAA_DISABLED, "shadow_atlas": 0, "sun_atlas": 1024, "shadow_dist": 16.0, "particles": 0.5, "lod": 4.0},
 	{"name": "Balanced", "scale": 1.0, "msaa": Viewport.MSAA_2X, "shadow_atlas": 2048, "sun_atlas": 2048, "shadow_dist": 45.0, "particles": 0.8, "lod": 1.0},
 	{"name": "High", "scale": 1.15, "msaa": Viewport.MSAA_4X, "shadow_atlas": 4096, "sun_atlas": 4096, "shadow_dist": 400.0, "particles": 1.0, "lod": 0.5},
@@ -1228,7 +1250,8 @@ const SUB_SIZES := [20, 25, 32]
 var _lights_hooked := false
 
 func graphics() -> Dictionary:
-	return GRAPHICS[clampi(int(settings.quality), 0, GRAPHICS.size() - 1)]
+	var table: Array = GRAPHICS_OLD if oldgfx else GRAPHICS
+	return table[clampi(int(settings.quality), 0, table.size() - 1)]
 
 ## Multiply particle amounts by this (0.5 Performance, 0.8 Balanced, 1.0 High).
 func particle_scale() -> float:
@@ -1246,6 +1269,15 @@ func apply_settings() -> void:
 		vp.msaa_3d = g.msaa
 		vp.positional_shadow_atlas_size = int(g.shadow_atlas)
 		vp.mesh_lod_threshold = float(g.lod)
+		if oldgfx:
+			vp.texture_mipmap_bias = -0.6
+			var hard := 0 if OS.has_feature("mobile") else 2
+			RenderingServer.directional_soft_shadow_filter_set_quality(hard)
+			RenderingServer.positional_soft_shadow_filter_set_quality(hard)
+		else:
+			vp.anisotropic_filtering_level = g.aniso
+			RenderingServer.directional_soft_shadow_filter_set_quality(int(g.soft))
+			RenderingServer.positional_soft_shadow_filter_set_quality(int(g.soft))
 		RenderingServer.directional_shadow_atlas_set_size(int(g.sun_atlas), true)
 		if not _lights_hooked:
 			_lights_hooked = true
@@ -1270,13 +1302,35 @@ func bus_level(bus_name: String) -> float:
 	var key: String = Sfx.BUS_SETTING[bus_name]
 	return 1.0 if key == "master" else float(settings[key])
 
-## Sun shadows are drawn no further than the preset allows; the scene's own distance is remembered.
+## Sun shadows are drawn no further than the preset allows; the scene's own distance and cascade mode are
+## remembered. From Balanced up a scene with one short cascade gets the preset's cascades out to sun_reach, so far
+## walls and towers cast and receive shadow; the first split is kept near the scene's own distance, so shadows close
+## to the camera stay as sharp as they were.
 func _fit_sun(l) -> void:
 	if not is_instance_valid(l):
 		return
 	if not l.has_meta("hr_shadow_dist"):
 		l.set_meta("hr_shadow_dist", l.directional_shadow_max_distance)
-	l.directional_shadow_max_distance = minf(float(l.get_meta("hr_shadow_dist")), float(graphics().shadow_dist))
+		l.set_meta("hr_shadow_mode", l.directional_shadow_mode)
+	var g := graphics()
+	var own := float(l.get_meta("hr_shadow_dist"))
+	var splits := int(g.get("splits", 1))
+	var reach := float(g.get("sun_reach", 0.0))
+	l.directional_shadow_mode = l.get_meta("hr_shadow_mode")
+	if splits <= 1 or reach <= own:
+		l.directional_shadow_max_distance = minf(own, float(g.shadow_dist))
+		return
+	l.directional_shadow_max_distance = minf(reach, float(g.shadow_dist))
+	var d: float = l.directional_shadow_max_distance
+	l.directional_shadow_blend_splits = splits >= 4
+	if splits >= 4:
+		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		l.directional_shadow_split_1 = 8.0 / d
+		l.directional_shadow_split_2 = minf(own, 26.0) / d
+		l.directional_shadow_split_3 = 60.0 / d
+	else:
+		l.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		l.directional_shadow_split_1 = minf(own, 22.0) / d
 
 ## Subtitle size and backing, applied to the Story autoload's label.
 func apply_subtitles() -> void:

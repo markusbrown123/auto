@@ -1464,6 +1464,11 @@ static func _ivy(a: Arena) -> Node3D:
 	mat.albedo_color = Color(0.3, 0.36, 0.2)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	mat.alpha_scissor_threshold = 0.4
+	if not Game.oldgfx:
+		# alpha-to-coverage (MSAA smooths the cut edge); the feather is centred on the old threshold
+		mat.alpha_scissor_threshold = 0.2
+		mat.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+		mat.alpha_antialiasing_edge = 0.2
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.roughness = 1.0
 	return _batch(a, "HLIvy", leaf, xf, mat, false)

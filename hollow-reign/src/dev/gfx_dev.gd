@@ -3,7 +3,7 @@ extends Node
 ## Dev (`--gfx=...`, docs/GRAPHICS_AUDIT.md): renders the game above its shipped image settings, to measure what the
 ## settings (and the desktop renderer) would buy. Nothing here runs without the flag; nothing is saved.
 ##   --gfx=scale:1.5,msaa:8,sun:8192,splits:4,sdist:120,atlas:8192,aniso:16,lod:0,soft:5,fxaa,taa,deband,
-##         ssao,ssil,ssr,sdfgi,volfog,perf
+##         ssao,ssil,ssr,sdfgi,volfog,perf,texdump:90
 ## scale 3D resolution scale · msaa 0/2/4/8 · sun directional shadow map size · splits 1/2/4 cascades · sdist sun
 ## shadow distance (m) · atlas spot and omni shadow atlas · aniso 0/2/4/8/16 · lod mesh LOD threshold (px) ·
 ## soft shadow filter quality 0-5 · the rest are switches (ssao, ssil, ssr, sdfgi, volfog and taa need Forward+:
@@ -50,8 +50,42 @@ func _process(_dt: float) -> void:
 				vp.msaa_3d, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 				Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
 			_sum = 0.0; _worst = 0.0; _slow = 0; _frames = 0
+	if o.has("texdump") and _n == int(o.texdump):
+		_texdump()
 	if _n % 10 == 0:
 		_apply()
+
+## `texdump:<frame>`: video memory at that frame, split into textures (files and render targets) and buffers (meshes).
+func _texdump() -> void:
+	print("GFXTEX total=%.0fMB textures=%.0fMB buffers=%.0fMB" % [
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0])
+	# the texture files in memory (everything under assets/ that the resource cache holds), largest first
+	var rows: Array = []
+	var sum := 0.0
+	var dirs: Array = ["res://assets"]
+	while not dirs.is_empty():
+		var d: String = dirs.pop_back()
+		for sub: String in DirAccess.get_directories_at(d):
+			dirs.append(d + "/" + sub)
+		for f: String in DirAccess.get_files_at(d):
+			var path := d + "/" + f.trim_suffix(".import").trim_suffix(".remap")
+			if not (path.ends_with(".png") or path.ends_with(".jpg")) or not ResourceLoader.has_cached(path):
+				continue
+			var t := load(path) as Texture2D
+			if t == null:
+				continue
+			var fmt := RenderingServer.texture_get_format(t.get_rid())
+			var bpp := 0.5 if fmt in [Image.FORMAT_DXT1, Image.FORMAT_ETC2_RGB8, Image.FORMAT_RGTC_R, Image.FORMAT_ETC2_R11] else (
+				1.0 if fmt >= Image.FORMAT_DXT3 else float(Image.create_empty(1, 1, false, fmt).get_data().size()))
+			var mb := t.get_width() * t.get_height() * bpp * 1.3333 / 1048576.0
+			sum += mb
+			rows.append([mb, "%dx%d fmt=%d %s" % [t.get_width(), t.get_height(), fmt, path.get_file().left(48)]])
+	rows.sort_custom(func(a, b): return a[0] > b[0])
+	print("GFXTEX %d texture files in memory, about %.0fMB" % [rows.size(), sum])
+	for i in mini(int(o.get("texlist", 40)), rows.size()):
+		print("GFXTEX %6.2fMB %s" % rows[i])
 
 func _apply() -> void:
 	var vp := get_viewport()

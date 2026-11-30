@@ -500,8 +500,8 @@ func _slice_qa() -> void:
 	await get_tree().process_frame
 	Game.run = {}
 	Story.stop()
-	# S12: a phone starts on the Performance preset, a desktop on Balanced
-	ok(Game.default_quality(true) == 0 and Game.default_quality(false) == 1, "first launch preset: Performance on a phone, Balanced elsewhere")
+	# S12, then the graphics audit's fix 1: a phone starts on Balanced, as a desktop does
+	ok(Game.default_quality(true) == 1 and Game.default_quality(false) == 1, "first launch preset: Balanced on a phone and elsewhere")
 	# S8, S9: SKIP and the pause button are a thumb high, and SKIP sits below the pause button
 	var cards := CineCards.new()
 	add_child(cards)

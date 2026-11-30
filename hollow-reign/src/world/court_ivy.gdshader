@@ -3,7 +3,15 @@ shader_type spatial;
 // a fixed alpha scissor. Leaves are cells of a grid, each a pointed oval at its own angle and size; how many grow
 // thins toward the card's edges and its foot (COLOR.a; UV.y 0 at the top, where it hangs from), with tendrils below.
 // COLOR.r seeds the card; COLOR.g turns some of it brown.
+// Alpha-to-coverage: with MSAA the cut edge is smoothed over the samples instead of flickering between leaf and
+// nothing. The scissor is lowered and the feather centred on the old threshold, so the cut-out keeps its size.
+// `--oldgfx` (src/dev/old_gfx.gd) removes the define below.
+#define FOLIAGE_A2C
+#ifdef FOLIAGE_A2C
+render_mode cull_disabled, diffuse_burley, specular_schlick_ggx, alpha_to_coverage;
+#else
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
+#endif
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform vec3 leaf_a : source_color = vec3(0.13, 0.2, 0.07);
@@ -63,7 +71,12 @@ void fragment() {
 	}
 	ALBEDO = c;
 	ALPHA = a;
+#ifdef FOLIAGE_A2C
+	ALPHA_SCISSOR_THRESHOLD = 0.25;
+	ALPHA_ANTIALIASING_EDGE = 0.25;
+#else
 	ALPHA_SCISSOR_THRESHOLD = 0.5;
+#endif
 	ROUGHNESS = 0.7;
 	SPECULAR = 0.35;
 	NORMAL_MAP = vec3(clamp(qb * 0.9 + 0.5, 0.0, 1.0), 1.0);

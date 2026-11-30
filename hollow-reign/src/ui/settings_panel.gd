@@ -8,7 +8,7 @@ extends RefCounted
 ## A row whose key starts with "#" is a section header.
 const ROWS := [
 	["#", "Graphics"],
-	["quality", "Quality", ["Performance", "Balanced", "High"], "Resolution, anti-aliasing, shadows, particle counts and model detail"],
+	["quality", "Quality", ["Performance", "Balanced", "High", "Ultra"], "Resolution, anti-aliasing, shadows, particle counts and model detail"],
 	["fps", "Frame rate", [30, 60, 120], "Higher rates use more battery"],
 	["#", "Audio"],
 	["master", "Master", "slider", ""],

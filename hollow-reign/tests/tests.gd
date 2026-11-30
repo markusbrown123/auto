@@ -1082,19 +1082,38 @@ func t_inventory_settings() -> void:
 	var seen := {"scale": {}, "particles": {}, "lod": {}, "shadow": {}}
 	var sun := DirectionalLight3D.new()
 	sun.directional_shadow_max_distance = 60.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL      # as Arena's suns are
 	add_child(sun)
-	for q in 3:
+	for q in 4:
 		Game.settings.quality = q
 		Game.apply_settings()
 		var g: Dictionary = Game.GRAPHICS[q]
 		var vp := get_viewport()
 		ok(is_equal_approx(vp.scaling_3d_scale, g.scale) and vp.msaa_3d == g.msaa and vp.positional_shadow_atlas_size == g.shadow_atlas and is_equal_approx(vp.mesh_lod_threshold, g.lod) and is_equal_approx(Game.particle_scale(), g.particles), "%s preset is applied" % g.name)
-		ok(is_equal_approx(sun.directional_shadow_max_distance, minf(60.0, g.shadow_dist)), "%s preset caps sun shadow distance" % g.name)
+		ok(is_equal_approx(sun.directional_shadow_max_distance, minf(maxf(60.0, g.sun_reach), g.shadow_dist)), "%s preset sets sun shadow distance" % g.name)
+		ok(sun.directional_shadow_mode == [DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
+			DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][q], "%s preset sets the sun's cascades" % g.name)
 		seen.scale[vp.scaling_3d_scale] = true
 		seen.particles[Game.particle_scale()] = true
 		seen.lod[vp.mesh_lod_threshold] = true
 		seen.shadow[vp.positional_shadow_atlas_size] = true
-	ok(seen.scale.size() == 3 and seen.particles.size() == 3 and seen.lod.size() == 3 and seen.shadow.size() == 3, "the three presets differ in every value")
+	ok(seen.scale.size() == 2 and seen.particles.size() == 3 and seen.lod.size() == 4 and seen.shadow.size() == 3, "the presets differ: two resolutions, three particle and shadow atlas levels, four model detail levels")
+	ok(Game.GRAPHICS.size() == 4 and Game.GRAPHICS[0].name == "Performance" and Game.GRAPHICS[1].name == "Balanced" and Game.GRAPHICS[2].name == "High" and Game.GRAPHICS[3].name == "Ultra",
+		"stored quality values keep their meaning; Ultra is added after them")
+	# a settings file from before the Balanced default: the quality it holds is kept, whatever it is; no file or no value means Balanced
+	for q in 4:
+		Game.settings = saved_settings.duplicate(true)
+		var qf := FileAccess.open(Game.save_dir_override + "/settings.json", FileAccess.WRITE)
+		qf.store_string(JSON.stringify({"quality": q, "fps": 60}))
+		qf.close()
+		Game.load_settings()
+		ok(Game.settings.quality == q, "a saved quality of %d is kept" % q)
+	var nf := FileAccess.open(Game.save_dir_override + "/settings.json", FileAccess.WRITE)
+	nf.store_string(JSON.stringify({"fps": 60}))
+	nf.close()
+	Game.settings.quality = 0
+	Game.load_settings()
+	ok(Game.settings.quality == 1, "a settings file with no quality starts on Balanced")
 	ok(Game.GRAPHICS[0].shadow_atlas == 0, "performance turns spot and point shadows off")
 	sun.queue_free()
 	# every row in the settings screen edits a real setting of the right kind

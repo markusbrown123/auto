@@ -5,7 +5,15 @@ shader_type spatial;
 // the Ring-Gate's shadow and the cloud's, and glows a little when the sun is behind it.
 // Instance colour: r picks between the two turf tones, g is how dry this clump is, b its own brightness.
 // Each clump's own up axis is its ground's normal.
+// Alpha-to-coverage: with MSAA the cut edge is smoothed over the samples instead of flickering between leaf and
+// nothing. The scissor is lowered and the feather centred on the old threshold, so the cut-out keeps its size.
+// `--oldgfx` (src/dev/old_gfx.gd) removes the define below.
+#define FOLIAGE_A2C
+#ifdef FOLIAGE_A2C
+render_mode cull_disabled, depth_draw_opaque, diffuse_lambert, specular_disabled, world_vertex_coords, alpha_to_coverage;
+#else
 render_mode cull_disabled, depth_draw_opaque, diffuse_lambert, specular_disabled, world_vertex_coords;
+#endif
 
 #include "highland_common.gdshaderinc"
 
@@ -67,7 +75,12 @@ void fragment() {
 	ALBEDO = c;
 	// thin blades lose their alpha in the small mips: far clumps are given it back, or the far turf goes bald
 	ALPHA = min(a.a * mix(1.0, 1.9, smoothstep(14.0, 90.0, cdist)), 1.0);
+#ifdef FOLIAGE_A2C
+	ALPHA_SCISSOR_THRESHOLD = 0.19;
+	ALPHA_ANTIALIASING_EDGE = 0.19;
+#else
 	ALPHA_SCISSOR_THRESHOLD = 0.38;
+#endif
 	ROUGHNESS = 1.0;
 	lit = sun_shade(rootp);
 }

@@ -1,7 +1,15 @@
 shader_type spatial;
 // Grass tufts (crossed alpha-cut quads in a MultiMesh) with a gentle wind sway.
 // Cost: one texture sample, two sines per vertex (4 vertices per quad). Mobile-safe.
+// Alpha-to-coverage: with MSAA the cut edge is smoothed over the samples instead of flickering between leaf and
+// nothing. The scissor is lowered and the feather centred on the old threshold, so the cut-out keeps its size.
+// `--oldgfx` (src/dev/old_gfx.gd) removes the define below.
+#define FOLIAGE_A2C
+#ifdef FOLIAGE_A2C
+render_mode cull_disabled, depth_draw_opaque, diffuse_lambert, specular_disabled, alpha_to_coverage;
+#else
 render_mode cull_disabled, depth_draw_opaque, diffuse_lambert, specular_disabled;
+#endif
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform float sway = 0.05;
@@ -20,6 +28,11 @@ void fragment() {
 	vec4 a = texture(albedo_tex, UV);
 	ALBEDO = a.rgb * COLOR.rgb;      // (a MultiMesh's own colours, where it has them: dry, lush and dead tufts)
 	ALPHA = a.a;
+#ifdef FOLIAGE_A2C
+	ALPHA_SCISSOR_THRESHOLD = 0.17;
+	ALPHA_ANTIALIASING_EDGE = 0.17;
+#else
 	ALPHA_SCISSOR_THRESHOLD = 0.35;
+#endif
 	ROUGHNESS = 1.0;
 }

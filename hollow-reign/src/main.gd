@@ -42,6 +42,10 @@ func _ready() -> void:
 		# (dev) a fixed camera for close inspection captures: --camat=x,y,z --camlook=x,y,z [--camfov=deg]; it is
 		# set just before each frame is drawn, over whatever the screen's own camera did
 		RenderingServer.frame_pre_draw.connect(_dev_cam)
+	if _args.has("oldgfx") and not Game.oldgfx:
+		Game.oldgfx = true      # dev: given through user://dev_args.txt (a phone), which the engine's own arguments do not carry
+		OldGfx.foliage()
+		Game.apply_settings()
 	if _args.has("gfx"):
 		add_child(GfxDev.new(str(_args.gfx)))      # dev: image settings above the shipped ones (docs/GRAPHICS_AUDIT.md)
 	if _args.has("qccheck"):
@@ -884,7 +888,7 @@ func _dev_boot() -> void:
 	if _args.has("calm"):
 		Game.settings.reduce_motion = true      # dev: --calm films with Reduce motion on (the settings file is not written)
 	if _args.has("quality"):
-		# dev: --quality=0|1|2 measures a scene on a given graphics preset without touching the settings file
+		# dev: --quality=0|1|2|3 measures a scene on a given graphics preset without touching the settings file
 		Game.settings.quality = int(_args.quality)
 		Game.apply_settings()
 	if _args.has("lod"):

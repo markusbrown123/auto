@@ -1,0 +1,19 @@
+{
+ "id": "bench_rtx_20261129_200607",
+ "name": "bench_duel_30s_rtx",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "commit": "acb33fff4fae632711e2351a78918b5a420693fa",
+ "import_s": 143.6,
+ "render_s": 26.6,
+ "godot_rc": 0,
+ "frames": 900,
+ "s_per_frame": 0.0296,
+ "realtime_factor": 0.887,
+ "ok": false,
+ "error": "ffmpeg -y -loglevel error failed (1): [aac @ 059de6c0] The encoder 'aac' is experimental but experimental codecs are not enabled, add '-strict -2' if you want to use it.\n[aac @ 059de6c0] Alternatively use the non experimental encoder 'libvo_aacenc'.\n",
+ "total_s": 172.2
+}

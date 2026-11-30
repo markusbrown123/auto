@@ -1,0 +1,19 @@
+{
+ "name": "gp_fin_q2",
+ "kind": "shots",
+ "at": "30,62,70",
+ "res": "2868x1320",
+ "tag": "rtx",
+ "sha": "6ffc09def6609f52fbc836dad7cc2d76956bb6ae",
+ "args": [
+  "--screen=routewalk",
+  "--from=3",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--body=m",
+  "--want=4:gate_colossus",
+  "--gfx=perf,texdump:900",
+  "--quality=2"
+ ]
+}

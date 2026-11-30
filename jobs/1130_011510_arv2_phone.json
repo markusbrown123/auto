@@ -1,0 +1,16 @@
+{
+ "name": "arv2_phone",
+ "kind": "shots",
+ "at": "3.5,6.5,9.5",
+ "res": "1560x720",
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "args": [
+  "--screen=sanctuary",
+  "--tab=Armory",
+  "--quiet=1",
+  "--body=f",
+  "--notch=59,0,59,21",
+  "--armory_demo=4:slot:shield,7:slot:ring"
+ ]
+}

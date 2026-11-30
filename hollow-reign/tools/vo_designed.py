@@ -12,10 +12,16 @@ Owner's note on the Witness (round 2): "fear is too loud": whispered, frightened
 import hashlib, json, os, re, subprocess, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 LINES = json.load(open(R + "tools/vo_designed_lines.json"))
+KNIGHT_HELM = ("highpass=f=220,lowpass=f=5000,equalizer=f=1600:t=q:w=0.8:g=3.5,acompressor=threshold=0.1:ratio=4:attack=5:"
+               "release=60,aecho=1.0:0.85:5|9|14:0.32|0.22|0.13,aecho=0.9:0.3:40:0.1")
 FX = {
  "witness": "highpass=f=80:poles=2,equalizer=f=3000:t=q:w=0.9:g=2,aecho=0.85:0.22:5|9:0.07|0.04,treble=g=1:f=7000",
  "monarch": "highpass=f=70:poles=2,equalizer=f=3000:t=q:w=0.9:g=1.5",
  "narrator": "highpass=f=70:poles=2,equalizer=f=3000:t=q:w=0.9:g=1.5",
+ # the male knight, designed D (owner 2026-11-30, after "I don't like main knight's voice"), behind the helmet chain the
+ # owner kept from Sterling, without Sterling's pitch step; every generation's male knight is this voice. The Kept is
+ # the same voice slowed, as before ("a voice the player knows, slowed").
+ "player_m": KNIGHT_HELM, "forebear_m": KNIGHT_HELM, "heir_m": KNIGHT_HELM, "kept_m": KNIGHT_HELM + ",atempo=0.93",
  "lyra": "highpass=f=300,lowpass=f=6500,highpass=f=110:poles=2,equalizer=f=3000:t=q:w=0.9:g=2,"
          "aecho=0.8:0.75:3|6|11:0.35|0.25|0.12,aphaser=in_gain=0.7:out_gain=0.9:delay=2.5:decay=0.45:speed=0.4,acrusher=bits=10:mix=0.18:mode=log",
 }

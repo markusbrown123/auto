@@ -1,0 +1,415 @@
+[
+{
+"file": "awakening_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[hoarse, just woken] Who are you?",
+"new": false
+},
+{
+"file": "awakening_04_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[wary] What happened here?",
+"new": false
+},
+{
+"file": "awakening_06_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[low, unsettled, not dramatic; a pause before 'But'] I remember dying here. But it wasn't me.",
+"new": false
+},
+{
+"file": "gen1_throne_01_m",
+"role": "forebear_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[level, not afraid] Three villages have fallen silent. Their names are struck from your records.",
+"new": false
+},
+{
+"file": "gen1_throne_03_m",
+"role": "forebear_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[hard] You speak of people as though they were coin.",
+"new": false
+},
+{
+"file": "gen1_records_01_m",
+"role": "forebear_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[moving already] The count is behind that seal. I did not climb this far to be told the sum.",
+"new": false
+},
+{
+"file": "gen1_seal_03_m",
+"role": "forebear_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[failing, certain] Then another will come better prepared.",
+"new": false
+},
+{
+"file": "gen2_arrive_m_01_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[low, to the gate] I know where you died, Father. I would know why.",
+"new": false
+},
+{
+"file": "gen2_seal_01_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[at the seal, back to him] All these years I thought I had come for your life.",
+"new": false
+},
+{
+"file": "gen2_seal_03_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[certain] The means to end your reign.",
+"new": false
+},
+{
+"file": "gen3_arrive_02_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[young, flat] And how many returned?",
+"new": false
+},
+{
+"file": "gen3_arrive_04_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[quiet] Then show me another way.",
+"new": false
+},
+{
+"file": "kept_approach_02_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[impatient] It is one guardian.",
+"new": false
+},
+{
+"file": "kept_intro_01_m",
+"role": "kept_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[a closed helm; a voice the player knows, slowed] State your... no. That was his question.",
+"new": false
+},
+{
+"file": "kept_intro_02_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[careful] Who were you?",
+"new": false
+},
+{
+"file": "kept_intro_03_m",
+"role": "kept_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[as if reading it off something] Late. I was late home.",
+"new": false
+},
+{
+"file": "kept_beat_01_m",
+"role": "kept_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[mid-fight, without heat] You stand the way I stood.",
+"new": false
+},
+{
+"file": "kept_beat_02_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[breathing hard] Someone taught me how you stood.",
+"new": false
+},
+{
+"file": "kept_after_01_m",
+"role": "kept_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[looking at the heir's sword] You kept the edge on it.",
+"new": false
+},
+{
+"file": "kept_after_02_m",
+"role": "kept_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[tired, courteous] Go on. I have held this gate as long as I was able.",
+"new": false
+},
+{
+"file": "monarch_g3_intro_02_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[cold] Three. You are keeping one of them.",
+"new": false
+},
+{
+"file": "monarch_g3_intro_04_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[steady] And you have mistaken survival for the right to rule.",
+"new": false
+},
+{
+"file": "monarch_g3_intro_06_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[final] Then let them remember a choice was made.",
+"new": false
+},
+{
+"file": "facility_02_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[low] Then what was it?",
+"new": false
+},
+{
+"file": "ending_silence_02_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[low] Three of us came to this door. I will not ask a fourth.",
+"new": true
+},
+{
+"file": "ending_steward_01_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[steady] Then it answers to me. And I answer to them.",
+"new": true
+},
+{
+"file": "ending_cities_01_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[steady] No one rules it. Not him. Not me.",
+"new": true
+},
+{
+"file": "executioner_intro_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[flat] Your kingdom no longer exists.",
+"new": false
+},
+{
+"file": "huntsman_intro_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[even] I am not theirs.",
+"new": false
+},
+{
+"file": "widow_intro_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[guarded] I've never met you.",
+"new": false
+},
+{
+"file": "beast_death_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[low] Then what was this place?",
+"new": false
+},
+{
+"file": "gravewarden_intro_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[quiet] What are they?",
+"new": false
+},
+{
+"file": "frostking_intro_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[direct] Why didn't you destroy the Crown?",
+"new": false
+},
+{
+"file": "devourer_death_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[quiet] Yes.",
+"new": false
+},
+{
+"file": "devourer_death_04_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[low] I don't know them. I'm sorry.",
+"new": false
+},
+{
+"file": "monarch_intro_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[hard] I see a kingdom that should have been allowed to die.",
+"new": false
+},
+{
+"file": "monarch_intro_04_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[cold] How many people have you sacrificed?",
+"new": false
+},
+{
+"file": "monarch_death_03_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[soft] Tell me about it.",
+"new": false
+},
+{
+"file": "witness_discovery_03_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[guarded] What are you?",
+"new": false
+},
+{
+"file": "witness_discovery_06_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[direct] Who did?",
+"new": false
+},
+{
+"file": "w_executioner_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[flat] And now?",
+"new": false
+},
+{
+"file": "w_widow_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[wary] She is waiting for me.",
+"new": false
+},
+{
+"file": "w_beast_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[quiet] What was it built for?",
+"new": false
+},
+{
+"file": "w_gravewarden_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[quiet] What does he keep?",
+"new": false
+},
+{
+"file": "w_wyrm_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[level] Can it be killed?",
+"new": false
+},
+{
+"file": "w_rimewyrm_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[level] Then what is it?",
+"new": false
+},
+{
+"file": "w_frostking_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[direct] Did they let him?",
+"new": false
+},
+{
+"file": "w_devourer_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[quiet] Who were they?",
+"new": false
+},
+{
+"file": "w_azhurion_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[level] Then how?",
+"new": false
+},
+{
+"file": "w_monarch_approach_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[flat] And?",
+"new": false
+},
+{
+"file": "w_talk_sword_01_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[doubtful] This sword. They say it is enchanted.",
+"new": false
+},
+{
+"file": "w_talk_return_01_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[low] I die, and I wake here. What does that make me?",
+"new": false
+},
+{
+"file": "w_talk_smith_01_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[even] Orren does not trust you.",
+"new": false
+},
+{
+"file": "w_talk_kings_01_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[curious] Thirteen kings. Did you know them?",
+"new": false
+},
+{
+"file": "w_talk_kings_03_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[direct] Which one?",
+"new": false
+},
+{
+"file": "w_talk_prayer_01_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[probing] You prayed in that cathedral.",
+"new": false
+},
+{
+"file": "w_talk_refusal_02_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[quiet] And you were told to erase it.",
+"new": false
+},
+{
+"file": "w_talk_choice_01_m",
+"role": "player_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[direct] When we reach the capital. What would you do?",
+"new": false
+},
+{
+"file": "monarch_g3_death_03_m",
+"role": "heir_m",
+"voice": "jxvOuoC4RVD9hCJPClXU",
+"prompt": "[soft] Tell me about it.",
+"new": false
+}
+]

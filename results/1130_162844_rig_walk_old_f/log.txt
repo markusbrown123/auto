@@ -1,0 +1,161 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\brown\hr-worker\tmp\1130_162844_rig_walk_old_f\movie.avi
+780 frames at 30 FPS (movie length: 00:00:26:00), recorded in 00:00:07 (371% of real-time speed).
+CPU render time: 0.02 seconds (average: 0.03 ms/frame)
+GPU render time: 0.00 seconds (average: 0.01 ms/frame)
+Encoding time: 2.65 seconds (average: 3.39 ms/frame)
+--------------------------------------------------------------------------------
+
+---stderr---
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:16)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:261)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:277)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:325)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/combat/duel.gd:366)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/combat/duel.gd:370)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:394)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:465)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/combat/duel.gd:478)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/combat/duel.gd:497)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/combat/duel.gd:510)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:704)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:769)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:1052)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:1163)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:1164)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:1195)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "meet" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/combat/duel.gd:1305)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:1306)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:1308)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:1405)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "make".
+   at: GDScript::reload (res://src/combat/duel.gd:1407)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/combat/duel.gd:1412)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/encounters.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/generations.gd:0)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:49)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:50)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:51)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:141)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:167)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:447)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "WALK".
+   at: GDScript::reload (res://src/cine/prologue.gd:447)
+SCRIPT ERROR: Parse Error: Cannot assign a value of type "null" as "float".
+   at: GDScript::reload (res://src/cine/prologue.gd:447)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "walker".
+   at: GDScript::reload (res://src/cine/prologue.gd:268)
+SCRIPT ERROR: Parse Error: Could not resolve class "CineActor", because of a parser error.
+   at: GDScript::reload (res://src/cine/prologue.gd:324)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/cine/prologue.gd:329)
+SCRIPT ERROR: Parse Error: Could not resolve class "CineActor", because of a parser error.
+   at: GDScript::reload (res://src/cine/prologue.gd:331)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/cine/prologue.gd:337)
+SCRIPT ERROR: Parse Error: Could not resolve class "CineActor", because of a parser error.
+   at: GDScript::reload (res://src/cine/prologue.gd:339)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "make".
+   at: GDScript::reload (res://src/cine/prologue.gd:358)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "who" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:365)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "tw" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:366)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "d" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:448)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "tw" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:451)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "player_rig".
+   at: GDScript::reload (res://src/cine/prologue.gd:548)
+SCRIPT ERROR: Parse Error: Could not resolve class "CineActor", because of a parser error.
+   at: GDScript::reload (res://src/cine/prologue.gd:673)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "head" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:734)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "to_rack" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:735)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "k_at" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:782)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "behind" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:783)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "pair" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:785)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "who" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:157)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/story.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/secrets.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/game.gd:0)
+ERROR: Failed to load script "res://src/core/game.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+SCRIPT ERROR: Parse Error: Could not parse global class "FighterRig" from "res://src/chars/fighter_rig.gd".
+   at: GDScript::reload (res://src/dev/loco_probe.gd:19)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:18)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:43)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:43)
+SCRIPT ERROR: Parse Error: Could not resolve class "CineActor", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:49)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:49)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:71)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/dev/loco_probe.gd:88)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "inv" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:206)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "cyc" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:396)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:398)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:400)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:401)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:402)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:402)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/dev/loco_probe.gd:402)
+ERROR: Failed to load script "res://src/dev/loco_probe.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2907)

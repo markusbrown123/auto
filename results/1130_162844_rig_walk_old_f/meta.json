@@ -1,0 +1,20 @@
+{
+ "id": "1130_162844_rig_walk_old_f",
+ "name": "rig_walk_old_f",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "commit": "014102fdb95d3bb0d95b7f6555e265f9bd9692a2",
+ "import_s": 78.7,
+ "render_s": 8.0,
+ "godot_rc": 0,
+ "frames": 780,
+ "s_per_frame": 0.0103,
+ "realtime_factor": 0.308,
+ "encode_s": 2.0,
+ "ok": true,
+ "total_s": 89.8
+}

@@ -682,8 +682,8 @@
 "file": "w_sentinel_approach_01",
 "role": "witness",
 "voice": "Pz1IXpz14GiDa71kYNKC",
-"prompt": "[quiet] He will ask your allegiance. There is no right answer. There never was one.",
-"new": false
+"prompt": "[quiet] He does not speak any more. Whatever he guards, he guards it with the blade.",
+"new": true
 },
 {
 "file": "w_sentinel_victory_01",

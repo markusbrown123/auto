@@ -110,21 +110,6 @@
    "text": "He is still at his post. He has not been told that there is nothing left behind him.",
    "dir": "sad"
   },
-  "sentinel_intro_01": {
-   "speaker": "sentinel",
-   "text": "State your allegiance.",
-   "dir": "flat, immense, helmeted"
-  },
-  "sentinel_intro_02": {
-   "speaker": "player",
-   "text": "I serve no crown.",
-   "dir": "steady"
-  },
-  "sentinel_intro_03": {
-   "speaker": "sentinel",
-   "text": "Then you have no passage.",
-   "dir": "final"
-  },
   "gen1_open_01": {
    "speaker": "narrator",
    "text": "For centuries the bells of Vaelora rang beneath the same sovereign.",
@@ -559,21 +544,6 @@
    "text": "Everything he kept is under here. So am I.",
    "dir": "very quiet"
   },
-  "sentinel_death_01": {
-   "speaker": "sentinel",
-   "text": "Is the war... over?",
-   "dir": "failing, suddenly human"
-  },
-  "sentinel_death_02": {
-   "speaker": "player",
-   "text": "It ended centuries ago.",
-   "dir": "gentle"
-  },
-  "sentinel_death_03": {
-   "speaker": "sentinel",
-   "text": "Then why did no one return for me?",
-   "dir": "a child's question"
-  },
   "sentinel_memory_01": {
    "speaker": "archivist",
    "text": "Record incomplete. Observer lost. Memory retained.",
@@ -956,13 +926,8 @@
   },
   "w_sentinel_approach_01": {
    "speaker": "witness",
-   "text": "He will ask your allegiance. There is no right answer. There never was one.",
+   "text": "He does not speak any more. Whatever he guards, he guards it with the blade.",
    "dir": "quiet"
-  },
-  "w_sentinel_approach_02": {
-   "speaker": "player",
-   "text": "Then he will have the true one.",
-   "dir": "steady"
   },
   "w_sentinel_victory_01": {
    "speaker": "witness",
@@ -1668,14 +1633,6 @@
    ],
    "once": true
   },
-  "sentinel_intro": {
-   "lines": [
-    "sentinel_intro_01",
-    "sentinel_intro_02",
-    "sentinel_intro_03"
-   ],
-   "once": true
-  },
   "gen1_open": {
    "lines": [
     "gen1_open_01",
@@ -1929,14 +1886,6 @@
   "deep_0_g3": {
    "lines": [
     "deep_0_g3_01"
-   ],
-   "once": true
-  },
-  "sentinel_death": {
-   "lines": [
-    "sentinel_death_01",
-    "sentinel_death_02",
-    "sentinel_death_03"
    ],
    "once": true
   },
@@ -2231,8 +2180,7 @@
   },
   "w_sentinel_approach": {
    "lines": [
-    "w_sentinel_approach_01",
-    "w_sentinel_approach_02"
+    "w_sentinel_approach_01"
    ],
    "once": false,
    "title": "Before the Sentinel",

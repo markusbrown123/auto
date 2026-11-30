@@ -64,10 +64,9 @@ scene("courtyard_3", (LY, "The winch should hold. Strange how much of their work
 scene("courtyard_4", (LY, "That one was built to break gates. When it swings, move aside.", "quick, low; plain advice"))
 scene("courtyard_5", (LY, "Rest. That candle is not a candle, but it will not hurt you.", "soft"))
 scene("courtyard_6", (LY, "He is still at his post. He has not been told that there is nothing left behind him.", "sad"))
-scene("sentinel_intro",
- ("sentinel", "State your allegiance.", "flat, immense, helmeted"),
- (P, "I serve no crown.", "steady"),
- ("sentinel", "Then you have no passage.", "final"))
+# The Ashen Sentinel says nothing (owner, 2026-11-30: "ashen sentinel shouldnt talk"). His challenge and last words
+# ("State your allegiance." / "Then you have no passage." and "Is the war... over?" / "Then why did no one return for
+# me?", with the knight's answers) are cut; their takes stay on disk. The record after the fight tells who he was.
 # ---------------------------------------------------------------- the generations (docs/GENERATIONAL_CAMPAIGN_BRIEF.md)
 # Generation I (src/cine/prologue.gd) and the second generation's arrival (src/cine/arrival.gd). Text only: nothing here is
 # recorded. "forebear" is the first of the house (the Father, or the Mother in a woman's lineage): the same words either way.
@@ -176,11 +175,6 @@ scene("cathedral_0_g3", (LY, "The door under the crossing was on no plan I was g
 scene("citadel_0_g3", (W, "A king who gave up his crown, and the hall is still kept. Habit outlives everything.", "wry"), new=True, title="Habit", kind="landmark")
 scene("throne_0_g3", (LY, "Twice this door has opened for your house. Nobody came back through it.", "quiet"), new=True)
 scene("deep_0_g3", (LY, "Everything he kept is under here. So am I.", "very quiet"), new=True)
-# speech category B: the Sentinel keeps only its challenge and its last words (the retry line was cut)
-scene("sentinel_death",
- ("sentinel", "Is the war... over?", "failing, suddenly human"),
- (P, "It ended centuries ago.", "gentle"),
- ("sentinel", "Then why did no one return for me?", "a child's question"))
 scene("sentinel_memory",
  (AR, "Record incomplete. Observer lost. Memory retained.", "calm, broken cadence; equal weight on each pair"),
  (AR, "Subject: gate sergeant. Forty-one years in service. Volunteered. Term promised: one winter.", "even, a clerk reading; a small gap before 'one winter'"),
@@ -299,8 +293,7 @@ wstage("courtyard", 4, "passage", "The Narrow Way",
 wstage("courtyard", 5, "candle", "The Candle",
  (W, "A candle three hundred years alight. In my day we called that a miracle. We were paid to.", "dry"))
 wboss("ashen_sentinel", "approach", "sentinel", "Before the Sentinel",
- (W, "He will ask your allegiance. There is no right answer. There never was one.", "quiet"),
- (P, "Then he will have the true one.", "steady"))
+ (W, "He does not speak any more. Whatever he guards, he guards it with the blade.", "quiet"))
 wboss("ashen_sentinel", "victory", "sentinel", "One Winter",
  (W, "One winter, they told him. I believe I wrote that order down. I hope I argued.", "troubled, a memory returning"))
 
@@ -510,7 +503,8 @@ if _os.path.exists("data/secrets.json"):
 # A: creatures. No human speech at all; every foe not listed here is A.
 # B: guardians that are barely people any more. A few short lines at most.
 # C: directed dialogue.   D: the Devourer. Fragments and whispers only.
-SPEECH = {"ashen_sentinel": "B", "hollow_executioner": "B", "gravewarden": "B",
+SPEECH = {"ashen_sentinel": "B",       # B with no lines of his own: silent; his voice key still finds the record after the fight
+  "hollow_executioner": "B", "gravewarden": "B",
  "crimson_widow": "C", "pale_huntsman": "C", "frostbound_king": "C", "forgotten_monarch": "C", "devourer": "D",
  "cathedral_beast": "A", "cinder_wyrm": "A", "rimewyrm": "A", "azhurion": "A"}
 FOE_VOICE = {"ashen_sentinel": "sentinel", "hollow_executioner": "executioner", "pale_huntsman": "huntsman", "crimson_widow": "widow",

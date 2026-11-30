@@ -14,5 +14,11 @@
   "prompt": "[dry, a little rueful] Garrison issue. Somebody counted every piece out. I have a terrible feeling it was me.",
   "session_id": "dICz6dce8IaZikpLGXjw",
   "generation_id": "HaE596YN79oW1N8YxLW8"
+ },
+ "w_sentinel_approach_01": {
+  "prompt": "[quiet] He does not speak any more. Whatever he guards, he guards it with the blade.",
+  "session_id": "NAue2VsoUl4z8zqmd52A",
+  "generation_id": "Z7f8x3XDmQ5ZUjim3TMP",
+  "why": "new words: the Sentinel no longer speaks (owner, 2026-11-30)"
  }
 }

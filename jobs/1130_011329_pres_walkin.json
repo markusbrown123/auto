@@ -1,0 +1,14 @@
+{
+ "name": "pres_walkin",
+ "kind": "shots",
+ "at": "1.5,5.0,8.5,12.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "args": [
+  "--savedir=_pres",
+  "--screen=sanctuary",
+  "--tab=Shop",
+  "--gold=4200"
+ ]
+}

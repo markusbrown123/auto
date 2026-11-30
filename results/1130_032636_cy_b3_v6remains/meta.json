@@ -1,0 +1,15 @@
+{
+ "id": "1130_032636_cy_b3_v6remains",
+ "name": "cy_b3_v6remains",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "14dd85fc50d0bd6cc627dd017055e7dc844c6093",
+ "import_s": 80.7,
+ "render_s": 10.6,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 92.2
+}

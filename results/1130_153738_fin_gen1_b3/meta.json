@@ -1,0 +1,20 @@
+{
+ "id": "1130_153738_fin_gen1_b3",
+ "name": "fin_gen1_b3",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "960x540",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "commit": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "import_s": 74.9,
+ "render_s": 63.2,
+ "godot_rc": 0,
+ "frames": 2400,
+ "s_per_frame": 0.0263,
+ "realtime_factor": 0.79,
+ "encode_s": 16.3,
+ "ok": true,
+ "total_s": 155.4
+}

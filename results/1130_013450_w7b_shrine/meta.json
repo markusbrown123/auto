@@ -1,0 +1,15 @@
+{
+ "id": "1130_013450_w7b_shrine",
+ "name": "w7b_shrine",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "592a140b76fc48bd92e98b0485b6ec6225e49278",
+ "import_s": 79.7,
+ "render_s": 15.8,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 96.8
+}

@@ -378,9 +378,7 @@ func _draw() -> void:
 		# a pool of light under the piece: rarity for the one in the middle
 		var near := clampf(1.0 - absf(o), 0.0, 1.0)
 		if vertical:
-			# the column: nothing under the piece; a faint breath of its rank behind the middle one only
-			for ring in 6:
-				draw_circle(c, minf(size.x, size.y) * 0.5 * (1.0 - ring / 6.0), Color(col.lerp(Color.WHITE, 0.2), 0.012 * near * near))
+			# the column: nothing is drawn under or round the piece
 			if not has_piece(i):
 				_medallion(c, minf(size.x, size.y) * 0.27 * s / maxf(zoom, 0.01), e, a * a)
 			continue

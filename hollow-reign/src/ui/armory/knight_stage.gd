@@ -11,7 +11,7 @@ const MOODS := {
 	"studio": {"back_in": Color(0.15, 0.155, 0.17), "back_out": Color(0.018, 0.019, 0.023), "floor_in": Color(0.2, 0.2, 0.215),
 		"floor_out": Color(0.012, 0.012, 0.015), "ring": Color(0.72, 0.62, 0.42, 0.55)},
 	# the armoury's portrait: all but black, a faint cold bloom behind the shoulders, nothing else to look at
-	"armory": {"back_in": Color(0.075, 0.08, 0.095), "back_out": Color(0.008, 0.008, 0.011), "floor_in": Color(0.07, 0.07, 0.08),
+	"armory": {"back_in": Color(0.04, 0.042, 0.05), "back_out": Color(0.008, 0.008, 0.011), "floor_in": Color(0.07, 0.07, 0.08),
 		"floor_out": Color(0.006, 0.006, 0.008), "ring": Color(0.72, 0.62, 0.42, 0.0)},
 	# the shop: dark and moody, a warm ember glow behind the figure
 	"forge": {"back_in": Color(0.17, 0.085, 0.04), "back_out": Color(0.012, 0.008, 0.007), "floor_in": Color(0.16, 0.095, 0.055),
@@ -102,7 +102,7 @@ const LIGHTS := {
 		[Vector3(-2.4, 2.3, -2.7), Color("#f2e6d6"), 8.0, 30.0, false], [Vector3(2.2, 1.1, 2.6), Color("#8ea0b8"), 0.35, 0.0, false]],
 	# the armoury's portrait: one warm key from the side the piece on show floats on, high; a hard cold rim from behind
 	# the far shoulder and a weaker warm one behind the near; almost no fill, so the shadow side stays dark
-	"armory": [[Vector3(-3.0, 3.1, 1.9), Color("#ffe9cf"), 11.0, 30.0, true], [Vector3(2.5, 2.9, -2.4), Color("#c4d6f5"), 20.0, 30.0, false],
+	"armory": [[Vector3(-3.0, 3.1, 1.9), Color("#ffe9cf"), 8.0, 30.0, true], [Vector3(2.5, 2.9, -2.4), Color("#c4d6f5"), 20.0, 30.0, false],
 		[Vector3(-2.3, 2.2, -2.8), Color("#f0dcc0"), 9.0, 30.0, false], [Vector3(2.0, 1.2, 2.6), Color("#8ea0b8"), 0.15, 0.0, false]],
 	"forge": [[Vector3(-2.6, 3.2, 1.7), Color("#ffdcae"), 7.5, 32.0, true], [Vector3(-2.2, 2.2, -2.6), Color("#ff9a4a"), 14.0, 32.0, false],
 		[Vector3(2.4, 2.6, -2.4), Color("#d8c8b4"), 7.0, 30.0, false], [Vector3(2.2, 1.1, 2.6), Color("#7d8aa0"), 0.3, 0.0, false]],

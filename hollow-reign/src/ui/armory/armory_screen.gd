@@ -50,16 +50,16 @@ const TILE_W := 78.0
 ## 44 points on the smallest phone this is laid out for (720 units tall on a 393 point screen): the least height of
 ## what is pressed on this screen.
 const TAP := 81.0
-const CARD_AT := 0.44             # where the card's left edge is, as a part of the screen's width
+const CARD_AT := 0.415            # where the card's left edge is, as a part of the screen's width
 const CARD_W := 348.0
-const LEFT_W := 0.47              # the column of pieces takes this much of the width
+const LEFT_W := 0.445             # the column of pieces takes this much of the width
 ## What of the knight is shown for a slot when nothing closer is asked for: [lowest, highest] in metres above the
 ## floor (a highest of 0 or less is measured from the crown). The portrait is crown to knee; leg and foot pieces
 ## are looked at from the waist down.
-const PORTRAIT := [0.47, 0.0]
+const PORTRAIT := [0.36, 0.0]
 const FRAME := {"legs": [-0.05, 1.32], "boots": [-0.05, 1.12]}
 ## How close the camera comes for a slot's close-up (KnightStage.zoom); the others use FOCUS[slot][3].
-const CLOSE := {"weapon": 0.5, "shield": 0.56, "offhand": 0.5}
+const CLOSE := {"weapon": 0.62, "shield": 0.6, "offhand": 0.5}
 const PULSE := 1.5                # seconds the camera stays in on the blade after it changes
 
 var host: Node                    # the Sanctuary (open_forge, refresh_purse, layer)
@@ -377,7 +377,7 @@ func _build_drawer() -> void:
 	_drawer.get_theme_stylebox("panel").set_content_margin_all(12)
 	UI.full(_drawer)
 	_drawer.offset_top = 34.0
-	_drawer.offset_right = -24.0
+	_drawer.offset_right = -30.0
 	_drawer.visible = false
 	UI.corners(_drawer, UI.GOLD_DIM, 10.0)
 	_case.add_child(_drawer)
@@ -598,7 +598,7 @@ func _enter_slot(s: String, want_item: String = "") -> void:
 	carousel.keep = 7
 	# the middle piece is shown large: a blade is laid over to lie across the whole of the left half; the others
 	# stand upright with their neighbours further off
-	carousel.zoom = 1.12 if slot == "weapon" else 0.82
+	carousel.zoom = 1.12 if slot == "weapon" else 0.95
 	carousel.side_scale = 0.46 if slot == "weapon" else 0.4
 	carousel.step = 0.37 if slot == "weapon" else 0.44
 	carousel.lay = PI * 0.385
@@ -668,7 +668,7 @@ func _show_grid(on: bool) -> void:
 	p.get_theme_stylebox("panel").set_content_margin_all(8)
 	UI.full(p)
 	p.offset_top = 34.0
-	p.offset_right = -24.0
+	p.offset_right = -30.0
 	_show_more(false)
 	_case.add_child(p)
 	_grid = p
@@ -1212,13 +1212,21 @@ func _aim(snap: bool) -> void:
 		return
 	var vs := get_viewport().get_visible_rect().size
 	var win := stage_rect()
-	var cx := win.get_center().x
+	var cx := win.get_center().x - 12.0
 	var head_y := 58.0                       # the crown comes no higher than the foot of the hub's top row
 	var r: Rect2
 	if view == "full" or focused or _pulse > 0.0:
 		# the whole knight, standing between the top row and the bottom edge (a close-up closes in from there)
 		var h := vs.y - head_y - 10.0
 		r = Rect2(cx - h * 0.5, head_y, h, h)
+		if _pulse > 0.0 and not focused:
+			# the look at a blade that has just changed: the middle of the blade is brought to the middle of the window
+			# (KnightStage only draws the part toward the rectangle's middle, so the rectangle is moved the rest of the way)
+			var z := stage_view.zoom
+			var u := clampf((KnightStage.ZOOM_MAX - z) / (KnightStage.ZOOM_MAX - KnightStage.ZOOM_MIN), 0.0, 1.0)
+			var off: Vector3 = (stage_view.bone_point(str(FOCUS[slot][0])) - Vector3(0, (stage_view.knight_top() + 0.04) * 0.5, 0)) * (1.0 - u)
+			var ppm_z := h / (stage_view.knight_top() + 0.16) / maxf(z, 0.1)
+			r.position += Vector2(-off.x, off.y) * ppm_z + Vector2(0, vs.y * 0.5 - r.get_center().y)
 	else:
 		# the portrait: KnightStage fits the whole figure into the rectangle it is given, so it is given one that runs
 		# off the bottom of the screen by as much as is not to be seen

@@ -1,0 +1,16 @@
+{
+ "id": "1130_162337_mp1_col_new",
+ "name": "mp1_col_new",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "commit": "cbd3e482a4ebb439c48f8c578a440d4b58fb07f8",
+ "import_s": 78.9,
+ "render_s": 19.8,
+ "godot_rc": 3221225477,
+ "ok": false,
+ "total_s": 99.9
+}

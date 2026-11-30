@@ -1913,6 +1913,8 @@ func _clear_shield(hand: Vector3, dir: Vector3, length: float) -> Vector3:
 ## Tilt a blade just enough that neither its point nor its pommel is under the floor.
 func _off_floor(hand: Vector3, dir: Vector3, length: float, pommel: float) -> Vector3:
 	var floor_y := 0.02
+	if SkinDriver.straight and mode == Mode.GUARD and not combat_steps and _au.is_empty() and mirror > 0.0:
+		floor_y = 0.13      # (rig pass, RIGMARK: carried low on the road or in a story scene the point trailed along the ground; it is kept a hand above it)
 	var lo := clampf((floor_y - hand.y) / maxf(length, 0.01), -1.0, 1.0)
 	var hi := clampf((hand.y - floor_y) / maxf(pommel, 0.01), -1.0, 1.0)
 	if dir.y >= lo and dir.y <= hi:
@@ -3025,7 +3027,19 @@ func _holster(side: String) -> Array:
 	var sx := -1.0 if side == "Right" else 1.0      # the right hand's sword hangs at the left hip
 	var bone_n := "LeftUpLeg" if side == "Right" else "RightUpLeg"
 	var out: float = maxf(skin.extent("Hips", Vector3(sx, 0, 0)), skin.extent(bone_n, Vector3(sx, 0, 0)) + absf((skin.point(bone_n) - skin.point("Hips")).dot(ht.x))) + 0.04
-	return [skin.point("Hips") + ht * Vector3(sx * out, 0.04, -0.06), (ht * Vector3(sx * 0.1, -0.86, 0.5)).normalized()]
+	var hang := (ht * Vector3(sx * 0.1, -0.86, 0.5)).normalized()
+	var hip_at: Vector3 = skin.point("Hips") + ht * Vector3(sx * out, 0.04, -0.06)
+	if SkinDriver.straight:
+		# (rig pass, RIGMARK) It hung all but straight down: a blade's length from the hip is the floor, so the scabbard stood
+		# on the ground like a pole and dragged at the heel. It is slung at a slant, the chape behind the calf, and the
+		# slant is flattened further whenever the hips come down (a stance, a stoop) so the point stays a shin above the floor.
+		hang = (ht * Vector3(sx * 0.12, -0.6, 0.79)).normalized()
+		var reach_dn := weapon_len + 0.1
+		var least := clampf((0.3 - hip_at.y) / maxf(reach_dn, 0.01), -1.0, 0.2)
+		if hang.y < least:
+			var flat := Vector3(hang.x, 0, hang.z).normalized()
+			hang = (flat * sqrt(maxf(1.0 - least * least, 0.0)) + Vector3.UP * least).normalized()
+	return [hip_at, hang]
 
 ## The scabbard at the hip for a one-handed sword: the blade put away goes into it, and it hangs there empty while the
 ## sword is in the hand (PT03: a sheathed sword hung bare at the hip, its point near the ground).
@@ -3864,7 +3878,7 @@ const TURN_W := 0.9
 const TURN_MIN := 0.6         # radians: a smaller turn is the body's own (no clip)
 const TURN_PACE := 0.6        # share of the turn clips' own pace (they are an unarmoured figure's)
 const EASE_CLIP_B := "idle_talk" # the second standing idle (UAL1 Idle_Talking_Loop, body only: it stands as the first does), for the weight going over
-const EASE_W_RIG := 0.7
+const EASE_W_RIG := 0.55
 const CALM_MOTION_RIG := 0.38 # share of a fighting stance's own motion when calm (was 0.12: the stance all but stood still; the packs' heave 5.6 cm)
 const CALM_RATE_RIG := 0.4    # and of its pace (the packs' 1.33 s loop becomes 3.3 s)
 const EASE_MOTION := 0.65     # share of the relaxed idle's own motion at ease (whole, the head swayed 4 cm; at the old 0.12 it stood still)

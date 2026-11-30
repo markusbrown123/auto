@@ -2202,6 +2202,21 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			r.dir = prop.global_basis.x
 			r.curl = 0.95
 			r.at = func() -> Vector3: return RouteKit.handle_at(prop)
+			if SkinDriver.straight:
+				# (rig pass) The knight stopped wherever the path ended, beside the wheel: the handle's circle (82 cm across)
+				# was out of the arm's reach for most of each turn and the hand hung in the air. They step in front of the
+				# handle, square to the wheel, the sword arm's shoulder on the handle's own line.
+				var crank: Node3D = prop.get_node("Crank")
+				var px: Vector3 = prop.global_basis.x.normalized()
+				var pz: Vector3 = prop.global_basis.z.normalized()
+				var spot: Vector3 = crank.global_position + px * 0.78 + pz * 0.2
+				spot.y = rig.global_position.y
+				if rig.global_position.distance_to(spot) < 2.5:
+					var step := _act_tw().set_parallel(true)
+					step.tween_property(rig, "global_position", spot, clampf(rig.global_position.distance_to(spot) / FighterRig.ROAD_SPEED, 0.25, 1.4))
+					step.tween_property(rig, "global_rotation:y", lerp_angle(rig.global_rotation.y, atan2(px.x, px.z), 1.0), 0.5)
+					await step.finished
+					await _act_wait(0.25)
 			var tw2 := _act_tw().set_parallel(true)
 			tw2.tween_property(r, "w", 1.0, 0.55).set_trans(Tween.TRANS_SINE)
 			tw2.tween_property(r, "lean", 0.18, 0.55)
@@ -2214,7 +2229,12 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			var turn := RouteKit.turn_winch(prop, 4.0, secs, func(u: float):
 				# the whole body goes round with the handle: over it and down as it comes forward and under, up as it comes back
 				r.lean = 0.2 + 0.12 * sin(u * 4.0 * TAU)
-				rig.stoop = 0.22 + 0.2 * sin(u * 4.0 * TAU + 0.6))
+				rig.stoop = 0.22 + 0.2 * sin(u * 4.0 * TAU + 0.6)
+				if SkinDriver.straight:
+					# (rig pass) the back and knees give by where the handle is: down with it to its lowest, up as it comes over
+					var low: float = clampf((1.3 - (RouteKit.handle_at(prop).y - rig.global_position.y)) / 0.7, 0.0, 1.0)
+					r.lean = 0.12 + 0.3 * low
+					rig.stoop = 0.08 + 0.55 * low)
 			get_tree().create_timer(0.6).timeout.connect(func():
 				if route:
 					route.open_gate("inner", secs)

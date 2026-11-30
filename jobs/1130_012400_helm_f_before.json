@@ -1,0 +1,17 @@
+{
+ "name": "helm_f_before",
+ "kind": "shots",
+ "at": "1.0",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "1c0fa639f474f421cbc130a593dfda10bc955792",
+ "args": [
+  "--screen=partsbench",
+  "--body=f",
+  "--yaws=0,90,140,180,-140",
+  "--gap=0.45",
+  "--camat=0,1.74,3.2",
+  "--camlook=0,1.70,0",
+  "--camfov=19"
+ ]
+}

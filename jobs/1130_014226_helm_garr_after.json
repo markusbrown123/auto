@@ -1,0 +1,18 @@
+{
+ "name": "helm_garr_after",
+ "kind": "shots",
+ "at": "1.0",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "ad9f4285e28b22b9ab7bac721f808bad832f0958",
+ "args": [
+  "--screen=partsbench",
+  "--body=f",
+  "--helm=garrison",
+  "--yaws=0,90,140,180",
+  "--gap=0.5",
+  "--camat=0,1.74,3.2",
+  "--camlook=0,1.70,0",
+  "--camfov=19"
+ ]
+}

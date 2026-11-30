@@ -1,0 +1,16 @@
+{
+ "name": "fin_sentinel_f",
+ "kind": "film",
+ "frames": 2700,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "9f5bb12bd8fc76438de72a59acbc5f2002811da0",
+ "wav": false,
+ "args": [
+  "--demo=ashen_sentinel",
+  "--bot=3",
+  "--skip_intro",
+  "--body=f"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "id": "1130_021214_cy_b2_v1road",
+ "name": "cy_b2_v1road",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "c3500e0a0397e42955c1c5fa3b56ee8431dc6035",
+ "import_s": 80.9,
+ "render_s": 10.2,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 93.1
+}

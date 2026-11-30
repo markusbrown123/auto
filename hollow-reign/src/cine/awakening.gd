@@ -202,7 +202,7 @@ func select_frame(which: String, snap: bool) -> void:
 		# a key of its own from the camera's side, on the blade and the knight's shoulder
 		_select_key = SpotLight3D.new()
 		_select_key.light_color = Color("#fff1dc")
-		_select_key.light_energy = 6.0
+		_select_key.light_energy = 3.5
 		_select_key.light_specular = 2.0
 		_select_key.spot_range = 5.0
 		_select_key.spot_angle = 22.0
@@ -224,7 +224,7 @@ func _select_frames(which: String) -> Array:
 	# (from the holder's front, where the room is open: behind it stand the holder's own lamp post and the wall's
 	# machines, and a lens there looks at them.) The knight has come to stand at the blade's left hand (_blade_stand):
 	# seen past their shoulder in the middle of the picture, the blade to the right of them
-	var at := mid + front * 2.3 + side * 0.9 + Vector3(0, 0.35, 0)
+	var at := mid + front * 2.75 + side * 0.95 + Vector3(0, 0.5, 0)
 	var look := _blade_stand() + Vector3(0, 1.05, 0) - side * 0.05
 	return [at, look, 44.0, at.lerp(mid, 0.45) + side * 0.15, mid - side * 0.25, 40.0, mid]
 
@@ -265,8 +265,8 @@ func select_weapon(id: String) -> void:
 	flare.tween_property(_blade_key, "light_energy", 7.0, 0.9)
 	if _select_key:
 		var flare2 := create_tween()
-		flare2.tween_property(_select_key, "light_energy", 11.0, 0.15)
-		flare2.tween_property(_select_key, "light_energy", 6.0, 0.9)
+		flare2.tween_property(_select_key, "light_energy", 8.0, 0.15)
+		flare2.tween_property(_select_key, "light_energy", 3.5, 0.9)
 	if Game.settings.reduce_motion:
 		return
 	cam.move(f[3], f[4], 0.7, f[5])

@@ -15,17 +15,23 @@ Status key: [ ] open · [~] in progress · [x] done and verified · [$] needs th
 - [ ] All walking in cinematics re-checked (Generation I, the awakening, the heir's return).
 
 ## W2. Opening, title and menus (sections 1, 2)
-- [ ] The knight on the title faces the player, not away.
+- [x] The knight on the title faces the player, not away. (TitleScreen.FACE; still: scratchpad pres/title)
 - [ ] A memorable sound on the launch card / logo (an original short signature sting), and less wind under the menu.
-- [ ] A cleaner, more visual start with less text: begin the journey first (the prologue), and ask for body and name
-      later, when the heir is introduced. [?] (flow change: confirm)
-- [ ] Character and sword selection: a bigger, clearer sword; the camera moves in on the knight and the blade when
-      the sword changes; a premium, store-screenshot look.
+- [x] A cleaner, more visual start with less text: begin the journey first (the prologue), and ask for body and name
+      later, when the heir is introduced. Done (owner confirmed): New Legacy goes straight to the story; who wakes and
+      the name are asked over the cradle, the blade at the holder (Awakening hosts CharacterSelect; `heir_pending`).
+      Generation I's knight is fixed (a man), whoever the heir is. Left: src/dev/slice_bot.gd still looks for the old
+      character select on the menu.
+- [~] Character and sword selection: a bigger, clearer sword; the camera moves in on the knight and the blade when
+      the sword changes; a premium, store-screenshot look. In the chamber: the blade itself stands lit in the holder
+      with the knight beside it, the camera goes in on a change; the column of words is short. For the owner's eye.
 
 ## W3. Story clarity (section 4; section 13 "why is he talking to someone dead on the floor")
-- [?] Generation I's end: why the first knight sits down at the Monarch's feet, and why the story then jumps 24
+- [~] Generation I's end: why the first knight sits down at the Monarch's feet, and why the story then jumps 24
       years: make both read on screen (staging, and a narration line or two that ties the jump to the heir growing
-      up into the armour). New narration needs recording [$].
+      up into the armour). Restaged: the answer is given standing, the sword is driven into the block, the knight
+      kneels to it and the light passes to the cradle; the years are told over the fortress changing. Four narrator
+      lines are text only until recorded [$]: gen1_kneel_01/02, gen1_years_01/02.
 - [ ] The Ashen Sentinel speaking to a dead body at his meeting: restage so who he talks to (and why) is clear.
 
 ## W4. Voices (sections 3, 4, 7) — new recordings need approval [$]
@@ -56,9 +62,12 @@ Status key: [ ] open · [~] in progress · [x] done and verified · [$] needs th
       interactions already seen (hold to hurry).
 
 ## W8. Shop and Orren (sections 15, 16)
-- [ ] First visit: see Orren in his workshop first (a short walk-in), then the shop screen.
-- [ ] A clearer item view: larger previews, the camera moving in on the piece being looked at.
-- [ ] The shop's background behind the knight: as good as the knight (lighting, set dressing).
+- [x] First visit: see Orren in his workshop first (a short walk-in), then the shop screen. (ShopScreen._walk_in: the
+      room wide, then over the knight's shoulder to Orren on his first line, then the counter; a tap goes on.)
+- [~] A clearer item view: larger previews, the camera moving in on the piece being looked at. (The row's pieces are
+      drawn larger; the camera goes to the slot of the piece in the middle once the row is moved.)
+- [~] The shop's background behind the knight: as good as the knight (lighting, set dressing). (The room's flags run
+      under the knight, a cold window with a shaft against the warm forge, a lantern over the anvil.) For the owner's eye.
 
 ## W9. Environment (section 9)
 - [~] Floating chains and props: the automated check is at 0 high / 0 medium for chains, standing props and hung pieces (9ad6a50, 4528003); 3 high + 1 medium "through a wall" left, all models set into masonry by design. Re-check by eye in the QC stills.

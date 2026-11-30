@@ -1726,6 +1726,7 @@ func _gate_cam_tick() -> void:
 var _occl: Array = []
 var _occl_n := 0
 func _occluder_guard() -> void:
+	if OS.has_environment("HR_CULLREP") and Engine.get_process_frames() == 400: route._tt_report()  # TEMPTRACE
 	_occl_n -= 1
 	if _occl_n <= 0:
 		_occl_n = 30

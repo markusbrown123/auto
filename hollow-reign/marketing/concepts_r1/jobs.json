@@ -1,0 +1,152 @@
+{
+ "c1_monarch_a": {
+  "job": "efa3e82b-7539-44bf-b682-d0ac5fc6da92",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154307_efa3e82b-7539-44bf-b682-d0ac5fc6da92.png"
+ },
+ "c1_monarch_b": {
+  "job": "775c5961-f5ca-4d9f-873a-4b445429a827",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154420_775c5961-f5ca-4d9f-873a-4b445429a827.png"
+ },
+ "c1_monarch_c": {
+  "job": "b1137022-fd74-4965-9bac-e47c27885ed4",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154422_b1137022-fd74-4965-9bac-e47c27885ed4.png"
+ },
+ "c3_family_a": {
+  "job": "665a8c82-b5c6-4b65-a139-266335d233d4",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154510_665a8c82-b5c6-4b65-a139-266335d233d4.png"
+ },
+ "c3_family_b": {
+  "job": "64c89ef5-6e98-4dab-a50d-35bb3573116d",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154512_64c89ef5-6e98-4dab-a50d-35bb3573116d.png"
+ },
+ "c3_family_c": {
+  "job": "e6bd32f5-d149-4395-b7d1-a526467e4d7e",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154517_e6bd32f5-d149-4395-b7d1-a526467e4d7e.png"
+ },
+ "c4_elin_a": {
+  "job": "151846ab-0b6c-4fd2-a341-151cfd56cfc6",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154602_151846ab-0b6c-4fd2-a341-151cfd56cfc6.png"
+ },
+ "c4_elin_b": {
+  "job": "2d9260e6-0907-49c1-8ef7-b5268249c772",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154600_2d9260e6-0907-49c1-8ef7-b5268249c772.png"
+ },
+ "c4_elin_c": {
+  "job": "de65fdf3-3b04-4f11-b2c2-0e9cb74824c8",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154603_de65fdf3-3b04-4f11-b2c2-0e9cb74824c8.png"
+ },
+ "c6_orren_a": {
+  "job": "d65f6bb4-8025-43d6-9986-9b212ce03728",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154420_d65f6bb4-8025-43d6-9986-9b212ce03728.png"
+ },
+ "c6_orren_b": {
+  "job": "e71f4699-25d5-41c8-bff1-774bd8822cca",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154421_e71f4699-25d5-41c8-bff1-774bd8822cca.png"
+ },
+ "c6_orren_c": {
+  "job": "961a6c8b-3d97-4d01-bf60-0f0c313b2777",
+  "price": 2.0,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154506_961a6c8b-3d97-4d01-bf60-0f0c313b2777.png"
+ },
+ "c7_helms_a": {
+  "job": "a5f84c5c-81ff-4c73-9d19-2243a65e5ac9",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154646_a5f84c5c-81ff-4c73-9d19-2243a65e5ac9.png"
+ },
+ "c7_helms_b": {
+  "job": "42050354-3a16-4f60-a6e9-d72bc623c079",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154650_42050354-3a16-4f60-a6e9-d72bc623c079.png"
+ },
+ "c8_sentinel_a": {
+  "job": "08a74568-821d-4c64-8ae6-8103b78631b3",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154605_08a74568-821d-4c64-8ae6-8103b78631b3.png"
+ },
+ "c8_sentinel_b": {
+  "job": "2712bfb5-015b-46de-af71-8e19dad1b255",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154644_2712bfb5-015b-46de-af71-8e19dad1b255.png"
+ },
+ "e1_station_a": {
+  "job": "9d2efc68-c38e-404c-b75c-98b71f9375a6",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154654_9d2efc68-c38e-404c-b75c-98b71f9375a6.png"
+ },
+ "e1_station_b": {
+  "job": "8b4adf69-97fd-4d63-bd7a-90fa49879145",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154719_8b4adf69-97fd-4d63-bd7a-90fa49879145.png"
+ },
+ "e3_lamphouse": {
+  "job": "70e3476a-d150-4e74-8c7c-e26aa6006226",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154803_70e3476a-d150-4e74-8c7c-e26aa6006226.png"
+ },
+ "e3_workshop_a": {
+  "job": "a1dd4110-1162-4c21-a31f-995a2cb49cb5",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154817_a1dd4110-1162-4c21-a31f-995a2cb49cb5.png"
+ },
+ "e3_workshop_b": {
+  "job": "9e5ce0bf-25bd-4b84-9029-2124d02bf084",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154824_9e5ce0bf-25bd-4b84-9029-2124d02bf084.png"
+ },
+ "e4_fort_a1": {
+  "job": "2d434d08-c4c4-4ec1-9466-e90233b116c3",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154727_2d434d08-c4c4-4ec1-9466-e90233b116c3.png"
+ },
+ "e4_fort_a2": {
+  "job": "0f293462-d89e-485f-bde2-24a25727710d",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_155036_0f293462-d89e-485f-bde2-24a25727710d.png"
+ },
+ "e4_fort_a3": {
+  "job": "31f81f84-7908-4b2a-9fab-53e27f7a58db",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_155135_31f81f84-7908-4b2a-9fab-53e27f7a58db.png"
+ },
+ "e4_fort_b1": {
+  "job": "a9b421d6-43c5-4949-ab50-97c8368a8923",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154734_a9b421d6-43c5-4949-ab50-97c8368a8923.png"
+ },
+ "e4_fort_b2": {
+  "job": "5ced759a-c10b-4ad9-9b31-b5646df70465",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_155033_5ced759a-c10b-4ad9-9b31-b5646df70465.png"
+ },
+ "e4_fort_b3": {
+  "job": "2968dfb1-4100-4dbd-aab7-e2dc0cd54554",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_155140_2968dfb1-4100-4dbd-aab7-e2dc0cd54554.png"
+ },
+ "e4_fort_c1": {
+  "job": "de3228ea-331e-47ab-be07-41add4e116de",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_154736_de3228ea-331e-47ab-be07-41add4e116de.png"
+ },
+ "e4_fort_c2": {
+  "job": "16fb01a3-98d8-4f5a-958b-73f7e83e258a",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_155030_16fb01a3-98d8-4f5a-958b-73f7e83e258a.png"
+ },
+ "e4_fort_c3": {
+  "job": "f994c197-5635-44ea-a2c1-b4d16cb06456",
+  "price": 1.75,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3BgEKMGcNQeQ2dtsKQMy66XDdSQ/hf_20261130_155142_f994c197-5635-44ea-a2c1-b4d16cb06456.png"
+ }
+}

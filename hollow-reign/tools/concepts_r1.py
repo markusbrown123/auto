@@ -305,11 +305,17 @@ def run(i, L):
         save(L)
     w = subprocess.run(["higgsfield", "generate", "wait", rec["job"], "--json"], capture_output=True, text=True,
                        stdin=subprocess.DEVNULL, timeout=1200)
-    urls = re.findall(r'https://[^"\s]+\.(?:png|jpg|jpeg|webp)', w.stdout)
-    if not urls:
-        return i, "NO RESULT YET for job %s: %s" % (rec["job"], (w.stdout + w.stderr)[-300:])
-    subprocess.run(["curl", "-sS", "-m", "300", "-o", master(i), urls[0]], check=True)
-    rec["url"] = urls[0]
+    g = subprocess.run(["higgsfield", "generate", "get", rec["job"], "--json"], capture_output=True, text=True,
+                       stdin=subprocess.DEVNULL)
+    try:
+        info = json.loads(g.stdout)
+    except ValueError:
+        info = {}
+    url = info.get("result_url") or ""      # full resolution; min_result_url is a small webp preview
+    if info.get("status") != "completed" or not url:
+        return i, "NO RESULT for job %s (status %s): %s" % (rec["job"], info.get("status"), (w.stdout + w.stderr)[-300:])
+    subprocess.run(["curl", "-sS", "-m", "300", "-o", master(i), url], check=True)
+    rec["url"] = url
     save(L)
     return i, "ok"
 

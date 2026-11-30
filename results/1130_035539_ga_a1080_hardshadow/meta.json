@@ -1,0 +1,15 @@
+{
+ "id": "1130_035539_ga_a1080_hardshadow",
+ "name": "ga_a1080_hardshadow",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "28b59cf6ff6159d244008c22160900887b9a2d7c",
+ "import_s": 73.5,
+ "render_s": 20.4,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 94.8
+}

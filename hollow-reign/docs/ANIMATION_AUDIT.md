@@ -329,3 +329,33 @@ Not changed, and why:
    bigger pack of the same kind.
 7. **An engine limit**: none found. Godot 4.6 plays these clips exactly; an `AnimationTree` with root motion and
    blend spaces would do 3 for free but would replace the canonical-frame retarget this project is built on.
+
+## 7. Side by side (`marketing/anim_audit/`)
+
+Each film has three panels under identical cameras on one floor grid: SOURCE (the clip as authored, on its own
+skeleton, drawn as a mannequin: orange is the figure's right, blue its left) | RETARGET (the baked clip on our knight,
+whole body, with the gear layer) | IN GAME (the knight or the foe driven through `FighterRig`'s own state machine for
+the same move). Every film has a `_sheet.jpg` of frames beside it. Rendered here with software Vulkan: the source
+files are not on the render worker and may not be put there through the repository.
+
+| Film | Source clip | What it shows |
+|---|---|---|
+| `01_walk_loop_ual.mp4` | UAL 1 Walk_Loop | The walk the game uses (a free clip). Retargeted bare, the sword flails with an arm swing made for an empty hand; in game the arms are on a coded carry, so only the legs and trunk are the clip. |
+| `01b_walk_loop_pack_unused.mp4` | `ss` Walk_Fw_Loopable | The bought walk, never played: a guarded advance, wide and low, sword up, shield out. |
+| `02_walk_start_stop.mp4` | `ss` Walk_Fw_Complete (start, loop, stop) | The bought start and stop beside the game's: a body eased up to speed and down again, feet re-stepped by code. |
+| `03_idle_stance.mp4` | `ss` Idle1 | The fighting stance: the source breathes 5.6 cm; in game the breath is scaled to 0.5 cm and the arms are a coded guard. |
+| `03b_idle_at_ease.mp4` | UAL 1 Idle_Loop | Standing out of combat (free clip under the body, arms on the carry). |
+| `04_attack_single.mp4` | `ss` Attack1_Stage3_Complete | One cut. Source: 1.57 s with a 0.6 s wind-up. In game: the cut is over in 0.16 s from a pose just before the blow. |
+| `04b_attack_chain.mp4` | `ss` Attack8 (a three-cut chain, 4.0 s) | The authored chain beside three swipes (L, R, DL) as a player throws them: three separate clips, each entered at its blow. |
+| `05_block.mp4`, `05b_parry.mp4` | `ss` Block1, Block1_Parry | The body follows the clip; the sword arm stays on its coded guard, the shield goes to the blow by IK. |
+| `06_hit_source_retarget_before_after.mp4` | `ss` Hit_Fw | Four panels. Before: a 0.4 s lean of the trunk. After: the pack's reaction, a step back and a recovery. |
+| `07_death_source_retarget_before_after.mp4` | `ss` Death_Bw | Before: the free library's one fall. After: thrown onto the back as the pack has it. |
+| `08_colossus_attack.mp4` | `th` Attack5_Stage3_Complete | The Gate Colossus's sweep. The source is done in a second; the giant holds four frames of it for the 1.06 s warning and swings two frames of it over 0.34 s. |
+| `08b_colossus_death_source_retarget_before_after.mp4` | `th` Death_L | Before: a man's fall at a man's pace. After: the two-handed set's death at a third of its pace. |
+
+## 8. Before and after, the same sequence
+
+The Fallen Courtyard from the winch yard through the fight with the Gate Colossus, same cameras, same run:
+`--screen=routewalk --from=3 --until=5 --fight --bot=3 --want=4:gate_colossus`, with `--oldmotion` for the before.
+Films: `marketing/anim_audit/sequence_before_after.mp4` and its sheet (see the pass's report for where they are if
+the render worker had not delivered them when this was written).

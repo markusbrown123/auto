@@ -194,19 +194,18 @@ func _auto_choice(which: String) -> void:
 ## picture: the knight standing in the middle distance, facing us across it, and the blade tall on the right.
 func select_frame(which: String, snap: bool) -> void:
 	var f := _select_frames(which)
-	if snap or which == "blade":
-		cam.cut(f[0], f[1], f[2])        # (the blade's is on the other side of the holder from the shot before it: a cut)
-		cam.move(f[0] + (f[1] - f[0]).normalized() * 0.12, f[1], 8.0)
+	if snap:
+		cam.cut(f[0], f[1], f[2])
 	else:
 		cam.move(f[0], f[1], 2.2, f[2])
 	if which == "blade" and _select_key == null:
-		# the face of the blade this camera sees is its back, away from the holder's own light: a key of its own
+		# a key of its own from the camera's side, on the blade and the knight's shoulder
 		_select_key = SpotLight3D.new()
 		_select_key.light_color = Color("#fff1dc")
 		_select_key.light_energy = 6.0
 		_select_key.light_specular = 2.0
 		_select_key.spot_range = 5.0
-		_select_key.spot_angle = 14.0
+		_select_key.spot_angle = 22.0
 		_select_key.spot_attenuation = 0.4
 		add_child(_select_key)
 		_select_key.look_at_from_position(f[0] + Vector3(0, 0.9, 0), f[6])
@@ -216,16 +215,23 @@ var _select_key: SpotLight3D
 ## changes, [6]: the middle of the blade).
 func _select_frames(which: String) -> Array:
 	if which == "body":
-		return [Vector3(-1.75, 1.7, 1.55), Vector3(0.19, 0.2, -0.65), 40.0]
+		return [Vector3(-2.4, 2.25, 2.35), Vector3(0.25, 0.2, -0.3), 40.0]
 	var face := Basis(Vector3.UP, deg_to_rad(Chamber.HOLDER_YAW))
 	var front := face * Vector3(0, 0, 1)
 	var side := face * Vector3(1, 0, 0)
 	var point: Vector3 = (_rack.get_node("SwordPoint") as Node3D).global_position
 	var mid := point.lerp(_hilt_top, 0.55)
-	var at := mid - front * 1.5 + side * 1.5 + Vector3(0, 0.3, 0)
-	var look := knight.position * Vector3(1, 0, 1) + Vector3(0.05, 1.05, 0.26)
-	var left := (look - at).normalized().cross(Vector3.UP) * -1.0
-	return [at, look, 44.0, at.lerp(mid, 0.5), mid + left * 0.35, 40.0, mid]
+	# (from the holder's front, where the room is open: behind it stand the holder's own lamp post and the wall's
+	# machines, and a lens there looks at them.) The knight has come to stand at the blade's left hand (_blade_stand):
+	# seen past their shoulder in the middle of the picture, the blade to the right of them
+	var at := mid + front * 2.3 + side * 0.9 + Vector3(0, 0.35, 0)
+	var look := _blade_stand() + Vector3(0, 1.05, 0) - side * 0.05
+	return [at, look, 44.0, at.lerp(mid, 0.45) + side * 0.15, mid - side * 0.25, 40.0, mid]
+
+## Where the knight stands while the blade is chosen: a step short of it, at its left.
+func _blade_stand() -> Vector3:
+	var face := Basis(Vector3.UP, deg_to_rad(Chamber.HOLDER_YAW))
+	return Vector3(_hilt.x, 0, _hilt.z) + face * Vector3(-0.55, 0, 0.8)
 
 ## Another of the two lies in the cradle: a pulse of the lamp covers the change.
 func select_body(b: String) -> void:
@@ -697,8 +703,12 @@ func _stand_now() -> void:
 # ---------------------------------------------------------------- the sword
 func _offer_sword() -> void:
 	if choosing:
-		# PT03: which blade was left in the holder for them. The answer is the taking of it
-		await _wait(0.6)
+		# PT03: which blade was left in the holder for them. The knight goes to it and stands at its left hand; the
+		# answer is the taking of it
+		await _walk_to(_blade_stand())
+		if _over:
+			return
+		_face_to(Vector3(_hilt.x, 0, _hilt.z), 0.6)
 		var blade: Array = await _choose("blade")
 		if _over:
 			return

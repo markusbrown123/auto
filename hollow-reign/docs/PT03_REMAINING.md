@@ -77,6 +77,8 @@ the numbered QC report (images in scratchpad qcreport/img).
       game files by tools/vo_designed.py; whispered/frightened lines 3.5 dB under. Three slow takes retaken.
 - [x] The four new narration lines (gen1_kneel, gen1_years) recorded and playing.
 - [x] Wind bed 3 dB lower (b43a8e8).
+- [?] Male knight recast (owner, on clip 2: "I don't like main knight's voice"; the others are fine): designed
+      candidates D/E/F on the casting page, waiting for the pick. Then his lines are recorded like the others.
 - [ ] Female knight: voice D ("D, helmet not bad") in five situations on the casting page; waiting for the owner.
       Male knight: kept as is.
 - [ ] Gameplay clips with all voices together (owner asked): vo1_road_m, vo2_throne_m, vo3_fall_f, vo4_awake_f queued.
@@ -121,6 +123,13 @@ the numbered QC report (images in scratchpad qcreport/img).
 - [ ] The kneel is the get-up clip run backwards: reads as a deep crouch, not a one-knee kneel (needs a kneel clip).
 - [ ] At the blade choice the knight stands with empty arms held back (calmer idle wanted).
 - [ ] src/dev/slice_bot.gd still looks for the old character select on the menu (dev bot only).
+
+## Final clipping pass (owner: "look at clipping with feet, arms")
+- [~] Whole chapter filmed on the RTX for both bodies at 960x540 (fin_* jobs: awakening, road in three legs with the
+      fights, Sentinel, Generation I beats 1-5, Second Fall, heir's return).
+- [ ] Independent frame-by-frame review of every film for feet through floors and steps, arms and hands through
+      armour, shields and props, weapons through bodies; numbered list with timestamps.
+- [ ] Fix pass on that list (animation agent), then re-film only the affected moments.
 
 ## Look
 - [~] Female starter helmet reads as an alien skull (swept fin crest): being reshaped into a restrained close helm

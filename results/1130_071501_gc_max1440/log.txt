@@ -1,0 +1,21 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+GFXDEV { "msaa": 4.0, "sun": 8192.0, "splits": 4.0, "sdist": 120.0, "atlas": 8192.0, "aniso": 16.0, "soft": 5.0, "lod": 0.0, "ssao": 1.0, "ssil": 1.0, "ssr": 1.0, "sdfgi": 1.0, "volfog": 1.0, "deband": 1.0 } on forward_plus
+render t=6.0 draw_calls=517 primitives=881859 objects=1040 video_mem=1547.7MB nodes=728
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+render t=20.0 draw_calls=369 primitives=644663 objects=371 video_mem=1547.7MB nodes=728
+ROUTEWALK press PULL frame=751
+render t=30.0 draw_calls=414 primitives=821458 objects=417 video_mem=1547.7MB nodes=729
+ROUTEWALK press ONWARD frame=1059
+render t=42.0 draw_calls=411 primitives=853017 objects=413 video_mem=1549.7MB nodes=729
+render t=50.0 draw_calls=436 primitives=840125 objects=1164 video_mem=1549.7MB nodes=738
+render t=56.0 draw_calls=435 primitives=847887 objects=979 video_mem=1549.7MB nodes=738
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+render t=62.0 draw_calls=398 primitives=843127 objects=399 video_mem=1549.7MB nodes=737
+render t=70.0 draw_calls=419 primitives=874335 objects=421 video_mem=1549.7MB nodes=737
+render t=80.0 draw_calls=489 primitives=870435 objects=772 video_mem=1565.5MB nodes=955
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)

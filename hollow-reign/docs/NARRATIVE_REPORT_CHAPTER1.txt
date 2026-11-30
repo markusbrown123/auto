@@ -1,0 +1,218 @@
+4. CHAPTER I IN DETAIL (PASTE-FRIENDLY, SELF-CONTAINED)
+-------------------------------------------------------
+
+Chapter I, as the game plays it for a new journey, runs from the main menu to the sanctuary after the Ashen Sentinel. It includes Generation I (the prologue), because a new journey plays it first. "Once" means the scene is heard once per save; "every time" means it can repeat. Narration lines are in data/dialogue.json; staging is from the named .gd file.
+
+4.0 Main menu
+~~~~~~~~~~~~~
+- The title screen shows "HOLLOW REIGN" (src/ui/title_screen.gd). New Legacy asks nothing: "nobody is asked anything first" (src/main.gd _new_journey). The heir's body, name and blade are chosen later, in the chamber. Generation I plays only on the first new journey; after that it can be watched from the menu ("Watch the Opening").
+
+4.1 Generation I, beat 1: the road (src/cine/prologue.gd _beat_road, src/cine/high_road.gd)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- From black: dawn on the headland; the forebear, small on the worn road; the fortress's Ring-Gate whole ahead. The family theme plays.
+- Card: "VAELORA   ·   THE FIRST OATH".
+- Over six designed shots of the climb (grass, switchbacks, the rise, a dead tree, the court between the ring's feet), one shot to a line or so:
+  - Narrator: "Once, men begged the gods to spare them from death." (opening_01)
+  - Narrator: "Then men became gods." (opening_02)
+  - Narrator: "They built bodies that could not grow old. Thrones that could not be inherited. Kingdoms that could not escape them." (opening_03)
+  - Narrator: "Eternity did not save them from the people they ruled." (opening_04)
+  - Narrator: "Their crowns fell. For three hundred years, we believed ourselves free." (opening_05)
+  - Narrator: "We were wrong." (opening_06)
+- Shot 6, the court:
+  - Narrator: "For centuries the bells of Vaelora rang beneath the same sovereign." (gen1_open_01)
+  - Narrator: "Harvests failed and were mended. Villages fell silent and were forgotten. Upon the throne, nothing changed." (gen1_open_02)
+  - Narrator: "One warden of the low road dared to ask what such permanence had cost." (gen1_open_03)
+
+4.2 Generation I, beat 2: before the throne
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- The throne hall at its height, warm and bright. The camera follows down the length of the hall behind the forebear; the Monarch sits on the throne. Monarch's music.
+- Cutting between the forebear (from the Monarch's side) and the Monarch (from below):
+  - Forebear: "Three villages have fallen silent. Their names are struck from your records." (gen1_throne_01)
+  - Monarch: "Their silence has bought another winter for thousands." (gen1_throne_02)
+  - Forebear: "You speak of people as though they were coin." (gen1_throne_03)
+  - Monarch: "A ruler must count what others refuse to count." (gen1_throne_04)
+  - Monarch: "Show the warden to the gate." (gen1_guard_01)
+- The guardian leaves the wall, walks out and turns to face the forebear.
+
+4.3 Generation I, beat 3: the royal guardian (playable)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- A real duel against the Royal Gatekeeper (the Throne Guard model) in the hall. Two on-screen prompts teach it: "HOLD YOUR SHIELD UP  ·  OR SWIPE INTO THE BLOW TO TURN IT" (while he winds up) and "HE IS OPEN  ·  SWIPE ACROSS HIM TO CUT" (while he recovers). If lost, it fades and is fought again; the story does not move.
+
+4.4 Generation I, beat 4: the records, and the clash (playable)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- The forebear walks to the sealed records, a lit metal panel in the hall wall.
+  - Forebear: "The count is behind that seal. I did not climb this far to be told the sum." (gen1_records_01)
+  - Monarch: "Then you climbed for nothing." (gen1_records_02)
+- The Monarch rises from the throne and comes down himself. A real duel with him. The story ends it while the player is doing well: after at least 9 seconds, on the fourth cut that lands; or after 32 seconds; or if the forebear drops to a quarter of health (src/cine/prologue.gd CLASH_*). A guard-break sound and a bell; fade. The data note: "The story takes the fight on a cut the player lands, not on a health bar. Nothing here is won or lost." (data/generations.json monarch "1"). How the clash stood ("ahead", "behind", "even") is recorded.
+
+4.5 Generation I, beat 5: the fall
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- The Inheritance Engine's room (the same room the heir later wakes in). The forebear comes through the doorway with the hall's light behind; the stone slab drops at their heels and bars run across it; a red alarm light. The Monarch is not in the room; he speaks through the door.
+  - Monarch: "Enough. Seal the hall." (gen1_seal_01) (as the slab comes down)
+  - Monarch: "You have done nothing but leave this burden to another." (gen1_seal_02) (the forebear crosses the room to the block)
+  - Forebear: "Then another will come better prepared." (gen1_seal_03) (standing at the block, close on the face, sword up)
+- The forebear raises the sword and drives it, at half speed, point down into the block. Sparks; the block's light flares; the sword stays there.
+- The forebear kneels on one knee before the sword, head bowed, seen low from the side:
+  - Narrator: "He could not defeat the Monarch. So he chose what his defeat would leave behind." (gen1_kneel_01)
+  - Narrator: "He knelt, and sealed all he had learned inside the machine, to wait for an heir." (gen1_kneel_02) (wider: the light leaves the block, crosses past the knight and settles on the cradle, which wakes to hold it; the room goes dark round the two lights)
+- Black. The family emblem.
+  - Narrator: "His name disappeared from the royal histories." (gen1_close_m_01)
+  - Narrator: "But not from those of his house." (gen1_close_m_02)
+- (The female versions gen1_close_f_01/02, "Her name ...", exist but are no longer played in a new journey, because the first of the house is always a man.)
+
+4.6 The years (src/cine/time_jump.gd)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- The one view of the fortress as Generation I left it.
+  - Narrator: "He left a child. For twenty-two years that child was hidden, and trained, and told the truth." (gen1_years_01)
+- Card: "TWENTY-TWO YEARS". Weather crosses; the same view dissolves into the aged fortress (an arc of the ring fallen, road overgrown, dusk); a slow push toward the gate.
+  - Narrator: "Now the child is grown, and climbs the same road, to take up the sword he left." (gen1_years_02)
+
+4.7 The arrival (src/cine/arrival.gd)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- The dusk road. A far figure seen from behind, unlit, says nothing (in a new journey the heir is not yet chosen). The game's name "HOLLOW REIGN" rises over the road as the figure sets off. Three more shots from behind up the road; fade at the gate.
+- (If the heir were already chosen, as in some old saves and dev starts, the heir says: "I know where you died, Father. I would know why." (gen2_arrive_m_01) or "I know where you died, Mother. I would know why." (gen2_arrive_f_01).)
+
+4.8 The awakening chamber (src/cine/awakening.gd)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Dark. The clamp lamps of a seal; the oculus lamp comes up on a figure lying in the stasis cradle. A thud: the seal lets go, the cage swings back off the bed, dust.
+- Choice 1 (new journey only): over the figure in the cradle, the player chooses who wakes (male or female) and types a name. A lamp pulse covers a change of body.
+- Close on the bed, the first breaths, fingers curling, the head lifting toward the voice:
+  - Lyra: "Can you hear me?" (awakening_01)
+  - Knight: "Who are you?" (awakening_02)
+  - Lyra: "Someone who has been waiting a very long time." (awakening_03) (the knight gets up slowly, the way a body in armour does after years)
+  - Knight: "What happened here?" (awakening_04) (turns to the grille the voice comes from)
+  - Lyra: "That depends. What do you remember?" (awakening_05) (over the shoulder to the grille, then the reverse on the face)
+  - Knight: "I remember dying here. But it wasn't me." (awakening_06) (in the pause before "But": a white flash and under a second of the forebear kneeling at the block in red light, then back to the face: "it is remembered, not seen")
+  - Lyra: "Then it worked." (awakening_07) (the chamber's music; the holder beside the cradle lights; close on the standing sword as its light comes up, then a pull back)
+- Choice 2 (new journey only): the knight walks to the holder and stands beside it; the player chooses the blade (one of four basic swords: Wayfarer's Blade, Silver Vow, Ashbrand, Veilcutter; data/equipment.json "basic_swords"); the camera goes in on each blade. The answer is the taking of it.
+- Interaction: "TAKE UP YOUR SWORD" (when the blade is not being chosen). The knight walks to the holder, reaches, closes the hand on the grip and draws it up out of the clamps.
+- To the door, past a maintenance housing whose lamp catches as the knight passes. The door does not open: the lamp over it stays red; the knight hauls at the lower lock bar twice; the bars knock in their brackets. The housing's light flickers harder.
+  - Lyra: "The door won't open. That device beside it... it isn't on any of my plans." (witness_call_01)
+- Interaction: "WAKE IT". The knight puts a hand on the housing's lid; it slides up. The Witness speaks from its cup (scene "witness_chamber"):
+  - Witness: "Ah. At last. I had begun to suspect the dead were better company." (witness_discovery_02) (it lifts in its cup, its ring turns to the knight, its light steadies)
+  - Knight: "What are you?" (witness_discovery_03)
+  - Witness: "A witness to rather more than I would care to remember." (witness_discovery_04)
+  - Witness: "And rather less than I ought. They cut a good deal out of me before they shut me away." (witness_discovery_05)
+  - Knight: "Who did?" (witness_discovery_06)
+  - Witness: "If I knew, I should be a happier ornament. Lift me out. I weigh very little, and I know this road." (witness_discovery_07) (the knight's hand to the prongs; they open; it rises out of the cup)
+  - Lyra: "I do not know what that is. I do not like not knowing." (witness_discovery_08) (it turns its ring to the grille)
+  - Witness: "The voice in the walls disapproves of me. Good. We shall get on." (witness_discovery_09)
+  - Witness: "They set me here to watch that cradle. You are what it kept. Let me see you safely out." (witness_chamber_01) (it looks at the cradle; long lens, the two small at the wall)
+  - Witness: "This door answers to the old seals. So, as it happens, do I." (witness_chamber_02) (it flies to the lock)
+- The Witness scans the lock; the bars draw back; the slab rises; daylight comes in. It comes to the knight's shoulder and from now on follows. The knight takes the shield from the stand by the door.
+- The passage, shot first from ahead, then from behind:
+  - Lyra: "The doors above you open onto what was a fortress. Walk. Your body remembers how, even if you don't." (first_road_01)
+  - Lyra: "Tap where you want to go. If something stands in the way, it has been standing there a long time." (first_road_02)
+- At the outer doorway the picture dissolves (no white) onto the door in the hillside outside; the Witness keeps its place (src/main.gd _walk_out_of_chamber).
+
+4.9 The walk out (src/ui/explore.gd, src/world/court_route.gd)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- One continuous walk: out of the hillside door, down a causeway along a sea cliff, over a ravine bridge, to the terrace before the breach. The screen shows the region name "The Fallen Courtyard" and seven stop marks.
+
+How remarks are chosen on the road (src/core/companion.gd): at each stop at most two remarks play: Lyra's line for the stop, then the Witness's. Each is heard once per save. Unprompted remarks keep a 20-second gap and can be switched off with the "chatter" setting; remarks marked essential always play. Witness lines need the Witness found. Each stop also shows its "prompt" line from data/regions.json and any record found there ("Record found · [title]").
+
+4.10 Stop 0: The Breach (checkpoint)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Prompt: "The outer wall has fallen in on itself. Something in garrison plate still walks its rounds."
+- Lyra: "Those statues were kings once. People prayed to them. Some of them answered." (courtyard_0_01) (once)
+- Witness: "So this is what became of the outer court. It had a grander name when it stood. I forget it. Mercifully." (w_courtyard_approach_01) (once; title "The Fallen Courtyard")
+- Record found: "Defaced King": "A statue of a king with the face chiselled away. Low on the plinth is a small iron hatch, and the scratches around its lock are newer than the damage above. Someone went on tending the thing long after they stopped honouring it." (data/lore.json)
+- Fight: a Hollow Soldier walking the line of the breach turns off its round and comes. It is fought where it is met.
+- The first fight of a journey is first a lesson that cannot be lost (src/combat/duel.gd LESSONS), ten steps: "SWIPE TO STRIKE" ("Drag a finger across your foe, any direction. Land three cuts."), "LEFT, THEN RIGHT" ("Two cuts in a pattern end in a harder blow. There are more patterns to find."), "PARRY" ("Swipe INTO the blow as its blade glints."), "DODGE" ("Tap the lit arrow as the blow comes."), "ROLL" ("Tap the same arrow twice, quickly, to roll clear."), "BLOCK" ("Hold the shield and let the blow land on it."), "THREE CUTS" ("Longer patterns hit harder. This one cracks its poise."), "STAMINA" ("Every cut, parry and dodge spends the green bar. Cut until it runs low, then let it return."), "SURGE" ("The amber ring fills as you fight. It is full now: tap it, and your foe is thrown open."), "RELIC" ("The blue ring is your relic. When it is full and you are hurt, tap it to close your wounds."). Then the real fight.
+- Over the first body the Courtyard leaves lying (once per journey): the camera holds on the body for 2.8 s while a slow light comes up inside its chest; the Witness goes over to it.
+  - Lyra: "Look beneath the armour. There's still light. Something was keeping it alive." (courtyard_1_01)
+- Secret (New Game Plus only): "The Cycle Count", a blade in the rubble. Lyra: "That mark was not there the first time. Or you could not see it. I cannot tell which is worse." (sx_cy_cycle_count_01)
+
+4.11 Stop 1: the path divides
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Prompt: "Beyond the rubble the path divides."
+- Choose: "The Guardhouse" (chest: "A door hangs from one hinge."; Garrison Gauntlets, 60 gold, 1 shard) or "The Rampart Stair" (a fight: "A longer way, and watched.").
+- First chest opened in the Courtyard (once per journey, needs the Witness):
+  - Witness: "Garrison issue. Somebody counted every piece out. I have a terrible feeling it was me." (w_courtyard_chest_01)
+- Record "Garrison Roll": "A muster list nailed inside the guardhouse door, the ink gone brown. Every name is marked 'posted' but one, a sergeant of the gate, marked 'volunteered: one winter'. No relief is entered against any of them."
+- (Fallback only, for a save that never saw the chamber: the Witness is found here under the fallen plinth. Lyra: "Wait. Under the fallen plinth. There is a door there that is on no plan I hold." (witness_discovery_01), then witness_discovery_02 to _09 as above.)
+
+4.12 Stop 2: The Barbican
+~~~~~~~~~~~~~~~~~~~~~~~~~
+- Prompt: "A banner still flies on the barbican. Someone is standing under it, at attention."
+- Lyra: "It salutes before it strikes. Somebody drilled it. The drill is all that is left." (courtyard_2_01) (once)
+- Fight: the Banneret ("Light on his feet. He salutes first."), who salutes and steps forward.
+- Secret "The Relief Order" (tap the tilted flagstone): "Under the stone, wrapped in oilcloth: an order nobody carried the last hundred paces." Lyra: "That one has been lifted before. Often, and carefully." (sx_cy_loose_stone_01)
+- Record "The Standing Banner": "The banner on the barbican has flown through three hundred years of weather and has not frayed ... Whoever wove it did not use a loom."
+
+4.13 Stop 3: the winch-house (checkpoint)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Prompt: "A winch-house stands beside the inner gate. Its chain is rusted but whole."
+- Lyra: "The winch should hold. Strange how much of their work still does." (courtyard_3_01) (once)
+- Witness: "That gate once bore the banners of thirteen kings. Now look at it. Eternity has a peculiar sense of humour." (w_courtyard_gate_01) (once)
+- Choose: "Turn the Winch" ("The gate would stay open behind you."; the knight works the crank, the portcullis rises; a shortcut for later runs) and, with the gate open, "The Well" (chest: "Something glints below the waterline."; Iron Band, 40 gold, 1 shard).
+- Record "Winch Housing": "Behind the chain drum is a sealed drum of grey metal with no handle and no seam ... The garrison oiled the chain every spring and never once opened the part that did the work."
+
+4.14 Stop 4: The Gate Passage
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Prompt: "The gate passage. It is narrow, and it is occupied."
+- Lyra: "That one was built to break gates. When it swings, move aside." (courtyard_4_01) (once)
+- Witness: "They built the passage narrow so that one man could hold it. Nobody asked which man." (w_courtyard_passage_01) (once)
+- Choose: fight "The Gate Passage" ("He fills it wall to wall."; the Rampart Breaker smashes through a barricade, or a dormant Gate Colossus wakes) or "The Murder Hole" (chest: "A ladder up, behind a loose stone."; Garrison Helm, 80 gold, 1 shard).
+- Secret "A Charcoal Sketch" (rolled hide in a crack): "a charcoal drawing of a spring under a hanging tree." Lyra: "Not of here. Somebody wanted that place found again. Keep it." (sx_cy_charcoal_sketch_01) (it unlocks a secret in the Blackwood)
+- Record "Breaker's Harness": "The plate of the gate's great brute is not buckled on. It is bolted, through the armour and into what is underneath ... Nobody was ever meant to take it off."
+
+4.15 Stop 5: the chapel alcove (checkpoint)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Prompt: "A chapel alcove survives against the keep wall. A single candle burns."
+- Lyra: "Rest. That candle is not a candle, but it will not hurt you." (courtyard_5_01) (once)
+- Witness: "A candle three hundred years alight. In my day we called that a miracle. We were paid to." (w_courtyard_candle_01) (once)
+- Interaction: shrine "Kneel" ("Rest a moment. Wounds close."). The knight kneels; health is restored.
+- Record "The Candle That Is Not": "The chapel candle gives light and no heat, and its wax has never run. Kneeling close, the wounds of the road knit as if days had passed. The alcove was built around it, not the other way about."
+- Secret, after the Sentinel has fallen (returning here): "The Second Candle": "A second candle stands beside the first." Lyra: "I did not light that one. I want that understood." (sx_cy_second_candle_01)
+
+4.16 Stop 6: The Inner Ward, the Ashen Sentinel
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Prompt: "The inner ward. He is standing exactly where he was posted."
+- Lyra: "He is still at his post. He has not been told that there is nothing left behind him." (courtyard_6_01) (once)
+- Choose "The Inner Ward" ("Embers drift from the gatehouse."). The Sentinel is met at his post.
+- First meeting: a bell; the Witness, before steel is drawn:
+  - Witness: "He does not speak any more. Whatever he guards, he guards it with the blade." (w_sentinel_approach_01) (once; title "Before the Sentinel")
+- The reveal: the camera shows him, he roars (a guardian's effort sound, no words), his name appears: "THE ASHEN SENTINEL". The Sentinel says nothing (owner, 2026-11-30; tools/gen_dialogue.py: "His challenge and last words ("State your allegiance." / "Then you have no passage." and "Is the war... over?" / "Then why did no one return for me?", with the knight's answers) are cut; their takes stay on disk. The record after the fight tells who he was.").
+- The duel: three phases. Subtitles at the phase changes (data/bosses.json): at 50%: "The Sentinel's armour splits. Embers pour from the seams."; at 22%: "He plants the blade and speaks the oath of the gate one last time."
+- Later attempts after a defeat: the intro card: "The Ashen Sentinel" / "Warden of the Fallen Courtyard" / "A gate sergeant. They told him the post was for one winter." and, the first time only:
+  - Witness: "Again, then. Take your time. Watch his blade." (sentinel_retry_01)
+- On victory: he falls (no last words). Then his memory record:
+  - The Archivist: "Record incomplete. Observer lost. Memory retained." (sentinel_memory_01)
+  - The Archivist: "Subject: gate sergeant. Forty-one years in service. Volunteered. Term promised: one winter." (sentinel_memory_02)
+  - Lyra: "They were people. All of them." (sentinel_memory_03)
+- 2.6 seconds of silence (src/combat/duel.gd MEMORY_SILENCE), his elegy begins, then:
+  - Witness: "One winter, they told him. I believe I wrote that order down. I hope I argued." (w_sentinel_victory_01) (title "One Winter")
+- The victory screen (experience, gold, shards, loot such as "Sentinel's Burden: A slab of scorched iron. The Sentinel carried it for three hundred years.").
+
+4.17 Defeat on the road (any fight)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- The knight's fall plays out, fade to black, then: "YOU HAVE FALLEN" / "Your journey is not yet over." / "RETRY FROM CHECKPOINT" or "RETURN TO MAIN MENU" (src/ui/overlays.gd). Nothing is lost; the road restarts at the last checkpoint (stops 0, 3 or 5) at full health. This never advances the family's story.
+- If the player ends up at the sanctuary after a death, Lyra says one line, in order of the death count (src/ui/sanctuary.gd _greet): "You returned sooner than I expected." / "Your body has recovered. Your memories are another matter." / "You remembered something this time, didn't you?" / "The system is learning from you." / "You're becoming someone it cannot predict." / "Those memories aren't orders. You don't owe the dead your future." (rebirth_0_01 to rebirth_5_01).
+
+4.18 End of the chapter: the sanctuary, Orren and the shop
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+- Fade to the sanctuary (the hub). A message: "The Fallen Courtyard" / "Its guardian is ended." / "The road to The Blackwood is open." / [Rest] (src/main.gd _region_done).
+- One second later (once):
+  - Lyra: "You came back by the door this time. I prefer it." (sanctuary_return_01)
+  - Lyra: "There is a smith here. He does not trust you. He is very good. Let him look at that sword." (sanctuary_return_02)
+- First visit to the Shop or the Blacksmith: a short walk-in, the room wide, then over the knight's shoulder to Orren on his first line, then his counter (src/ui/sanctuary.gd, docs/PT03_FEEDBACK.md W8):
+  - Orren: "So you're the one she woke. Come here. Let's see what you've brought me." (orren_intro_01)
+  - Orren: "That sword's older than my whole line. Mind you don't drop it." (orren_intro_02)
+  - Orren: "Bring me shards and coin. Your armour remembers its shape. I just remind it of its shape." (orren_intro_03)
+- Later visits, at most once per two fights won or lost:
+  - Orren: "A fine blade's no use if you don't know how to care for it." (orren_idle_01)
+- Optional sanctuary conversations with the Witness (played whenever chosen; src/core/companion.gd sanctuary_topics). Available from the start: "On Old Weapons" (w_talk_sword: Knight: "This sword. They say it is enchanted." / Witness: "It is a tool nobody remembers how to make. That is all an enchantment has ever been." / "Keep it clean. It will outlast us both, and it knows it."), "The Voice in the Walls" (w_talk_lyra: Witness: "Your Lyra says she has waited a very long time. Ask her how she knows how long." / Lyra: "I counted." / Witness: "From inside? One cannot count from inside. I tried." / Lyra: "Then we counted differently. I had something to wait for."), "Coming Back" (w_talk_return: Knight: "I die, and I wake here. What does that make me?" / Witness: "Persistent. I would not look for a grander word just yet." / "I watched men buy that trick with whole kingdoms. You seem to have it on loan. Mind the lender."), "The Smith" (w_talk_smith: Knight: "Orren does not trust you." / Witness: "Sensible. His line kept the old craft alive by trusting nobody in a mask." / "I should like him, if he would stop looking at my rivets."). After the Courtyard: "Thirteen Kings" (w_talk_kings: Knight: "Thirteen kings. Did you know them?" / Witness: "I knew eleven. One died too early to matter. One I have been made to forget." / Knight: "Which one?" / Witness: "If I could tell you that, they would have done poor work.") and "They Were People" (w_talk_people: Lyra: "They were people. Every one you have cut down." / Witness: "They were volunteers. That is worse, and she knows it." / Lyra: "They were lied to." / Witness: "They were. By persons like me, in rooms like this. I merely wrote it down neatly.").
+- Journal task from Lyra, "The Relief of the Gate" (data/quests.json): "The Sentinel asked why no one came back for him. Lay him to rest, and gather what the Courtyard still records of his posting, so that someone can finally say he is relieved." Done text: ""Sergeant. You are relieved." Nobody answers. Lyra is quiet for a while afterward."
+- Side task "What the Courtyard Hid" (Lyra): find three secrets in the Courtyard. Done: ""Three. On a ground I thought I knew stone by stone. I am going to have to look at everything again.""
+
+4.19 Chapter I, explained from the files
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- Why the first knight falls: he goes for the sealed records instead of leaving, and the Monarch seals the hall on him. With no way out he "chose what his defeat would leave behind" (gen1_kneel_01): he drives the sword into the Engine's block "to send the records out" (docs/CAMPAIGN_SCRIPT.md) and stores "all he had learned inside the machine, to wait for an heir" (gen1_kneel_02). The game shows the hall sealed while the player is winning, which is the owner's chosen twist ("Death when you are winning", docs/GENERATIONAL_CAMPAIGN_BRIEF.md). The files do not say what kills him (wounds, the sealed room, the machine) or whether the Monarch could have opened the door.
+- Why the next knight awakens: the files say the child "climbs the same road, to take up the sword he left" (gen1_years_02), and that the Engine holds what the father stored. Lyra's "Then it worked." (awakening_07) and the knight's "I remember dying here. But it wasn't me." (awakening_06) show the stored memory has passed to the heir. Why the heir is lying sealed in a stasis cradle, how they got into it after walking up the road, and how long they were in it: not decided in the files. The Witness's "You are what it kept" (witness_chamber_01) suggests the cradle kept the heir; this is not explained.
+- Why the Witness helps: in the game it says only "Let me see you safely out." and "I know this road." (witness_chamber_01, witness_discovery_07). The design reason (it wants the record to be true, and has been shut away for refusing to falsify it) is in docs/STORY_BIBLE.md and comes out in later lines (w_talk_refusal, w_throne_crown). Why it was set to "watch that cradle", and by whom: not decided in the files (it contradicts the design doc's monument, see section 5).
+- Why the player travels through the castle: the chamber's only door opens onto the fortress (first_road_01: "The doors above you open onto what was a fortress. Walk."). The larger goal (the father's death, the Monarch, the records) is not stated by anyone during Chapter I in a new journey, because the heir's arrival line is not played. Not decided in the files beyond "get out".
+- What defeating the Sentinel accomplishes: it clears the Courtyard and opens the road to the Blackwood ("The road to The Blackwood is open."), and it teaches the chapter's lesson "the enemies were people" (docs/STORY_BIBLE.md) through his record: a volunteer gate sergeant promised one winter, kept at his post for three hundred years. What he was guarding, and why passing him matters to the family's goal: not decided in the files.
+
+

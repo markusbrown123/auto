@@ -2785,7 +2785,6 @@ var _hit_t := 0.0
 var _hit_end := 0.0
 var _hit_w := 1.0
 var _hit_new := false
-var _death_n := ""
 var _hit_pair := false        # the reaction is the one paired to the attacker's clip (`<clip>_re`)
 var _hit_body := false        # play it on the body only (the arms keep their own hold)
 var _hit_heavy := false
@@ -2793,6 +2792,7 @@ var _hit_from := 0.0
 const HIT_HEAVY := 0.8        # pace of the reaction to a big blow
 const REACT_LEAD := 0.04      # seconds before the attacker's contact that the paired reaction is joined
 const REACT_LEN := 0.95       # and the most of it that is played after
+var _death_n := ""
 
 func _owned_on() -> bool:
 	return owned and authored and use_clips and skin != null and skin.ok and test_clip == "" and au_set() != "" and not cfg.get("wraith", false)
@@ -2805,13 +2805,12 @@ func _death_rate() -> float:
 ## to its right (`_l`), and so on; a falling cut or a thrust drives it straight back (`_f`).
 func _hit_begin(blow: Vector2, amount: float, by: Dictionary = {}, heavy: bool = false) -> void:
 	_hit_n = ""
-	if not _owned_on():
 	_hit_pair = false
 	_hit_body = false
 	_hit_heavy = heavy
 	_hit_from = 0.0
+	if not _owned_on():
 		return
-	var x := blow.x * mirror      # toward the fighter's own right
 	var re := str(by.get("clip", "")) + "_re"
 	if led and not by.is_empty() and SkinDriver.has_clip(re):
 		# the victim's reaction authored against this very attack, joined at the attack's own contact frame
@@ -2825,6 +2824,7 @@ func _hit_begin(blow: Vector2, amount: float, by: Dictionary = {}, heavy: bool =
 		_hit_body = two_handed and not re.begins_with("th_")
 		_hit_new = true
 		return
+	var x := blow.x * mirror      # toward the fighter's own right
 	var side := "f"
 	if absf(x) > 0.5 and absf(x) >= absf(blow.y):
 		side = "l" if x > 0.0 else "r"

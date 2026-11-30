@@ -2163,7 +2163,7 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 	_reach = RouteKit.Reach.new(rig)
 	rig.add_child(_reach)
 	var kind := "seen_use_" + str(o.type)
-	_act_seen = bool(Game.profile.get("flags", {}).get(kind, false))
+	_act_seen = bool(Game.profile.get("flags", {}).get(kind, false)) or OS.get_cmdline_user_args().has("--seenuse")      # (dev captures: as if used before)
 	_act_tweens.clear()
 	if _act_seen:
 		_hint_show()
@@ -2186,7 +2186,9 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			tw.tween_property(r, "look_w", 0.8, 0.5)
 			await tw.finished
 			if lid and lid.rotation.x > -1.0:
-				await RouteKit.open_chest(prop).finished
+				var lift := RouteKit.open_chest(prop)
+				_act_tweens.append(lift)
+				await lift.finished
 			var back := _act_tw().set_parallel(true)
 			back.tween_property(r, "w", 0.0, 0.55).set_trans(Tween.TRANS_SINE)
 			back.tween_property(r, "lean", 0.12, 0.6).set_trans(Tween.TRANS_SINE)

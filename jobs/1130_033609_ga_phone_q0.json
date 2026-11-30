@@ -1,0 +1,18 @@
+{
+ "name": "ga_phone_q0",
+ "kind": "shots",
+ "at": "6,20,30,42,50,56,62,70,80",
+ "res": "2868x1320",
+ "tag": "rtx",
+ "sha": "e0545a8b747ff9133ad9bb6dac9b61674b557c02",
+ "args": [
+  "--screen=routewalk",
+  "--from=3",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--body=m",
+  "--want=4:gate_colossus",
+  "--quality=0"
+ ]
+}

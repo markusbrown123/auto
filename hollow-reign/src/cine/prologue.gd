@@ -734,8 +734,11 @@ func _beat_fall(me: int) -> void:
 	var head := hero.position + Vector3(0, 1.62, 0)
 	var to_rack := (rack.position - hero.position) * Vector3(1, 0, 1)
 	to_rack = to_rack.normalized()
-	cam.cut(head + to_rack * 1.7 + to_rack.cross(Vector3.UP) * 0.55 + Vector3(0, -0.25, 0), head + Vector3(0, -0.08, 0), 36.0)
-	cam.move(head + to_rack * 1.5 + to_rack.cross(Vector3.UP) * 0.5 + Vector3(0, -0.22, 0), head + Vector3(0, -0.08, 0), 4.0)
+	# (every shot from here on is from the open floor on the cradle's foot side of the block, where the walk and the
+	# strike are shot from: past the block there are the room's machines, and a lens there looks at their backs)
+	var open := Vector3(0.85, 0, 0.53)
+	cam.cut(head + open * 1.7 + Vector3(0, -0.22, 0), head + Vector3(0, -0.08, 0), 36.0)
+	cam.move(head + open * 1.5 + Vector3(0, -0.2, 0), head + Vector3(0, -0.08, 0), 4.0)
 	if not await _spoken(me):
 		return
 	if not await _w(0.4, me):
@@ -778,9 +781,10 @@ func _beat_fall(me: int) -> void:
 	Story.play("gen1_kneel", true)
 	var k_at := hero.position
 	var behind := -to_rack
-	# from past the block, low: the blade standing in the foreground, the knight going down behind it
-	cam.cut(rack.position + to_rack * 1.75 + Vector3(0, 0.85, 0) + to_rack.cross(Vector3.UP) * 0.35, k_at + Vector3(0, 0.95, 0), 40.0)
-	cam.move(rack.position + to_rack * 1.5 + Vector3(0, 0.7, 0) + to_rack.cross(Vector3.UP) * 0.3, k_at + Vector3(0, 0.8, 0), 7.0)
+	# low, from the side: the knight in profile going down, the blade standing in front of them
+	var pair := k_at.lerp(rack.position, 0.5)
+	cam.cut(pair + open * 2.9 + Vector3(0, 0.7, 0), pair + Vector3(0, 0.8, 0), 40.0)
+	cam.move(pair + open * 2.5 + Vector3(0, 0.62, 0), pair + Vector3(0, 0.72, 0), 7.0)
 	if not await _w(0.9, me):
 		return
 	kneel(hero, 2.4)
@@ -791,8 +795,8 @@ func _beat_fall(me: int) -> void:
 	# and higher on the same line: the blade, the kneeling knight, and behind them the cradle. The light that went into
 	# the blade leaves the block, crosses the floor past the knight and settles on the cradle, which wakes to keep it
 	var cradle := Chamber.CRADLE_AT
-	cam.cut(rack.position + to_rack * 2.5 + Vector3(0, 1.75, 0) - to_rack.cross(Vector3.UP) * 0.5, k_at.lerp(cradle, 0.45) + Vector3(0, 0.55, 0), 44.0)
-	cam.move(rack.position + to_rack * 2.2 + Vector3(0, 1.6, 0) - to_rack.cross(Vector3.UP) * 0.4, k_at.lerp(cradle, 0.5) + Vector3(0, 0.55, 0), 9.0)
+	cam.cut(Vector3(4.9, 1.9, 2.6), k_at.lerp(cradle, 0.25) + Vector3(0, 0.6, 0), 46.0)
+	cam.move(Vector3(4.6, 1.75, 2.3), k_at.lerp(cradle, 0.35) + Vector3(0, 0.6, 0), 9.0)
 	var kept := OmniLight3D.new()
 	kept.light_color = Color("#5fe0c8")
 	kept.light_energy = 0.0

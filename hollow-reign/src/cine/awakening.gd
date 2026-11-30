@@ -559,7 +559,7 @@ func _build_memory() -> void:
 	# dark red shape)
 	_memory_red.light_energy = 2.6
 	_memory_red.omni_range = 6.0
-	_memory_red.position = _rack.position + (_rack.position - _kneel_at()).normalized() * 1.2 + Vector3(0, 1.9, 0)
+	_memory_red.position = _kneel_at().lerp(_rack.position, 0.5) + Vector3(0.85, 0, 0.53) * 1.4 + Vector3(0, 2.0, 0)
 	_memory_red.visible = false
 	add_child(_memory_red)
 
@@ -585,12 +585,11 @@ func _memory_flash(back_at: Vector3, back_to: Vector3) -> void:
 	_memory.visible = true
 	_memory_red.visible = true
 	# (PT03: from the forebear's sword side; from the other side the shield filled the foreground)
-	# (PT03: from past the block, low, as the Prologue shows the kneel: the standing blade in front, the figure behind it)
-	var k := _kneel_at()
-	var to_rack := ((_rack.position - k) * Vector3(1, 0, 1)).normalized()
-	var from := _rack.position + to_rack * 1.6 + Vector3(0, 0.75, 0) + to_rack.cross(Vector3.UP) * 0.3
-	cam.cut(from, k + Vector3(0, 0.82, 0), 40.0)
-	cam.move(from - to_rack * 0.12, k + Vector3(0, 0.8, 0), 1.2)
+	# (PT03: low, from the side, as the Prologue shows the kneel: the figure in profile, the standing blade before it)
+	var pair := _kneel_at().lerp(_rack.position, 0.5)
+	var open := Vector3(0.85, 0, 0.53)
+	cam.cut(pair + open * 2.6 + Vector3(0, 0.65, 0), pair + Vector3(0, 0.75, 0), 40.0)
+	cam.move(pair + open * 2.45 + Vector3(0, 0.63, 0), pair + Vector3(0, 0.73, 0), 1.2)
 	Sfx.play("thump", -14.0, 0.45)
 	t = create_tween()
 	t.tween_property(white, "color:a", 0.12, 0.2)       # (a haze stays over it: it is remembered, not seen)

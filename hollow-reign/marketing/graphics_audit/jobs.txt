@@ -10,3 +10,6 @@ c_plain1080            ok    ?            1920x1080  render   29.7 s  frames    
 c_max1440              ok    ?            2560x1440  render   89.0 s  frames       x- realtime  
 c_taa1440              ok    ?            2560x1440  render   88.4 s  frames       x- realtime  
 b1440                  ok    ?            2560x1440  render   75.0 s  frames       x- realtime  
+a1080_film             ok    mobile       1920x1080  render  125.3 s  frames 3500  x1.074 realtime  
+b1080ss_film           ok    mobile       1920x1080  render  186.1 s  frames 3500  x1.595 realtime  
+c1080ss_film           ok    forward_plus 1920x1080  render  218.9 s  frames 3500  x1.876 realtime  

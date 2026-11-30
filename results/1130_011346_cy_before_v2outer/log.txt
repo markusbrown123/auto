@@ -1,0 +1,9 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+render t=9.0 draw_calls=257 primitives=384914 objects=442 video_mem=197.6MB nodes=810
+render t=10.5 draw_calls=70 primitives=113504 objects=255 video_mem=197.6MB nodes=810
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)

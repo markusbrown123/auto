@@ -255,13 +255,64 @@ func _story_beat(d: Dictionary = {}) -> void:
 	sim.paused = false
 
 ## Blade struggle: both hold the crossed blades where they met; re-pinned on every tap to sustain the lock.
+## (Against another blade the lock is a bind the two bodies fight over, see `_struggle_tick`; this is what a foe that
+## is not a FighterRig still gets.)
 func _struggle_lock(hold: float) -> void:
 	if foe_rig is FighterRig:
-		foe_rig.halt(hold)
-		_struggle_pt = foe_rig.weapon_r.global_position.lerp(foe_rig.blade_tip(), 0.72)
-	else:
-		_struggle_pt = player_rig.chest_point().lerp(foe_rig.chest_point(), 0.45)
+		return
+	_struggle_pt = player_rig.chest_point().lerp(foe_rig.chest_point(), 0.45)
 	player_rig.clash(_struggle_pt, hold)
+
+var _struggle_u := 0.0        # share of the taps made, eased
+var _struggle_shove := 0.0    # the last tap's shove, dying away
+var _struggle_since := 9.0    # seconds since the last tap
+var _struggle_on := false
+
+## The bind, every frame it lasts: the crossing of the two blades is one point in the world that both fighters hold
+## their steel on (FighterRig.bind), in front of the knight at the height of the face. Each tap shoves it toward the
+## foe; when the taps stop the foe bears back in and down. So the tapping is seen as it is felt: the knight's weight
+## going in behind the blade a shove at a time, the foe bent back as the count fills, both blades grinding at the cross.
+func _struggle_tick(dt: float) -> void:
+	var on: bool = stage == Stage.FIGHT and sim.b_state == DuelSim.B.STRUGGLE and foe_rig is FighterRig
+	if not on:
+		if _struggle_on:
+			_struggle_on = false
+			player_rig.release_bind()
+			foe_rig.release_bind()
+		return
+	if not _struggle_on:
+		_struggle_on = true
+		_struggle_u = 0.0
+		_struggle_shove = 0.0
+		_struggle_since = 0.0
+	_struggle_since += dt
+	_struggle_u = lerpf(_struggle_u, float(sim.s_taps) / maxf(float(sim.s_need), 1.0), 1.0 - exp(-dt * 9.0))
+	_struggle_shove = maxf(0.0, _struggle_shove - dt * 4.5)
+	var sag := smoothstep(0.12, 0.7, _struggle_since) * (1.0 - 0.5 * _struggle_u)
+	var push := clampf(-0.3 + 1.2 * _struggle_u + 0.3 * _struggle_shove - 0.5 * sag, -0.8, 1.0)
+	_struggle_pt = _bind_point(push, sag)
+	player_rig.bind(_struggle_pt, push, 0.2, dt <= 0.0)
+	foe_rig.bind(_struggle_pt, -push, 0.2, dt <= 0.0)
+
+## Where the locked blades cross: on the line from the knight to the foe, an arm and half a blade in front of the
+## knight, at the knight's eye; carried toward the foe as the knight wins it, back and lower as the foe bears in.
+func _bind_point(push: float, sag: float) -> Vector3:
+	var k: Vector3 = player_rig.global_position
+	var to: Vector3 = foe_rig.global_position - k
+	to.y = 0.0
+	var gap := to.length()
+	to = to.normalized() if gap > 0.1 else -player_rig.global_basis.z
+	var ks: float = player_rig.scale.y
+	var out := minf((0.66 + 0.16 * push) * ks, gap * 0.62)
+	var tremor := Vector3(sin(_clock * 43.0), sin(_clock * 37.0 + 1.0), 0.0) * 0.004 * (1.0 + _struggle_shove)
+	return k + to * out + Vector3.UP * (1.56 + 0.05 * push - 0.07 * sag) * ks + tremor
+
+## Where the two blades really touch now (the crossing as fitted, not as asked for): sparks come off this.
+func _blades_cross() -> Vector3:
+	if not (foe_rig is FighterRig) or foe_rig.weapon_r == null or player_rig.weapon_r == null:
+		return _struggle_pt
+	var near := Geometry3D.get_closest_points_between_segments(player_rig.weapon_r.global_position, player_rig.blade_tip(), foe_rig.weapon_r.global_position, foe_rig.blade_tip())
+	return near[0].lerp(near[1], 0.5)
 var foot := {"circle": 0.08, "keep": 0.7}
 const KEEP_CLOSE := 0.25      # share of a foe's authored stand-off it actually keeps while prowling: close enough to feel engaged
 var _can_step := true
@@ -682,6 +733,7 @@ func _process(delta: float) -> void:
 				_death_fade.color.a = clampf((_stage_t - _death_fall) / DEATH_FADE, 0.0, 1.0)
 			if _stage_t > _death_fall + DEATH_FADE:
 				_finish(false)
+	_struggle_tick(delta)
 	_footwork(delta * ts)
 	if _dev_hp > 0.0 and stage == Stage.FIGHT:
 		sim.b_hp = minf(sim.b_hp, _dev_hp)
@@ -948,6 +1000,7 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"struggle_start":
 			# blades locked: both rigs hold the cross, the HUD shows the one TAP target
 			_struggle_lock(float(d.time) + 0.2)
+			_struggle_tick(0.0)      # both take the bind on this frame, under the hit-stop of the parry that locked them
 			hud.struggle_begin(int(d.need), float(d.time), sim.input_struggle_tap)
 			hud.toast("BLADES LOCKED", UI.BONE, 0.8)
 			_set_foe_blade_warning(false)
@@ -960,7 +1013,11 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"struggle_tap":
 			var u: float = float(d.n) / maxf(float(d.need), 1.0)
 			_struggle_lock(maxf(0.3, sim.b_t + 0.2))
-			sparks(_struggle_pt, cam.global_basis.x * (1.0 if int(d.n) % 2 == 0 else -1.0) + Vector3.UP * 0.7, 6, Color(1.0, 0.85, 0.55), 3.0 + 2.5 * u)      # the grind
+			_struggle_shove = 1.0
+			_struggle_since = 0.0
+			sparks(_blades_cross(), cam.global_basis.x * (1.0 if int(d.n) % 2 == 0 else -1.0) + Vector3.UP * 0.7, 6, Color(1.0, 0.85, 0.55), 3.0 + 2.5 * u)      # the grind, off the steel where it crosses
+			if int(d.n) % 3 == 0:
+				Sfx.play("shield_scrape", -11.0, 1.2 + 0.3 * u)      # steel dragged along steel under the knocks
 			Sfx.play("clash", -9.0 + 4.0 * u, 1.1 + 0.5 * u)
 			shake(0.06 + 0.08 * u)
 			Game.haptic(8, 0.4 + 0.5 * u)
@@ -969,9 +1026,12 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			hud.struggle_end()
 			if "director" in self and director:
 				director.cue("struggle", {"on": false})
+			var cross := _blades_cross()
+			_struggle_tick(0.0)      # (the rules have left the lock: both let go of it)
 			if d.won:
-				# thrown off: the poise break and stagger that follow do the rest
-				sparks(_struggle_pt, Vector3(0, 0.8, 0.4), Fx.BUDGET.perfect, Color(1.0, 0.82, 0.5), 7.0)
+				# thrown off: the knight's blade sweeps theirs up and aside; the poise break and stagger that follow do the rest
+				player_rig.parry(Vector2(-0.8, 0.6))
+				sparks(cross, Vector3(0, 0.8, 0.4), Fx.BUDGET.perfect, Color(1.0, 0.82, 0.5), 7.0)
 				Sfx.play("parry_perfect", -1.0, 0.9)
 				hitstop(0.1)
 				shake(0.4)
@@ -1222,6 +1282,13 @@ func _on_strike(d: Dictionary) -> void:
 		var a0: Vector3 = foe_rig.weapon_r.global_position
 		var a1: Vector3 = foe_rig.blade_tip()
 		meet = a0.lerp(a1, 0.72)
+		if str(d.result) == "parried":
+			# a parry takes the blow on the part of its blade that has come nearest the knight's own guard (72% along a
+			# giant's sword, stopped early in its fall, was 2.6 m up: the knight's blade stood on end to touch it)
+			var to_foe: Vector3 = foe_rig.global_position - player_rig.global_position
+			to_foe.y = 0.0
+			var front: Vector3 = player_rig.chest_point() + to_foe.normalized() * 0.4 * player_rig.scale.y + Vector3(0, 0.12, 0)
+			meet = Geometry3D.get_closest_point_to_segment(front, a0.lerp(a1, 0.3), a1)
 	if _lesson >= 0:
 		_lesson_defended(_lesson_step({"parried": "parry", "dodged": "dodge", "blocked": "block"}.get(str(d.result), "")))
 	# effects that belong to the blow itself, whatever came of it
@@ -1238,7 +1305,7 @@ func _on_strike(d: Dictionary) -> void:
 			sparks(meet, _deflect_dir(a), Fx.BUDGET.perfect if d.perfect else Fx.BUDGET.parry, Color(1.0, 0.82, 0.5), 6.5 if d.perfect else 5.0)
 			Sfx.play("clash", 0.0)
 			shake(0.35 if d.perfect else 0.2)
-			hitstop(0.13 if d.perfect else 0.06)
+			hitstop(0.13 if d.perfect else 0.085)      # (long enough for the crossed blades to be seen)
 			Game.haptic(35 if d.perfect else 18, 0.9 if d.perfect else 0.6)
 			if d.perfect:
 				Sfx.play("parry_perfect", -1.0)

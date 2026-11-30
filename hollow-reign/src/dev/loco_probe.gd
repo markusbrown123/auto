@@ -395,6 +395,12 @@ func _walk_block() -> void:
 			glide += float(s.dt)
 	var cyc := rig.skin.clip_ground_stride("walk")
 	print("  walk clip: whole sweep %.2f m a cycle, planted-foot travel %.2f m a cycle (%.2f m/s at its own pace)" % [rig.skin.clip_stride("walk"), cyc, cyc / SkinDriver.clip_length("walk")])
+	if _pace() > 2.2 and SkinDriver.has_clip(FighterRig.JOG_CLIP):
+		# (the held hurry: the jog clip's own numbers, and how fast it is played to cover the ground at this pace)
+		var js: float = rig.skin.clip_stride(FighterRig.JOG_CLIP)
+		var jl: float = SkinDriver.clip_length(FighterRig.JOG_CLIP)
+		var jc: float = js * FighterRig.jog_fit if FighterRig.jog_fit > 0.0 else FighterRig.JOG_CYCLE
+		print("  jog clip: foot sweep %.2f m a cycle in %.2f s; a cycle covers %.2f m of ground (%.2fx the sweep) -> its own pace %.2f m/s; at %.2f m/s it is played at %.2fx (%.0f steps a minute)" % [js, jl, jc, jc / js, jc / jl, _pace(), _pace() * jl / jc, 120.0 * _pace() / jc])
 	var clip_len := SkinDriver.clip_length("walk")
 	if walk_t > 0.0:
 		var rate := clip_adv / walk_t

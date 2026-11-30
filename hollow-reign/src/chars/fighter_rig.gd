@@ -721,6 +721,82 @@ func clash(world_point: Vector3, hold: float = 0.2) -> void:
 	_pin_blade = dir
 	_pin_t = hold
 	_solve(0.0)      # take the pose now, so the contact shows during the hit-stop
+	_pin_true(world_point)
+
+## The pinned blade is laid exactly on `world_point`: the weapon sits in the closed hand, a palm's width from the wrist
+## the pin moves, and is kept off the floor and the bearer's own body after that, so the fitted blade passed 5 to 19 cm
+## from the steel it was meant to be on. The pin is moved by what is left, and the pose taken again.
+func _pin_true(world_point: Vector3) -> void:
+	if skin == null or weapon_r == null:
+		return
+	for i in 3:
+		var near: Vector3 = Geometry3D.get_closest_point_to_segment(world_point, weapon_r.global_position, blade_tip())
+		var miss: Vector3 = body.global_transform.basis.inverse() * (world_point - near)
+		if miss.length() < 0.008:
+			return
+		if i == 1:
+			# (the hand is at the end of the arm's reach, or held off the floor: the blade is turned onto the point instead)
+			var to: Vector3 = body.to_local(world_point) - body.to_local(weapon_r.global_position)
+			if to.length() > 0.15:
+				_pin_blade = to.normalized()
+		else:
+			_pin_hand += miss.limit_length(0.3)
+		_solve(0.0)
+
+# ---------------------------------------------------------------- the bind (blades locked)
+var _bind_t := 0.0            # seconds the bind is still held (the duel renews it every frame of a blade struggle)
+var _bind_push := 0.0         # -1 driven back .. +1 driving the other back
+var _bind_fix := Vector3.ZERO # what the fitted blade was off the crossing by last frame (body space), taken out of the next
+
+## Blades locked at `world_point`: this fighter's blade is laid across it, point up and over toward the opponent and
+## leaning across the body (two fighters face to face lean opposite ways in the world: the blades make a cross),
+## with the body's weight behind it. `push` -1..1 is who is winning: the body goes in over the hilt or is bent back
+## under it. Called every frame the lock lasts; `release_bind` (or letting `hold` run out) ends it.
+func bind(world_point: Vector3, push: float, hold: float = 0.2, snap: bool = false) -> void:
+	if mode == Mode.DEAD:
+		return
+	if _bind_t <= 0.0:
+		_au_stop()
+		if skin != null:
+			_xfade(0.14)
+		_bind_fix = Vector3.ZERO
+		_go(Mode.GUARD)
+	elif skin != null and weapon_r != null:
+		# (the weapon sits in the palm, off the wrist the pin moves: last frame's miss is taken out of this one)
+		var near: Vector3 = Geometry3D.get_closest_point_to_segment(_bind_at, weapon_r.global_position, blade_tip())
+		_bind_fix = (_bind_fix + body.global_transform.basis.inverse() * (_bind_at - near)).limit_length(0.3)
+	_bind_at = world_point
+	_bind_t = hold
+	_bind_push = clampf(push, -1.0, 1.0)
+	var local: Vector3 = body.to_local(world_point)
+	var shoulder := Vector3(0.25, 1.35, 0.0)
+	# winning, the hilt is driven forward and the point over them; losing, the blade is forced upright, close to the face
+	var dir := Vector3(-0.46, 0.8, -0.32 - 0.16 * _bind_push).normalized()
+	var hand := local - dir * weapon_len * 0.46
+	var max_reach := (UPPER + FORE) * arm_scale - 0.04
+	if (hand - shoulder).length() > max_reach:
+		hand = shoulder + (hand - shoulder).normalized() * max_reach
+		var to := local - hand
+		# out of the blade's reach: the body is carried in until the last third of it is on the crossing
+		var short := to.length() - weapon_len * 0.8
+		_root_target.z = clampf(_root_target.z - maxf(short, -0.2) * 0.5, -1.2, 0.3)
+		dir = to.normalized()
+	_pin_hand = hand + _bind_fix
+	_pin_blade = dir
+	_pin_t = hold
+	if snap:
+		# the frame the blades lock (it is held under the hit-stop): the pose is taken now and the blade laid true
+		_solve(0.0)
+		var before := _pin_hand
+		_pin_true(world_point)
+		_bind_fix += _pin_hand - before
+var _bind_at := Vector3.ZERO
+
+func release_bind() -> void:
+	if _bind_t > 0.0:
+		_bind_t = 0.0
+		_pin_t = 0.0
+		_root_target = Vector3.ZERO
 
 ## The blow has been stopped: hold the blade at the point of the cut where it reaches furthest forward,
 ## instead of letting it sweep on through whatever stopped it.
@@ -1244,6 +1320,15 @@ func _solve(dt: float) -> void:
 		lean_t = 0.14
 		crouch_t = 0.12
 		twist_t = 0.25
+	if _bind_t > 0.0:
+		# blades locked: the weight goes in behind the hilt, knees bent; winning it the body drives forward over the
+		# blade, losing it the back is bent and the feet give ground. The strain shows as a tremor through the trunk.
+		_bind_t -= dt
+		lean_t = 0.2 + 0.22 * _bind_push + hunch + _osc(11.0) * 0.012
+		twist_t = -0.3 + _osc(7.3, true) * 0.02
+		crouch_t = 0.15 + 0.05 * absf(_bind_push)
+		if _bind_t <= 0.0:
+			_root_target = Vector3.ZERO
 	# --- smooth toward targets
 	if direct:
 		_hand = hand_t
@@ -1334,6 +1419,10 @@ func _pose() -> void:
 			hl = _brace_at + Vector3(0, -0.04, 0.16) * (1.0 - k)
 	else:
 		hl = Vector3(-0.32, 0.86, -0.05)
+	if _bind_t > 0.0 and not two_handed and not dual:
+		# blades locked: a shield is brought up behind the crossed steel, at the shoulder; an empty hand goes to the
+		# pommel, under the sword hand (both hands on the weapon the moment it has to hold another's weight)
+		hl = Vector3(-0.2, 1.3, -0.34) if has_shield else hr - _blade * 0.12
 	if _walk_amount > 0.01 and not two_handed and not blocking:
 		hl = hl.lerp(Vector3(-0.34, 0.95, -0.08 + 0.12 * sin(_walk_phase)), _walk_amount)
 	# a cut wound up across the body: the shield swings open to the side, out of the sword arm's way
@@ -1579,6 +1668,8 @@ func _fit_props(hands: Dictionary) -> void:
 		weapon_l.transform = Transform3D(_held_basis("Left", dl), pl)
 	else:
 		weapon_l.position = hands.l
+		if _bind_t > 0.0 and not shield and mode != Mode.DEAD:
+			skin.grip_at("Left", pr - dir * _off_grip, dir)      # the second hand closed on the pommel in a bind
 	_fit_sheath()
 	_fit_scabbard()
 	_fit_fingers()
@@ -1632,7 +1723,7 @@ func _fit_fingers() -> void:
 		var u := clampf(_draw_t / AU_DRAW_TIME, 0.0, 1.0)
 		grab = smoothstep(DRAW_GRAB - 0.14, DRAW_GRAB, u if _draw_dir > 0 else 1.0 - u)
 	var want_r := (0.22 if away else lerpf(0.22, 1.0, grab)) * (1.0 - 0.85 * _present_open())
-	var want_l := want_r if (dual or two_handed) else (1.0 if shield else 0.22)
+	var want_l := want_r if (dual or two_handed or _bind_t > 0.0) else (1.0 if shield else 0.22)
 	if two_handed:
 		want_l = lerpf(want_l, 0.3, _release_l)      # (a second hand that has let go of the handle opens)
 	if shield and _present == "recall" and _present_shield:
@@ -2822,7 +2913,7 @@ func _travel(dt: float) -> float:
 func _stride_now() -> float:
 	if _walk_clip_ok():
 		# the clip's own stride on this skeleton, shortened on a climb
-		return skin.clip_stride(_gait) * 0.5 * (STRIDE_FIT if _gait == WALK_CLIP else jog_fit) * (1.0 - 0.5 * clampf(_slope_now, 0.0, 0.5) - (0.35 * clampf(-_slope_now, 0.0, 0.5) if loco else 0.0))
+		return (skin.clip_stride(_gait) * 0.5 * (STRIDE_FIT if _gait == WALK_CLIP else jog_fit) if (_gait == WALK_CLIP or jog_fit > 0.0) else JOG_CYCLE * 0.5) * (1.0 - 0.5 * clampf(_slope_now, 0.0, 0.5) - (0.35 * clampf(-_slope_now, 0.0, 0.5) if loco else 0.0))
 	return STRIDE * (0.62 if combat_steps else 1.0)
 const STRIDE_FIT := 1.0       # share of a foot's whole sweep that is made on the ground (1: the clip's own stride, so a foot the clip plants is planted on the ground too)
 ## How fast the knight walks a road, metres a second: a brisk march. The walk clip's stride on this skeleton is 0.77 m
@@ -2830,10 +2921,16 @@ const STRIDE_FIT := 1.0       # share of a foot's whole sweep that is made on th
 ## the stride is paced by the ground covered). PT03: at 1.12 it was 89 steps a minute, a stroll, "way too slow, not
 ## purposeful".
 const ROAD_SPEED := 1.5
-## Held to hurry on the road: the library's jog, at about its own pace.
-const JOG_SPEED := 3.8
+## Held to hurry on the road: the library's jog at its own pace. The clip's cycle is 0.93 s; the planted foot slides
+## least when it is played at its own rate (loco_probe --probe=walk --speed=4.2: at 3.8 m/s it played at 0.86-0.90x and
+## one plant in three slid 3-12 cm; at 4.2 over JOG_CYCLE no steady plant slides 3 cm on either body).
+const JOG_SPEED := 4.2
 const JOG_CLIP := "jog"
-static var jog_fit := 1.45      # a jog's step covers more ground than its foot sweeps under the body (both feet are off the ground between steps): the value at which the planted foot slides least (`loco_probe --probe=walk --speed=3.8 --jogfit=`)
+## Metres of ground to one cycle (two steps) of the jog, the same for both bodies: both feet are off the ground between
+## steps, so it is more than the feet sweep under the body (1.45x on the man, 1.39x on the woman, whose legs sweep
+## further). JOG_SPEED / JOG_CYCLE is one cycle in the clip's own 0.93 s.
+const JOG_CYCLE := 3.95
+static var jog_fit := 0.0       # dev (`loco_probe --jogfit=`): over 0, a jog step is this share of the clip's foot sweep instead
 var _gait := WALK_CLIP        # the clip the stride is taken from: the walk, or the jog above a walking pace
 func _gait_tick() -> void:
 	var want := _gait

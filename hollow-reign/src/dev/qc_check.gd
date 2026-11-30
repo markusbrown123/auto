@@ -63,6 +63,7 @@ func _process(dt: float) -> void:
 	if _done or _busy:
 		return
 	t += dt
+	_sample_blades()
 	if t >= _next:
 		_next += 0.1
 		_sample_held()
@@ -167,11 +168,55 @@ func _sample_held() -> void:
 			_note("%s shield grip to hand (%s)" % [who, tag], sp.distance_to(hg), gt * sp, state, r.shield.transform.affine_inverse() * hg)
 			_note("%s shield grip to forearm line (%s)" % [who, tag], sp.distance_to(Geometry3D.get_closest_point_to_segment(sp, e, w)), gt * sp, state)
 
+# ================================================================ blade on blade
+## In a duel: how far apart the two blades are when the rules say they meet. A parry is measured on the frames just
+## after it is called (the nearest the blades come in 0.12 s); a blade struggle on every frame it lasts. Zero is the
+## two centre lines crossing; a blade is a few centimetres wide, so anything under BLADES reads as steel on steel.
+const BLADES := 0.06
+var _duel: Duel
+var _parry_win := 0.0
+var _parry_min := 0.0
+var _blade_log: bool = OS.get_cmdline_user_args().has("--qcblades")      # print every sample (dev)
+
+func _sample_blades() -> void:
+	if not args.has("demo"):
+		return
+	if _duel == null:
+		for n: Node in get_tree().root.find_children("*", "Duel", true, false):
+			_duel = n as Duel
+			_duel.sim.ev.connect(func(n2: StringName, d: Dictionary):
+				if n2 == &"boss_strike" and str(d.get("result", "")) == "parried":
+					_parry_win = 0.12
+					_parry_min = 9.0)
+		return
+	if not is_instance_valid(_duel) or not (_duel.foe_rig is FighterRig) or _duel.foe_rig.weapon_r == null:
+		return
+	var a: FighterRig = _duel.player_rig
+	var b: FighterRig = _duel.foe_rig
+	var a0 := a.weapon_r.global_position
+	var b0 := b.weapon_r.global_position
+	var near := Geometry3D.get_closest_points_between_segments(a0, a.blade_tip(), b0, b.blade_tip())
+	var d := near[0].distance_to(near[1])
+	var state := "%s vs %s" % [str(FighterRig.Mode.keys()[a.mode]), str(FighterRig.Mode.keys()[b.mode])]
+	if _duel.sim.b_state == DuelSim.B.STRUGGLE:
+		_note("blades in a struggle", d, near[0], state)
+		if _blade_log:
+			print("QCB t=%.2f struggle gap %.3f knight at %.2f of its blade, foe at %.2f; lock y %.2f; taps %d" % [t, d, a0.distance_to(near[0]) / maxf(a.weapon_len * a.scale.y, 0.01), b0.distance_to(near[1]) / maxf(b.weapon_len * b.scale.y, 0.01), near[0].y, _duel.sim.s_taps])
+	if _parry_win > 0.0:
+		_parry_min = minf(_parry_min, d)
+		_parry_win -= get_process_delta_time()
+		if _parry_win <= 0.0:
+			_note("blades at a parry", _parry_min, near[0], state)
+			if _blade_log:
+				print("QCB t=%.2f parry gap %.3f" % [t, _parry_min])
+
 func _held_rows() -> void:
 	for key: String in held:
 		var h: Dictionary = held[key]
 		var off: bool = key.contains("slung") or key.contains("sheathed")
 		var sev := "info" if off else ("ok" if int(h.over) == 0 else ("high" if float(h.max) > 0.1 else "medium"))
+		if key.begins_with("blades"):
+			sev = "ok" if float(h.max) <= BLADES else ("high" if float(h.max) > 0.2 else "medium")
 		var where := ""
 		if (h.off as Vector3) != Vector3.ZERO:
 			var o: Vector3 = (h.off as Vector3) / maxi(1, int(h.n))

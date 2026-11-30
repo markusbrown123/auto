@@ -1,0 +1,16 @@
+{
+ "id": "1130_000101_mp3_kn_f_old",
+ "name": "mp3_kn_f_old",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "commit": "1f678f1c9a0d97646464b125591957985680024a",
+ "import_s": 176.5,
+ "render_s": 10.9,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 188.4
+}

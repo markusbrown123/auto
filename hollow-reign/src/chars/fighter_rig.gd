@@ -2190,12 +2190,13 @@ func _update_cape(dt: float) -> void:
 static var authored: bool = not OS.get_cmdline_user_args().has("--noauthored")
 static var _au_meta := {}
 
-## Combat timing pass (docs/ANIMATION_AUDIT.md, section 9): `--oldtiming` (or `FighterRig.led = false`) restores the
+## Combat timing pass (docs/ANIMATION_AUDIT.md, section 9). Off (Phone Test 03's default, owner 2026-11-30 A7): the
 ## timing as it was: a foe's warning held on four frames of clip and its blow stretched over the rules' swing, the
-## knight's cut entered at the blow. With it on (the default) a foe's attack is led by its clip: the authored wind-up
-## from its start at the clip's pace, the authored blow, landing on the rules' hit; the knight's cut enters the clip
-## late in its wind-up at the clip's pace and keeps the authored recovery.
-static var led: bool = not OS.get_cmdline_user_args().has("--oldtiming")
+## knight's cut entered at the blow. On (Settings > In testing > Revised combat timing, or `--newtiming`; `--oldtiming`
+## forces it off) a foe's attack is led by its clip: the authored wind-up from its start at the clip's pace, the
+## authored blow, landing on the rules' hit; the knight's cut enters the clip late in its wind-up at the clip's pace
+## and keeps the authored recovery. `Game.apply_settings` sets it, with `Db.set_timing`.
+static var led: bool = OS.get_cmdline_user_args().has("--newtiming") and not OS.get_cmdline_user_args().has("--oldtiming")
 const LED_FAST := 1.25        # the most a clip is hurried to fit a warning shorter than its own wind-up
 const LED_SLOW := 0.8         # and the least a wind-up is slowed to fill a longer one
 const LED_COIL := 2.2         # radians a foe's chest may coil away from the opponent inside a wind-up that is played whole

@@ -32,6 +32,7 @@ const ROWS := [
 	["#", "In testing"],
 	["cine_road", "Cinematic exploration", "toggle", "Fallen Courtyard: filmed walks and views, real-time duels"],
 	["cine", "Cinematic duel", "toggle", "Ashen Sentinel only: prerecorded footage, live rules"],
+	["revised_timing", "Revised combat timing", "toggle", "Enemy attacks follow their animation, with paired hit reactions. Applies from the next fight."],
 ]
 ## Choice rows whose stored value is the index of the choice rather than the choice itself.
 const BY_INDEX := ["quality", "sub_size"]

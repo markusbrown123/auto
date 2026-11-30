@@ -2200,6 +2200,8 @@ func t_block_rules() -> void:
 ## Combat timing pass (docs/ANIMATION_AUDIT.md, section 9): a foe's attack is led by its clip.
 func t_clip_led_timing() -> void:
 	# the data: a warning brought nearer its clip keeps the old value beside it, is never longer, and stays readable
+	var was := FighterRig.led
+	Db.set_timing(true)
 	var changed := 0
 	for id: String in Db.foes:
 		for ph: Dictionary in Db.foes[id].get("phases", []):
@@ -2210,6 +2212,9 @@ func t_clip_led_timing() -> void:
 						ok(float(a.windup) < float(a.windup0) and float(a.windup) >= 0.75 * float(a.windup0) and float(a.windup) / float(ph.get("speed", 1.0)) >= 0.8,
 							"%s %s: a clip-led warning is shorter than it was, by no more than a quarter, and not under 0.8 s" % [id, c.id])
 	ok(changed == 3 and float(Db.foes.gate_colossus.phases[0].combos[0].attacks[0].windup) == 1.15, "three warnings were brought nearer their clips (the Colossus's left sweep: 1.15 s for 1.4)")
+	Db.set_timing(false)
+	ok(float(Db.foes.gate_colossus.phases[0].combos[0].attacks[0].windup) == 1.4, "with the revised timing off (Phone Test 03's default) the warnings are as they were")
+	Db.set_timing(was)
 	# the rules: the blow lands when the warning says, whatever the clip
 	var s := mk("gate_colossus", 11)
 	until_windup(s)

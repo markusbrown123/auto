@@ -77,6 +77,18 @@ the numbered QC report (images in scratchpad qcreport/img).
 - [ ] Gameplay clips with all voices together (owner asked): vo1_road_m, vo2_throne_m, vo3_fall_f, vo4_awake_f queued.
 - [ ] By-ear review of pacing and delivery by the owner on those clips.
 
+
+## Animation (grips agent report)
+- [x] Sword carried point-down beside the leg (both bodies); at-ease stance 24 degrees out; shield in the hand (grip
+      0.004 m from the hand, was 0.08-0.09); foe weapons in the hand, two-handers' second hand on the handle; Gate
+      Colossus sword 0.8x with both fists below the guard.
+- [x] Road pace 1.12 to 1.5 m/s (118 steps a minute, no sliding plants); hold to jog (3.8 m/s) on the road.
+- [ ] Jog never seen in motion (captures starved by the render queue); no on-screen hint for the hold.
+- [ ] Prologue and arrival walks are computed from seconds x pace: check staging at the new pace (presentation agent).
+- [ ] W6 flurry and parries look (duel.gd struggle lock, FighterRig.clash/halt): not started.
+- [ ] W7 winch, chest and shrine hand animation; hold to hurry through seen interactions: not started.
+- [ ] qc_check: skip hidden weapons (the kneeling vigil's) so the check stops reporting a false off-hand.
+
 ## Look
 - [~] Female starter helmet reads as an alien skull (swept fin crest): being reshaped into a restrained close helm
       (Fable agent); original kept. The other female suits' helms are all more exaggerated (spikes, fins, horns).

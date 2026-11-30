@@ -552,3 +552,21 @@ Full account: `docs/ANIMATION_AUDIT.md`. The library is now **182 clips, 2.93 MB
 - `--oldmotion` (`SkinDriver.straight`, `FighterRig.owned` false) plays all of it as before.
 - `src/dev/anim_audit.gd`: source clip on its own skeleton | baked clip on the knight | the game's state machine;
   `--measure` prints source against retarget without a window.
+
+## Combat timing pass (2026-11-30)
+
+Full account: `docs/ANIMATION_AUDIT.md`, section 9. Added to the library: `th_wind_l` (two-handed Attack5 up to its
+first cut) and 18 paired victim reactions `<attack clip>_re` (`"kind": "react"`, root motion, `"turn": 180` in
+`tools/anim_pack_clips.json`: the packs author the victim facing the attacker).
+
+- **A foe's attack is led by its clip**: `FighterRig._au_lead` / `_au_time_led` (wind-up from the clip's start at the
+  foe's pace, `led_pace()`; one speed factor 0.8 to 1.25; the surplus of a longer warning held at the top). Clip chosen
+  by its wind-up's length from `AU_CUTS` + `AU_FOE`. This replaces "the rules own the time" for foes; the rules still
+  own the instant of the hit.
+- **Paired reactions**: `hurt(blow, by, heavy)`, `flinch(blow, amount, by)`, `stagger(blow, by)`; `by` is the
+  attacker's `cut_now()`. `react_frac()` paces the duel's push-back by the reaction's own steps.
+- **The knight**: `AU_NEAR` (a nearer clip for a swipe, by roll), even speed into contact, recovery played out.
+- **Deaths**: `_death_room` limits a death's throw to level ground.
+- `--oldtiming` (`FighterRig.led = false`, and `Db` restores `windup0`) plays all of it as before.
+- Dev: `pose_review --timing [--foe=<id>]` (per-attack table, old against new), `--timing --yaw=<clips>` (where a
+  clip's chest points), `--exchange=<foe> [--combo=] [--cuts=]` (one scripted, repeatable exchange for films).

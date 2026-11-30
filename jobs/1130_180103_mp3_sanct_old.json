@@ -1,0 +1,12 @@
+{
+ "name": "mp3_sanct_old",
+ "kind": "shots",
+ "at": "3",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "1f678f1c9a0d97646464b125591957985680024a",
+ "args": [
+  "--screen=sanctuary",
+  "--oldmat"
+ ]
+}

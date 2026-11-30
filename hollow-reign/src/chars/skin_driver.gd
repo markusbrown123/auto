@@ -53,6 +53,10 @@ static func attach(parent: Node3D, path: String) -> SkinDriver:
 ## Animation audit (docs/ANIMATION_AUDIT.md): `--oldmotion` (or `SkinDriver.straight = false`) keeps the body as it was
 ## before, for comparison.
 static var straight: bool = not OS.get_cmdline_user_args().has("--oldmotion")
+## Rig pass (section 10 of the same document): the two-clip blend, hands placed by position, clips' fingers, and in
+## FighterRig the joined starts, stops, turns and idles. Off with `--oldmotion` (everything as before the audit) or
+## with `--oldrig` alone (the audit's fixes kept, this pass off). While it is being verified it is asked for: `--rigpass`.
+static var rigpass: bool = straight and OS.get_cmdline_user_args().has("--rigpass") and not OS.get_cmdline_user_args().has("--oldrig")
 
 ## The way the body faces at rest, in the skeleton's own space. It was read off the left boot (ankle to toe): the
 ## knights' rest poses have the boots turned differently on the two sides (knight_m_v4: left 12.5 degrees in, right 18.4
@@ -200,6 +204,7 @@ func drive(j: Dictionary) -> Dictionary:
 		_pose_bone(side[0] + "Foot", rest[side[0] + "Foot"].basis, ankle)
 	var ank0 := {"Right": (to_skel * j.ankle_r).y, "Left": (to_skel * j.ankle_l).y}
 	_clip_ankle.clear()
+	_finger_q.clear()
 	_overlay(false)
 	var back := to_skel.affine_inverse()
 	_back = back
@@ -354,6 +359,13 @@ func clip_hand(cn: String, t: float, side: String = "Right", roll: float = 0.0, 
 	var extra := Basis.IDENTITY
 	var prev := ""
 	var out := {}
+	# (rig pass: the wrist is put where the source has it from the hips; the same is done here, with the roll of the
+	# chest or the sword arm applied to that place as `drive` applies it to the arm)
+	var placed := rigpass and hand_place and map.has("@" + side + "Hand")
+	var plain := Vector3.ZERO      # the chain without the roll
+	var plain_par := Basis.IDENTITY
+	var hips_o := Vector3.ZERO
+	var pivots := {}
 	for b: String in _chain[side]:
 		if prev == "":
 			if map.has("_pos"):
@@ -361,8 +373,12 @@ func clip_hand(cn: String, t: float, side: String = "Right", roll: float = 0.0, 
 				o = Vector3(o.x, hp.y * h, o.z) + cb * Vector3(hp.x, 0, hp.z) * h * travel
 			else:
 				o.y = h
+			plain = o
+			hips_o = o
 		else:
 			o += d_par * (rest[b].origin - rest[prev].origin)
+			plain += plain_par * (rest[b].origin - rest[prev].origin)
+		pivots[b] = plain
 		if roll != 0.0 and roll_chest and b == "Spine2":
 			extra = Basis(fwd_axis, roll) * extra
 		elif roll != 0.0 and not roll_chest and side == "Right" and (b == "RightShoulder" or b == "RightArm"):
@@ -372,9 +388,23 @@ func clip_hand(cn: String, t: float, side: String = "Right", roll: float = 0.0, 
 			if _my_dir.has(b) and src_dir.has(b):
 				d = d * Basis(Quaternion(_my_dir[b], src_dir[b]))
 			d_par = extra * (cb * d * _canon)
+			plain_par = cb * d * _canon
 		if b == "Hips" or b == "Spine2":
 			out["hips" if b == "Hips" else "chest"] = (_back.basis.orthonormalized() * (d_par * (to_skel.basis.orthonormalized() * Vector3(0, 0, -1)))).normalized()
 		prev = b
+	if placed:
+		var want: Vector3 = hips_o + cb * (a.position_track_interpolate(map["@" + side + "Hand"], t) as Vector3) * h
+		# (no further than the arm reaches from where the clip has the shoulder)
+		var sh0: Vector3 = pivots.get(side + "Arm", plain)
+		var arm_len: float = ((rest[side + "ForeArm"].origin - rest[side + "Arm"].origin).length() + (rest[side + "Hand"].origin - rest[side + "ForeArm"].origin).length()) * 0.985
+		want = sh0 + (want - sh0).limit_length(arm_len)
+		if roll != 0.0 and roll_chest and pivots.has("Spine2"):
+			want = (pivots["Spine2"] as Vector3) + Basis(fwd_axis, roll) * (want - (pivots["Spine2"] as Vector3))
+		elif roll != 0.0 and not roll_chest and side == "Right" and pivots.has("RightShoulder"):
+			var r1 := Basis(fwd_axis, roll * ROLL_CLAVICLE)
+			var cl: Vector3 = pivots["RightShoulder"]
+			want = cl + r1 * (sh0 - cl) + Basis(fwd_axis, roll * (1.0 - ROLL_CLAVICLE)) * r1 * (want - sh0)
+		o = want
 	var ax := _grip_rest(side)
 	var palm := o
 	var axis := Vector3.ZERO
@@ -391,7 +421,9 @@ func _track_map(cn: String) -> Dictionary:
 		var m := {}
 		for t in a.get_track_count():
 			if a.track_get_type(t) == Animation.TYPE_POSITION_3D:
-				m["_pos"] = t
+				# the hips' height and travel; a wrist's place from the hips is kept under "@<bone>"
+				var pb := str(a.track_get_path(t)).get_slice(":", 1)
+				m["_pos" if pb == "Hips" else "@" + pb] = t
 			else:
 				m[str(a.track_get_path(t)).get_slice(":", 1)] = t
 		_tracks[cn] = m
@@ -503,12 +535,15 @@ var _curl_axis := {}          # bone name -> the joint's bending axis in the bon
 
 func curl(side: String, amount: float) -> void:
 	amount = clampf(amount, 0.0, 1.0)
-	if is_equal_approx(float(_curl.get(side, 0.0)), amount):
+	var own: Dictionary = _finger_q.get(side, {})      # the clip's own fingers this frame (rig pass), under the fist
+	if own.is_empty() and is_equal_approx(float(_curl.get(side, 0.0)), amount):
 		return
 	var ax := _grip_rest(side)
 	if ax.is_empty():
 		return
-	_curl[side] = amount
+	_curl[side] = amount if own.is_empty() else -1.0
+	if not own.is_empty() and amount >= 0.98:
+		own = {}      # (a hand shut on a handle: the fitted fist alone)
 	var palm: Vector3 = ax[2]
 	for f: String in FINGERS + ["Thumb"]:
 		# what a closing joint moves its finger toward: into the palm; the thumb across the palm toward the little finger
@@ -525,7 +560,11 @@ func curl(side: String, amount: float) -> void:
 				_curl_axis[bn] = ((rest[bn] as Transform3D).basis.orthonormalized().inverse() * axis).normalized()
 			var ang: float = float((CURL_THUMB if f == "Thumb" else CURL)[j]) * amount
 			var i: int = bone[bn]
-			skel.set_bone_pose_rotation(i, skel.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(_curl_axis[bn] as Vector3, ang))
+			var fist: Quaternion = skel.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(_curl_axis[bn] as Vector3, ang)
+			if own.has(bn):
+				# from the clip's finger toward the fist by the share of the grip asked for (0.22 is the open hand's ask)
+				fist = (own[bn] as Quaternion).slerp(skel.get_bone_rest(i).basis.get_rotation_quaternion() * Quaternion(_curl_axis[bn] as Vector3, float((CURL_THUMB if f == "Thumb" else CURL)[j])), smoothstep(0.22, 1.0, amount))
+			skel.set_bone_pose_rotation(i, fist)
 
 ## The way a handle held in this hand points (rig body space), from the hand's present pose: for whole-body clips,
 ## where the hand is carried by the clip and the weapon must go with it.
@@ -839,6 +878,20 @@ var clip_roll := 0.0          # radians the sword arm is turned about the line t
 var clip_axis := {}           # "Right"/"Left" -> the way the clip itself points a handle in that hand, this frame
 var roll_chest := false       # `clip_roll` is taken at the chest (both arms together, a two-handed grip), not the sword arm
 const ROLL_CLAVICLE := 0.3    # share of `clip_roll` taken at the collar bone; the rest at the shoulder joint
+## Rig pass (docs/ANIMATION_AUDIT.md, section 10). A second clip blended with the first, bone by bone, both playing:
+## `clip2_mix` is its share (0 none, 1 all). With it a walk loop is joined by a start or a stop clip in step, a turn
+## is played over a stance, and one standing idle gives way to another without passing through a frozen pose.
+## `--oldmotion` (`straight` false) never sets it, places no hand by position and plays no clip's fingers.
+var clip2 := ""
+var clip2_t := 0.0
+var clip2_mix := 0.0
+var clip2_for := ""            # the first clip this blend was set up for: with any other first clip the second is left out
+var clip2_body := false       # the second clip takes the hips, trunk and legs only; arms and head stay the first clip's
+var clip2_legs := false       # ... the legs and the hips' height only (a start or stop made in another stance than the walk's)
+var clip2_mirror := false     # the second clip played left for right (a stop made for the other foot)
+var clip2_unyaw := false      # the second clip's own turn about the vertical is taken out (the rig turns the body)
+var hand_place := true        # a whole-body clip's wrists are put where the source has them from the hips, not only turned there
+var clip_fingers := true      # a whole-body clip's own fingers are played on a hand that holds nothing
 static var _lib: AnimationLibrary
 static var _tracks: Dictionary = {}      # clip -> {bone: track index}, plus "_pos" for the hips
 ## Parent-first order; the clips store each bone's model-space turn away from rest, facing -Z.
@@ -876,6 +929,41 @@ func _prepare_canon() -> void:
 		if bone.has(b) and bone.has(LIMB_CHILD[b]):
 			_my_dir[b] = (_canon * (rest[LIMB_CHILD[b]].origin - rest[b].origin)).normalized()
 
+const MIRROR := {"Left": "Right", "Right": "Left"}
+func _other_side(b: String) -> String:
+	if b.begins_with("Left"):
+		return "Right" + b.substr(4)
+	if b.begins_with("Right"):
+		return "Left" + b.substr(5)
+	return b
+
+## The second clip's turn of bone `b` at its own time (canonical frame), lined up with this skeleton's rest limb.
+func _rot2(a: Animation, map: Dictionary, src_dir: Dictionary, b: String, t: float, unyaw: Basis) -> Variant:
+	var nb := _other_side(b) if clip2_mirror else b
+	if not map.has(nb):
+		return null
+	var q: Quaternion = a.rotation_track_interpolate(map[nb], t)
+	if clip2_mirror:
+		q = Quaternion(q.x, -q.y, -q.z, q.w)
+	var d := unyaw * Basis(q)
+	if _my_dir.has(b) and src_dir.has(nb):
+		var sd: Vector3 = src_dir[nb]
+		if clip2_mirror:
+			sd.x = -sd.x
+		d = d * Basis(Quaternion(_my_dir[b], sd))
+	return d
+
+## How far a clip has turned the hips about the vertical at `t` (radians, + to the figure's left).
+static func clip_yaw(cn: String, t: float) -> float:
+	if not has_clip(cn):
+		return 0.0
+	var a: Animation = _lib.get_animation(cn)
+	var ti := a.find_track(NodePath("S:Hips"), Animation.TYPE_ROTATION_3D)
+	if ti < 0:
+		return 0.0
+	var f: Vector3 = Basis(a.rotation_track_interpolate(ti, clampf(t, 0.0, a.length))) * Vector3(0, 0, -1)
+	return atan2(-f.x, -f.z)
+
 func _overlay(arms: bool) -> void:
 	if clip_w <= 0.0 or not has_clip(clip):
 		return
@@ -890,6 +978,22 @@ func _overlay(arms: bool) -> void:
 	if calm:
 		t = fposmod(_idle_time(clip), a.length)
 		t_ref = _idle_ref(clip)
+	# the second clip of a blend
+	var mix := clampf(clip2_mix, 0.0, 1.0) if (rigpass and clip2 != "" and clip2 != clip and clip2_for == clip and has_clip(clip2)) else 0.0
+	var a2: Animation = null
+	var map2 := {}
+	var src_dir2 := {}
+	var t2 := 0.0
+	var unyaw := Basis.IDENTITY
+	if mix > 0.0:
+		a2 = _lib.get_animation(clip2)
+		map2 = _track_map(clip2)
+		src_dir2 = a2.get_meta("rest_dir", {})
+		t2 = fposmod(clip2_t, a2.length) if a2.loop_mode != Animation.LOOP_NONE else clampf(clip2_t, 0.0, a2.length)
+		if IDLE_LOOPS.has(clip2) and (idle_motion < 0.999 or idle_rate < 0.999):
+			t2 = fposmod(_idle_time(clip2), a2.length)
+		if clip2_unyaw:
+			unyaw = Basis(Vector3.UP, -clip_yaw(clip2, t2) * (-1.0 if clip2_mirror else 1.0))
 	var back := _canon.inverse()
 	var full_b := {}      # the clip's own turn of the hips and legs, at full weight
 	var pre := {}         # the trunk as the procedural pose had it, before any bone of it is turned by the clip
@@ -901,7 +1005,13 @@ func _overlay(arms: bool) -> void:
 		var hp: Vector3 = a.position_track_interpolate(map["_pos"], t)
 		if calm:
 			hp = a.position_track_interpolate(map["_pos"], t_ref).lerp(hp, idle_motion)
+		if mix > 0.0 and map2.has("_pos"):
+			var hp2: Vector3 = a2.position_track_interpolate(map2["_pos"], t2)
+			if clip2_mirror:
+				hp2.x = -hp2.x
+			hp = hp.lerp(unyaw * hp2, mix) if not clip2_legs else Vector3(hp.x, lerpf(hp.y, hp2.y, mix), hp.z)
 		var h: float = rest["Hips"].origin.y
+		_hip_y = hp.y * h
 		var cur: Transform3D = skel.get_bone_global_pose(bone["Hips"])
 		var want := Vector3(cur.origin.x, hp.y * h, cur.origin.z)
 		if clip_full:
@@ -916,6 +1026,10 @@ func _overlay(arms: bool) -> void:
 		if _my_dir.has(b) and src_dir.has(b):
 			# line this skeleton's limb up with the source's rest limb first (A-pose against T-pose)
 			d = d * Basis(Quaternion(_my_dir[b], src_dir[b]))
+		if mix > 0.0 and not (clip2_body and (arms or b == "Neck" or b == "Head")) and not (clip2_legs and not b.contains("Leg") and not b.contains("Foot") and not b.contains("Toe")):
+			var d2: Variant = _rot2(a2, map2, src_dir2, b, t2, unyaw)
+			if d2 != null:
+				d = Basis(d.get_rotation_quaternion().slerp((d2 as Basis).get_rotation_quaternion(), mix))
 		var target: Basis = back * d * _canon * rest[b].basis.orthonormalized()
 		if not arms and (b == "Hips" or b.ends_with("UpLeg") or b.ends_with("Leg")):
 			full_b[b] = target * (rest[b] as Transform3D).basis.orthonormalized().inverse()
@@ -940,12 +1054,119 @@ func _overlay(arms: bool) -> void:
 				mixed = Basis(Vector3.UP, -(yaw - signf(yaw) * TRUNK_YAW)) * mixed
 		skel.set_bone_global_pose(i, Transform3D(mixed, origin))
 	if not arms and map.has("_pos") and full_b.has("Hips"):
-		var hip_y: float = (a.position_track_interpolate(map["_pos"], t_ref).lerp(a.position_track_interpolate(map["_pos"], t), idle_motion) if calm else a.position_track_interpolate(map["_pos"], t)).y * rest["Hips"].origin.y
 		for side: String in ["Left", "Right"]:
 			if full_b.has(side + "UpLeg") and full_b.has(side + "Leg"):
-				_clip_ankle[side] = hip_y + ((full_b["Hips"] as Basis) * (rest[side + "UpLeg"].origin - rest["Hips"].origin)).y \
+				_clip_ankle[side] = _hip_y + ((full_b["Hips"] as Basis) * (rest[side + "UpLeg"].origin - rest["Hips"].origin)).y \
 					+ ((full_b[side + "UpLeg"] as Basis) * (rest[side + "Leg"].origin - rest[side + "UpLeg"].origin)).y \
 					+ ((full_b[side + "Leg"] as Basis) * (rest[side + "Foot"].origin - rest[side + "Leg"].origin)).y
+	if arms and rigpass:
+		if hand_place:
+			_place_hands(a, map, t, a2 if (mix > 0.0 and not clip2_body and not clip2_legs) else null, map2, t2, mix, unyaw)
+		if clip_fingers:
+			_clip_fingers(a, map, t)
+
+var _hip_y := 0.0             # the clip's hip height this frame (skeleton space)
+
+# ---------------------------------------------------------------- hands by position (rig pass)
+## Turning each arm bone as the source turned its own does not put the hand where the source had it: the arms and
+## shoulders are of other proportions (measured 7-17 cm off on average, 48 cm in a cut, 85 cm for a greatsword's
+## second hand). The bake keeps each wrist's place from the hips (in hip heights); here the arm, already turned as the
+## clip turns it, is solved again so that the wrist stands there. The elbow keeps the side the clip had it on and the
+## hand keeps the clip's own turn. Weapons, shields and contact pins are fitted afterwards as before.
+func _place_hands(a: Animation, map: Dictionary, t: float, a2: Animation, map2: Dictionary, t2: float, mix: float, unyaw: Basis) -> void:
+	var h: float = rest["Hips"].origin.y
+	var hips: Vector3 = skel.get_bone_global_pose(bone["Hips"]).origin
+	var back := _canon.inverse()
+	for side: String in ["Left", "Right"]:
+		var bw: float = clip_w * (arm_r if side == "Right" else arm_l)
+		var key := "@" + side + "Hand"
+		if bw <= 0.0 or not map.has(key):
+			continue
+		var off: Vector3 = a.position_track_interpolate(map[key], t)
+		if a2 != null:
+			var k2: String = "@" + (str(MIRROR[side]) if clip2_mirror else side) + "Hand"
+			if map2.has(k2):
+				var o2: Vector3 = a2.position_track_interpolate(map2[k2], t2)
+				if clip2_mirror:
+					o2.x = -o2.x
+				off = off.lerp(unyaw * o2, mix)
+		var hi: int = bone[side + "Hand"]
+		var hand := skel.get_bone_global_pose(hi)
+		var want: Vector3 = hips + back * off * h
+		var sh: Vector3 = skel.get_bone_global_pose(bone[side + "Arm"]).origin
+		var el: Vector3 = skel.get_bone_global_pose(bone[side + "ForeArm"]).origin
+		var pole := el - sh.lerp(hand.origin, 0.5)
+		if pole.length() < 0.02:
+			pole = _back.affine_inverse().basis.orthonormalized() * (Vector3(0.7, -0.8, 0.35) if side == "Right" else pole_l)
+		var goal: Vector3 = hand.origin.lerp(want, bw)
+		if bone.has(side + "Shoulder"):
+			# a place past this arm's reach (our arms are a little shorter for their height than the sources'): the collar
+			# bone gives, carrying the shoulder toward it by up to a third of its own length
+			var arm_len: float = ((rest[side + "ForeArm"].origin - rest[side + "Arm"].origin).length() + (rest[side + "Hand"].origin - rest[side + "ForeArm"].origin).length()) * 0.985
+			var over: float = (goal - sh).length() - arm_len
+			if over > 0.0:
+				var ci: int = bone[side + "Shoulder"]
+				var cg := skel.get_bone_global_pose(ci)
+				var cl: Vector3 = sh - cg.origin
+				var to: Vector3 = cl + (goal - sh).normalized() * minf(over, cl.length() * 0.35)
+				skel.set_bone_global_pose(ci, Transform3D(Basis(Quaternion(cl.normalized(), to.normalized())) * cg.basis, cg.origin))
+		var o := _limb(side + "Arm", side + "ForeArm", side + "Hand", goal, pole, 0.985, ELBOW_MIN)
+		skel.set_bone_global_pose(hi, Transform3D(hand.basis, o))
+		if dbg_place:
+			print("PLACE %s %s t=%.2f want-got %.3f  before %.3f  reach %.3f of %.3f" % [clip, side, t, (want - o).length(), (want - hand.origin).length(), (want - sh).length(), (rest[side + "ForeArm"].origin - rest[side + "Arm"].origin).length() + (rest[side + "Hand"].origin - rest[side + "ForeArm"].origin).length()])
+
+static var dbg_place: bool = OS.get_cmdline_user_args().has("--dbgplace")
+
+# ---------------------------------------------------------------- a clip's own fingers (rig pass)
+## The bought packs and UAL animate the fingers; the bake keeps each joint's turn from its own hand, in the hand's rest
+## grip frame. Here that becomes each joint's local rotation on this skeleton, kept for `curl` to use: a hand that holds
+## nothing shows the clip's fingers, a hand closed on a handle its fitted fist (`curl`'s amount is the share of the fist).
+var _finger_q := {}           # side -> {bone name: local rotation the clip gives it}
+var _finger_frame := {}       # side -> this hand's rest grip frame (skeleton space), or null
+var _finger_dir := {}         # bone -> its rest direction to the next joint, in that frame
+
+func _hand_frame(side: String) -> Variant:
+	if not _finger_frame.has(side):
+		var fr: Variant = null
+		if bone.has(side + "HandIndex1") and bone.has(side + "HandPinky1") and bone.has(side + "HandMiddle1"):
+			var t0: Vector3 = (rest[side + "HandIndex1"].origin - rest[side + "HandPinky1"].origin).normalized()
+			var f0: Vector3 = rest[side + "HandMiddle1"].origin - rest[side + "Hand"].origin
+			f0 = (f0 - t0 * f0.dot(t0)).normalized()
+			var fb := Basis(t0, f0, t0.cross(f0))
+			fr = fb
+			for f: String in FINGERS + ["Thumb"]:
+				for j in 3:
+					var bn := "%sHand%s%d" % [side, f, j + 1]
+					var cn := "%sHand%s%d" % [side, f, j + 2]
+					if rest.has(bn) and rest.has(cn):
+						_finger_dir[bn] = (fb.inverse() * (rest[cn].origin - rest[bn].origin)).normalized()
+		_finger_frame[side] = fr
+	return _finger_frame[side]
+
+func _clip_fingers(a: Animation, map: Dictionary, t: float) -> void:
+	var fdir: Dictionary = a.get_meta("finger_dir", {})
+	for side: String in ["Left", "Right"]:
+		if not map.has(side + "HandIndex1") or clip_w * (arm_r if side == "Right" else arm_l) < 0.5:
+			continue
+		var fr: Variant = _hand_frame(side)
+		if fr == null:
+			continue
+		var frame: Basis = fr
+		var inv := frame.inverse()
+		var out := {}
+		for f: String in FINGERS + ["Thumb"]:
+			var par: Basis = (rest[side + "Hand"] as Transform3D).basis.orthonormalized()
+			for j in 3:
+				var bn := "%sHand%s%d" % [side, f, j + 1]
+				if not map.has(bn) or not bone.has(bn):
+					break
+				var d := Basis(a.rotation_track_interpolate(map[bn], t))
+				if _finger_dir.has(bn) and fdir.has(bn):
+					d = d * Basis(Quaternion(_finger_dir[bn] as Vector3, fdir[bn] as Vector3))
+				var g: Basis = frame * d * inv * (rest[bn] as Transform3D).basis.orthonormalized()
+				out[bn] = (par.inverse() * g).get_rotation_quaternion()
+				par = g
+		_finger_q[side] = out
 
 # ---------------------------------------------------------------- breathing in the idle loops (locomotion pass)
 ## The packs' standing loops are fighting idles that heave the chest 5 cm and the head 6 cm every 1.33 s (45 breaths a
@@ -1183,3 +1404,94 @@ func clip_ground_stride(cn: String) -> float:
 			out = tot / cnt * a.length
 	_gspeed[cn] = out
 	return out
+
+# ---------------------------------------------------------------- joining clips in step (rig pass)
+## Where a clip has each ankle from the hips at `t` on this skeleton: {Left, Right} in the canonical frame (the figure
+## faces -Z), rig metres, with the hips' own height added.
+func _clip_ankles(cn: String, t: float) -> Dictionary:
+	if not _canon_ready:
+		_prepare_canon()
+	var a: Animation = _lib.get_animation(cn)
+	var map := _track_map(cn)
+	var src_dir: Dictionary = a.get_meta("rest_dir", {})
+	var k: float = root.scale.y * (root.global_transform.affine_inverse() * skel.global_transform).basis.get_scale().y
+	var out := {}
+	for side: String in ["Left", "Right"]:
+		var o := Vector3.ZERO
+		var d_par := Basis.IDENTITY
+		var prev := ""
+		for b: String in ["Hips", side + "UpLeg", side + "Leg", side + "Foot"]:
+			if prev != "":
+				o += d_par * (rest[b].origin - rest[prev].origin)
+			if map.has(b):
+				var d := Basis(a.rotation_track_interpolate(map[b], t))
+				if _my_dir.has(b) and src_dir.has(b):
+					d = d * Basis(Quaternion(_my_dir[b], src_dir[b]))
+				d_par = d * _canon
+			prev = b
+		if map.has("_pos"):
+			o.y += a.position_track_interpolate(map["_pos"], t).y * rest["Hips"].origin.y
+		out[side] = o * k
+	return out
+
+## Metres of ground an in-place clip has covered by each of 33 instants of it: what its planted foot (the lower one)
+## has been swept back under the hips. The last entry is the whole clip's. A start or a stop clip is played by the
+## ground actually covered through this, so its planted foot stays put on the ground as a walk loop's does.
+var _gcurve := {}
+func clip_ground_curve(cn: String) -> PackedFloat32Array:
+	if _gcurve.has(cn):
+		return _gcurve[cn]
+	var out := PackedFloat32Array()
+	const N := 32
+	out.resize(N + 1)
+	if has_clip(cn):
+		var a: Animation = _lib.get_animation(cn)
+		var prev := _clip_ankles(cn, 0.0)
+		var tot := 0.0
+		for i in range(1, N + 1):
+			var cur := _clip_ankles(cn, a.length * i / float(N))
+			var low := "Left" if minf((cur.Left as Vector3).y, (prev.Left as Vector3).y) < minf((cur.Right as Vector3).y, (prev.Right as Vector3).y) else "Right"
+			tot += maxf((cur[low] as Vector3).z - (prev[low] as Vector3).z, 0.0)
+			out[i] = tot
+			prev = cur
+	_gcurve[cn] = out
+	return out
+
+## The time in `cn` by which it has covered `d` metres of ground (see `clip_ground_curve`).
+func clip_time_at(cn: String, d: float) -> float:
+	var c := clip_ground_curve(cn)
+	var n := c.size() - 1
+	var length := clip_length(cn)
+	if d <= 0.0 or c[n] <= 0.0:
+		return 0.0
+	for i in range(1, n + 1):
+		if c[i] >= d:
+			var f := (d - c[i - 1]) / maxf(c[i] - c[i - 1], 0.00001)
+			return length * (i - 1 + f) / float(n)
+	return length
+
+## The time in the loop `loop` at which its legs are nearest to where `other` has them at `t`: the feet's distance apart
+## along the way walked, and which of them is travelling forward. A start clip hands over to the loop there, a stop
+## clip takes over from it there. `mirrored`: `other` played left for right.
+func clip_match(loop: String, other: String, t: float, mirrored: bool = false) -> float:
+	if not has_clip(loop) or not has_clip(other):
+		return 0.0
+	var sgn := -1.0 if mirrored else 1.0
+	var o0 := _clip_ankles(other, clampf(t - 0.05, 0.0, clip_length(other)))
+	var o1 := _clip_ankles(other, clampf(t + 0.05, 0.0, clip_length(other)))
+	var sep := ((o0.Left as Vector3).z - (o0.Right as Vector3).z + (o1.Left as Vector3).z - (o1.Right as Vector3).z) * 0.5 * sgn
+	var vel := (((o1.Left as Vector3).z - (o1.Right as Vector3).z) - ((o0.Left as Vector3).z - (o0.Right as Vector3).z)) * sgn
+	var length := clip_length(loop)
+	var best := 0.0
+	var best_e := 1e9
+	for i in 48:
+		var lt := length * i / 48.0
+		var l0 := _clip_ankles(loop, fposmod(lt - 0.05, length))
+		var l1 := _clip_ankles(loop, fposmod(lt + 0.05, length))
+		var ls := ((l0.Left as Vector3).z - (l0.Right as Vector3).z + (l1.Left as Vector3).z - (l1.Right as Vector3).z) * 0.5
+		var lv := ((l1.Left as Vector3).z - (l1.Right as Vector3).z) - ((l0.Left as Vector3).z - (l0.Right as Vector3).z)
+		var e := absf(ls - sep) + (0.5 if lv * vel < 0.0 else 0.0)
+		if e < best_e:
+			best_e = e
+			best = lt
+	return best

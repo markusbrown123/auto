@@ -18,6 +18,12 @@ const CHILD := {"LeftShoulder": "LeftArm", "LeftArm": "LeftForeArm", "LeftForeAr
 	"Hips": "Spine", "Spine": "Spine1", "Spine1": "Spine2", "Spine2": "Neck", "Neck": "Head"}
 ## Hands: only where the source has Mixamo finger bones (the bought packs). Lets a player line its own rest hand up with the source's.
 const HAND_CHILD := {"LeftHand": "LeftHandMiddle1", "RightHand": "RightHandMiddle1"}
+## Fingers (rig pass, 2026-11-30): three joints a finger, baked where the source has them (the bought packs, UAL). Each
+## joint's turn is stored relative to its own hand's, in the hand's rest grip frame (across the palm toward the index
+## finger, along the fingers, out of the back of the hand), so a hand of any rest pose can play it.
+const FINGERS := ["Thumb", "Index", "Middle", "Ring", "Pinky"]
+const UAL_FINGER := {"Thumb": "thumb", "Index": "index", "Middle": "middle", "Ring": "ring", "Pinky": "pinky"}
+const FINGER_EVERY := 3
 const GDH := "art/anim_src/gamedevhero/"
 ## pack prefix -> [folder of in-place clips, file name prefix]
 const PACKS := {
@@ -44,7 +50,7 @@ const EX := "art/anim_src/explosive_rpg_free/extracted/Unarmed.glb"
 ## source file -> [bone map ("" = Mixamo names), {clip in file: [name in game, loops]}]
 var SOURCES := {
 	"art/anim/knight_set_b.glb": ["", {"fall": ["fall", false], "dive": ["dive", false], "hurt": ["wounded", true]}],
-	U1: ["ual", {"Walk_Loop": ["walk", true], "Jog_Fwd_Loop": ["jog", true], "Sprint_Loop": ["sprint", true], "Idle_Loop": ["idle", true],
+	U1: ["ual", {"Walk_Loop": ["walk", true], "Walk_Formal_Loop": ["walk_formal", true], "Idle_Talking_Loop": ["idle_talk", true], "Jog_Fwd_Loop": ["jog", true], "Sprint_Loop": ["sprint", true], "Idle_Loop": ["idle", true],
 		"Sword_Idle": ["sword_idle", true], "Sword_Attack": ["sword_attack", false], "Roll": ["roll_fwd", false], "Death01": ["death", false],
 		"Hit_Chest": ["hit_chest", false], "Hit_Head": ["hit_head", false],
 		# the awakening chamber (Stage 1): seated in the cradle, rising out of it, reaching for the sword
@@ -57,7 +63,10 @@ var SOURCES := {
 		"UnarmedDodgeLeft": ["step_l", false], "UnarmedDodgeRight": ["step_r", false], "UnarmedDodgeBackward": ["step_back", false],
 		"UnarmedGetHitF1": ["hit_f", false], "UnarmedGetHitB1": ["hit_b", false], "UnarmedGetHitL1": ["hit_l", false], "UnarmedGetHitR1": ["hit_r", false],
 		"UnarmedStunned": ["stunned", true], "UnarmedBlockGetHit1": ["block_hit", false], "UnarmedKnockdown1": ["knockdown", false], "UnarmedDeath1": ["death_b", false],
-		"UnarmedGetup1": ["getup", false], "UnarmedPickup": ["pickup_low", false]}],
+		"UnarmedGetup1": ["getup", false], "UnarmedPickup": ["pickup_low", false],
+		# rig pass: the only turns on the spot we own
+		"UnarmedTurnLeft90": ["turn_l90", false], "UnarmedTurnRight90": ["turn_r90", false], "UnarmedTurn180Left": ["turn_l180", false], "UnarmedTurn180Right": ["turn_r180", false],
+		}],
 }
 
 func _to_root(n: Node3D, root: Node) -> Transform3D:
@@ -116,7 +125,55 @@ func _prepare(scene: Node, kind: String, src: String) -> Dictionary:
 				rest_dir[side + "Hand"] = (canon * ((model * sk.get_bone_global_rest(mid)).origin - rest_g[side + "Hand"].origin)).normalized()
 			if ind >= 0 and pin >= 0:
 				blade[side] = (canon * ((model * sk.get_bone_global_rest(ind)).origin - (model * sk.get_bone_global_rest(pin)).origin)).normalized()
-	return {"sk": sk, "ap": ap, "model": model, "idx": idx, "rest_g": rest_g, "canon": canon, "hip_h": rest_g["Hips"].origin.y, "rest_dir": rest_dir, "blade": blade}
+	# fingers: [name in game, bone index, rest (model space)] a joint, and each hand's rest grip frame (canonical)
+	var fingers := {}
+	var finger_dir := {}
+	if kind == "" or kind == "ual":
+		for side: String in ["Left", "Right"]:
+			var sfx := "_l" if side == "Left" else "_r"
+			var fb := func(f: String, j: int) -> int:
+				return sk.find_bone(("%sHand%s%d" % [side, f, j]) if kind == "" else ("%s_%02d%s%s" % [UAL_FINGER[f], j, "_leaf" if j == 4 else "", sfx]))
+			var hand_i: int = idx[side + "Hand"]
+			var at := func(i: int) -> Vector3: return (model * sk.get_bone_global_rest(i)).origin
+			var ii: int = fb.call("Index", 1)
+			var pi: int = fb.call("Pinky", 1)
+			var mi: int = fb.call("Middle", 1)
+			if kind == "":
+				# (the files name the bones with or without the mixamorig prefix)
+				for i in sk.get_bone_count():
+					var bare := sk.get_bone_name(i).trim_prefix("mixamorig_").trim_prefix("mixamorig:").trim_prefix("mixamorig")
+					if bare == side + "HandIndex1": ii = i
+					if bare == side + "HandPinky1": pi = i
+					if bare == side + "HandMiddle1": mi = i
+			if ii < 0 or pi < 0 or mi < 0:
+				continue
+			var t0: Vector3 = (canon * ((at.call(ii) as Vector3) - (at.call(pi) as Vector3))).normalized()
+			var f0: Vector3 = canon * ((at.call(mi) as Vector3) - (at.call(hand_i) as Vector3))
+			f0 = (f0 - t0 * f0.dot(t0)).normalized()
+			var frame := Basis(t0, f0, t0.cross(f0))
+			var list: Array = []
+			for f: String in FINGERS:
+				for j in [1, 2, 3]:
+					var want := "%sHand%s%d" % [side, f, j]
+					var bi := -1
+					var ci := -1
+					for i in sk.get_bone_count():
+						var bare := sk.get_bone_name(i).trim_prefix("mixamorig_").trim_prefix("mixamorig:").trim_prefix("mixamorig")
+						if kind == "":
+							if bare == want: bi = i
+							if bare == "%sHand%s%d" % [side, f, j + 1]: ci = i
+					if kind == "ual":
+						bi = fb.call(f, j)
+						ci = fb.call(f, j + 1)
+					if bi < 0:
+						continue
+					list.append([want, bi, model * sk.get_bone_global_rest(bi)])
+					if ci >= 0:
+						var dv: Vector3 = frame.inverse() * (canon * ((at.call(ci) as Vector3) - (at.call(bi) as Vector3))).normalized()
+						finger_dir[want] = dv
+			fingers[side] = [frame, list]
+	return {"sk": sk, "ap": ap, "model": model, "idx": idx, "rest_g": rest_g, "canon": canon, "hip_h": rest_g["Hips"].origin.y, "rest_dir": rest_dir, "blade": blade,
+		"fingers": fingers, "finger_dir": finger_dir}
 
 ## One clip -> [baked Animation, samples]. Samples (canonical frame, hip heights): t, hand_r, hand_l, tip_r, tip_l, hip.
 func _bake(c: Dictionary, a: Animation, loops: bool, from: float = 0.0, to: float = -1.0) -> Array:
@@ -147,6 +204,20 @@ func _bake(c: Dictionary, a: Animation, loops: bool, from: float = 0.0, to: floa
 		tracks[b] = ti
 	var pt := out.add_track(Animation.TYPE_POSITION_3D)
 	out.track_set_path(pt, NodePath("S:Hips"))
+	# where each wrist is from the hips (canonical frame, hip heights): hands are put there, not only turned there
+	var hand_pt := {}
+	for side: String in ["Left", "Right"]:
+		hand_pt[side] = out.add_track(Animation.TYPE_POSITION_3D)
+		out.track_set_path(hand_pt[side], NodePath("S:%sHand" % side))
+	var fingers: Dictionary = c.get("fingers", {})
+	var ftracks := {}
+	for side: String in fingers:
+		for e: Array in fingers[side][1]:
+			var fti := out.add_track(Animation.TYPE_ROTATION_3D)
+			out.track_set_path(fti, NodePath("S:" + str(e[0])))
+			ftracks[e[0]] = fti
+	if not fingers.is_empty():
+		out.set_meta("finger_dir", c.finger_dir)
 	var steps := maxi(1, int(ceil(span * FPS)))
 	var hip0 := Vector3.ZERO
 	var sm := {"t": [], "hand_r": [], "hand_l": [], "tip_r": [], "tip_l": [], "hip": []}
@@ -178,9 +249,20 @@ func _bake(c: Dictionary, a: Animation, loops: bool, from: float = 0.0, to: floa
 		out.position_track_insert_key(pt, time, Vector3(hp.x - hip0.x, hp.y, hp.z - hip0.z))
 		sm.t.append(time)
 		sm.hip.append(Vector3(hp.x - hip0.x, hp.y, hp.z - hip0.z))
+		for side: String in fingers:
+			var frame: Basis = fingers[side][0]
+			var th := Basis(turn[side + "Hand"] as Quaternion)
+			# (fingers are keyed at 10 a second, and on the last frame: they move slowly, and there are thirty of them)
+			if s % FINGER_EVERY != 0 and s != steps:
+				continue
+			for e: Array in fingers[side][1]:
+				var gf: Transform3D = model * (g[int(e[1])] as Transform3D)
+				var tf: Basis = canon * (gf.basis.orthonormalized() * (e[2] as Transform3D).basis.orthonormalized().inverse()) * canon.inverse()
+				out.rotation_track_insert_key(ftracks[e[0]], time, (frame.inverse() * (th.inverse() * tf) * frame).get_rotation_quaternion())
 		for side: String in ["Left", "Right"]:
 			var k := "r" if side == "Right" else "l"
 			var h: Vector3 = canon * (model * (g[idx[side + "Hand"]] as Transform3D)).origin / hip_h
+			out.position_track_insert_key(hand_pt[side], time, h - hp)
 			sm["hand_" + k].append(h)
 			if c.blade.has(side):
 				sm["tip_" + k].append(h + (turn[side + "Hand"] as Quaternion) * (c.blade[side] as Vector3) * BLADE)
@@ -389,6 +471,10 @@ func _init() -> void:
 		var c := _prepare(scene, "", src)
 		var ap: AnimationPlayer = c.ap
 		var a: Animation = ap.get_animation(ap.get_animation_list()[0])
+		if e.has("turn"):
+			# (combat pass) a paired victim reaction is authored facing its attacker: turned about the vertical so that,
+			# like every other clip, the figure faces -Z and its steps back travel +Z
+			c.model = Transform3D(Basis(Vector3.UP, deg_to_rad(float(e.turn))), Vector3.ZERO) * (c.model as Transform3D)
 		var r := _bake(c, a, bool(e.get("loop", false)), float(e.get("from", 0.0)), float(e.get("to", -1.0)))
 		var baked: Animation = r[0]
 		lib.add_animation(name, baked)

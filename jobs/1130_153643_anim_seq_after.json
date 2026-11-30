@@ -1,0 +1,19 @@
+{
+ "name": "anim_seq_after",
+ "kind": "film",
+ "frames": 3000,
+ "res": "1280x720",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--from=3",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--want=4:gate_colossus",
+  "--savedir=_animA"
+ ]
+}

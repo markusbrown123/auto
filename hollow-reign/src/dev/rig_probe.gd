@@ -50,4 +50,28 @@ func _ready() -> void:
 			hi = maxf(hi, hy)
 			turn = maxf(turn, q0.angle_to(an.rotation_track_interpolate(map["Spine2"], tt)))
 		print("  %s  %.2f s  feet across %.2f m, along %+.2f m   hips rise and fall %.1f cm, chest turns %.1f deg" % [cn, SkinDriver.clip_length(cn), absf((a.Right as Vector3).x - (a.Left as Vector3).x), (a.Right as Vector3).z - (a.Left as Vector3).z, (hi - lo) * 100.0, rad_to_deg(turn)])
+	# a clip's own fingers on this skeleton: how far each finger's first joint is bent from the open hand, and whether
+	# the finger goes toward the palm (+) or over the back of the hand (-)
+	if SkinDriver.rigpass:
+		for cn: String in ["walk", "ss_idle", "th_idle", "ss_death_b"]:
+			rig.test_clip = cn
+			await get_tree().process_frame
+			await get_tree().process_frame
+			for side: String in ["Left", "Right"]:
+				sk.curl(side, 0.0)
+				var ax := sk._grip_rest(side)
+				if ax.is_empty() or not sk._finger_q.has(side):
+					print("  fingers %s %s: none in the clip" % [cn, side])
+					continue
+				var hb: Basis = sk.skel.get_bone_global_pose(sk.bone[side + "Hand"]).basis.orthonormalized() * (sk.rest[side + "Hand"] as Transform3D).basis.orthonormalized().inverse()
+				var palm: Vector3 = hb * (ax[2] as Vector3)
+				var line := ""
+				for f: String in ["Thumb", "Index", "Middle", "Ring", "Pinky"]:
+					var b1 := "%sHand%s1" % [side, f]
+					var b3 := "%sHand%s3" % [side, f]
+					var q: Quaternion = sk.skel.get_bone_pose_rotation(sk.bone[b1])
+					var ang := rad_to_deg(q.angle_to(sk.skel.get_bone_rest(sk.bone[b1]).basis.get_rotation_quaternion()))
+					var dirn: Vector3 = (sk.skel.get_bone_global_pose(sk.bone[b3]).origin - sk.skel.get_bone_global_pose(sk.bone[b1]).origin).normalized()
+					line += "%s %.0f deg (%+.2f)  " % [f, ang, dirn.dot(palm)]
+				print("  fingers %s %s: %s" % [cn, side, line])
 	get_tree().quit()

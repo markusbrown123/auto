@@ -173,7 +173,7 @@ func _prepare(scene: Node, kind: String, src: String) -> Dictionary:
 						finger_dir[want] = dv
 			fingers[side] = [frame, list]
 	return {"sk": sk, "ap": ap, "model": model, "idx": idx, "rest_g": rest_g, "canon": canon, "hip_h": rest_g["Hips"].origin.y, "rest_dir": rest_dir, "blade": blade,
-		"fingers": fingers, "finger_dir": finger_dir}
+		"fingers": fingers, "finger_dir": finger_dir, "fingers_always": kind == "ual"}
 
 ## One clip -> [baked Animation, samples]. Samples (canonical frame, hip heights): t, hand_r, hand_l, tip_r, tip_l, hip.
 func _bake(c: Dictionary, a: Animation, loops: bool, from: float = 0.0, to: float = -1.0) -> Array:
@@ -266,6 +266,24 @@ func _bake(c: Dictionary, a: Animation, loops: bool, from: float = 0.0, to: floa
 			sm["hand_" + k].append(h)
 			if c.blade.has(side):
 				sm["tip_" + k].append(h + (turn[side + "Hand"] as Quaternion) * (c.blade[side] as Vector3) * BLADE)
+	if not ftracks.is_empty() and not bool(c.get("fingers_always", false)):
+		# The packs hold most of their clips' hands shut on their own props, not moving: such fingers say nothing about a
+		# hand of ours (a fitted fist holds our handles, an empty hand is open). Kept only where a clip moves them
+		# (a draw, a second hand letting go of a greatsword, a death).
+		var live := false
+		for b: String in ftracks:
+			var ti: int = ftracks[b]
+			var q0: Quaternion = out.track_get_key_value(ti, 0)
+			for k in out.track_get_key_count(ti):
+				if 2.0 * acos(minf(1.0, absf(q0.dot(out.track_get_key_value(ti, k))))) > 0.2:
+					live = true
+		if not live:
+			var drop: Array = ftracks.values()
+			drop.sort()
+			drop.reverse()
+			for ti: int in drop:
+				out.remove_track(ti)
+			out.remove_meta("finger_dir")
 	return [out, sm]
 
 func _speed(p: Array, t: Array) -> Array:

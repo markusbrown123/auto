@@ -3735,8 +3735,8 @@ func _breath_tick(dt: float) -> void:
 		skin.idle_motion = lerpf(CALM_MOTION_RIG if _rig_on() else CALM_MOTION, 1.0, _breath_amt)
 		skin.idle_rate = lerpf(CALM_RATE_RIG if _rig_on() else CALM_RATE, 1.0, _breath_amt)
 		if _rig_on() and _at_ease():
-			# (the relaxed idle is a calm stand as it was made: played whole, a breath every four seconds)
-			skin.idle_motion = 1.0
+			# (the relaxed idle is a calm stand as it was made: most of it is played, a breath every four seconds)
+			skin.idle_motion = lerpf(EASE_MOTION, 1.0, _breath_amt)      # RIGMARK
 			skin.idle_rate = lerpf(EASE_RATE, 1.0, _breath_amt)
 	# heard only when it is needed, and seldom (Sfx.breath has its own 14 s gate)
 	_breath_ask -= dt
@@ -3834,6 +3834,7 @@ const EASE_CLIP_B := "idle_talk" # the second standing idle (UAL1 Idle_Talking_L
 const EASE_W_RIG := 0.7
 const CALM_MOTION_RIG := 0.38 # share of a fighting stance's own motion when calm (was 0.12: the stance all but stood still; the packs' heave 5.6 cm)
 const CALM_RATE_RIG := 0.4    # and of its pace (the packs' 1.33 s loop becomes 3.3 s)
+const EASE_MOTION := 0.65     # share of the relaxed idle's own motion at ease (whole, the head swayed 4 cm; at the old 0.12 it stood still)
 const EASE_RATE := 0.6        # pace of the relaxed idle at ease (its 2.5 s loop becomes 4.2 s)
 var _pc_prev := ""            # the body clip that is giving way to another, its time and its share
 var _pc_prev_t := 0.0
@@ -3872,7 +3873,7 @@ func _ease_blend(dtt: float) -> float:
 	_ease_mix = lerpf(_ease_mix, _ease_mix_to if _walk_amount < 0.05 else 0.0, 1.0 - exp(-dtt * 0.9))
 	if _ease_mix > 0.01 and SkinDriver.has_clip(EASE_CLIP_B):
 		skin.clip2 = EASE_CLIP_B
-		skin.clip2_t = _clock
+		skin.clip2_t = _clock * 0.55      # (it is a figure talking: at half its pace and under half its weight it is a stand that shifts)
 		skin.clip2_mix = _ease_mix
 		skin.clip2_for = EASE_CLIP
 	return EASE_W_RIG

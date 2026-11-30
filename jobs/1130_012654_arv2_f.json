@@ -1,0 +1,15 @@
+{
+ "name": "arv2_f",
+ "kind": "shots",
+ "at": "3.5,5.4,9.5,12.5,15.5,17.2",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "80bb971492d4c3a0565dc3afad2e99bdb1aa8450",
+ "args": [
+  "--screen=sanctuary",
+  "--tab=Armory",
+  "--quiet=1",
+  "--body=f",
+  "--armory_demo=4:goto:1,7:slot:helm,10:slot:chest,13:slot:legs,16:more"
+ ]
+}

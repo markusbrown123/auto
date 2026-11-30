@@ -1,0 +1,19 @@
+{
+ "id": "1130_011448_vo2_throne_m",
+ "name": "vo2_throne_m",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "commit": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "import_s": 81.9,
+ "render_s": 27.2,
+ "godot_rc": 0,
+ "frames": 1200,
+ "s_per_frame": 0.0227,
+ "realtime_factor": 0.68,
+ "encode_s": 9.1,
+ "ok": true,
+ "total_s": 119.0
+}

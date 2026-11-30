@@ -1,0 +1,19 @@
+{
+ "id": "1130_011451_vo3_fall_f",
+ "name": "vo3_fall_f",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "commit": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "import_s": 79.3,
+ "render_s": 42.2,
+ "godot_rc": 0,
+ "frames": 2100,
+ "s_per_frame": 0.0201,
+ "realtime_factor": 0.603,
+ "encode_s": 14.2,
+ "ok": true,
+ "total_s": 136.8
+}

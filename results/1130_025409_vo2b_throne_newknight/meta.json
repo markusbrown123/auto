@@ -1,0 +1,19 @@
+{
+ "id": "1130_025409_vo2b_throne_newknight",
+ "name": "vo2b_throne_newknight",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "commit": "891eafaad2546355181d2f843d29b151428e635b",
+ "import_s": 74.4,
+ "render_s": 27.3,
+ "godot_rc": 0,
+ "frames": 1200,
+ "s_per_frame": 0.0227,
+ "realtime_factor": 0.682,
+ "ok": false,
+ "error": "ffmpeg -y -loglevel error failed (1): [aac @ 05b3a380] The encoder 'aac' is experimental but experimental codecs are not enabled, add '-strict -2' if you want to use it.\n[aac @ 05b3a380] Alternatively use the non experimental encoder 'libvo_aacenc'.\n",
+ "total_s": 104.1
+}

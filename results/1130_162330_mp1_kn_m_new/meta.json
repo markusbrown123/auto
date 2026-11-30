@@ -1,0 +1,16 @@
+{
+ "id": "1130_162330_mp1_kn_m_new",
+ "name": "mp1_kn_m_new",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "commit": "cbd3e482a4ebb439c48f8c578a440d4b58fb07f8",
+ "import_s": 76.1,
+ "render_s": 13.2,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 95.9
+}

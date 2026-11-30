@@ -1330,7 +1330,7 @@ func _solve(dt: float) -> void:
 		# blades locked: the weight goes in behind the hilt, knees bent; winning it the body drives forward over the
 		# blade, losing it the back is bent and the feet give ground. The strain shows as a tremor through the trunk.
 		_bind_t -= dt
-		lean_t = 0.2 + 0.22 * _bind_push + hunch + _osc(11.0) * 0.012
+		lean_t = 0.18 + 0.3 * _bind_push + hunch + _osc(11.0) * 0.012
 		twist_t = -0.3 + _osc(7.3, true) * 0.02
 		crouch_t = 0.15 + 0.05 * absf(_bind_push)
 		if _bind_t <= 0.0:

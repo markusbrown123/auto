@@ -274,7 +274,7 @@ var _struggle_fitted := false # the foe's blade has been fitted to the bind at l
 ## foe; when the taps stop the foe bears back in and down. So the tapping is seen as it is felt: the knight's weight
 ## going in behind the blade a shove at a time, the foe bent back as the count fills, both blades grinding at the cross.
 func _struggle_tick(dt: float) -> void:
-	var on: bool = stage == Stage.FIGHT and sim.b_state == DuelSim.B.STRUGGLE and foe_rig is FighterRig
+	var on: bool = stage == Stage.FIGHT and sim.b_state == DuelSim.B.STRUGGLE and sim.p_state == DuelSim.P.STRUGGLE and foe_rig is FighterRig
 	if not on:
 		if _struggle_on:
 			_struggle_on = false
@@ -291,7 +291,7 @@ func _struggle_tick(dt: float) -> void:
 	_struggle_u = lerpf(_struggle_u, float(sim.s_taps) / maxf(float(sim.s_need), 1.0), 1.0 - exp(-dt * 9.0))
 	_struggle_shove = maxf(0.0, _struggle_shove - dt * 4.5)
 	var sag := smoothstep(0.12, 0.7, _struggle_since) * (1.0 - 0.5 * _struggle_u)
-	var push := clampf(-0.3 + 1.2 * _struggle_u + 0.3 * _struggle_shove - 0.5 * sag, -0.8, 1.0)
+	var push := clampf(-0.35 + 1.25 * _struggle_u + 0.45 * _struggle_shove - 0.5 * sag, -0.8, 1.0)
 	_struggle_pt = _bind_point(push, sag)
 	foe_rig.bind(_struggle_pt, -push, 0.2, dt <= 0.0)
 	# the knight's blade is laid on the foe's steel where that really is (a giant's arm does not always bring its
@@ -316,9 +316,9 @@ func _bind_point(push: float, sag: float) -> Vector3:
 	var gap := to.length()
 	to = to.normalized() if gap > 0.1 else -player_rig.global_basis.z
 	var ks: float = player_rig.scale.y
-	var out := minf((0.66 + 0.16 * push) * ks, gap * 0.62)
+	var out := minf((0.64 + 0.26 * push) * ks, gap * 0.62)
 	var tremor := Vector3(sin(_clock * 43.0), sin(_clock * 37.0 + 1.0), 0.0) * 0.004 * (1.0 + _struggle_shove)
-	return k + to * out + Vector3.UP * (1.56 + 0.05 * push - 0.07 * sag) * ks + tremor
+	return k + to * out + Vector3.UP * (1.54 + 0.1 * push - 0.08 * sag) * ks + tremor
 
 ## Where the two blades really touch now (the crossing as fitted, not as asked for): sparks come off this.
 func _blades_cross() -> Vector3:
@@ -1046,7 +1046,11 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			if "director" in self and director:
 				director.cue("struggle", {"on": false})
 			var cross := _blades_cross()
-			_struggle_tick(0.0)      # (the rules have left the lock: both let go of it)
+			# (the rules are leaving the lock: both let go of it now, not a frame later)
+			_struggle_on = false
+			player_rig.release_bind()
+			if foe_rig is FighterRig:
+				foe_rig.release_bind()
 			if d.won:
 				# thrown off: the knight's blade sweeps theirs up and aside; the poise break and stagger that follow do the rest
 				player_rig.parry(Vector2(-0.8, 0.6))

@@ -874,7 +874,7 @@ func _resolve(o: Dictionary, prop: Node3D) -> void:
 			heading = "A Way Opens"
 			lines.append("%s will stay open." % Game.run_region().shortcut.label)
 			lines.append("You may begin from here when you return.")
-	await get_tree().create_timer(0.9).timeout
+	await _act_wait(0.9)
 	Overlays.message(self, heading, lines, "Onward", func():
 		if route and life and life.blocks(int(Game.run.stage)):
 			_back_to_stop()           # the way on runs past whoever is still standing there: back to them first
@@ -1515,6 +1515,8 @@ func _walk_path(points: Array, then: Callable) -> void:
 	rig.walking = true
 	rig.footsteps = true
 	_walk = {"u": 0.0}
+	if d > 14.0 and not _meet_cam:
+		_hint_show()
 
 func _sample(d: float) -> Vector3:
 	var n := _path_cum.size()
@@ -1534,15 +1536,97 @@ func _sample(d: float) -> Vector3:
 var _pace := FighterRig.ROAD_SPEED      # metres a second the road is being walked at now
 var _held_t := 0.0                      # seconds the screen has been held (a tap is not a hold)
 static var _dev_jog := OS.get_cmdline_user_args().has("--jog")      # dev captures: as if held throughout
+const HOLD_TIME := 0.25       # seconds down before a touch is a hold
+const JOG_EASE := 2.6         # metres from the end of a path at which a jog comes down to the march
+
+# ---------------------------------------------------------------- hold to hurry: the hint, and things used before
+const HINT_TIMES := 3         # walks the hint is offered on before it is left alone (it stops the first time they hurry)
+var _hint: Label
+var _act_tweens: Array = []   # the tweens of the thing being used now (their speed follows the hold)
+var _act_seen := false        # this kind of thing has been used before: it may be hurried
+
+## "Hold to hurry", small and low, the first few times there is a road to walk or a thing to use again. Never over
+## the choices (it is only shown while they are away) and gone for good once the player has hurried.
+func _hint_show() -> void:
+	var flags: Dictionary = Game.profile.get("flags", {})
+	var n := int(flags.get("hint_hurry", 0))
+	if n >= HINT_TIMES or (_hint != null and is_instance_valid(_hint)) or not Game.profile.has("flags"):
+		return
+	Game.profile.flags["hint_hurry"] = n + 1
+	var cl := CanvasLayer.new()
+	add_child(cl)
+	var l := UI.label("Hold to hurry", 17, UI.DIM.lightened(0.3))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	l.offset_bottom = -(float(UI.safe_margins(get_viewport()).b) + 34.0)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
+	cl.add_child(l)
+	_hint = l
+	l.modulate.a = 0.0
+	var tw := l.create_tween()
+	tw.tween_interval(0.9)
+	tw.tween_property(l, "modulate:a", 0.85, 0.5)
+	tw.tween_interval(4.0)
+	tw.tween_property(l, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(cl.queue_free)
+
+## They have hurried: the hint has done its work.
+func _hint_done() -> void:
+	if Game.profile.has("flags") and int(Game.profile.flags.get("hint_hurry", 0)) < HINT_TIMES:
+		Game.profile.flags["hint_hurry"] = HINT_TIMES
+	if _hint != null and is_instance_valid(_hint):
+		var l := _hint
+		_hint = null
+		var tw := l.create_tween()
+		tw.tween_property(l, "modulate:a", 0.0, 0.3)
+		tw.tween_callback(l.get_parent().queue_free)
+
+## How fast a thing is being used: its own time, or briskly while the screen is held and it has been seen before.
+## (Only the knight's movements and the waits are shortened: sounds are played as they are, sooner.)
+func _act_rate() -> float:
+	return 2.4 if (_act_seen and _held_t > HOLD_TIME) else 1.0
+
+func _act_tw() -> Tween:
+	var tw := create_tween()
+	tw.set_speed_scale(_act_rate())
+	_act_tweens.append(tw)
+	return tw
+
+func _act_wait(secs: float) -> void:
+	var left := secs
+	while left > 0.0 and is_inside_tree():
+		await get_tree().process_frame
+		left -= get_process_delta_time() * _act_rate()
+
+func _hurry_tick() -> void:
+	if _act_tweens.is_empty():
+		return
+	var rate := _act_rate()
+	if rate > 1.0:
+		_hint_done()
+	for i in range(_act_tweens.size() - 1, -1, -1):
+		var tw: Tween = _act_tweens[i]
+		if tw == null or not tw.is_valid():
+			_act_tweens.remove_at(i)
+		else:
+			tw.set_speed_scale(rate)
 func _route_tick(dt: float) -> void:
 	if backdrop == null or backdrop.rig == null:
 		return
 	var rig := backdrop.rig
+	# held (a finger down, or the mouse): the knight hurries, at the jog's pace; let go and they fall back into the march.
+	# Held through something they have used before (a chest, the winch, a shrine), it is done briskly: see `_act`.
+	_held_t = _held_t + dt if (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or _dev_jog) else 0.0
+	_hurry_tick()
 	if not _path.is_empty():
 		var total: float = _path_cum[_path_cum.size() - 1]
-		# held (a finger down, or the mouse): the knight hurries, at the jog's pace; let go and they fall back into the march
-		_held_t = _held_t + dt if (Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or _dev_jog) else 0.0
-		_pace = move_toward(_pace, FighterRig.JOG_SPEED if _held_t > 0.25 else FighterRig.ROAD_SPEED, dt * 3.5)
+		# (the last strides to where they stop are walked: a jog pulled up dead slid the planted foot 15-30 cm)
+		var hurry: bool = _held_t > HOLD_TIME and total - _path_d > JOG_EASE
+		_pace = move_toward(_pace, FighterRig.JOG_SPEED if hurry else FighterRig.ROAD_SPEED, dt * (3.5 if hurry or total - _path_d > JOG_EASE else 6.0))
+		if hurry and _pace > 3.0:
+			_hint_done()
 		var step := _pace * dt
 		_path_d = minf(_path_d + step, total)
 		walked += step
@@ -2078,9 +2162,14 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 		_reach.queue_free()
 	_reach = RouteKit.Reach.new(rig)
 	rig.add_child(_reach)
+	var kind := "seen_use_" + str(o.type)
+	_act_seen = bool(Game.profile.get("flags", {}).get(kind, false))
+	_act_tweens.clear()
+	if _act_seen:
+		_hint_show()
 	var put := rig.sheath()
 	if put > 0.0:
-		await get_tree().create_timer(put).timeout
+		await _act_wait(put)
 	if not is_inside_tree():
 		return
 	var r := _reach
@@ -2091,14 +2180,14 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			r.dir = prop.global_basis.x
 			r.curl = 0.75
 			r.at = func() -> Vector3: return (lid.global_transform * Vector3(0, 0.0, 0.56)) if is_instance_valid(lid) else prop.global_position
-			var tw := create_tween().set_parallel(true)
+			var tw := _act_tw().set_parallel(true)
 			tw.tween_property(r, "w", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(r, "lean", 0.42, 0.6).set_trans(Tween.TRANS_SINE)
 			tw.tween_property(r, "look_w", 0.8, 0.5)
 			await tw.finished
 			if lid and lid.rotation.x > -1.0:
 				await RouteKit.open_chest(prop).finished
-			var back := create_tween().set_parallel(true)
+			var back := _act_tw().set_parallel(true)
 			back.tween_property(r, "w", 0.0, 0.55).set_trans(Tween.TRANS_SINE)
 			back.tween_property(r, "lean", 0.12, 0.6).set_trans(Tween.TRANS_SINE)
 			await back.finished
@@ -2109,13 +2198,15 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			r.dir = prop.global_basis.x
 			r.curl = 0.95
 			r.at = func() -> Vector3: return RouteKit.handle_at(prop)
-			var tw2 := create_tween().set_parallel(true)
+			var tw2 := _act_tw().set_parallel(true)
 			tw2.tween_property(r, "w", 1.0, 0.55).set_trans(Tween.TRANS_SINE)
 			tw2.tween_property(r, "lean", 0.18, 0.55)
 			tw2.tween_property(r, "look_w", 0.6, 0.5)
 			await tw2.finished
 			# the crank goes round, the pawl clicks, the chain runs; the gate across the yard comes up with it
-			var secs := 4.6
+			# (hurried from the start, the crank is spun and the gate thrown up in under half the time; held part way
+			# through, the knight's own movements quicken and the gate keeps its pace)
+			var secs := 4.6 if _act_rate() <= 1.0 else 2.0
 			var turn := RouteKit.turn_winch(prop, 4.0, secs, func(u: float): r.lean = 0.18 + 0.1 * sin(u * 4.0 * TAU))
 			get_tree().create_timer(0.6).timeout.connect(func():
 				if route:
@@ -2130,18 +2221,18 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			get_tree().create_timer(1.6).timeout.connect(func():
 				_witness_inspect(Vector3(-2.0, 7.8, -152.4), 4.0))
 			await turn.finished
-			var back2 := create_tween().set_parallel(true)
+			var back2 := _act_tw().set_parallel(true)
 			back2.tween_property(r, "w", 0.0, 0.5)
 			back2.tween_property(r, "lean", 0.0, 0.5)
 			back2.tween_property(r, "look_w", 0.0, 0.5)
 			await back2.finished
-			await get_tree().create_timer(0.8).timeout
+			await _act_wait(0.8)
 		"shrine":
 			# a hand on the stone under the ring, the head bowed; the light that is not a candle answers
 			r.dir = Vector3.UP
 			r.curl = 0.1
 			r.at = prop.global_transform * Vector3(0.0, 1.25, 0.24)
-			var tw3 := create_tween().set_parallel(true)
+			var tw3 := _act_tw().set_parallel(true)
 			tw3.tween_property(r, "w", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 			tw3.tween_property(r, "lean", 0.3, 0.9).set_trans(Tween.TRANS_SINE)
 			await tw3.finished
@@ -2152,11 +2243,14 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 					lt.tween_property(l, "light_energy", e0 * 2.6, 1.0).set_trans(Tween.TRANS_SINE)
 					lt.tween_property(l, "light_energy", e0, 1.6).set_trans(Tween.TRANS_SINE)
 			Sfx.play("swell", -10.0, 0.7)
-			await get_tree().create_timer(1.6).timeout
-			var back3 := create_tween().set_parallel(true)
+			await _act_wait(1.6)
+			var back3 := _act_tw().set_parallel(true)
 			back3.tween_property(r, "w", 0.0, 0.7)
 			back3.tween_property(r, "lean", 0.0, 0.8)
 			await back3.finished
+	_act_tweens.clear()
+	if is_inside_tree() and Game.profile.has("flags"):
+		Game.profile.flags[kind] = true
 	if is_inside_tree() and rig.is_sheathed():
 		rig.draw()
 

@@ -1,0 +1,15 @@
+{
+ "id": "1130_011238_qcD",
+ "name": "qcD",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "98c346df05acc64668278e7ba4f2585742c4aa96",
+ "import_s": 94.2,
+ "render_s": 12.5,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 108.2
+}

@@ -36,6 +36,8 @@ func _ready() -> void:
 		# (dev) a fixed camera for close inspection captures: --camat=x,y,z --camlook=x,y,z [--camfov=deg]; it is
 		# set just before each frame is drawn, over whatever the screen's own camera did
 		RenderingServer.frame_pre_draw.connect(_dev_cam)
+	if _args.has("gfx"):
+		add_child(GfxDev.new(str(_args.gfx)))      # dev: image settings above the shipped ones (docs/GRAPHICS_AUDIT.md)
 	if _args.has("qccheck"):
 		add_child(QcCheck.new())      # dev: geometry QC in numbers (src/dev/qc_check.gd, tools/qc_geometry.sh)
 	if _args.has("demo") or _args.has("screen"):

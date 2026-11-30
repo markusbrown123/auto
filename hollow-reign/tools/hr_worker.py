@@ -114,11 +114,14 @@ class Worker:
 
     def godot_cmd(self, spec, extra):
         game = str(self.repo / "hollow-reign")
-        cmd = [self.o.godot, "--path", game, "--rendering-method", "mobile", "--resolution", spec.get("res", "1280x720"),
+        # the game ships on the Mobile renderer, so that is what a job gets unless it asks otherwise: "method" may be
+        # "forward_plus" (Godot's desktop renderer) for the graphics comparisons, and "engine_args" adds engine options
+        method = spec.get("method") or "mobile"
+        cmd = [self.o.godot, "--path", game, "--rendering-method", method, "--resolution", spec.get("res", "1280x720"),
                "--fixed-fps", str(spec.get("fps", 30))]
         if platform.system() == "Windows":
             cmd += ["--rendering-driver", "vulkan"]        # the iPhone runs Metal; on Windows Vulkan is the nearest path
-        return cmd + extra
+        return cmd + list(spec.get("engine_args", [])) + extra
 
     def do_job(self, spec):
         jid = spec["id"]
@@ -130,7 +133,8 @@ class Worker:
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir(parents=True)
         meta = {"id": jid, "name": spec.get("name", jid), "machine": self.host, "godot": getattr(self, "godot_version", ""),
-                "res": spec.get("res", "1280x720"), "fps": spec.get("fps", 30), "kind": spec.get("kind", "film")}
+                "res": spec.get("res", "1280x720"), "fps": spec.get("fps", 30), "kind": spec.get("kind", "film"),
+                "method": spec.get("method") or "mobile"}
         t0 = time.time()
         try:
             meta["commit"] = self.checkout(spec.get("sha", ""))

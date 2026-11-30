@@ -3,7 +3,8 @@
 what they send back. Works through the queue branch of the same repository, in its own work tree, so it never touches
 the development checkout.
 
-    hr_jobs.py submit NAME --frames 900 [--res 1280x720] [--tag rtx] [--sha COMMIT] -- <game args...>
+    hr_jobs.py submit NAME --frames 900 [--res 1280x720] [--tag rtx] [--sha COMMIT] [--method forward_plus]
+                      [--engine "<engine options>"] [--crf 18] -- <game args...>
     hr_jobs.py shots NAME --at 3,4.5 [--res 1280x720] [--tag m5] -- <game args...>
     hr_jobs.py bench [--tag rtx]              # the standard 30 s benchmark (same as hr_worker.py --bench)
     hr_jobs.py status                        # queued / claimed / done, with timings
@@ -113,12 +114,16 @@ def main():
     ap.add_argument("--sha", default="")
     ap.add_argument("--wav", action="store_true")
     ap.add_argument("--to", default=str(OUT))
+    ap.add_argument("--method", default="", choices=["", "mobile", "forward_plus"])    # the renderer (default: mobile, as shipped)
+    ap.add_argument("--engine", default="")        # extra engine options, space-separated
+    ap.add_argument("--crf", type=int, default=0)  # video quality (lower is better; the worker's default is 28)
     o = ap.parse_args(a)
+    more = {k: v for k, v in {"method": o.method, "engine_args": o.engine.split(), "crf": o.crf}.items() if v}
     if o.cmd == "submit":
         submit({"name": o.name, "kind": "film", "frames": o.frames, "res": o.res, "fps": 30, "tag": o.tag, "sha": o.sha,
-                "wav": o.wav, "args": game})
+                "wav": o.wav, "args": game, **more})
     elif o.cmd == "shots":
-        submit({"name": o.name, "kind": "shots", "at": o.at, "res": o.res, "tag": o.tag, "sha": o.sha, "args": game})
+        submit({"name": o.name, "kind": "shots", "at": o.at, "res": o.res, "tag": o.tag, "sha": o.sha, "args": game, **more})
     elif o.cmd == "bench":
         submit({"name": "bench_duel_30s", "kind": "film", "frames": 900, "res": "1280x720", "fps": 30, "tag": o.tag,
                 "args": ["--demo=hollow_soldier", "--bot=3", "--skip_intro", "--body=m"]})

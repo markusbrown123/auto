@@ -1,0 +1,80 @@
+class_name GfxDev
+extends Node
+## Dev (`--gfx=...`, docs/GRAPHICS_AUDIT.md): renders the game above its shipped image settings, to measure what the
+## settings (and the desktop renderer) would buy. Nothing here runs without the flag; nothing is saved.
+##   --gfx=scale:1.5,msaa:8,sun:8192,splits:4,sdist:120,atlas:8192,aniso:16,lod:0,soft:5,fxaa,taa,deband,
+##         ssao,ssil,ssr,sdfgi,volfog
+## scale 3D resolution scale · msaa 0/2/4/8 · sun directional shadow map size · splits 1/2/4 cascades · sdist sun
+## shadow distance (m) · atlas spot and omni shadow atlas · aniso 0/2/4/8/16 · lod mesh LOD threshold (px) ·
+## soft shadow filter quality 0-5 · the rest are switches (ssao, ssil, ssr, sdfgi, volfog and taa need Forward+:
+## the Mobile renderer ignores them).
+## The presets and the scenes set some of these themselves, so they are put back every few frames.
+
+var o := {}
+var _n := 0
+
+func _init(spec: String = "") -> void:
+	for kv: String in spec.split(",", false):
+		var ab := kv.split(":")
+		o[ab[0]] = float(ab[1]) if ab.size() > 1 else 1.0
+	process_priority = 1000
+
+func _ready() -> void:
+	print("GFXDEV %s on %s" % [str(o), RenderingServer.get_current_rendering_method()])
+	if o.has("soft"):
+		RenderingServer.directional_soft_shadow_filter_set_quality(int(o.soft))
+		RenderingServer.positional_soft_shadow_filter_set_quality(int(o.soft))
+	_apply()
+
+func _process(_dt: float) -> void:
+	_n += 1
+	if _n % 10 == 0:
+		_apply()
+
+func _apply() -> void:
+	var vp := get_viewport()
+	if o.has("scale"):
+		vp.scaling_3d_scale = float(o.scale)
+	if o.has("msaa"):
+		vp.msaa_3d = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X, 8: Viewport.MSAA_8X}.get(int(o.msaa), Viewport.MSAA_4X)
+	if o.has("fxaa"):
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+	if o.has("taa"):
+		vp.use_taa = true
+	if o.has("deband"):
+		vp.use_debanding = true
+	if o.has("aniso"):
+		vp.anisotropic_filtering_level = {0: Viewport.ANISOTROPY_DISABLED, 2: Viewport.ANISOTROPY_2X, 4: Viewport.ANISOTROPY_4X,
+			8: Viewport.ANISOTROPY_8X, 16: Viewport.ANISOTROPY_16X}.get(int(o.aniso), Viewport.ANISOTROPY_16X)
+	if o.has("lod"):
+		vp.mesh_lod_threshold = float(o.lod)
+	if o.has("atlas"):
+		vp.positional_shadow_atlas_size = int(o.atlas)
+	if o.has("sun"):
+		RenderingServer.directional_shadow_atlas_set_size(int(o.sun), true)
+	for l: DirectionalLight3D in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+		if not l.shadow_enabled:
+			continue
+		if o.has("splits"):
+			l.directional_shadow_mode = {1: DirectionalLight3D.SHADOW_ORTHOGONAL, 2: DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS}.get(int(o.splits),
+				DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
+			l.directional_shadow_blend_splits = true
+		if o.has("sdist"):
+			l.directional_shadow_max_distance = float(o.sdist)
+	for we: WorldEnvironment in get_tree().root.find_children("*", "WorldEnvironment", true, false):
+		var e := we.environment
+		if e == null:
+			continue
+		if o.has("ssao"):
+			e.ssao_enabled = true
+		if o.has("ssil"):
+			e.ssil_enabled = true
+		if o.has("ssr"):
+			e.ssr_enabled = true
+		if o.has("sdfgi"):
+			e.sdfgi_enabled = true
+			e.sdfgi_use_occlusion = true
+		if o.has("volfog") and not e.volumetric_fog_enabled:
+			e.volumetric_fog_enabled = true
+			e.volumetric_fog_density = e.fog_density * 0.5 if e.fog_enabled else 0.01
+			e.volumetric_fog_albedo = e.fog_light_color if e.fog_enabled else Color(0.8, 0.8, 0.8)

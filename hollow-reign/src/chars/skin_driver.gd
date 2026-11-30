@@ -1303,10 +1303,10 @@ static func clip_travel_frac(cn: String, t: float) -> float:
 	if not has_clip(cn):
 		return 0.0
 	var a: Animation = _lib.get_animation(cn)
-	var ti := a.find_track(NodePath("_pos"), Animation.TYPE_POSITION_3D)
+	var ti := a.find_track(NodePath("S:Hips"), Animation.TYPE_POSITION_3D)      # (the hips: the bake now also has a position track a hand)
 	if ti < 0:
 		for i in a.get_track_count():
-			if a.track_get_type(i) == Animation.TYPE_POSITION_3D:
+			if ti < 0 and a.track_get_type(i) == Animation.TYPE_POSITION_3D:
 				ti = i
 	var u := clampf(t / maxf(a.length, 0.001), 0.0, 1.0)
 	if ti < 0:

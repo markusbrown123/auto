@@ -2243,3 +2243,12 @@ func t_clip_led_timing() -> void:
 				prev = ct
 			ok(mono and float(r.call("_au_time_led", 0.0)) >= 0.0, "the clip never runs backward through a warning")
 	r.free()
+	# a death's throw is not carried over a step or an edge (the body lay in the air at the height it fell from)
+	var d := FighterRig.new()
+	add_child(d)
+	d.ground = func(_x: float, _z: float) -> float: return 0.0
+	ok(float(d.call("_death_room", "th_death_r")) == FighterRig.DEATH_TRAVEL, "on level ground a death keeps its share of the clip's throw")
+	d.ground = func(x: float, _z: float) -> float: return 0.0 if absf(x) < 0.6 else -1.0
+	var room: float = d.call("_death_room", "th_death_r")
+	ok(room < FighterRig.DEATH_TRAVEL and room * absf(FighterRig._clip_throw("th_death_r").x) * 0.95 < 0.6, "beside a drop it is thrown only as far as the level ground goes (%.2f)" % room)
+	d.free()

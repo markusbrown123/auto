@@ -991,7 +991,40 @@ func die(dir: float = 1.0) -> void:
 				_death_n = base + suf
 		if _death_n != "":
 			_xfade(0.12)
+			_death_travel = _death_room(_death_n)
 	_go(Mode.DEAD, 1.6)
+
+## How much of a death clip's throw is shown where this figure stands: `DEATH_TRAVEL` on level ground, less (down to
+## none) where the throw would carry the body over a step or an edge, which left it lying in the air at the height it
+## fell from (the Pike Sergeant on the ward steps).
+## Where a root-motion clip ends up from where it began (x to the figure's right, y its +Z), in hip heights.
+static func _clip_throw(n: String) -> Vector2:
+	if not SkinDriver.has_clip(n):
+		return Vector2.ZERO
+	var a: Animation = SkinDriver._lib.get_animation(n)
+	var ti := a.find_track(NodePath("S:Hips"), Animation.TYPE_POSITION_3D)
+	if ti < 0:
+		return Vector2.ZERO
+	var p0: Vector3 = a.position_track_interpolate(ti, 0.0)
+	var p1: Vector3 = a.position_track_interpolate(ti, a.length)
+	return Vector2(p1.x - p0.x, p1.z - p0.z)
+
+var _death_travel := DEATH_TRAVEL
+func _death_room(n: String) -> float:
+	if not ground.is_valid() or not is_inside_tree():
+		return DEATH_TRAVEL
+	var a: Vector2 = _clip_throw(n) * 0.95 * scale.x
+	var line: Vector3 = global_transform.basis.orthonormalized() * Vector3(a.x, 0.0, a.y)
+	var here := global_position
+	var y0 := float(ground.call(here.x, here.z))
+	for share: float in [DEATH_TRAVEL, 0.3, 0.15]:
+		var level := true
+		for k: float in [-1.0, -0.6, -0.3, 0.3, 0.6, 1.0]:      # (either way along the line: the clip's side is the skeleton's to say)
+			var at := here + line * share * k
+			level = level and absf(float(ground.call(at.x, at.z)) - y0) < 0.18
+		if level:
+			return share
+	return 0.0
 
 ## Seconds the fall takes, from die() until the body lies still.
 func death_time() -> float:
@@ -1917,7 +1950,7 @@ func _pick_clip() -> void:
 				n = "death"; t = _t; w = 1.0; full = true
 				if _death_n != "":
 					n = _death_n; t = _t * _death_rate()
-					skin.clip_travel = DEATH_TRAVEL
+					skin.clip_travel = _death_travel
 			Mode.HURT:
 				n = "hit_chest"; t = _t; w = 0.85; full = true
 			Mode.STAGGER:

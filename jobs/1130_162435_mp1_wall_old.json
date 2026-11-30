@@ -1,0 +1,18 @@
+{
+ "name": "mp1_wall_old",
+ "kind": "shots",
+ "at": "9,10.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "cbd3e482a4ebb439c48f8c578a440d4b58fb07f8",
+ "args": [
+  "--savedir=_mp_wall_old",
+  "--screen=explore",
+  "--stage=0",
+  "--body=f",
+  "--camat=-5.5,4.4,-61.5;-7.5,5.5,-64",
+  "--camlook=-9.8,3.6,-59.0;-10.5,4.2,-58.8",
+  "--camfov=50",
+  "--oldmat"
+ ]
+}

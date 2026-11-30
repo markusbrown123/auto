@@ -40,7 +40,8 @@ def push(msg, paths):
     for _ in range(5):
         if git("push", "-q", "origin", "HEAD:" + QUEUE, check=False).returncode == 0:
             return
-        git("pull", "-q", "--rebase", "origin", QUEUE)
+        git("fetch", "-q", "origin", QUEUE)
+        git("rebase", "-q", "FETCH_HEAD")
     sys.exit("could not push to the queue")
 
 
@@ -88,7 +89,16 @@ def fetch(ids, to):
         print(dst)
 
 
+def _lock():
+    # several agents queue jobs at once from the one queue work tree: one command at a time
+    import fcntl
+    f = open(str(QT) + ".lock", "w")
+    fcntl.flock(f, fcntl.LOCK_EX)
+    return f
+
+
 def main():
+    _held = _lock()
     a = sys.argv[1:]
     game = a[a.index("--") + 1:] if "--" in a else []
     a = a[:a.index("--")] if "--" in a else a

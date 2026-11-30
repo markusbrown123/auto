@@ -1,0 +1,19 @@
+{
+ "id": "1130_033619_ga_a720_film",
+ "name": "ga_a720_film",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "commit": "28b59cf6ff6159d244008c22160900887b9a2d7c",
+ "import_s": 76.6,
+ "render_s": 66.2,
+ "godot_rc": 0,
+ "frames": 3500,
+ "s_per_frame": 0.0189,
+ "realtime_factor": 0.567,
+ "ok": false,
+ "error": "ffmpeg -y -loglevel error failed (1): [aac @ 057fbc80] The encoder 'aac' is experimental but experimental codecs are not enabled, add '-strict -2' if you want to use it.\n[aac @ 057fbc80] Alternatively use the non experimental encoder 'libvo_aacenc'.\n",
+ "total_s": 144.1
+}

@@ -622,10 +622,19 @@ func _walk_in() -> void:
 	if hub:
 		hub.modulate.a = 0.0
 	var catch: Control = UI.full(Control.new())
+	catch.name = "WalkInCatch"       # (the Sanctuary removes it if a tab is left mid walk-in)
 	catch.gui_input.connect(func(e: InputEvent):
 		if e is InputEventScreenTouch and e.pressed:
 			_intro_skip = true)
 	(host.get("layer") as Node).add_child(catch)
+	# leaving the shop mid walk-in (another tab, the road) must give the Sanctuary its frame and its touches back: the
+	# frame was faded out and the catch lies over the host's whole layer, outside this screen
+	var restore := func():
+		if is_instance_valid(catch):
+			catch.queue_free()
+		if hub and is_instance_valid(hub):
+			hub.modulate.a = 1.0
+	tree_exiting.connect(restore, CONNECT_ONE_SHOT)
 	var orren_at: Vector3 = stage_view.workshop.to_global(Workshop.ORREN_AT)
 	bd.knight_yaw = 0.12                         # toward the anvil
 	bd.turn_knight(0.0)
@@ -642,6 +651,8 @@ func _walk_in() -> void:
 		await _intro_wait(6.5)
 	if not is_inside_tree():
 		return
+	if tree_exiting.is_connected(restore):
+		tree_exiting.disconnect(restore)
 	catch.queue_free()
 	# round to the counter: the knight turns to the light as the camera comes to where the shop keeps it
 	bd.cam_speed = 2.2

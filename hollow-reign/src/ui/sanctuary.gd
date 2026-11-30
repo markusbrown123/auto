@@ -218,8 +218,14 @@ func _dev_state() -> void:
 		Game.profile.edge[str(_dev.edge).get_slice(":", 0)] = int(str(_dev.edge).get_slice(":", 1))
 
 func show_tab(t: String) -> void:
-	print("TMPTRACE show_tab ", t, " frame a=", get("frame").modulate.a if get("frame") else -1.0)
 	tab = t
+	# a tab left in the middle of the Shop's first-visit walk-in (Orren) must not leave the hub faded out with the
+	# walk-in's touch catch over it: every tab starts from the full frame
+	var f: Control = get("frame")
+	if f:
+		f.modulate.a = 1.0
+	if layer and layer.has_node("WalkInCatch"):
+		layer.get_node("WalkInCatch").queue_free()
 	_mark_tabs(t)
 	if armory:
 		armory.leave()

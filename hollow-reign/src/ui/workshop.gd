@@ -114,7 +114,7 @@ func _room() -> void:
 	# PT03 (owner: "character looks good and clean, background doesn't"): the flags run under the whole room now, the
 	# knight's feet included (the stage's own flat pool of colour is put away in here: KnightStage), so the figure
 	# stands on the same floor as everything behind it and throws its shadow on it
-	var flags := _box(Vector3(14, 0.04, 12.6), Vector3(-1.0, -0.02, 0.9), Look.stone(Color("#17130f"), 0.5, 0.95))
+	var flags := _box(Vector3(14, 0.04, 12.6), Vector3(-1.0, -0.02, 0.9), Look.stone(Color("#100d0b"), 0.5, 0.95))
 	flags.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# cables from the old bench along the foot of the wall
 	for i in 3:

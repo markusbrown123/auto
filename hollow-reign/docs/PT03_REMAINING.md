@@ -108,6 +108,20 @@ the numbered QC report (images in scratchpad qcreport/img).
 - [ ] Dodged blow through empty air: not reproduced in about 30 bot dodges; needs a frame-by-frame late dodge.
 - New: `--camaudit` runs headless (a full road in about 100 s instead of an hour of rendering).
 
+
+## Opening, story and shop (presentation agent report)
+- [x] Journey first: New Legacy goes straight to the story; body and name are chosen over the figure in the cradle,
+      the blade at the holder (camera on the blade). Title knight faces the player.
+- [x] Generation I's end restaged (seal, answer at the block, sword driven in, the kneel, the light to the cradle); the
+      years told over the fortress changing (the new narration is recorded, 14afe23).
+- [x] Shop: Orren's walk-in on the first visit, camera to the piece in focus, larger previews; workshop floor, window,
+      lantern. Walk-in facing fix and last floor darkening not yet seen in a render (RTX job queued).
+- [?] OWNER DECISION: Generation I is now always the male knight (the heir's body is chosen later, so the forebear
+      cannot follow it). The female forebear takes are no longer played. Female heirs have a father and grandfather.
+- [ ] The kneel is the get-up clip run backwards: reads as a deep crouch, not a one-knee kneel (needs a kneel clip).
+- [ ] At the blade choice the knight stands with empty arms held back (calmer idle wanted).
+- [ ] src/dev/slice_bot.gd still looks for the old character select on the menu (dev bot only).
+
 ## Look
 - [~] Female starter helmet reads as an alien skull (swept fin crest): being reshaped into a restrained close helm
       (Fable agent); original kept. The other female suits' helms are all more exaggerated (spikes, fins, horns).

@@ -1,0 +1,18 @@
+{
+ "name": "cy_a4_v6remains",
+ "kind": "shots",
+ "at": "9,10.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "a6cd2ca",
+ "args": [
+  "--savedir=_cy_a4_v6",
+  "--name=cy_a4_v6remains",
+  "--screen=explore",
+  "--stage=0",
+  "--body=f",
+  "--camat=-5.5,4.4,-61.5;-7.5,5.5,-64",
+  "--camlook=-9.8,3.6,-59.0;-10.5,4.2,-58.8",
+  "--camfov=50"
+ ]
+}

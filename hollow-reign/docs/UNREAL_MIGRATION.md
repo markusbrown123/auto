@@ -114,6 +114,32 @@ travel) and the tables in `docs/ANIMATION_LIBRARY.md`. They are measurements of 
 
 Everything else is in git. A tagged commit at the end of Phone Test 03 is the preservation point for the Godot game.
 
+### 1.6 Materials pass (2026-11-30): baked maps, detail textures and their sources
+
+What `docs/GRAPHICS_AUDIT.md` section 16 added, and what of it carries over. Everything here is data: textures and
+numbers, no engine feature.
+
+| Item | Where | Carries over as |
+|---|---|---|
+| Baked ambient occlusion, red channel of the packed ORM map (occlusion, roughness, metal: Unreal's own packing) | `assets/models/<model>_ORM_<id>.jpg` for 82 models (the 21 knight suits, 16 foes, the merchant, the relic, 15 weapons, 6 shields, 22 Courtyard and throne-room props) and the 10 gear hilts in `assets/models/gear/hilts/` | The map as it is: plug R into Ambient Occlusion. Baked on the model's own UVs, so it follows the model wherever it goes |
+| The untouched originals of those maps | `art/textures_original/` (same file names; `README.md` there) | Bake again with other settings, or compare |
+| The bake itself | `tools/bake_ao.py` (Python, Embree ray casting; no Blender, no Godot) | Runs on any GLB with a packed ORM map; also the record of the settings (64 rays, reach 9% of the model's size, 1024 bake) |
+| Ashen Sentinel: corrected roughness and metal (it was a glossy non-metal) | the same ORM file; rule in `fix_sentinel` in `tools/bake_ao.py` | The map as it is |
+| Tiling detail textures: scratched steel, leather, linen, stone face | `assets/textures/detail/detail_<family>.png` (512 x 512; R, G normal x and y; B roughness about its mean; A brightness about its mean), packed by `tools/make_detail.py` from `art/detail_src/` | Either the packed textures (a detail-normal and roughness-offset node per family) or the unmodified sources as ordinary Unreal detail maps |
+| Material values | `ArmorParts.FINISH_STEEL` and `ArmorParts.PASS` (the knights' plate: metal 1.0, steel base colour, roughness 0.4), `Look.PASS` (per asset class: occlusion, metal snapped to metal or not, detail family and repeat) | The numbers. The shader maths is small: occlusion to AO, a metal threshold, one added detail layer |
+| Reflection probes and sky ambient | `src/world/light_probes.gd`, `Arena._environment`, `CourtRoute._probe` | The idea and the positions (one box per arena and per Courtyard section, captured from head height on the road); Unreal has its own reflection captures and sky light |
+
+Sources and licences of the detail textures (all free, no account, no attribution required; nothing was bought):
+
+| Family | Asset | Library | Page | Licence |
+|---|---|---|---|---|
+| steel | Metal039 (1K: Color, NormalGL, Roughness) | ambientCG | https://ambientcg.com/a/Metal039 | CC0 1.0 |
+| leather | brown_leather (1k: Diffuse, nor_gl, Rough) | Poly Haven | https://polyhaven.com/a/brown_leather | CC0 1.0 |
+| cloth | rough_linen (1k: Diffuse, nor_gl, Rough) | Poly Haven | https://polyhaven.com/a/rough_linen | CC0 1.0 |
+| stone | rock_face_03 (1k: Diffuse, nor_gl, Rough) | Poly Haven | https://polyhaven.com/a/rock_face_03 | CC0 1.0 |
+
+The unmodified downloads are in `art/detail_src/` with the same table (`SOURCES.md`).
+
 ## 2. World
 
 ### 2.1 Procedural versus imported

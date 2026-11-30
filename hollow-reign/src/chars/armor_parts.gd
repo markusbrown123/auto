@@ -72,10 +72,11 @@ const PASS := {"ao_amount": 1.0, "ao_light": 0.4, "detail": 1.0, "detail_scale":
 ## The benchmark knights' plate as real steel, over FINISH_COAT: a full metal (it was 72%: grey paint over a weak
 ## mirror), with steel's own reflectance as its colour, still on the dark gunmetal side the owner chose; polished where
 ## it is rubbed, duller and darker in the recesses the baked occlusion finds; the undersuit is woven cloth.
-##   coat_color   steel is about (0.77, 0.78, 0.78) sRGB; darker reads as blued or oiled plate
+##   coat_color   bare polished steel is about (0.77, 0.78, 0.78) sRGB, which in the Courtyard sun is bright silver
+##                (tried at 0.66: it read as foil); 0.5 is a darker, oiled plate that keeps the gunmetal direction
 ##   coat_rough   0.3 bright polish .. 0.55 satin;   crease_gain / wear   how dark and dull the recesses are
-const FINISH_STEEL := {"coat_metal": 1.0, "coat_color": Color(0.66, 0.67, 0.69), "coat_rough": 0.4, "spec": 0.5,
-	"wear": 0.75, "crease_gain": 1.1, "edge_shine": 0.18, "trim": 0.35, "under_rough": 0.74, "fam": ["steel", "cloth"], "detail_scale": Vector2(14.0, 26.0)}
+const FINISH_STEEL := {"coat_metal": 1.0, "coat_color": Color(0.5, 0.51, 0.53), "coat_rough": 0.45, "spec": 0.5,
+	"wear": 0.8, "crease_gain": 1.5, "edge_shine": 0.18, "trim": 0.35, "under_rough": 0.74, "fam": ["steel", "cloth"], "detail_scale": Vector2(14.0, 26.0)}
 const FINISH_NEON := {"motif": 1.0, "motif_dark": Color(0.13, 0.13, 0.14), "motif_energy": 2.2, "visor": 4.5, "etch": 0.0, "fx": 1.0}
 static var neon: bool = OS.get_cmdline_user_args().has("--neon")
 static var hood_on: bool = OS.get_cmdline_user_args().has("--hood")   # owner rejected the hood (2026-11-27): off unless asked for

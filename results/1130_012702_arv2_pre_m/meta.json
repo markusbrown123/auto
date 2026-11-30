@@ -1,0 +1,15 @@
+{
+ "id": "1130_012702_arv2_pre_m",
+ "name": "arv2_pre_m",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "5411dee61990974db1e10aaf5a98ca2b1b3034a2",
+ "import_s": 13.3,
+ "render_s": 6.2,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 20.5
+}

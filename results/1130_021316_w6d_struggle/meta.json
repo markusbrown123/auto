@@ -1,0 +1,15 @@
+{
+ "id": "1130_021316_w6d_struggle",
+ "name": "w6d_struggle",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "d92bca16508f1878ef0be4383a6a623ddcdc0b11",
+ "import_s": 78.9,
+ "render_s": 12.6,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 93.2
+}

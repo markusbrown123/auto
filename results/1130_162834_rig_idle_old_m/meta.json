@@ -1,0 +1,20 @@
+{
+ "id": "1130_162834_rig_idle_old_m",
+ "name": "rig_idle_old_m",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "commit": "014102fdb95d3bb0d95b7f6555e265f9bd9692a2",
+ "import_s": 74.4,
+ "render_s": 14.5,
+ "godot_rc": 0,
+ "frames": 600,
+ "s_per_frame": 0.0242,
+ "realtime_factor": 0.725,
+ "encode_s": 1.5,
+ "ok": true,
+ "total_s": 91.2
+}

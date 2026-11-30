@@ -1,0 +1,15 @@
+{
+ "name": "vo2b_throne_newknight",
+ "kind": "film",
+ "frames": 1200,
+ "res": "1280x720",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "wav": false,
+ "args": [
+  "--screen=prologue",
+  "--beat=2",
+  "--auto"
+ ]
+}

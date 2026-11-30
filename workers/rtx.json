@@ -2,7 +2,7 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "6f446da510",
- "updated_utc": "2026-11-30T23:08:20Z",
+ "updated_utc": "2026-11-30T23:10:19Z",
  "state": "working",
  "job": "1130_000010_seq_old",
  "attempt": 2,
@@ -10,7 +10,8 @@
  "priority": 0,
  "stage": "render",
  "stage_started_utc": "2026-11-30T23:08:18Z",
+ "done": 3418,
  "total": 7199,
  "unit": "frames",
- "phase": "scene_init"
+ "phase": "capture"
 }

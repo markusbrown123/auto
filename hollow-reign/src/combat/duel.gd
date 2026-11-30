@@ -1160,6 +1160,8 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			if p_elem != null:
 				fx.element(str(p_elem), at, Vector3.UP)
 			foe_rig.flash(1.0 if crit else 0.6)
+			if foe_rig is FighterRig:
+				(foe_rig as FighterRig).flinch(cut, 0.75 if crit else 0.55)      # the body gives to the cut (the packs' hit reactions)
 			Sfx.play("hit_armor", -2.0 if crit else -5.0, 1.0 + 0.04 * int(d.get("combo", 1)))
 			if crit:
 				Sfx.play("hit_flesh", -6.0)
@@ -1375,7 +1377,7 @@ func _on_strike(d: Dictionary) -> void:
 			if heavy:
 				Sfx.play("stagger", -4.0)      # knocked back by it
 			_knight_voice("pain")
-			player_rig.hurt()
+			player_rig.hurt(DuelSim.dir_vec(str(a.get("dir", "D"))))
 			hud.hurt_flash(0.55 if heavy else 0.4)
 			shake(0.75 if heavy else 0.5)
 			hitstop(0.07)

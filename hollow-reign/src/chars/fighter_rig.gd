@@ -677,8 +677,11 @@ func stagger() -> void:
 	if mode != Mode.DEAD:
 		_go(Mode.STAGGER)
 		_root_target = Vector3(0, 0, 0.45)
+		_hit_begin(Vector2.ZERO, 1.0)
 
-func hurt() -> void:
+## `blow`: the way the blow that landed was travelling, as the duel names directions (x to the screen's right, y up);
+## zero when it is not known (the reaction to a blow from the front is played).
+func hurt(blow: Vector2 = Vector2.ZERO) -> void:
 	exert(0.15)
 	_pin_t = 0.0
 	_brace_t = 0.0
@@ -686,6 +689,13 @@ func hurt() -> void:
 		_go(Mode.HURT, 0.4)
 		_root_target = Vector3(0, 0, 0.3)
 		_flash = 1.0
+		_hit_begin(blow, 1.0)
+
+## Struck, but not put off what it is doing (a foe taking the knight's cuts while spent or on guard): the body gives to
+## the blow and comes back, the state does not change. A blow that is being wound up or thrown is not disturbed.
+func flinch(blow: Vector2 = Vector2.ZERO, amount: float = 0.6) -> void:
+	if mode in [Mode.GUARD, Mode.RECOVER, Mode.STAGGER] and _au.is_empty():
+		_hit_begin(blow, amount)
 
 func flash(v: float = 1.0) -> void:
 	_flash = v
@@ -944,7 +954,23 @@ func die(dir: float = 1.0) -> void:
 	_pin_t = 0.0
 	_brace_t = 0.0
 	_death_dir = dir
+	_hit_n = ""
+	_death_n = ""
+	if _owned_on():
+		# the packs' own death for the weapon carried, to the side the killing blow sends the body where there is one
+		var base := str(DEATH_CLIP.get(au_set(), ""))
+		for suf: String in [("_l" if dir * mirror < 0.0 else "_r"), "_b", "_f"]:
+			if _death_n == "" and SkinDriver.has_clip(base + suf) and not DEATH_SKIP.has(base + suf):
+				_death_n = base + suf
+		if _death_n != "":
+			_xfade(0.12)
 	_go(Mode.DEAD, 1.6)
+
+## Seconds the fall takes, from die() until the body lies still.
+func death_time() -> float:
+	if _death_n != "":
+		return SkinDriver.clip_length(_death_n) / _death_rate()
+	return maxf(1.6, SkinDriver.clip_length("death"))
 
 func set_far(far: bool) -> void:
 	_far_target = 1.5 if far else 0.0
@@ -1854,6 +1880,9 @@ func _pick_clip() -> void:
 		match mode:
 			Mode.DEAD:
 				n = "death"; t = _t; w = 1.0; full = true
+				if _death_n != "":
+					n = _death_n; t = _t * _death_rate()
+					skin.clip_travel = DEATH_TRAVEL
 			Mode.HURT:
 				n = "hit_chest"; t = _t; w = 0.85; full = true
 			Mode.STAGGER:
@@ -2442,6 +2471,8 @@ func _au_other() -> void:
 	var n := ""
 	var t := 0.0
 	var k := au_set()
+	var dtt := get_process_delta_time() * time_scale
+	skin.clip_head = false
 	if authored and use_clips and test_clip == "" and skin.ok and mode != Mode.DEAD:
 		if mode == Mode.DODGE and _dg_on():
 			st = "roll" if _rolling else "dodge"
@@ -2459,6 +2490,10 @@ func _au_other() -> void:
 			st = "parry"
 			n = AU_PARRY[k]
 			t = (0.5 - _parry_t) * (1.6 if k == "ss" else 0.66)
+		elif _hit_n != "" and mode in [Mode.HURT, Mode.STAGGER, Mode.GUARD, Mode.RECOVER] and not (blocking and mode == Mode.GUARD) and _walk_amount < 0.3:
+			st = "hit"
+			n = _hit_n
+			t = _hit_t
 		elif blocking and mode == Mode.GUARD and AU_BLOCK.has(k) and (has_shield or two_handed):
 			if _au_brace < 0.5:
 				st = "bhit"
@@ -2470,9 +2505,12 @@ func _au_other() -> void:
 				t = _clock
 	if st != "" and not SkinDriver.has_clip(n):
 		st = ""
-	if st != _au_state:
+	if st != "hit" and _hit_n != "":
+		_hit_n = ""          # (whatever came next has taken the body: the reaction is over)
+	if st != _au_state or (st == "hit" and _hit_new):
 		# a pinned arm is not eased: the contact pose is taken on the frame the duel asks for it
-		_xfade(0.1 if st != "" else AU_OUT)
+		_xfade((HIT_IN if st == "hit" else 0.1) if st != "" else (HIT_OUT * (1.0 + 0.6 * _mass()) if _au_state == "hit" else AU_OUT))
+		_hit_new = false
 		_au_state = st
 		_au_clock = 0.0
 		_clip_w = 0.0
@@ -2496,11 +2534,65 @@ func _au_other() -> void:
 			skin.arm_r = 0.0            # the sword stays in its guard through a sidestep; the clip has it trailing level
 		"roll":
 			skin.clip_look = false      # a tumble is grounded by whatever part of the body is lowest, not by the feet
+		"hit":
+			# the blow takes the whole figure, head and all; the reaction's own steps back are the duel's to give (the
+			# body is carried by `p_back` / `f_back`), so the feet stay planted and step as the stance does
+			skin.clip_look = true
+			skin.clip_head = true
+			skin.clip_w = _hit_w
+			_hit_t += dtt * HIT_RATE / (1.0 + 0.5 * _mass())
+			if _hit_t >= _hit_end:
+				_hit_n = ""
 		"walk":
 			skin.clip_w = _walk_amount
 			if two_handed:
 				skin.arm_r = 0.0
 				skin.arm_l = 0.0
+
+# ---------------------------------------------------------------- hit reactions and deaths from the bought packs
+## Animation audit (docs/ANIMATION_AUDIT.md). The packs' hit reactions (`Hit_Fw/Bw/L/R`) and deaths (`Death_*`) were
+## baked and never played: a hurt knight had the free library's one `hit_chest`, a dying one its one `death`, and a foe
+## struck by the knight's cut did not react at all unless its poise broke. `--oldmotion` (or `FighterRig.owned = false`)
+## plays what was there before.
+static var owned: bool = not OS.get_cmdline_user_args().has("--oldmotion")
+const HIT_CLIP := {"ss": "ss_hit", "th": "th_hit", "dw": "dw_hit"}
+const DEATH_CLIP := {"ss": "ss_death", "th": "th_death", "dw": "dw_death"}
+const DEATH_SKIP: Array = []  # (deaths looked at and not used)
+const DEATH_TRAVEL := 0.45    # share of a death clip's own travel that is shown (they are thrown two to four metres)
+const HIT_IN := 0.06          # seconds from the pose before into the reaction
+const HIT_OUT := 0.3          # and from the reaction back to the guard
+const HIT_RATE := 1.0
+var _hit_n := ""              # the reaction being played ("" none)
+var _hit_t := 0.0
+var _hit_end := 0.0
+var _hit_w := 1.0
+var _hit_new := false
+var _death_n := ""
+
+func _owned_on() -> bool:
+	return owned and authored and use_clips and skin != null and skin.ok and test_clip == "" and au_set() != "" and not cfg.get("wraith", false)
+
+func _death_rate() -> float:
+	return 1.0 / (1.0 + 0.6 * _mass())
+
+## The reaction to a blow travelling `blow` (screen: x right, y up): struck from the fighter's own left, the body goes
+## to its right (`_l`), and so on; a falling cut or a thrust drives it straight back (`_f`).
+func _hit_begin(blow: Vector2, amount: float) -> void:
+	_hit_n = ""
+	if not _owned_on():
+		return
+	var x := blow.x * mirror      # toward the fighter's own right
+	var side := "f"
+	if absf(x) > 0.5 and absf(x) >= absf(blow.y):
+		side = "l" if x > 0.0 else "r"
+	var n := str(HIT_CLIP.get(au_set(), "")) + "_" + side
+	if not SkinDriver.has_clip(n):
+		return
+	_hit_n = n
+	_hit_t = 0.0
+	_hit_w = clampf(amount, 0.0, 1.0)
+	_hit_end = SkinDriver.clip_length(n) * (1.0 if amount >= 1.0 else 0.6)
+	_hit_new = true
 
 # --- draw / sheath
 var _sheath_w := 0.0          # 1: the weapon hangs in its place on the body; 0: in the hand

@@ -3,11 +3,11 @@ extends Node
 ## Dev (`--gfx=...`, docs/GRAPHICS_AUDIT.md): renders the game above its shipped image settings, to measure what the
 ## settings (and the desktop renderer) would buy. Nothing here runs without the flag; nothing is saved.
 ##   --gfx=scale:1.5,msaa:8,sun:8192,splits:4,sdist:120,atlas:8192,aniso:16,lod:0,soft:5,fxaa,taa,deband,
-##         ssao,ssil,ssr,sdfgi,volfog
+##         ssao,ssil,ssr,sdfgi,volfog,perf
 ## scale 3D resolution scale · msaa 0/2/4/8 · sun directional shadow map size · splits 1/2/4 cascades · sdist sun
 ## shadow distance (m) · atlas spot and omni shadow atlas · aniso 0/2/4/8/16 · lod mesh LOD threshold (px) ·
 ## soft shadow filter quality 0-5 · the rest are switches (ssao, ssil, ssr, sdfgi, volfog and taa need Forward+:
-## the Mobile renderer ignores them).
+## the Mobile renderer ignores them). `perf` alone changes nothing and prints real frame times (GFXPERF lines).
 ## The presets and the scenes set some of these themselves, so they are put back every few frames.
 
 var o := {}
@@ -26,8 +26,30 @@ func _ready() -> void:
 		RenderingServer.positional_soft_shadow_filter_set_quality(int(o.soft))
 	_apply()
 
+var _last := 0
+var _sum := 0.0
+var _worst := 0.0
+var _slow := 0
+var _frames := 0
 func _process(_dt: float) -> void:
 	_n += 1
+	if o.has("perf"):
+		# real frame times (run without --fixed-fps): one line every two seconds, for a device's console
+		var now := Time.get_ticks_usec()
+		if _last > 0:
+			var ms := (now - _last) / 1000.0
+			_sum += ms
+			_worst = maxf(_worst, ms)
+			_slow += int(ms > 20.0)
+			_frames += 1
+		_last = now
+		if _sum >= 2000.0:
+			var vp := get_viewport()
+			print("GFXPERF t=%.0f fps=%.1f frame_ms avg=%.2f worst=%.1f over20ms=%d/%d res=%dx%d scale=%.2f msaa=%d draws=%d prims=%d vmem=%.0fMB" % [
+				Time.get_ticks_msec() / 1000.0, _frames * 1000.0 / _sum, _sum / _frames, _worst, _slow, _frames, vp.size.x, vp.size.y, vp.scaling_3d_scale,
+				vp.msaa_3d, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+				Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0])
+			_sum = 0.0; _worst = 0.0; _slow = 0; _frames = 0
 	if _n % 10 == 0:
 		_apply()
 

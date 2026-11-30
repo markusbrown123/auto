@@ -126,5 +126,11 @@
  "dw_cross": {"src": "Attack1", "kind": "finisher"},
  "dw_x": {"src": "Attack6", "kind": "finisher", "seen": "ok: turn with the back to the viewer, then crossing cuts"},
  "dw_flurry": {"src": "Attack9", "kind": "finisher", "seen": "ok (side view): lunge with both blades, more cuts follow"},
- "dw_spin": {"src": "Attack10", "kind": "finisher", "seen": "ok (side view): low spinning cuts"}
+ "dw_spin": {"src": "Attack10", "kind": "finisher", "seen": "ok (side view): low spinning cuts"},
+ "ss_walk_f_start": {"src": "Walk_Fw_Start", "kind": "move", "note": "animation audit: from the stance into the walk (19 frames)"},
+ "ss_walk_f_end": {"src": "Walk_Fw_End", "kind": "move", "note": "animation audit: out of the walk into the stance (12 frames)"},
+ "th_death_l": {"src": "Death_L", "kind": "death", "rm": true},
+ "th_death_r": {"src": "Death_R", "kind": "death", "rm": true},
+ "dw_death_l": {"src": "Death_L", "kind": "death", "rm": true},
+ "dw_death_r": {"src": "Death_R", "kind": "death", "rm": true}
 }

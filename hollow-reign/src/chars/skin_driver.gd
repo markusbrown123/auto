@@ -44,10 +44,45 @@ static func attach(parent: Node3D, path: String) -> SkinDriver:
 			push_warning("skin %s lacks bone %s" % [path, need])
 			d.root.queue_free()
 			return null
+	d._square_feet()
 	d._fit()
 	d._measure(path)
 	d.ok = true
 	return d
+
+## Animation audit (docs/ANIMATION_AUDIT.md): `--oldmotion` (or `SkinDriver.straight = false`) keeps the body as it was
+## before, for comparison.
+static var straight: bool = not OS.get_cmdline_user_args().has("--oldmotion")
+
+## The way the body faces at rest, in the skeleton's own space. It was read off the left boot (ankle to toe): the
+## knights' rest poses have the boots turned differently on the two sides (knight_m_v4: left 12.5 degrees in, right 18.4
+## out; knight_f_v3: 7.8 in, 7.1 out), so the whole figure stood turned by the left boot's angle against everything an
+## authored clip does (measured: hips 12-13 degrees off the source in every clip on the male body, 8 on the female).
+## Now it is square to the line through the two hip joints.
+func _rest_forward() -> Vector3:
+	var toe: Vector3 = (rest["LeftToeBase"].origin - rest["LeftFoot"].origin) if bone.has("LeftToeBase") else Vector3(0, 0, 1)
+	if not straight:
+		return toe
+	var across: Vector3 = rest["LeftUpLeg"].origin - rest["RightUpLeg"].origin
+	var f := Vector3(across.x, 0, across.z).normalized().cross(Vector3.UP)
+	return f if f.dot(Vector3(toe.x, 0, toe.z)) > 0.0 else -f
+
+## The boots are squared to that line as well: each foot's rest is turned about the vertical through its ankle until
+## its toe points the way the body faces, as the sources' rest feet do (a clip's turn of a foot is a turn away from the
+## SOURCE's rest foot, which points straight ahead).
+func _square_feet() -> void:
+	if not straight:
+		return
+	var f := _rest_forward()
+	for side: String in ["Left", "Right"]:
+		if not bone.has(side + "ToeBase"):
+			continue
+		var foot: Transform3D = rest[side + "Foot"]
+		var toe: Vector3 = rest[side + "ToeBase"].origin - foot.origin
+		var c := Basis(Vector3.UP, Vector3(toe.x, 0, toe.z).normalized().signed_angle_to(f, Vector3.UP))
+		rest[side + "Foot"] = Transform3D(c * foot.basis, foot.origin)
+		var tb: Transform3D = rest[side + "ToeBase"]
+		rest[side + "ToeBase"] = Transform3D(c * tb.basis, foot.origin + c * (tb.origin - foot.origin))
 
 func _find_skeleton(n: Node) -> Skeleton3D:
 	if n is Skeleton3D:
@@ -63,7 +98,7 @@ func _fit() -> void:
 	var top: float = rest["Head"].origin.y + (rest["Head"].origin.y - rest["Neck"].origin.y) * 2.2
 	var skel_scale: float = (root.global_transform.affine_inverse() * skel.global_transform).basis.get_scale().y
 	root.scale = Vector3.ONE * (HEIGHT / maxf(top * skel_scale, 0.01))
-	var toe: Vector3 = rest["LeftToeBase"].origin - rest["LeftFoot"].origin if bone.has("LeftToeBase") else Vector3(0, 0, 1)
+	var toe: Vector3 = _rest_forward()
 	var fwd := (root.global_transform.basis.inverse() * skel.global_transform.basis * Vector3(toe.x, 0, toe.z)).normalized()
 	root.rotation.y = atan2(-fwd.x, -fwd.z) * -1.0 + (0.0)
 	# verify and correct: the model's forward must end up on -Z
@@ -186,7 +221,7 @@ func drive(j: Dictionary) -> Dictionary:
 				var o := _limb(side + "UpLeg", side + "Leg", side + "Foot", Vector3(f.origin.x, want_y, f.origin.z), pole)
 				skel.set_bone_global_pose(fi, Transform3D(f.basis, o))
 	_plant(back, q, whole)
-	if clip_w > 0.0 and (not whole or clip_look):
+	if clip_w > 0.0 and (not whole or clip_look) and not (whole and clip_head):
 		# eyes on the opponent: a body clip turns the trunk, the head keeps the procedural aim as far as the neck allows
 		var chest_now: Basis = skel.get_bone_global_pose(bone["Spine2"]).basis.orthonormalized() * (rest["Spine2"] as Transform3D).basis.orthonormalized().inverse()
 		var rel := (chest_now.inverse() * head_rot).get_rotation_quaternion()
@@ -798,6 +833,7 @@ var clip_full := false        # false: body and legs only, sword and shield arms
 var clip_travel := 1.0        # how much of a whole-body clip's own travel to apply
 var arm_r := 1.0              # share of a whole-body clip the sword arm takes; 0 leaves it on IK (a pinned blade)
 var arm_l := 1.0              # the same for the shield / off arm (a braced shield)
+var clip_head := false        # with `clip_look`: the head is the clip's own all the same (a hit reaction throws it)
 var clip_look := false        # whole-body clip, but the head is still turned to the opponent as far as the neck allows
 var clip_roll := 0.0          # radians the sword arm is turned about the line to the opponent (+ lifts a rightward cut)
 var clip_axis := {}           # "Right"/"Left" -> the way the clip itself points a handle in that hand, this frame
@@ -831,7 +867,7 @@ func _is_arm(b: String) -> bool:
 
 func _prepare_canon() -> void:
 	_canon_ready = true
-	var toe: Vector3 = (rest["LeftToeBase"].origin - rest["LeftFoot"].origin) if bone.has("LeftToeBase") else Vector3(0, 0, 1)
+	var toe: Vector3 = _rest_forward()
 	var ang := -atan2(toe.x, toe.z) + PI
 	_canon = Basis(Vector3.UP, ang)
 	if (_canon * Vector3(toe.x, 0, toe.z).normalized()).z > -0.9:

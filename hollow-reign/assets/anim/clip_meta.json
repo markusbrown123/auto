@@ -852,6 +852,26 @@
    "root_motion": true,
    "source": "AS_DualSwordAnimV1_Death_Fw_RM.FBX"
   },
+  "dw_death_l": {
+   "frames": 15,
+   "hip_travel": 1.63,
+   "kind": "death",
+   "length": 0.5,
+   "loop": false,
+   "pack": "dw",
+   "root_motion": true,
+   "source": "AS_DualSwordAnimV1_Death_L_RM.FBX"
+  },
+  "dw_death_r": {
+   "frames": 15,
+   "hip_travel": 2.23,
+   "kind": "death",
+   "length": 0.5,
+   "loop": false,
+   "pack": "dw",
+   "root_motion": true,
+   "source": "AS_DualSwordAnimV1_Death_R_RM.FBX"
+  },
   "dw_dodge_b": {
    "frames": 15,
    "hip_travel": 2.09,
@@ -3479,6 +3499,28 @@
    "seen": "ok: walks forward, feet on the floor",
    "source": "A_SwordSwordAnimV3_Walk_Fw_Loopable_IP.FBX"
   },
+  "ss_walk_f_end": {
+   "frames": 12,
+   "hip_travel": 0.03,
+   "kind": "move",
+   "length": 0.4,
+   "loop": false,
+   "note": "animation audit: out of the walk into the stance (12 frames)",
+   "pack": "ss",
+   "root_motion": false,
+   "source": "A_SwordSwordAnimV3_Walk_Fw_End_IP.FBX"
+  },
+  "ss_walk_f_start": {
+   "frames": 19,
+   "hip_travel": 0.05,
+   "kind": "move",
+   "length": 0.63,
+   "loop": false,
+   "note": "animation audit: from the stance into the walk (19 frames)",
+   "pack": "ss",
+   "root_motion": false,
+   "source": "A_SwordSwordAnimV3_Walk_Fw_Start_IP.FBX"
+  },
   "ss_walk_l": {
    "frames": 37,
    "hip_travel": 0.04,
@@ -4251,6 +4293,26 @@
    "root_motion": true,
    "seen": "seen only leaving the frame backward",
    "source": "AS_TwoHandedSwordAnimV3_Death_Fw_RM.FBX"
+  },
+  "th_death_l": {
+   "frames": 12,
+   "hip_travel": 1.45,
+   "kind": "death",
+   "length": 0.4,
+   "loop": false,
+   "pack": "th",
+   "root_motion": true,
+   "source": "AS_TwoHandedSwordAnimV3_Death_L_RM.FBX"
+  },
+  "th_death_r": {
+   "frames": 12,
+   "hip_travel": 3.27,
+   "kind": "death",
+   "length": 0.4,
+   "loop": false,
+   "pack": "th",
+   "root_motion": true,
+   "source": "AS_TwoHandedSwordAnimV3_Death_R_RM.FBX"
   },
   "th_dodge_b": {
    "frames": 11,

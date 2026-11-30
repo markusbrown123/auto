@@ -45,6 +45,9 @@ var _cams: Array = []         # [camera, what it follows, base]
 var _act := "none"
 var _acted := false
 var _pos := Vector3.ZERO
+var _rects: Array = []        # [sub viewport, the rect it is shown in]
+var _laid := Vector2.ZERO
+var _game_cam: Camera3D
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
@@ -108,12 +111,9 @@ func _ready() -> void:
 		_measure()
 		return
 	# one camera a panel, all placed alike
-	var win := get_viewport().get_visible_rect().size
-	var pw := int((win.x - 3.0 * (panels.size() - 1)) / panels.size())
 	var view := str(_args.get("view", "34"))
 	for p: Array in panels:
 		var sv := SubViewport.new()
-		sv.size = Vector2i(int(get_tree().root.size.x / panels.size()) - 2, get_tree().root.size.y)
 		sv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		sv.msaa_3d = Viewport.MSAA_4X
 		add_child(sv)
@@ -121,14 +121,15 @@ func _ready() -> void:
 		svc.texture = sv.get_texture()
 		svc.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		svc.stretch_mode = TextureRect.STRETCH_SCALE
-		svc.position = Vector2(_cams.size() * (pw + 3), 0)
-		svc.size = Vector2(pw, win.y)
 		add_child(svc)
+		_rects.append([sv, svc])
 		var cam := Camera3D.new()
 		cam.fov = float(_args.get("fov", "36"))
 		sv.add_child(cam)
 		cam.current = true
 		_cams.append([cam, p[2], (p[1] as Node3D).global_position, deg_to_rad(float(view))])
+		if p[1] == _game:
+			_game_cam = cam
 		var lab := Label.new()
 		lab.text = str(p[0])
 		lab.position = Vector2(10, 6)
@@ -239,7 +240,9 @@ func _load_source() -> void:
 		var finger := n.contains("Thumb") or n.contains("Index") or n.contains("Middle") or n.contains("Ring") or n.contains("Pinky") or n.contains("thumb") or n.contains("index") or n.contains("middle") or n.contains("ring") or n.contains("pinky")
 		var mi := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
-		var r := clampf(len0 * 0.22, 0.012, 0.075) if not finger else 0.011
+		var r := clampf(len0 * 0.24, 0.014, 0.08) if not finger else 0.011
+		if n.contains("Spine") or n.contains("spine") or n.contains("Neck") or n.contains("neck"):
+			r = 0.085
 		cm.top_radius = r * 0.7
 		cm.bottom_radius = r
 		cm.height = 1.0
@@ -248,6 +251,20 @@ func _load_source() -> void:
 		mi.material_override = mats["left"] if (n.contains("Left") or n.ends_with("_l") or n.contains("_L_")) else (mats["right"] if (n.contains("Right") or n.ends_with("_r") or n.contains("_R_")) else mats["mid"])
 		add_child(mi)
 		_segs.append([mi, i, p])
+	# shoulders and hips as bars, so the trunk's turn can be read
+	for pair: Array in [["LeftArm", "RightArm", 0.06], ["LeftUpLeg", "RightUpLeg", 0.075]]:
+		var ia := _src_bone(pair[0])
+		var ib := _src_bone(pair[1])
+		if ia >= 0 and ib >= 0:
+			var bm := MeshInstance3D.new()
+			var bc := CylinderMesh.new()
+			bc.top_radius = pair[2]
+			bc.bottom_radius = pair[2]
+			bc.height = 1.0
+			bm.mesh = bc
+			bm.material_override = mats["mid"]
+			add_child(bm)
+			_segs.append([bm, ia, ib])
 	var head := _src_bone("Head")
 	if head >= 0:
 		var hm := MeshInstance3D.new()
@@ -261,7 +278,8 @@ func _load_source() -> void:
 
 func _src_bone(short: String) -> int:
 	var alias: Dictionary = {"Hips": ["pelvis", "B_Pelvis"], "LeftToeBase": ["ball_l", "B_L_Toe0"], "LeftFoot": ["foot_l", "B_L_Foot"], "RightFoot": ["foot_r", "B_R_Foot"],
-		"Head": ["Head", "B_Head"], "LeftHand": ["hand_l", "B_L_Hand"], "RightHand": ["hand_r", "B_R_Hand"], "RightToeBase": ["ball_r", "B_R_Toe0"]}
+		"Head": ["Head", "B_Head"], "LeftHand": ["hand_l", "B_L_Hand"], "RightHand": ["hand_r", "B_R_Hand"], "RightToeBase": ["ball_r", "B_R_Toe0"], "LeftUpLeg": ["thigh_l", "B_L_Thigh"], "RightUpLeg": ["thigh_r", "B_R_Thigh"],
+		"LeftArm": ["upperarm_l", "B_L_UpperArm"], "RightArm": ["upperarm_r", "B_R_UpperArm"]}
 	for i in _src_sk.get_bone_count():
 		var n := _src_sk.get_bone_name(i)
 		var bare := n.trim_prefix("mixamorig_").trim_prefix("mixamorig:").trim_prefix("mixamorig")
@@ -307,7 +325,7 @@ func _setup_act() -> void:
 			_walk_to = float(_args.get("walkto", "4.2"))
 		"ease":
 			_game.rest_carry = true
-		"idle", "cut", "block", "parry", "hurt", "die", "stagger", "foecut", "roar":
+		"idle", "cut", "block", "parry", "hurt", "die", "stagger", "foecut", "roar", "flinch":
 			_game.combat_steps = true
 			if a[0] in ["cut", "hurt", "die", "block", "parry"] and not _args.has("alone"):
 				# an opponent stands where a duel would have it (the rig looks at it, aims at it)
@@ -332,7 +350,11 @@ func _run_act(dt: float) -> void:
 	var d: Vector2 = DIRS.get(a[1] if a.size() > 1 else "R", Vector2(1, 0))
 	match a[0]:
 		"cut":
-			_game.swing(d, float(_args.get("time", "0.27")))
+			# one swipe, or several in a row as a player throws them (--act=cut:L,R,DL --every=0.55)
+			var ds := a[1].split(",") if a.size() > 1 else PackedStringArray(["R"])
+			for i in ds.size():
+				var dv: Vector2 = DIRS.get(ds[i], Vector2(1, 0))
+				get_tree().create_timer(maxf(0.001, i * float(_args.get("every", "0.55")))).timeout.connect(func(): _game.swing(dv, float(_args.get("time", "0.27"))))
 		"foecut":
 			var wind := float(_args.get("windup", "1.4"))
 			var sw := float(_args.get("swing", "0.36"))
@@ -348,11 +370,12 @@ func _run_act(dt: float) -> void:
 			get_tree().create_timer(0.1).timeout.connect(func(): _game.clash(_game.global_position + Vector3(0.1, 1.45, -0.75), 0.25))
 			get_tree().create_timer(0.5).timeout.connect(func(): _game.guard())
 		"hurt":
-			if _game.has_method("hurt_from"):
-				_game.call("hurt_from", d)
-			else:
-				_game.hurt()
+			_game.hurt(d if a.size() > 1 else Vector2.ZERO)
 			get_tree().create_timer(0.4).timeout.connect(func(): _game.guard())
+		"flinch":
+			if _game.has_method("flinch"):
+				_game.call("flinch", d, 0.6)
+				get_tree().create_timer(0.5).timeout.connect(func(): _game.call("flinch", -d, 0.6))
 		"stagger":
 			_game.stagger()
 			get_tree().create_timer(1.4).timeout.connect(func(): _game.guard())
@@ -371,11 +394,37 @@ func _place_cams(u: float) -> void:
 		base = base.lerp(Vector3(h.x, 0, h.z), u)
 		c[2] = base
 		var ang: float = c[3]
-		var dist := float(_args.get("dist", "5.2"))
-		cam.global_position = base + Vector3(sin(ang) * dist, 1.35, -cos(ang) * dist)
-		cam.look_at(base + Vector3(0, float(_args.get("aimy", "0.95")), 0))
+		var dist := float(_args.get("dist", "5.2")) * (float(_args.get("gscale", "1")) if cam == _game_cam else 1.0)
+		cam.global_position = base + Vector3(sin(ang) * dist, 1.35 * (float(_args.get("gscale", "1")) if cam == _game_cam else 1.0), -cos(ang) * dist)
+		cam.look_at(base + Vector3(0, float(_args.get("aimy", "0.95")) * (float(_args.get("gscale", "1")) if cam == _game_cam else 1.0), 0))
+
+## (the movie writer sets the window's size after _ready: the panels are laid out to the size the frame really has)
+func _layout() -> void:
+	var win := get_viewport().get_visible_rect().size
+	if win == _laid or _rects.is_empty():
+		return
+	_laid = win
+	var px := Vector2(get_tree().root.size)
+	var n := _rects.size()
+	for i in n:
+		(_rects[i][0] as SubViewport).size = Vector2i(int(px.x / n) - 2, int(px.y))
+		(_rects[i][1] as TextureRect).position = Vector2(win.x / n * i + 1.5, 0)
+		(_rects[i][1] as TextureRect).size = Vector2(win.x / n - 3.0, win.y)
+
+var _measuring := false
+var _rows := {"src": [], "rt": []}
+func _sample() -> void:
+	var sk := _mid.skin
+	var w := func(b: String) -> Vector3: return sk.skel.global_transform * sk.skel.get_bone_global_pose(sk.bone[b]).origin - _mid.global_position
+	var s := func(b: String) -> Vector3: return _src_world(_src_bone(b)).origin - _src_root.global_position
+	_rows.src.append({"lf": s.call("LeftFoot"), "rf": s.call("RightFoot"), "lh": s.call("LeftHand"), "rh": s.call("RightHand"), "hip": s.call("Hips"), "lr": (s.call("RightUpLeg") as Vector3) - (s.call("LeftUpLeg") as Vector3)})
+	_rows.rt.append({"lf": w.call("LeftFoot"), "rf": w.call("RightFoot"), "lh": w.call("LeftHand"), "rh": w.call("RightHand"), "hip": w.call("Hips"), "lr": (w.call("RightUpLeg") as Vector3) - (w.call("LeftUpLeg") as Vector3)})
 
 func _process(delta: float) -> void:
+	_layout()
+	# (what stands now is last frame's pose of both figures, for the same instant of the clip)
+	if _measuring and _t - delta >= float(_args.get("lead", "0.3")) and _t - delta <= _len + float(_args.get("lead", "0.3")):
+		_sample()
 	_t += delta
 	var tt := _t - float(_args.get("lead", "0.3"))      # (a moment of the first pose before anything moves)
 	var ct := fposmod(maxf(tt, 0.0), _len + 0.5) if _loop else maxf(tt, 0.0)
@@ -400,21 +449,12 @@ func _measure() -> void:
 		print("MEASURE needs --src and --clip")
 		get_tree().quit()
 		return
-	for i in 3:
+	_secs = _len + 0.5
+	_measuring = true
+	while _t < _len + float(_args.get("lead", "0.3")) + 0.1:
 		await get_tree().process_frame
 	set_process(false)
-	var n := int(round(_len * 30.0))
-	var rows := {"src": [], "rt": []}
-	for f in n + 1:
-		var t := f / 30.0
-		_src_ap.seek(minf(t, _len), true)
-		_mid._clock = t
-		_mid._process(0.0)
-		var sk := _mid.skin
-		var w := func(b: String) -> Vector3: return sk.skel.global_transform * sk.skel.get_bone_global_pose(sk.bone[b]).origin - _mid.global_position
-		var s := func(b: String) -> Vector3: return _src_world(_src_bone(b)).origin - _src_root.global_position
-		rows.src.append({"lf": s.call("LeftFoot"), "rf": s.call("RightFoot"), "lh": s.call("LeftHand"), "rh": s.call("RightHand"), "hip": s.call("Hips")})
-		rows.rt.append({"lf": w.call("LeftFoot"), "rf": w.call("RightFoot"), "lh": w.call("LeftHand"), "rh": w.call("RightHand"), "hip": w.call("Hips")})
+	var rows: Dictionary = _rows
 	var out := {}
 	for k: String in rows:
 		var r: Array = rows[k]
@@ -449,8 +489,13 @@ func _measure() -> void:
 			var e: float = (((rows.src[i][j] as Vector3) - (rows.src[i].hip as Vector3)) - ((rows.rt[i][j] as Vector3) - (rows.rt[i].hip as Vector3))).length()
 			worst[j] = maxf(float(worst[j]), e)
 			mean[j] = float(mean[j]) + e / rows.src.size()
+	var yaw := 0.0
+	for i in rows.src.size():
+		var u: Vector3 = rows.src[i].lr
+		var v: Vector3 = rows.rt[i].lr
+		yaw = maxf(yaw, absf(rad_to_deg(wrapf(atan2(u.z, u.x) - atan2(v.z, v.x), -PI, PI))))
 	print("MEASURE %s -> %s  len %.2f s  (metres at the knight's size; src | retarget)" % [str(_args.src), str(_args.clip), _len])
 	print("  planted-foot slide over the clip  %.3f | %.3f      lowest ankle against frame 0  %+.3f | %+.3f" % [out.src[1], out.rt[1], out.src[0], out.rt[0]])
 	print("  hands apart min..max  %.3f..%.3f | %.3f..%.3f      hips y  %.3f..%.3f | %.3f..%.3f      feet apart max %.3f | %.3f" % [out.src[2], out.src[3], out.rt[2], out.rt[3], out.src[4], out.src[5], out.rt[4], out.rt[5], out.src[6], out.rt[6]])
-	print("  joint offset from the hips, source against retarget: mean (worst)  feet L %.3f (%.3f) R %.3f (%.3f)   hands L %.3f (%.3f) R %.3f (%.3f)" % [mean.lf, worst.lf, mean.rf, worst.rf, mean.lh, worst.lh, mean.rh, worst.rh])
+	print("  joint offset from the hips, source against retarget: mean (worst)  feet L %.3f (%.3f) R %.3f (%.3f)   hands L %.3f (%.3f) R %.3f (%.3f)   hips' turn apart, worst %.0f deg   (%d frames)" % [mean.lf, worst.lf, mean.rf, worst.rf, mean.lh, worst.lh, mean.rh, worst.rh, yaw, rows.src.size()])
 	get_tree().quit()

@@ -337,6 +337,7 @@ Benchmark knights in the brief: build them from garrison + base parts with the n
 G=.tools/Godot_v4.6-stable_linux.x86_64
 $G --headless --path . -s tools/dev/armor_inspect.gd                       # skeleton / mesh / material facts
 $G --headless --path . -s tools/armor_split.gd                             # rebuild assets/models/parts/
+$G --headless --path . -s tools/helm_reshape.gd                            # then round the starter helm again (below)
 $G --headless --path . -s tools/armor_split.gd -- --only=m_frost,m_hollow --despike=all --tag=_ds
 $G --headless --path . -s tools/armor_split.gd -- --margin=0 --out=/tmp/parts_m0 --nohull --nolod
 $G --headless --path . -- --screen=partsbench --measure --body=m --parts_dir=/tmp/parts_m0/
@@ -344,6 +345,16 @@ tools/shoot.sh out 1.0 --screen=partsbench --body=m --helm=frost --chest=black -
 tools/shoot.sh out 0.6 --screen=partsbench --body=f --set=black --legs=wyrm --clip=th_overhead --cam=waist
 tools/shoot.sh out 0.6 --screen=partsbench --turn=frost --body=m [--oldfinish] [--split] [--tag=_ds]
 ```
+
+### The starter helm is reshaped after the split (`tools/helm_reshape.gd`)
+
+The female starting helm (`f_crownless_helm.res`) came out of the suit model with its upper shell swept back into a fin
+over the skull; backlit it read as an alien skull (owner, 2026-11-30). `tools/helm_reshape.gd` pulls the 177 vertices of
+that rear shell back onto a head-dome ellipsoid and tucks the shell's underside below it: a rounded skull with one
+lapped plate seam. Positions and normals only; indices, UVs, bones, weights and the design UVs are as cut. The part as
+cut is kept in `art/parts_original/`. `armor_split.gd` overwrites the part: after a split of the "crownless" suit, copy
+the new helm to `art/parts_original/` and run the reshape again. The hood mesh (`f_crownless_hood.res`, off by default)
+was fitted over the old shape and has not been refitted.
 
 ## Captures (`marketing/parts_bench/`)
 

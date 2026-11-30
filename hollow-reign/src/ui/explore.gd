@@ -2248,7 +2248,7 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			if _room.is_empty():
 				# the camera comes down with them: the same place, aimed lower and between the knight and the stone
 				backdrop.cam_speed = 1.2
-				backdrop.move_camera(backdrop.cam.global_position, prop.global_position.lerp(rig.position, 0.4) + Vector3(0, 0.85, 0))
+				backdrop.move_camera(backdrop.cam.global_position, prop.global_position.lerp(rig.position, 0.35) + Vector3(0, 1.0, 0))
 			var tw3 := _act_tw().set_parallel(true)
 			tw3.tween_property(knees, "amount", 1.0, 1.0).set_trans(Tween.TRANS_SINE)
 			tw3.tween_property(knees, "slump", 0.5, 0.9).set_trans(Tween.TRANS_SINE).set_delay(0.5)

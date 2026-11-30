@@ -18,9 +18,13 @@ const DST := "res://assets/models/parts/"
 ## y0, y1      and from y0 (none) to y1 (full): above the nape only
 ## margin      how far outside the dome the shell may stay (share of the radius)
 ## tuck        how far below the shell its underside is put (share of the radius)
+## p           the dome's cross-section seen from the front: 2 round (default), lower = keeled like a sallet's comb
 const JOBS := {
 	"f_crownless_helm": {"c": Vector3(-0.012, 0.945, 0.0), "r": Vector3(0.055, 0.056, 0.047),
 		"x0": 0.0, "x1": -0.03, "y0": 0.93, "y1": 0.955, "margin": 0.01, "tuck": 0.06},
+	# the Garrison helm's crest ran 5 cm past the skull to a point (what the heir's exit showed); its skull is keeled
+	"f_garrison_helm": {"c": Vector3(-0.012, 0.945, 0.0), "r": Vector3(0.056, 0.057, 0.046), "p": 1.3,
+		"x0": 0.01, "x1": -0.03, "y0": 0.93, "y1": 0.955, "margin": 0.02, "tuck": 0.06},
 }
 
 func _initialize() -> void:
@@ -59,11 +63,12 @@ func _reshape(mesh: ArrayMesh, p: Dictionary, id: String) -> ArrayMesh:
 	var c: Vector3 = p.c
 	var r: Vector3 = p.r
 	var old := pos.duplicate()
+	var pw: float = p.get("p", 2.0)
 	var moved := {}
 	var far := 0.0
 	for v in pos.size():
 		var q := (pos[v] - c) / r
-		var rho := q.length()
+		var rho := sqrt(q.x * q.x + pow(pow(absf(q.y), pw) + pow(absf(q.z), pw), 2.0 / pw))
 		var w := smoothstep(p.x0, p.x1, pos[v].x) * smoothstep(p.y0, p.y1, pos[v].y)
 		if w <= 0.0 or rho < 1e-6:
 			continue

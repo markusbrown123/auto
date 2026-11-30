@@ -356,6 +356,11 @@ cut is kept in `art/parts_original/`. `armor_split.gd` overwrites the part: afte
 the new helm to `art/parts_original/` and run the reshape again. The hood mesh (`f_crownless_hood.res`, off by default)
 was fitted over the old shape and has not been refitted.
 
+The same tool rounds the female Garrison helm (`f_garrison_helm.res`), whose crest ran 5 cm past the skull to a point:
+that is the helm the dev kit of `--screen=heirreturn` (and `kept`, `_dev_generation`) puts on the heir, so it is the
+head in the heir's-exit captures. Its dome is keeled (`p` 1.3): what is left is a sallet with a low comb. The male
+Garrison helm (a row of spikes over a much smaller skull) does not collapse cleanly this way and is as cut.
+
 ## Captures (`marketing/parts_bench/`)
 
 `before_turnarounds_{m,f}.jpg` all 18 as shipped · `split_refinished_turnarounds_{m,f}.jpg` each suit rebuilt from

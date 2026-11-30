@@ -765,7 +765,8 @@ func bind(world_point: Vector3, push: float, hold: float = 0.2, snap: bool = fal
 	elif skin != null and weapon_r != null:
 		# (the weapon sits in the palm, off the wrist the pin moves: last frame's miss is taken out of this one)
 		var near: Vector3 = Geometry3D.get_closest_point_to_segment(_bind_at, weapon_r.global_position, blade_tip())
-		_bind_fix = (_bind_fix + body.global_transform.basis.inverse() * (_bind_at - near)).limit_length(0.3)
+		# (a leaky sum: what cannot be closed, a crossing out of the blade's reach, does not wind it up)
+		_bind_fix = (_bind_fix * 0.9 + body.global_transform.basis.inverse() * (_bind_at - near) * 0.6).limit_length(0.25)
 	_bind_at = world_point
 	_bind_t = hold
 	_bind_push = clampf(push, -1.0, 1.0)
@@ -775,13 +776,14 @@ func bind(world_point: Vector3, push: float, hold: float = 0.2, snap: bool = fal
 	var dir := Vector3(-0.46, 0.8, -0.32 - 0.16 * _bind_push).normalized()
 	var hand := local - dir * weapon_len * 0.46
 	var max_reach := (UPPER + FORE) * arm_scale - 0.04
+	# out of the arm's and the blade's reach from where this fighter stands (a giant across its stand-off): the body is
+	# carried in until the outer third of the blade is on the crossing. (From the rig's own origin, not from the body
+	# as it has moved so far: the step is the same every frame and does not hunt.)
+	var from_stand: float = (to_local(world_point) - shoulder).length()
+	_root_target = Vector3(0, 0, -clampf(from_stand - (max_reach + weapon_len * 0.7), 0.0, 1.4))
 	if (hand - shoulder).length() > max_reach:
 		hand = shoulder + (hand - shoulder).normalized() * max_reach
-		var to := local - hand
-		# out of the blade's reach: the body is carried in until the last third of it is on the crossing
-		var short := to.length() - weapon_len * 0.8
-		_root_target.z = clampf(_root_target.z - maxf(short, -0.2) * 0.5, -1.2, 0.3)
-		dir = to.normalized()
+		dir = (local - hand).normalized()
 	_pin_hand = hand + _bind_fix
 	_pin_blade = dir
 	_pin_t = hold

@@ -1,0 +1,19 @@
+{
+ "name": "cy_before_v3barb",
+ "kind": "shots",
+ "at": "9,10.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "args": [
+  "--savedir=_cy_before_v3barb",
+  "--name=cy_before_v3barb",
+  "--screen=explore",
+  "--stage=2",
+  "--body=f",
+  "--camat=0,6.5,-108;0,5.6,-119.7",
+  "--camlook=0,9,-126;0,5.4,-116.5",
+  "--camfov=50",
+  "--nogrow"
+ ]
+}

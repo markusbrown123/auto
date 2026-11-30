@@ -218,6 +218,7 @@ func _dev_state() -> void:
 		Game.profile.edge[str(_dev.edge).get_slice(":", 0)] = int(str(_dev.edge).get_slice(":", 1))
 
 func show_tab(t: String) -> void:
+	print("TMPTRACE show_tab ", t, " frame a=", get("frame").modulate.a if get("frame") else -1.0)
 	tab = t
 	_mark_tabs(t)
 	if armory:

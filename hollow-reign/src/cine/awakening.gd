@@ -706,6 +706,7 @@ func _offer_sword() -> void:
 		# PT03: which blade was left in the holder for them. The knight goes to it and stands at its left hand; the
 		# answer is the taking of it
 		await _walk_to(_blade_stand())
+		knight.walking = false
 		if _over:
 			return
 		_face_to(Vector3(_hilt.x, 0, _hilt.z), 0.6)

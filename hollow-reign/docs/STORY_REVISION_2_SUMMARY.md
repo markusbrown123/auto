@@ -6,6 +6,14 @@ or generated. The texts as they stood before this revision are in `docs/archive/
 taken before revision 2; the timeline, script and comparison were headed Version 1). In the revised documents every
 changed passage starts with **[Revised (owner decisions, 2026-11-30)]**.
 
+> **Superseded in part by story revision 3 (2026-11-30).** The owner has since settled every open decision
+> (`docs/OWNER_DECISIONS_2026-11-30.md`); the canon is now `STORY_BIBLE.md` v4, `TIMELINE.md` v3, `CHARACTER_BIBLE.md` v4
+> and `CHAPTER1_SCRIPT.md` v3, and the changes are in `docs/STORY_REVISION_3_SUMMARY.md`. This summary is kept as the
+> record of revision 2; the points below that revision 3 changed are corrected in place and marked "(revision 3)".
+> In particular: the Engine's age rule is the thirtieth year, not the twenty-fifth; the Last Heir is born at midwinter
+> S.295, is six at the second fall and thirty in Generation III; Corvan Marrek is renamed Edran Marrek; there are no
+> open decisions; the Chapter I line list is the "Lines to record" table at the end of `CHAPTER1_SCRIPT.md`.
+
 ## Your decisions (verbatim)
 > My current preferred names: Taren Marrek — the father. Aldous Meridan — the Forgotten Monarch. Hal Brannock — the
 > Ashen Sentinel's original identity. Rook — our companion, historically called the Witness.
@@ -110,13 +118,13 @@ changed passage starts with **[Revised (owner decisions, 2026-11-30)]**.
 - **Short version:** Taren (b. S.236) raised his sister Lyra (b. S.245) from ten after their parents died. His child
   (b. S.270) lost their mother at 3 and Taren at 8; Orren's parents raised them in Cairnmouth as an orphaned cousin
   under the Calder name, with Orren as an elder brother; at 18 they were told the truth and joined the road watch under
-  that name. Their own child, the Last Heir, was born in S.297; when the second heir fell (S.301) the child was 3 and
-  was raised in Cairnmouth by their other parent and Orren.
-- **Jump 1, twenty-two years:** the Engine gives nothing before 25, and it was not mended until S.300 (its cradle parts
-  were made by Orren from Lyra's drawings). On screen: the narration and card, plus three wordless shots: the child at
-  8 at the forge door, at 18 in the road watch with their father's stance, at 30 leaving their own three-year-old.
-- **Jump 2, twenty-four years (Generation III):** the Last Heir was 3; old enough at 25 they refused, and went at 27
-  after a winter took two more villages. On screen: the same treatment, three mirrored shots (the partner holding the
+  that name. Their own child, the Last Heir, was born at midwinter S.295 (revision 3; was S.297); when the second heir fell
+  (S.301) the child was 6 and was raised by their other parent and Orren.
+- **Jump 1, twenty-two years:** the Engine gives nothing before the thirtieth year (revision 3; was 25): eight plus
+  twenty-two. Its cradle parts were made by the Calders from Lyra's drawings meanwhile. On screen: the narration and card, plus three wordless shots: the child at
+  8 at the forge door, at 18 in the road watch with their father's stance, at 30 leaving their own five-year-old (revision 3).
+- **Jump 2, twenty-four years (Generation III):** the Last Heir was 6, and went the winter they turned thirty (revision 3;
+  was 3, refusing at 25 and going at 27). On screen: the same treatment, three mirrored shots (the partner holding the
   child at the door; the Last Heir at 18 at the anvil with an older Orren; village lamps going out on a winter night).
 
 ### 6. No unnecessary characters
@@ -124,17 +132,16 @@ No character has been added. Recommended cuts (decision 30), already reflected i
 Hessa Marrek, Iain Calder, Morag Calder and Rory Brennan lose their names (the heir's mother, Orren's parents and the
 heir's partner stay as unnamed roles because the biological family and the upbringing need them); Elspeth Calder, Tam
 Calder and "two old wardens" are cut. Kept: Taren, Lyra, the heirs, Rook, Orren Calder, Aldous Meridan, Hal Brannock,
-Seren Kaul, Keeper Odo, Isembard, Corvan Marrek (`CHARACTER_BIBLE.md`, "Every named character").
+Seren Kaul, Keeper Odo, Isembard, Edran Marrek (renamed from Corvan, revision 3) (`CHARACTER_BIBLE.md`, "Every named character").
 
-## Open decisions 1 to 35, status
-Full text and recommendations: `STORY_BIBLE.md`, "Open decisions for the owner".
+## Open decisions 1 to 35, status (as of revision 2; all settled since: `STORY_BIBLE.md`, "Settled decisions")
 - **Decided:** 7 (voluntary entry, a night and a day), 8 (the chosen weapon receives the sword's records, knowledge and
   authorization; the sword's history kept), 10 (Lyra in the opening).
 - **Partly decided:** 2 (four names approved; others open), 12 (his name is Rook; whether he remembers it is open).
 - **Clarified or rewritten at your request, awaiting approval:** 4 (the quiet year), 14 (the Unbroken Dawn).
 - **Open, unchanged apart from small consistency notes:** 1, 3, 5, 6, 9, 11, 13, 15 to 28.
 - **New, open:** 29 (the letter unvoiced), 30 (character cuts), 31 (Crownwrights give up house names), 32 (the Engine's
-  age rule of 25), 33 (the father's sword stays in the block; drawn out in the Dawn), 34 (the time-jump shots), 35 (how
+  age rule, then 25; settled at 30 in revision 3), 33 (the father's sword stays in the block; drawn out in the Dawn), 34 (the time-jump shots), 35 (how
   the family kept the house core).
 
 ## Chapter I lines whose text changed (for re-recording later)

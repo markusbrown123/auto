@@ -4,6 +4,14 @@
 nothing was generated, nothing was bought, no model was commissioned. Every proposed spend below is a proposal with an
 estimate, waiting for the owner.
 
+**Revised 2026-11-30 (story revision 3)** after the owner settled every open story and art decision
+(`docs/OWNER_DECISIONS_2026-11-30.md`, A1 to A8) and the voices were picked (`docs/VOICE_SELECTION.md`). Changed: the
+fortress (1.8), the characters (2.1 to 2.4, 2.7, 2.8, 2.10), the Engine chamber, the waystation and the Lamphouse (3.3,
+3.5, 3.6), the starter blades (4.3) and section 8, now a record of settled decisions. The canon (`STORY_BIBLE.md`,
+`CHARACTER_BIBLE.md`, `TIMELINE.md`) has landed, so limit 1 below no longer applies: where this plan and the canon
+differ, the canon wins on story and age, this plan on costume and look. The text before this revision is
+`docs/archive/ART_DIRECTION_PLAN_v3.md`.
+
 **What this was written from.** The owner's direction (`CREATIVE_DIRECTION.md`, sections 1, 4, 6-8, 10-12, 19), the
 four-panel board and the two targets in `docs/art_reference/`, the current captures (`marketing/pt03/`,
 `armory_v2/`, `helm_reshape/`, `generations_pass/`, `road_pass/`, `knight_v4/`), the concepts in `art/concept/`, the
@@ -120,20 +128,25 @@ The stone carries the building. The technology is *in* it, old, and mostly dark.
 | Generic fantasy monster | The Monarch as a masked, spiked, gaunt robed figure (`art/concept/monarch_v2.png`, `forgotten_monarch.glb`) |
 | Spikes as design | Helm crests and pauldron fins on five of the ten suits (`helm_reshape/garrison_mesh_before_f_top_m_bottom.png`) |
 
-### 1.8 One contradiction to settle first: what the fortress looks like
+### 1.8 The fortress: one place across three generations (settled, owner A8)
 
-The build currently shows three different fortresses:
-
-- Gen I approach (`highland.gd`): silver sci-fi spires inside a ring on a hill.
-- The continuous Courtyard (`court_route.gd`): a grey medieval castle with crenellations.
-- The duel arena (`future.gd`): white ceramic bulkheads and a blast door.
-
-The direction asks for one coherent place ("the appearance of the fortress across generations", section 17) that is
-grounded stone with integrated technology. **Recommendation:** one design, the **cliffside stone fortress** of panel
-4, with a **pale citadel core** (panel 2) rising behind it and the **orbital ring** as the single celestial
-structure above. The medieval castle is nearest to this and is kept and re-dressed; the sci-fi spires and the
-ceramic arena are re-skinned to stone with inlaid bronze (the layouts, routes and camera rules stay). This is
-decision 1 in section 8.
+The build showed three different fortresses (the Gen I approach's silver spires, the Courtyard's grey crenellated
+castle, the duel arena's ceramic bulkheads). Settled: one fortress, the Ring-Gate, combined from round 1's three
+designs (`marketing/concepts_r1/img/19` to `27`):
+- **B's walls and climb**: the outer fortress carved into and stacked up the cliff in many levels like a canyon city,
+  old bronze-beamed bridges across the gorge, the road climbing on visible switchbacks to a twin-towered barbican.
+- **A's orbital ring**: one thin, clean, straight arc across the sky and the planet; whole in Generation I, two
+  segments down in II, lit along its seam in III.
+- **C's citadel**: the pale white citadel of stacked tiers rising high inside the ring like a sacred city, the most
+  prominent building on the skyline.
+- **The standing stones kept**: forty, a hundred metres high, dressed pale stone with thin bronze seams, joined at their
+  feet by a wall; the eastern arc fallen across the landward slope from S.279.
+- **Combat spaces inside the walked environment**: every Courtyard fight happens in the yard, ward or passage the player
+  walks through; no separate arena.
+- **Realistic authored architecture**: real coursing, real blocks at corners and edges, broken and stepped wall tops,
+  depth in every wall face. No flat walls with painted blocks.
+- **The same place across the generations**, changing with age, destruction, vegetation and weather (`TIMELINE.md` 8):
+  dawn and whole (S.278); autumn dusk, the arc fallen, overgrown (S.300); late winter, snow, the seam alight (S.325).
 
 ---
 
@@ -166,60 +179,55 @@ docking: every old mechanism has a small cup he sits in (the chamber's maintenan
 Projections and recordings are one shared look: warm white for the past (recordings), pale teal for the Engine
 (Lyra live). Never blue hologram grids.
 
-### 2.1 The father (Generation I, the First Oath)
+### 2.1 The father, Taren Marrek (Generation I, the First Oath)
 
-- **ASSUMED:** about 42 to 46 at his death; a child of 5 to 8 at home. He must be male in every playthrough: today the
-  Generation I scenes are played by whichever body the player chose (`f_throne_rows_old-A-C.jpg` shows the female
-  knight before the Monarch). That needs to change with the script, not only the art.
+- **Canon:** 42 at his death (S.278); his child is eight. Always male, in every playthrough. Concept 08 (the father).
 - **Silhouette**: broad, settled, a little heavy in the shoulders; the oldest and plainest armour in the family. One
   asymmetric element: a single large left pauldron and an oxblood half-cloak from the left shoulder to the knee.
-- **Face**: weathered, close-cropped greying hair, short beard, a broken nose, deep-set eyes. The player sees it: he
-  takes his helm off before the Monarch (he came for answers, not to assassinate) and it is off when he dies.
-- **Armour**: dark brushed steel, visibly maintained rather than new; brass buckles; a quilted dark-grey gambeson
-  showing at the elbows and neck; the Marrek mark stamped small on the breastplate. Minimal technology: his sword is
-  the only relic he owns.
-- **Helmet**: a rounded sallet with a single visor slit, low comb, no crest. Off in the throne scene and the death;
-  on for the approach and the fight.
-- **Voice**: not cast, as far as the documents show. **ASSUMED** that he is not voiced by the male heir's voice D
-  (father and son should not sound identical). To be confirmed.
-- **With Lyra and Rook**: Lyra is only the grille and lens in the Engine chamber, urgent and close; he speaks to the
-  lens as to a sister, which is the first hint. Rook is not a companion yet: he is a voice of authority on the
-  lockdown, heard, not seen.
+- **Face**: a long craggy face, high cheekbones, hollow cheeks, close-cut dark brown hair grey at the temples, a short
+  beard dark with grey at the chin, a nose broken once, a pale scar through the left eyebrow.
+- **Armour**: dark brushed steel, visibly maintained rather than new; brass buckles; a quilted dark-grey gambeson at
+  the elbows and neck; the Marrek mark stamped small on the breastplate; the round shield, its boss the family mark.
+  His sword is the only relic he owns.
+- **Helmet**: the old road watch's rounded sallet with a low comb and one visor slit (helm sheet 15). Owner A2: on
+  until a convincing head exists; then off before the Monarch and at his death.
+- **Voice**: male voice D, as recorded. His son Corran is male voice E: two members of one family, not one man.
+- **With Lyra and Rook**: Lyra is only the grille and lens in the Engine chamber, urgent and close, and names neither of
+  them. Rook is not a companion yet: a three-note chime when the hall is sealed.
 
-### 2.2 The heir, male (Generation II; voice designed D: mature, grounded, warm baritone)
+### 2.2 The heir, male: Corran (Generation II; male voice E)
 
-- **ASSUMED:** 27 to 30 (so the 22 years work and the mature voice fits).
-- **Silhouette**: taller and leaner than the father, straighter. The existing `knight_m_v4` proportions (1.85 m,
+- **Canon:** 30. Concept 08 (the son).
+- **Silhouette**: the father's height, leaner and straighter. The existing `knight_m_v4` proportions (1.85 m,
   athletic, soldierly) are right and are kept.
-- **Face**: the father's brow and nose, without the damage. Dark hair, short. Steady eyes, a mouth that smiles late.
-  A warm baritone needs a face with some weight to it: not a boyish lead.
-- **Armour**: the Wayfarer starter set: compact fitted plate over a dark woven undersuit with visible quilting at the
-  joints, flat boots, a belt with real fittings, scabbard on the left hip. He inherits the oxblood half-cloak
-  (shorter now, re-hemmed).
-- **Helmet**: compact, visored, closed at the neck ring; the reshaped Wayfarer helm is the base (section 4).
-- **Helmet off**: entering the Inheritance Engine (the bed needs his head bare, which also answers "how does he get
-  into the bed"); first meeting Orren at the sanctuary; the second fall. On for the Courtyard and every fight.
+- **Face**: the father's long face, younger and smoother; dark hair worn longer and tied back; clean-shaven; grey
+  eyes; a forge burn on the back of the right hand.
+- **Armour**: the Wayfarer starter set: compact fitted plate over a dark blue-grey woven undersuit with visible
+  quilting at the joints, flat boots, a belt with real fittings, scabbard on the left hip. He inherits the father's
+  round shield; the oxblood half-cloak comes later, re-hemmed.
+- **Helmet**: compact, visored, closed at the neck ring (helm sheet 15, the starter helm).
+- **Helmet off**: entering the Engine, first meeting Orren, Rook's confession, the second fall. On for the Courtyard
+  and every fight. Fallback per A2.
 - **With Lyra and Rook**: Lyra's lens in the chamber; Rook's mote at his shoulder, left side, at head height.
 
-### 2.3 The heir, female (Generation II; voice undecided, candidate D: mature, composed, regal)
+### 2.3 The heir, female: Elin (Generation II; female voice D)
 
-- **Silhouette**: the same height class and the same armour language as the male. **No heels, no moulded chest
-  plate, no bare midriff line.** The current `knight_f_v3` fails all three (`helm_reshape/heir_exit_after.png`,
-  `f_throne_rows_old-A-C.jpg`): it reads as a mannequin, and it is the single least "elite warrior" thing on screen.
-- **Face**: the father's brow; dark hair cropped or bound tight for a helm; composed, level gaze; late twenties.
-  "Regal" should come from stillness and posture, not from ornament.
-- **Armour, helmet, helmet-off scenes, Lyra and Rook**: as the male. Same cuirass construction with a different cut,
-  not a different idea.
-- The face concept should wait for the voice decision, or be shown against each candidate voice (section 6).
+- **Canon:** 30. Concepts 10 to 12 on the corrected body.
+- **Body (owner A3)**: replaced after Phone Test 03 with realistic athletic anatomy, practical proportions and flat
+  combat boots; **no heels, no moulded chest plate, no bare midriff line**; the existing armour refitted properly,
+  without losing quality or animation compatibility.
+- **Face**: the Marrek brow and strong jaw; dark hair in a single tight braid; grey eyes; composed, level gaze; reads
+  older than 30 when still. "Regal" comes from stillness and posture, not ornament.
+- **Armour, helmet, helmet-off scenes, Lyra and Rook**: as Corran. Same cuirass construction with a different cut.
 
-### 2.4 The Last Heir (Generation III)
+### 2.4 The Last Heir: Ansel or Neve (Generation III)
 
-- **ASSUMED:** 24 to 28, the Generation II heir's child, raised with Orren's help.
-- **Silhouette**: the same body as the Generation II choice (the player does not re-choose a body unless the script
-  says so; **ASSUMED**). Distinguished by equipment, not anatomy: armour that visibly combines three generations,
-  namely the grandfather's left pauldron, the parent's half-cloak, new plate between.
-- **Face**: the same family brow, younger, lighter eyes. Less hard than the parent: the direction says the motive is
-  not revenge.
+- **Canon:** 30 in S.325; the second heir's child; raised by their other parent and Orren; no child of their own.
+  Chosen on the hero screen after the second time jump, independently of the second heir's body.
+- **Silhouette**: the same two bodies. Distinguished by equipment: armour that visibly combines three generations,
+  the grandfather's left pauldron, the parent's half-cloak, new plate between; a winter cloak.
+- **Face**: the family brow, younger, hazel eyes, sandy-brown hair, coast freckles; less hard than the parent.
+- **Voice**: placeholders until Generation III is cast.
 - **Helmet off**: facing the Kept (both helms come off); the ending.
 - **Budget note**: a second face per body. In Godot this is the parent's head with a texture and hair change.
 
@@ -237,42 +245,41 @@ a degraded projection, which is forgiving of model quality.
 
 ### 2.7 Orren (voice: hearty Scottish brogue)
 
-- **Ages. ASSUMED from the direction:** he "knew the father as a young apprentice", so about 16 to 20 in Generation
-  I, about **38 to 42 in Generation II**, about **62 to 66 in Generation III**.
-- **This matters for what exists.** The current model (`merchant_v1`, `art/concept/merchant_v1.png`) is a lean,
-  grey-haired man who looks 65 to 70. That is a good **Generation III** Orren. It is not the Generation II Orren the
-  player meets at the end of Chapter I.
-- **Generation II**: a big man in his prime. Barrel chest, thick forearms with old burn scars, red-brown hair going
-  grey at the temples, full beard, a broken-then-set left hand. A hearty brogue wants a broad face that laughs easily.
-- **Generation III**: the same man, 24 years on: leaner, greyer (the existing model), a brace on the left knee,
-  spectacles on a cord, slower hands and the same eyes.
-- **Clothing**: leather apron over a rolled-sleeve linen shirt, heavy trousers, boots. On the apron and belt, the
-  tools of two crafts: hammer and tongs, and fine drivers, a loupe and a coil of bronze wire. One piece of old
-  technology he wears without ceremony (a lens on a neck cord).
-- **Never armoured, never helmeted.** His face is always visible, so he needs the most believable face in Chapter I.
-- **With Lyra and Rook**: Rook docks in a cup on Orren's bench that Orren clearly made for him. Lyra has a grille in
-  the sanctuary wall that Orren has repaired more than once, and it shows.
+- **Canon (settled):** born spring S.260; **18** in Generation I (young apprentice), **40** in Generation II
+  (experienced craftsman), **64** in Generation III (elderly mentor). Concept 05.
+- **The current model** (`merchant_v1`, a lean grey-haired man of 65 to 70) becomes Generation III's Orren. Generation
+  II needs a new 40-year-old Orren; he speaks unhelmeted in Chapter I, so he is the first character to need a real face.
+- **Generation II**: big and barrel-chested, heavy-armed; a square heavy face, a nose broken long ago, deep laugh
+  lines; a russet-red beard shot with grey, cropped short; thinning hair under a leather cap; burn freckles on thick
+  forearms; the tip of the left little finger missing.
+- **Generation III**: the same man 24 years on: the beard white, the back bowed, a leather patch over the left eye
+  (half-blind since S.320), spectacles of ground crystal pushed up on the forehead, a stick under his arm he refuses to
+  lean on, the same creased eyes.
+- **Clothing**: a scorched leather apron over a rolled-sleeve linen shirt, a quilted waistcoat, heavy wool trousers and
+  boots; the tools of two crafts (hammer and tongs; fine drivers, a loupe, a coil of bronze wire); an old glass lens on
+  a cord.
+- **Never armoured, never helmeted.**
+- **With Lyra and Rook**: Rook docks in a cup on Orren's bench that Orren clearly made for him. Lyra speaks from the
+  undying lamp in its niche, which Orren has repaired more than once, and it shows.
 
 ### 2.8 The Forgotten Monarch (voice designed B: powerful, ancient, controlled)
 
-- **What exists is the opposite of the direction.** `forgotten_monarch.glb` and the approved-then concept
-  `monarch_v2.png` are a masked, gaunt, spike-crowned figure in tattered robes: "a generic fantasy monster". The
-  direction now says a realistic older human, 55 to 65, regal and believable. The `monarch_v2` model was bought
-  ($1.35) and never wired in; it should stay unwired.
-- **Silhouette**: tall (about 1.93 m), upright, broad at the shoulder, narrow and still. A long ceremonial mantle
-  that falls straight. A **closed, simple crown**: a plain band with a low arc, no spikes. He should read as a
-  statesman in armour from across a hall.
-- **Face**: bare. A strong-boned man of about sixty, close-cut silver hair, short beard or clean-shaven (one concept
-  each), deep lines, tired eyes that do not look away. He rarely shouts, so the face does the work: small movements.
-- **Reconstruction, subtle**: a fine seam from behind the left ear down the neck under the gorget; the left hand a
-  shade too even in colour; a faint regular pulse of light at the collar when the Crown restores him. Nothing on the
-  face.
-- **Armour**: ceremonial science-fantasy plate, the cleanest in the game: ivory enamel over pale gold, ink-blue
-  mantle, long unbroken surfaces with one engraved line each. "The best gear is the cleanest" already stands in
-  `MODULAR_ARMOR.md`. Underlayer visible at the neck and inner arm: a fine dark mesh with regular nodes, which is
-  where his artificial body shows.
-- **Helmet**: none in conversation. A ceremonial helm (smooth, faceless, a single vertical line) that closes for
-  the fight is an option for the concept round; it also makes him cheaper to animate while fighting.
+- **Settled (owner 24, A5): concept 02** (`marketing/concepts_r1/img/02_c1_monarch_b.jpg`). The masked, spiked
+  `forgotten_monarch.glb` is replaced; the bought `monarch_v2` stays unwired.
+- **Silhouette**: tall (about 1.93 m), gaunt, upright, narrow and still. A long ink-blue mantle that falls straight to
+  the floor. A thin, closed circlet of pale gold, no points. A statesman in armour from across a hall, and a man who
+  once inspired real loyalty.
+- **Face**: bare, clean-shaven; hollow-cheeked and strong-jawed; a high forehead; heavy brows over deep-set pale grey
+  eyes; close-cropped white hair receding at the temples; deep lines from nose to mouth; the stillness of a judge.
+  About sixty (his body is held at 62).
+- **Reconstruction, subtle**: fine seams along the left jaw under the ear, down the side of the throat into the gorget,
+  and across the backs of the hands; the left hand a shade too even in colour; when the seat restores him, light runs in
+  the seams for a moment. Nothing else on the face.
+- **Armour**: ceremonial science-fantasy plate, the cleanest in the game: ivory enamel edged in worn pale gold over
+  dark grey articulated plate, a high collar, long unbroken surfaces with one engraved line each; a fine dark mesh
+  underlayer with small regular nodes at the neck and inner elbow; a long straight sword in a plain scabbard at the
+  left hip.
+- **Helmet**: none in conversation. A ceremonial helm for the fight is an option (helm sheet 16, the sovereign's helm).
 - **With Lyra and Rook**: he hears Lyra and answers her without looking at the grille. He looks at the mote exactly
   once per meeting, and Rook stops talking when he does.
 
@@ -289,15 +296,16 @@ a degraded projection, which is forgiving of model quality.
 
 ### 2.10 The Ashen Sentinel
 
-- A soldier who volunteered for one winter. **Silent.** He must read as *a man in a posting*, not a lava golem.
-- **What exists** (`ashen_sentinel.glb`): a 2.6 m hulking armour with glowing orange cracks all over and a helm sunk
-  between the shoulders. The mass and the stillness are right. The magma veins and the wet-plastic finish (its maps
-  are a glossy non-metal: audit section 4) are wrong for the new direction.
-- **Direction**: the same mass in **garrison plate of the fortress**, the pattern the Courtyard's dead soldiers
-  wear, scaled up by reconstruction: plates that no longer meet, with dark mesh and bronze actuators in the gaps.
-  Ash-grey and soot, not black-and-orange. One warm light only: a dim lens behind the visor slit, which goes out when
-  he falls. A winter cloak, three hundred years rotten, still on one shoulder. A tally of scratches on his own
-  vambrace (one per winter) is the detail the player finds afterwards.
+- A soldier who volunteered for one winter. **Silent.** He reads as an ancient human soldier transformed by centuries
+  of preservation, not a magma monster.
+- **Settled (owner A4): concept 14, made bulkier and more imposing**, keeping the burnt-iron materials: the garrison
+  plate of the fortress scaled up by reconstruction, plates that no longer meet, dark mesh and bronze actuators in the
+  gaps, plates bolted through; ash-grey, soot and burnt iron; one shoulder rebuilt in raw bronze, much larger than the
+  other; a rotten winter cloak on the other shoulder; the head slightly bowed; a heavy plain greatsword. One warm light
+  only: a dim lens behind the visor slit, which goes out when he falls. A tally of scratches on his left vambrace, one
+  per winter.
+- **What exists** (`ashen_sentinel.glb`): the mass and stillness are right; the magma veins and the wet-plastic finish
+  are wrong. Now: a shader re-read (grey, rough, veins off, one visor lens). Later: a new model from concept 14.
 - **Helmet**: never off. After the fight the visor is open and empty of light.
 - **With Rook**: Rook goes quiet in his presence and says nothing glib afterwards.
 
@@ -352,8 +360,8 @@ Humans speak and have faces; monsters do not. Existing models are all first-gene
   strips (`chamber.gd`). The owner's process has already converged here.
 - **Improve**: stone ribs and vault instead of plated panels (one material change); the cradle and pods lose their
   smooth white capsule shells (they read as plastic) for bronze-framed glass and worn enamel; evidence of the
-  father's last hours left in the room (his helm on the console, dried blood on the step, his sword in the holder
-  where Lyra had him leave it).
+  father's last hours left in the room (dried blood on the step, his sword standing in the block with the print of his
+  bare hand on the grip, and his body in the first pod behind frosted glass, the pod's lamp dark).
 - **Light**: the oculus and two caged lamps, as now. Pale teal only on the Engine when it runs.
 
 ### 3.4 The Fallen Courtyard, its gate and barbican
@@ -378,10 +386,8 @@ Humans speak and have faces; monsters do not. Existing models are all first-gene
 
 ### 3.5 The transfer station behind the Sentinel (new)
 
-- **ASSUMED meaning.** The direction says "an old transfer station containing evidence of the missing communities",
-  whose records point to the Blackwood. "Transfer" could mean transport of people, or consciousness transfer, or
-  both. This design reads it as **a processing waystation: where people were registered and then sent on**, which
-  supports either answer. The narrative bible decides.
+- **Settled by the canon.** A processing waystation: where the taken were registered, quieted and sent on by cart to
+  the Blackwood Holding. No transfer of minds happens here; that is done in the Cathedral's works.
 - **Identity**: a railway platform after the last train. Clean, orderly, bureaucratic and therefore worse than a
   dungeon. The quietest place in Chapter I. **No gore, no cells, no chains.**
 - **Key view**: from the door the Sentinel guarded, down a long vaulted stone hall to a dark tunnel mouth, daylight
@@ -397,12 +403,15 @@ Humans speak and have faces; monsters do not. Existing models are all first-gene
 
 ### 3.6 Orren's workshop and the sanctuary
 
-- **Location: not settled** (direction section 17 lists "the sanctuary's physical location" as an open
-  contradiction). This design is location-neutral: a small preserved shrine-house with a walled garden.
+- **Location (settled, owner 6): the Lamphouse**, an old Crown maintenance station cut into the cliff under the
+  Courtyard's keep, reached by the stair behind the waystation and from the shore by the sea stair. It must feel like a
+  real place where people live and work, not a menu.
 - **Identity**: the first *beautiful, sacred, preserved* place the player reaches, on purpose, straight after the
   Courtyard and the station. Home. Warm, lived-in, mortal.
-- **Sanctuary**: a pale stone cloister round a garden with one crimson-leaved tree (the first Vaeloran colour the
-  player sees close), a basin of clear water, late sun. An old shrine niche holds Lyra's grille.
+- **Sanctuary**: a vaulted cliff room with the undying lamp in a niche (Lyra's voice), the sea through a slot of
+  window; at the foot of the sea stair a small walled terrace with one crimson-leaved tree (the first Vaeloran colour
+  the player sees close) and a basin fed by a spring. A kettle on the furnace lip, Orren's cot; in Generation II the
+  Harrowby survivors' bedding along one wall.
 - **Workshop**: off the cloister. Forge and anvil; a long bench with a disassembled relic blade laid out in order; a
   bronze lathe driven by a belt from an old engine that still turns; armour on stands (the player's sets, which the
   Armory already shows); racks of tools for two crafts; drawings pinned to the wall; a kettle. Working machinery is
@@ -485,6 +494,17 @@ helm and shoulders, which is what the camera sees):
 - Distinct silhouettes by guard and blade profile: the ten swords already vary. Check them as black shapes at
   gameplay size, and fix any two that read the same.
 - Scabbard on the left hip, shield on the back when walking; grips exact (the direction's section 12).
+- **The four starter blades (settled, owner 27; `STORY_BIBLE.md` 3.3).** Orren's work, on the four existing models,
+  each with a pommel built as a housing for a pale blank core. Distinct by profile, weight and finish:
+  | Blade | Model | Profile | Finish | Role |
+  |---|---|---|---|---|
+  | Hearthsteel | Wayfarer | straight arming sword, plain cross, round pommel | satin grey, temper colours (straw to blue) at the shoulders, oxblood leather grip | balanced |
+  | Tidewater | Silver Vow | slim, hollow-ground, a longer grip, teardrop pommel | watered steel like tide-lines on sand, bright polish, brass gone faintly green | light |
+  | Forge-Black | Ashbrand | broad hand-and-a-half, ring guard, squared pommel | fire-black, only the edges ground bright, iron fittings | heavy |
+  | Long Watch | Veilcutter | long, narrow, stiff, diamond section, ricasso | matt grey steel (not the reward's glass), a line of etched tally marks down the fuller | precision |
+  The later rewards on the same models (Ashbrand, Silver Vow, Veilcutter) keep their names and get their own finish.
+  What the core holds (a keyed copy of the house core: records and authorization) is the same in all four, and it never
+  glows except on a strike and in the awakening.
 
 ### 4.4 Fixes to what exists
 
@@ -675,40 +695,25 @@ female body, detail layers), whichever engine draws them.
 
 ---
 
-## 8. Decisions for the owner, and assumptions for the narrative bible
+## 8. Settled decisions (owner, 2026-11-30)
 
-### Decisions
-
-1. **One fortress.** Cliffside stone fortress with a pale citadel core and the orbital ring above, the same place in
-   all three generations; the sci-fi spires of the Gen I approach and the ceramic duel arena are re-skinned to match.
-   (Recommended.) Or keep the "everything built is far-future" look of 2026-11-27 and move the Courtyard toward it.
-2. **Replace the Monarch's design** with a bare-faced older statesman in ceremonial armour, leaving the bought
-   `monarch_v2` model unused. (Recommended; it follows the direction directly.)
-3. **How faces are obtained.** Helmets stay on in Phone Test 03 and faces arrive with the Unreal prototype through
-   MetaHuman (recommended, free); or commission heads now (about $400 to $1,200 each, six needed); or accept
-   generated heads for mid-distance only.
-4. **The father's helm in Generation I.** Off, as the direction's emotional logic wants (needs a head: see 3), or on
-   with the visor raised until a head exists.
-5. **Replace the female knight body** (heels, moulded chest), about $1.35 plus a re-fit of ten suits, and whether
-   that happens inside Phone Test 03 or after.
-6. **Orren in Generation II is about 40**, so the current model becomes Generation III's Orren and a younger one is
-   made. Or the reading of "knew the father as a young apprentice" is different and he stays as he is.
-7. **The Sentinel**: move from the magma-veined giant to a rebuilt garrison soldier (shader fix now, new model
-   later), or keep the current design.
-8. **Concept round 1**: 70 credits, ceiling 80 (about $3.30). Go, change, or hold.
-
-### Assumptions to confirm against `CHARACTER_BIBLE.md` when it lands
-
-- Ages: father 42 to 46 at death; heirs 27 to 30; Last Heir 24 to 28; Orren 16 to 20 / 38 to 42 / 62 to 66; Lyra
-  early thirties (stated in the direction); Monarch 55 to 65 (stated).
-- The father is always male and is not voiced by the male heir's voice. Who voices him is not recorded in the
-  documents I read.
-- The Last Heir uses the same body choice as Generation II.
-- "Transfer station" is a processing waystation where people were registered and sent on; whether consciousness
-  transfer began there is the story's call.
-- The sanctuary's location is open; the design above does not depend on it.
-- Helmet-off scenes proposed: father before the Monarch and at his death; heir entering the Engine, meeting Orren,
-  and at the second fall; both helms off at the Kept; the Last Heir at the ending. The Sentinel never.
+The eight decisions this section used to ask for, and the assumptions it listed, are settled
+(`docs/OWNER_DECISIONS_2026-11-30.md`):
+| Was | Settled |
+|---|---|
+| 1. One fortress | A8: B's walls and climb, A's orbital ring, C's citadel, the standing stones kept; combat inside the walked environment; authored architecture; one place across the generations (1.8) |
+| 2. Replace the Monarch's design | Yes: concept 02, bare-faced, gaunt, about sixty, ivory and gold, seams at jaw, throat and hands (2.8) |
+| 3. How faces are obtained | A1: professional, properly rigged human heads with good facial topology; licensed and suitable free resources first; no final hero face from a generated mesh; works in Godot and migrates to Unreal where practical |
+| 4. The father's helm | A2: on until a convincing head exists; then off in personal and emotional scenes |
+| 5. Replace the female knight body | A3: after Phone Test 03; athletic, practical proportions, flat boots; existing armour refitted (2.3) |
+| 6. Orren at 40 in Generation II | Yes: 18 / 40 / 64; concept 05; the current model becomes Generation III's (2.7) |
+| 7. The Sentinel | A4: the rebuilt garrison soldier of concept 14, bulkier, burnt iron, silent (2.10) |
+| 8. Concept round 1 | Done (`marketing/concepts_r1/`). A5 approves Orren 05, family 08, the corrected female body, helms 15 and 16; the Monarch from 01/02 (02 chosen) |
+Assumptions, against the canon: the father is 42 with a child of eight; the heirs are 30; the Last Heir is 30 (the
+Engine's age rule, not 24 to 28 as assumed); Orren 18 / 40 / 64; Lyra 32; the Monarch's body 62. The father is always
+male and keeps male voice D; Corran is male voice E, Elin female voice D (`docs/VOICE_SELECTION.md`). The Last Heir's
+body is chosen after the second time jump. The transfer station is a processing waystation. The sanctuary is the
+Lamphouse. The helmet-off scenes are as listed, plus Rook's confession; the Sentinel's never.
 
 ### Not done, and why
 

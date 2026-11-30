@@ -1,0 +1,18 @@
+{
+ "name": "mp3_kn_m_old",
+ "kind": "shots",
+ "at": "9,10",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "1f678f1c9a0d97646464b125591957985680024a",
+ "args": [
+  "--savedir=_mp3_kn_m_old",
+  "--screen=explore",
+  "--stage=1",
+  "--body=m",
+  "--camat=1.4,4.6,-90.0;-1.4,4.6,-94.0",
+  "--camlook=0,4.4,-92;0,4.4,-92",
+  "--camfov=40",
+  "--oldmat"
+ ]
+}

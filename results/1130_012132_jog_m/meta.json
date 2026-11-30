@@ -1,0 +1,15 @@
+{
+ "id": "1130_012132_jog_m",
+ "name": "jog_m",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "80bb971492d4c3a0565dc3afad2e99bdb1aa8450",
+ "import_s": 80.1,
+ "render_s": 15.0,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 96.2
+}

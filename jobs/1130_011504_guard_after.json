@@ -1,0 +1,16 @@
+{
+ "name": "guard_after",
+ "kind": "film",
+ "frames": 1800,
+ "res": "640x360",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--from=1",
+  "--until=2",
+  "--body=f"
+ ]
+}

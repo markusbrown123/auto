@@ -1,0 +1,16 @@
+{
+ "name": "v_fall2",
+ "kind": "film",
+ "frames": 1500,
+ "res": "640x360",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "wav": false,
+ "args": [
+  "--screen=gen2fall",
+  "--won",
+  "--auto",
+  "--body=m"
+ ]
+}

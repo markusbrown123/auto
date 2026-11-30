@@ -2540,6 +2540,9 @@ func _au_other() -> void:
 			skin.clip_look = true
 			skin.clip_head = true
 			skin.clip_w = _hit_w
+			if _hit_w < 1.0:
+				# struck but not put off: the trunk, hips and legs give; the weapon and shield arms keep their guard (on IK)
+				skin.clip_full = false
 			_hit_t += dtt * HIT_RATE / (1.0 + 0.5 * _mass())
 			if _hit_t >= _hit_end:
 				_hit_n = ""
@@ -2557,7 +2560,7 @@ func _au_other() -> void:
 static var owned: bool = not OS.get_cmdline_user_args().has("--oldmotion")
 const HIT_CLIP := {"ss": "ss_hit", "th": "th_hit", "dw": "dw_hit"}
 const DEATH_CLIP := {"ss": "ss_death", "th": "th_death", "dw": "dw_death"}
-const DEATH_SKIP: Array = []  # (deaths looked at and not used)
+const DEATH_SKIP: Array = ["ss_death_r"]      # (looked at and not used: it folds onto its knees in a heap, the shield on top)
 const DEATH_TRAVEL := 0.45    # share of a death clip's own travel that is shown (they are thrown two to four metres)
 const HIT_IN := 0.06          # seconds from the pose before into the reaction
 const HIT_OUT := 0.3          # and from the reaction back to the guard
@@ -2572,8 +2575,9 @@ var _death_n := ""
 func _owned_on() -> bool:
 	return owned and authored and use_clips and skin != null and skin.ok and test_clip == "" and au_set() != "" and not cfg.get("wraith", false)
 
+## (the packs' deaths are over in 0.4 to 0.9 s: a giant's is given three times as long to come down)
 func _death_rate() -> float:
-	return 1.0 / (1.0 + 0.6 * _mass())
+	return 1.0 / (1.0 + 2.0 * _mass())
 
 ## The reaction to a blow travelling `blow` (screen: x right, y up): struck from the fighter's own left, the body goes
 ## to its right (`_l`), and so on; a falling cut or a thrust drives it straight back (`_f`).

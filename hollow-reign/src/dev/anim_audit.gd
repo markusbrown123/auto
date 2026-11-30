@@ -319,6 +319,10 @@ var _walk_from := 0.8
 var _walk_to := 4.0
 func _setup_act() -> void:
 	var a := _act.split(":")
+	if a[0].begins_with("foe") and a[0] != "foecut":
+		a[0] = a[0].trim_prefix("foe")
+		_game.combat_steps = true
+		return
 	match a[0]:
 		"walk", "jog":
 			_game.walking = false
@@ -335,6 +339,8 @@ func _setup_act() -> void:
 
 func _run_act(dt: float) -> void:
 	var a := _act.split(":")
+	if a[0].begins_with("foe") and a[0] != "foecut":
+		a[0] = a[0].trim_prefix("foe")      # (foedie, foeflinch, foestagger, foeroar: the same, on the foe's rig)
 	var at := float(_args.get("at", "0.5"))
 	match a[0]:
 		"walk", "jog":

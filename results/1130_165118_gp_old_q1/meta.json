@@ -1,0 +1,16 @@
+{
+ "id": "1130_165118_gp_old_q1",
+ "name": "gp_old_q1",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "2868x1320",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "commit": "2a0c232bd22ea2d06ae769a3884f27c14534d02a",
+ "import_s": 92.6,
+ "render_s": 126.4,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 219.6
+}

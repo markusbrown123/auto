@@ -1,0 +1,19 @@
+{
+ "id": "1130_043335_anim_seq_after",
+ "name": "anim_seq_after",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "commit": "b6b96f2aa069a9413ff5f8880bef3fcc63e066dd",
+ "import_s": 74.5,
+ "render_s": 64.7,
+ "godot_rc": 0,
+ "frames": 3000,
+ "s_per_frame": 0.0216,
+ "realtime_factor": 0.647,
+ "ok": false,
+ "error": "ffmpeg -y -loglevel error failed (1): [aac @ 05b4bc80] The encoder 'aac' is experimental but experimental codecs are not enabled, add '-strict -2' if you want to use it.\n[aac @ 05b4bc80] Alternatively use the non experimental encoder 'libvo_aacenc'.\n",
+ "total_s": 140.5
+}

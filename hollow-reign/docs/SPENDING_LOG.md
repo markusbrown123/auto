@@ -305,3 +305,8 @@ voices on our lines: 1,501 characters, about $0.30 at the plan's rate. Details: 
   marketing/audition/designed_emotions/README.md.
 - Plan usage after both: 4,711 of 51,710 characters this month, no overage. The female-knight helmet and Lyra
   machine variants are local ffmpeg processing (free).
+- Round 3 (female knight): three new Voice Design previews (~200 characters), voice D saved (5 of 10 slots), five
+  situations for D (343 characters).
+- Cast roles recorded for the game (owner's round-2 verdicts): 194 lines of the Witness, Monarch, narrator and Lyra,
+  15,976 characters, one take each, none failed or repeated; three retakes at a natural pace (306 characters).
+- Plan usage now 21,534 of 51,710 characters this month, no overage.

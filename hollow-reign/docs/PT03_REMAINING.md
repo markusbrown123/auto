@@ -66,10 +66,21 @@ the numbered QC report (images in scratchpad qcreport/img).
 - [x] Generation I mix no longer clips: v_gen1 film peak -1.0 dBFS, 0 clipped samples (was 1.5x full scale).
 - [x] Heir's exit: no white or black frame in 1,150 frames of v_heirexit (per-frame brightness).
 
-## Voices (owner's ElevenLabs plan; current voices stay as placeholders)
-- Round 2 casting page (https://claude.ai/artifact/35tK8WKhxLZpA8hLgBNzKD): picked Witness C, Monarch B, Narrator C,
-  Lyra B in five situations; female knight through the male helmet chain; Lyra B with two machine edges. Waiting for
-  the owner's verdicts. No bulk re-recording until a voice is approved.
+## Voices (owner's ElevenLabs plan)
+- [x] Cast and in the game (9d48cab): Witness designed C, Monarch designed B, narrator designed C, Lyra designed B with
+      the stronger machine edge. 194 lines, every line's own direction as the delivery tag; masters in art/vo_designed;
+      game files by tools/vo_designed.py; whispered/frightened lines 3.5 dB under. Three slow takes retaken.
+- [x] The four new narration lines (gen1_kneel, gen1_years) recorded and playing.
+- [x] Wind bed 3 dB lower (b43a8e8).
+- [ ] Female knight: voice D ("D, helmet not bad") in five situations on the casting page; waiting for the owner.
+      Male knight: kept as is.
+- [ ] Gameplay clips with all voices together (owner asked): vo1_road_m, vo2_throne_m, vo3_fall_f, vo4_awake_f queued.
+- [ ] By-ear review of pacing and delivery by the owner on those clips.
+
+## Look
+- [~] Female starter helmet reads as an alien skull (swept fin crest): being reshaped into a restrained close helm
+      (Fable agent); original kept. The other female suits' helms are all more exaggerated (spikes, fins, horns).
+- [ ] Empty scabbard reads like a second blade while the sword is drawn.
 
 ## Owner decisions still open
 - Orren's voice, by ear (listening pack: marketing/pt03/orren_check/).

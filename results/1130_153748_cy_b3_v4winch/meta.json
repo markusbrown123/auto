@@ -1,0 +1,16 @@
+{
+ "id": "1130_153748_cy_b3_v4winch",
+ "name": "cy_b3_v4winch",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "commit": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "import_s": 75.6,
+ "render_s": 8.6,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 85.1
+}

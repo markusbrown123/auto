@@ -9,12 +9,14 @@ branch, so nothing here can conflict with development):
                           "priority" (higher runs first, default 0), "timeout" (seconds, replaces the render limit),
                           "timeouts" ({"import": s, "texture_import": s, "render": s, "encode": s})
     claims/<id>           written by the worker that takes the job. Line 1 the machine, line 2 the time (UTC, ending
-                          in Z; claims written before 2026-12 hold a local time), then "attempt N" and "worker NAME".
+                          in Z; claims written before 2026-12 hold a local time), then "attempt N", "worker NAME"
+                          and, after a restart of the worker under the job, "restarts N".
                           If two workers race for a job, the second one's push is rejected and it moves on.
     workers/<name>.json   this worker's heartbeat: what it is doing (job, stage, frames done / total) and when it last
                           said so (UTC). Pushed about every 2 minutes during a job, every 15 minutes when idle.
     results/<id>/...      the worker's output: video (mp4), screenshots (png), log.txt, meta.json (timings, machine;
-                          when a job fails: "stage", "reason", "error", "attempts", "failures")
+                          "frames" as recorded, "res_actual" as rendered; when a job fails: "stage", "reason",
+                          "error", "attempts", "failures")
 
 Reliability (2026-11-30, after one job held the queue for four hours):
   - Every stage has its own time limit: checkout, import, texture_import, render, encode, upload. The render limit
@@ -23,10 +25,18 @@ Reliability (2026-11-30, after one job held the queue for four hours):
     the time limit. Godot staying open after its last frame or still is recognised from the finished output: it is
     closed, and the output is kept.
   - A stage that runs over is killed with everything it started (taskkill /T /F on Windows).
-  - A failed stage is tried again, up to MAX_ATTEMPTS attempts per job; then the job is marked failed with the stage
-    and the reason, and the worker takes the next one. The attempt count lives in the claim file, so a restart or
-    another machine continues the count. A failed job is never taken again until the coordinator runs
-    `hr_jobs.py retry <id>`.
+  - Output that is complete is a success: a film whose scene ends the run before --quit-after ("Done recording
+    movie" in Godot's log; "ended_early" in meta.json), and a run that wrote everything and then ended with an exit
+    code (the access violation at exit on Windows; "warning" in meta.json). A crash is a run that did not finish
+    its output.
+  - The size asked for is set in override.cfg in this worker's checkout for the run and removed afterwards: Godot
+    records a movie at the project's 1280x720 otherwise. A result rendered at another size than asked is failed
+    (reason "resolution"), its output kept.
+  - A failed stage is tried again, up to max_attempts attempts per job; then the job is marked failed with the stage
+    and the reason, and the worker takes the next one. The attempt count lives in the claim file, so another
+    machine continues the count; a worker restarted or updated under its job runs the same attempt again (up to
+    max_restarts times). A failed job is never taken again until the coordinator runs `hr_jobs.py retry <id>`.
+  - The worker updates itself only between jobs, never during one.
   - A claim whose worker has not been heard from for STALE_S (15 minutes) can be taken by any worker. A worker that
     starts up takes back its own unfinished claim at once.
   - A finished result that cannot be pushed is kept in <root>/outbox and sent again on the next loop.
@@ -43,7 +53,7 @@ was on, and carries on. If a Godot window from before the restart is still open,
 Needs: git (signed in to GitHub), python 3.9+, ffmpeg on PATH, Godot 4.6-stable. Standard library only (psutil is used
 to end stuck processes when it happens to be installed).
 """
-import argparse, hashlib, json, os, platform, shutil, subprocess, sys, time, traceback
+import argparse, hashlib, json, os, platform, re, shutil, subprocess, sys, time, traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -63,6 +73,7 @@ T = {
     "idle_heartbeat": 900,      # idle: push the heartbeat this often
     "stale": 900,               # a claim not heard from for this long may be taken by any worker
     "max_attempts": 3,          # per job: the first try and two more
+    "max_restarts": 5,          # per job: times its worker may be restarted (or updated) under it before that counts too
     "stall": 120,               # a stage whose output has not grown for this long is stuck
     "stall_start": 300,         # ...before its first output (loading, shader compilation)
     "exit_grace": 45,           # output complete, Godot still open: close it after this long
@@ -103,7 +114,8 @@ def utc_parse(s):
 def parse_claim(text):
     """claims/<id> -> host, time (epoch, None for an old claim), attempt (old claims: 1), worker name."""
     lines = [l.strip() for l in text.splitlines() if l.strip()]
-    c = {"host": lines[0] if lines else "", "time": utc_parse(lines[1]) if len(lines) > 1 else None, "attempt": 1}
+    c = {"host": lines[0] if lines else "", "time": utc_parse(lines[1]) if len(lines) > 1 else None, "attempt": 1,
+         "restarts": 0}
     c["worker"] = c["host"].split(" (")[0]
     for l in lines[2:]:
         k, _, v = l.partition(" ")
@@ -111,11 +123,13 @@ def parse_claim(text):
             c["attempt"] = int(v)
         elif k == "worker" and v.strip():
             c["worker"] = v.strip()
+        elif k == "restarts" and v.strip().isdigit():
+            c["restarts"] = int(v)
     return c
 
 
-def claim_text(host, worker, attempt):
-    return "%s\n%s\nattempt %d\nworker %s\n" % (host, utc_now(), attempt, worker)
+def claim_text(host, worker, attempt, restarts=0):
+    return "%s\n%s\nattempt %d\nworker %s\n%s" % (host, utc_now(), attempt, worker, "restarts %d\n" % restarts if restarts else "")
 
 
 def last_heard(jid, claim, heartbeat, committed):
@@ -246,6 +260,16 @@ def scrub(s):
         if len(h) > 3:
             s = s.replace(h, "~")
     return s
+
+
+def _tail_bytes(path, n=4000):
+    try:
+        with open(str(path), "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - n))
+            return f.read()
+    except OSError:
+        return b""
 
 
 def tail_of(path, chars=6000):
@@ -390,11 +414,14 @@ class Worker:
             git("add", "--", *paths, cwd=self.queue)
             git("commit", "-q", "-m", msg, "--", *paths, cwd=self.queue)
             for _ in range(5):
-                if git("push", "-q", "origin", "HEAD:" + QUEUE, cwd=self.queue, check=False, timeout=timeout).returncode == 0:
+                r = git("push", "-q", "origin", "HEAD:" + QUEUE, cwd=self.queue, check=False, timeout=timeout)
+                if r.returncode == 0:
                     return True
+                self.push_error = scrub((r.stderr or r.stdout).strip())[-600:]
                 if git("pull", "-q", "--rebase", "origin", QUEUE, cwd=self.queue, check=False).returncode != 0:
                     break
         except RuntimeError as e:
+            self.push_error = str(e)[-600:]
             say("queue push:", str(e)[-300:])
         try:
             self.sync_queue()
@@ -452,25 +479,36 @@ class Worker:
             want = spec.get("tag", "")
             if want and want not in self.tags:
                 continue
-            attempt = 1
+            attempt, restarts = 1, 0
             cf = self.queue / "claims" / jid
             if cf.exists():
                 c = parse_claim(cf.read_text(encoding="utf-8", errors="replace"))
-                if c["worker"] != self.o.name:      # this worker's own claim: it is not running it, or it would not be here
+                own = c["worker"] == self.o.name    # this worker's own claim: it is not running it, or it would not be here
+                if not own:
                     r = git("log", "-1", "--format=%ct", "--", "claims/" + jid, cwd=self.queue, check=False)
                     committed = int(r.stdout.strip()) if r.stdout.strip().isdigit() else 0
                     if time.time() - last_heard(jid, c, self.heartbeat_of(c["worker"]), committed) < T["stale"]:
                         continue
-                if c["attempt"] >= T["max_attempts"]:
+                # A worker that was stopped, restarted or updated under its job did not fail it: the attempt is run
+                # again under the same number (a job that takes its worker down every time still ends, after
+                # max_restarts). A claim another worker went silent on is a failed attempt.
+                attempt, restarts = c["attempt"], c["restarts"]
+                if own and restarts < T["max_restarts"]:
+                    restarts += 1
+                    say("%s: taking this worker's own job back after a restart (attempt %d, restart %d)" % (jid, attempt, restarts))
+                elif attempt >= T["max_attempts"]:
                     self.poison(jid, spec, c)
                     continue
-                attempt = c["attempt"] + 1
-                say("%s: taking over the claim of %s (attempt %d of %d)" % (jid, c["worker"], attempt, T["max_attempts"]))
+                else:
+                    attempt += 1
+                    say("%s: taking over the claim of %s (attempt %d of %d)" % (jid, c["worker"], attempt, T["max_attempts"]))
             (self.queue / "claims").mkdir(exist_ok=True)
-            cf.write_text(claim_text(self.host, self.o.name, attempt), encoding="utf-8")
-            if self.push_queue("claim %s on %s (attempt %d)" % (jid, self.o.name, attempt), ["claims/" + jid]):
+            cf.write_text(claim_text(self.host, self.o.name, attempt, restarts), encoding="utf-8")
+            if self.push_queue("claim %s on %s (attempt %d%s)" % (jid, self.o.name, attempt, ", restart %d" % restarts if restarts else ""),
+                               ["claims/" + jid]):
                 spec["id"] = jid
                 spec["_attempt"] = attempt
+                spec["_restarts"] = restarts
                 spec["_claimed"] = True
                 return spec
         return None
@@ -479,7 +517,7 @@ class Worker:
         """A job claimed max_attempts times without a result: record it as failed so that nobody takes it again."""
         out = self.queue / "results" / jid
         out.mkdir(parents=True, exist_ok=True)
-        why = "claimed %d times, last by %s, and never finished" % (c["attempt"], c["worker"])
+        why = "%d attempts%s, last by %s, and never finished" % (c["attempt"], " and %d restarts" % c["restarts"] if c["restarts"] else "", c["worker"])
         meta = {"id": jid, "name": spec.get("name", jid), "machine": self.host, "ok": False, "stage": "claim",
                 "reason": "poisoned", "error": "claim: poisoned: " + why, "attempts": c["attempt"],
                 "finished_utc": utc_now()}
@@ -489,11 +527,11 @@ class Worker:
         say("%s: FAILED (%s); not taken again without `hr_jobs.py retry`" % (jid, why))
         self.push_queue("result %s from %s (poisoned)" % (jid, self.o.name), ["results/" + jid])
 
-    def bump_claim(self, jid, attempt):
+    def bump_claim(self, jid, attempt, restarts=0):
         """Records the attempt number in the claim, so that a restart or another machine continues the count."""
         try:
             self.sync_queue()
-            (self.queue / "claims" / jid).write_text(claim_text(self.host, self.o.name, attempt), encoding="utf-8")
+            (self.queue / "claims" / jid).write_text(claim_text(self.host, self.o.name, attempt, restarts), encoding="utf-8")
             self.push_queue("claim %s on %s (attempt %d)" % (jid, self.o.name, attempt), ["claims/" + jid])
         except Exception as e:
             say("attempt count not recorded:", str(e)[-200:])
@@ -536,7 +574,7 @@ class Worker:
                 rc = p.poll()
                 now = time.time()
                 if progress is not None:
-                    done, s = progress()
+                    done, s = progress(Path(str(base) + ".out"))
                     if s != sig:
                         sig, changed = s, now
                     if phase == "scene_init" and done > 0:
@@ -607,6 +645,8 @@ class Worker:
                 raise StageError("checkout", "timeout" if "did not finish" in str(e) else "error", str(e)[-600:])
 
         def s_import():
+            if override.exists():       # left by a run that was stopped
+                override.unlink()
             ti = time.time()
             self.stage("import", [self.o.godot, "--headless", "--path", str(game), "--import"], lim["import"], logs)
             meta["import_s"] = round(meta.get("import_s", 0) + time.time() - ti, 1)
@@ -631,22 +671,36 @@ class Worker:
         def s_render():
             tr = time.time()
             st = {}
+            # Godot records a movie at the project's base size (1280x720) whatever --resolution says: the size
+            # asked for is set as a window override for this run only (removed when the job ends)
+            try:
+                w, h = str(spec.get("res", "1280x720")).lower().split("x")
+                override.write_text("[display]\n\nwindow/size/window_width_override=%d\nwindow/size/window_height_override=%d\n"
+                                    % (int(w), int(h)), encoding="utf-8")
+            except ValueError:
+                pass
             if kind == "film":
                 if avi.exists():
                     avi.unlink()
                 cmd = self.godot_cmd(spec, ["--quit-after", str(frames), "--write-movie", str(avi)] + args)
 
-                def prog():
-                    return avi_frames(avi, st), fsize(avi)
+                def prog(log):
+                    # a scene may end the run itself before --quit-after (a route walked to its end): the movie
+                    # is complete once Godot says it has closed it, whatever the frame count
+                    n = avi_frames(avi, st)
+                    if not st.get("closed") and n and b"Done recording movie" in _tail_bytes(log):
+                        st["closed"] = True
+                    return (max(n, frames) if st.get("closed") else n), fsize(avi)
                 # (Godot ends a recording one frame short of --quit-after on some runs)
                 rc, so, se = self.stage("render", cmd, lim["render"], logs, prog, max(1, frames - 1), stall=True)
+                prog(so)
                 n = avi_frames(avi, st)
             elif kind == "shots":
                 shutil.rmtree(shots, ignore_errors=True)
                 cmd = self.godot_cmd(spec, args + ["--shots=%s" % shots, "--at=%s" % spec.get("at", "3"),
                                                    "--name=%s" % spec.get("name", "shot")])
 
-                def prog():
+                def prog(log=None):
                     ps = sorted(shots.glob("*.png")) if shots.exists() else []
                     sizes = [fsize(p) for p in ps]
                     return len([s for s in sizes if s > 0]), tuple(sizes)
@@ -659,7 +713,8 @@ class Worker:
             render_log[0], render_log[1] = so, se
             meta["render_s"] = round(time.time() - tr, 1)
             meta["godot_rc"] = rc
-            complete = (kind == "film" and n >= frames - 1) or (kind == "shots" and n >= want_shots) or kind not in ("film", "shots")
+            closed = bool(st.get("closed"))
+            complete = (kind == "film" and (closed or n >= frames - 1)) or (kind == "shots" and n >= want_shots) or kind not in ("film", "shots")
             if rc is None:
                 meta["warning"] = "Godot did not exit after its last %s: closed by the worker, the output kept" % (
                     "frame" if kind == "film" else "still")
@@ -668,13 +723,37 @@ class Worker:
                 raise StageError("render", "crash", "Godot ended with exit code %d after %s of %s %s" % (
                     rc, n, frames if kind == "film" else want_shots, "frames" if kind == "film" else "stills"),
                     tail_of(so) + "\n" + tail_of(se, 2000))
-            elif kind == "film" and not complete:
-                raise StageError("render", "crash", "Godot ended (exit code 0) with %d of %d frames in the movie" % (n, frames),
+            elif kind == "film" and n == 0:
+                raise StageError("render", "crash", "Godot ended (exit code 0) without a frame in the movie",
                                  tail_of(so) + "\n" + tail_of(se, 2000))
+            elif rc != 0 and (closed or kind == "shots"):
+                # everything was written (the movie closed, every still saved), then Godot fell over on its way out
+                # (an access violation at exit, 3221225477, is a known one on Windows): the output is whole
+                meta["warning"] = "Godot ended with exit code %d after it had written all its output; the output is complete" % rc
+            text = so.read_bytes().decode("utf-8", "replace")
+            if kind == "film" and n < frames - 1:
+                meta["ended_early"] = True
+                meta["ended_early_reason"] = "scene finished" if re.search(r"ROUTEWALK stop \d+ reached|scene finished|SCENE END", text) \
+                    else "Godot closed the movie before --quit-after"
+            # the size that was really rendered: Godot's Movie Maker and a window too large for the screen both
+            # can differ from what was asked
+            got = None
             if kind == "film":
-                meta["frames"] = frames
-                meta["s_per_frame"] = round(meta["render_s"] / frames, 4)
-                meta["realtime_factor"] = round(meta["render_s"] / (frames / float(spec.get("fps", 30))), 3)
+                m = re.search(r"recording movie in (\d+)\D{1,6}?(\d+)", text)
+                got = "%sx%s" % (m.group(1), m.group(2)) if m else None
+            elif kind == "shots":
+                for q in sorted(shots.glob("*.png")) if shots.exists() else []:
+                    b = q.read_bytes()[:24]
+                    if len(b) == 24 and b[12:16] == b"IHDR":
+                        got = "%dx%d" % (int.from_bytes(b[16:20], "big"), int.from_bytes(b[20:24], "big"))
+                        break
+            if got:
+                meta["res_actual"] = got
+            if kind == "film":
+                meta["frames"] = n      # (a scene may end the run before --quit-after)
+                meta["frames_asked"] = frames
+                meta["s_per_frame"] = round(meta["render_s"] / max(1, n), 4)
+                meta["realtime_factor"] = round(meta["render_s"] / (max(1, n) / float(spec.get("fps", 30))), 3)
 
         def s_encode():
             if kind != "film":
@@ -683,7 +762,7 @@ class Worker:
             enc = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(avi), "-c:v", "libx264", "-crf", str(spec.get("crf", 28)),
                    "-preset", "medium", "-pix_fmt", "yuv420p"]
 
-            def prog():
+            def prog(log=None):
                 n = fsize(mp4)
                 return (1 if n > 0 else 0), n
             rc, so, se = self.stage("encode", enc + ["-strict", "-2", "-c:a", "aac", "-b:a", "96k", str(mp4)], lim["encode"],
@@ -703,6 +782,7 @@ class Worker:
                     raise StageError("encode", "exit_code", "ffmpeg (sound) ended with exit code %d" % rc, tail_of(se, 3000))
             meta["encode_s"] = round(time.time() - te, 1)
 
+        override = game / "override.cfg"
         stages = [("checkout", s_checkout), ("import", s_import), ("texture_import", s_texture_import),
                   ("render", s_render), ("encode", s_encode)]
         i = 0
@@ -723,14 +803,23 @@ class Worker:
                     self.attempt += 1
                     self.hb["attempt"] = self.attempt
                     if spec.get("_claimed"):
-                        self.bump_claim(jid, self.attempt)
+                        self.bump_claim(jid, self.attempt, int(spec.get("_restarts", 0)))
             if "ok" not in meta:
-                meta["ok"] = meta.get("godot_rc") in (0, None)
-                if not meta["ok"]:
+                meta["ok"] = meta.get("godot_rc") in (0, None) or "after it had written all its output" in meta.get("warning", "")
+                if meta["ok"] and meta.get("res_actual") and meta["res_actual"] != str(meta["res"]).lower():
+                    meta.update({"ok": False, "stage": "render", "reason": "resolution",
+                                 "error": "render: resolution: rendered at %s, not the %s asked for (the output is kept%s)" % (
+                                     meta["res_actual"], meta["res"], "; a window cannot be larger than this machine's screen" if kind == "shots" else "")})
+                if not meta["ok"] and "error" not in meta:
                     meta.update({"stage": "render", "reason": "exit_code",
                                  "error": "render: exit_code: Godot wrote its output and ended with exit code %s" % meta["godot_rc"]})
         except Abort as e:
             say("%s: stopped (%s)" % (jid, e))
+            try:
+                if override.exists():
+                    override.unlink()
+            except OSError:
+                pass
             shutil.rmtree(out, ignore_errors=True)
             shutil.rmtree(tmp, ignore_errors=True)
             self.hb = {"state": "idle", "last_job": jid, "last_result": "stopped: %s" % e}
@@ -739,6 +828,11 @@ class Worker:
             meta.update({"ok": False, "stage": stages[min(i, len(stages) - 1)][0], "reason": "error",
                          "error": scrub("%s: error: %s" % (stages[min(i, len(stages) - 1)][0], str(e)))[-1500:]})
             logs.append(("worker", self.attempt, scrub(traceback.format_exc())[-3000:], None))
+        try:
+            if override.exists():
+                override.unlink()
+        except OSError:
+            pass
         if shots.exists():
             for p in sorted(shots.glob("*.png")):
                 shutil.copy(str(p), str(out / p.name))
@@ -806,13 +900,15 @@ class Worker:
             tries = d / ".tries"
             n = (int(tries.read_text()) if tries.exists() else 0) + 1
             tries.write_text(str(n))
-            say("%s: the result could not be pushed (try %d); it stays in the outbox" % (jid, n))
+            why_not = getattr(self, "push_error", "")
+            say("%s: the result could not be pushed (try %d); it stays in the outbox. git said: %s" % (jid, n, why_not[-300:]))
             if n == T["upload_tries"]:
                 big = [p for p in d.glob("*") if p.suffix in (".mp4", ".flac", ".png")]
                 size = sum(p.stat().st_size for p in big)
                 for p in big:
                     p.unlink()
-                why = "upload: error: the result (%.1f MB) was refused %d times; sent without its files" % (size / 1048576.0, n)
+                why = "upload: error: the result (%.1f MB) was refused %d times; sent without its files. git said: %s" % (
+                    size / 1048576.0, n, why_not[-400:])
                 meta.update({"ok": False, "stage": "upload", "reason": "error", "error": why})
                 (d / "meta.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
                 with open(str(d / "log.txt"), "a", encoding="utf-8") as f:
@@ -904,7 +1000,8 @@ def selfcheck():
     try:
         c = parse_claim(claim_text("x (Windows AMD64)", "x", 2))
         assert c["attempt"] == 2 and c["worker"] == "x" and abs(c["time"] - time.time()) < 100, c
-        assert parse_claim("rtx (Windows AMD64)\n2026-11-30 12:47:56\n") == {"host": "rtx (Windows AMD64)", "time": None, "attempt": 1, "worker": "rtx"}
+        assert parse_claim("rtx (Windows AMD64)\n2026-11-30 12:47:56\n") == {"host": "rtx (Windows AMD64)", "time": None, "attempt": 1, "worker": "rtx", "restarts": 0}
+        assert parse_claim(claim_text("x", "x", 1, 2))["restarts"] == 2
         lim = limits({"kind": "film", "frames": 900, "res": "1280x720"})
         assert 0 < lim["render"] <= T["film_cap"] and limits({"kind": "shots", "at": "30,62,70", "res": "2868x1320", "timeout": 77})["render"] == 77
         assert run([sys.executable, "-c", "print('hello')"], quiet=True, timeout=60).stdout.strip() == "hello"

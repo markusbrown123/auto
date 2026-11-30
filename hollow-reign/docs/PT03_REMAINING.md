@@ -31,13 +31,18 @@ the numbered QC report (images in scratchpad qcreport/img).
 - [ ] The Monarch's after-blow shot aimed at his face (a5dc6f4): verify with `--screen=gen2fall --won --auto` 1500 frames.
 
 ## 2. Environment and memory (prioritised together)
-- [ ] Lead: the 18 ground textures (assets/textures/floor_*.jpg and *_n.png) are imported LOSSLESS with NO mipmaps
-      (compress/mode=0, mipmaps/generate=false; frozen in 6d6b1f8), unlike the other ~1,500 (VRAM compressed + mipmaps).
-      Uncompressed RGBA in video memory (~4 MB each at 1024 px) and no mipmaps (shimmer, pale far ground/puddles). Fix
-      by re-importing them through Godot with VRAM compression and mipmaps (never hand-edit .import); measure memory
-      and look at distant paving before/after. Also 14 assets/video/stills and 2 icons are lossless (UI: probably fine).
-- [ ] Video memory on the road up to 265 MB (software renderer) against a 150 MB budget: find the largest textures and
-      meshes (`--shots ... --meshes` prints the heaviest), cut without visible loss.
+- [x] The 18 ground textures (assets/textures/floor_*) are video-memory compressed with mipmaps, `_n` files as normal
+      maps, nothing left on "Detect" (`tools/texture_freeze.gd`, then Godot's own import). Measured (software renderer,
+      1280x720): texture memory road 127.0 -> 117.7 MB, hillside 89.3 -> 80.0, sanctuary 69.7 -> 63.7.
+- [ ] Video memory against the 150 MB budget. Measured after the ground textures: road 200 MB, shop 180, hillside 137,
+      sanctuary 103, chamber 109 (before). `tools/vram_estimate.py <log>` (log from `--shots --meshes`) gives a phone
+      estimate; render targets cost ~30 bytes a pixel (measured at two sizes), so at a 2556x1179 screen, 3D scale 1.0 and
+      MSAA 2x they alone are ~80-87 MB and the road comes to ~211 MB (181 at 3D scale 0.75). Nothing has run on a device.
+      Next cuts, largest first (each needs a look): 3D scale below 1.0 on phones (owner/coordinator decision); the
+      Normal and ORM maps of background-only kit pieces at 512 px (~15 MB on the road); the 26 small gear detail maps
+      are still lossless without mipmaps (~5 MB, on the knight); KEEP/AHEAD keep every section built mid-road.
+- [ ] Shop: 852k primitives a frame (was 971k; the forge light's shadow is two maps instead of six). The wares all cast
+      shadows from three lights: the next cut is shadows off on the shelved wares.
 - [ ] The hillside door (still a gatehouse against the hill), faceted rubble, the keep's lancet windows.
 - [ ] Far puddles pale at a grazing angle; ivy reads as a pattern beyond ~15 m; the Breaker dark in the yard.
 

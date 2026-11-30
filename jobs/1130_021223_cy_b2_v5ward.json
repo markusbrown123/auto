@@ -1,0 +1,19 @@
+{
+ "name": "cy_b2_v5ward",
+ "kind": "shots",
+ "at": "9,10.5,12",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "c3500e0",
+ "args": [
+  "--savedir=_cy_b2_v5ward",
+  "--name=cy_b2_v5ward",
+  "--screen=explore",
+  "--stage=6",
+  "--body=f",
+  "--camat=3,8,-180;10,11,-202;-6,10.5,-214",
+  "--camlook=0,12,-198;-8,9,-235;-13.5,9,-224",
+  "--camfov=50",
+  "--nogrow"
+ ]
+}

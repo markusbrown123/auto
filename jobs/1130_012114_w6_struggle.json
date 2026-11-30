@@ -1,0 +1,14 @@
+{
+ "name": "w6_struggle",
+ "kind": "shots",
+ "at": "2.70,2.85,3.00,3.15,3.30,3.45,3.60,3.75,3.90,4.05,4.20,4.35,4.50,4.65,4.80,4.95,5.10,5.25,5.40",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "80bb971492d4c3a0565dc3afad2e99bdb1aa8450",
+ "args": [
+  "--demo=ashen_sentinel",
+  "--bot=3",
+  "--skip_intro",
+  "--struggle"
+ ]
+}

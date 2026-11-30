@@ -67,7 +67,27 @@ it with the same Godot 4.6 build, Mobile renderer, resolution and 30 fps, and se
 - The worker updates itself: each job checks out the latest game code, so you never need to pull by hand.
 - If a window shows an error, copy the last lines to Claude. To stop: Ctrl+C. To resume: run step 6 again.
 
-## Optional: let Claude reach the Mac directly
-The Claude app on the Mac lists your folders for Remote Control, but this cloud session cannot use them (usually the
-Claude app needs updating). After updating the app, Claude can run the iPhone build checks on the Mac directly. This is
-not needed for rendering.
+## The Mac in this Claude session (Remote Control): iPhone builds and on-device measurement
+This session can attach ONE computer, and stays tied to it: that is the Mac (it has Xcode and the iPhone). The RTX
+laptop works through the queue above instead.
+1. On the Mac, update the Claude app (menu bar: Claude → Check for Updates…), then quit and reopen it.
+2. Claude app → Settings → Claude Code → Remote Control: turn it on and make sure the folder `~/Developer/auto` (shown as
+   "auto") is in the list. Leave the app open, the Mac plugged in and awake.
+3. Tell Claude "Mac ready". Claude asks to attach that folder; approve the request on the Mac.
+4. Connect the iPhone 17 Pro Max by cable once (trust the computer), Developer Mode on (Settings → Privacy & Security).
+What Claude then does on the Mac: checks Godot 4.6 and its export templates and Xcode; builds and installs the game on
+the iPhone with your existing signing settings (never changed); measures frame rate, frame time, memory and heat over a
+10-minute run (Godot's remote monitors and Xcode Instruments); renders Metal stills. Before any change to
+`~/Developer/auto` (a pull, a file), Claude asks you.
+
+If the folder still shows as unavailable after the update: use a local Claude Code session instead. In Terminal,
+`cd ~/Developer/auto && claude` (install first with `curl -fsSL https://claude.ai/install.sh | bash` if needed), and
+give it docs/IPHONE_BUILD_3.md. It works from the same GitHub branch; results come back as commits or as a pasted
+summary.
+
+## Who does what (so nothing collides with development)
+- Cloud (this session and its agents): code, headless checks and tests, the headless camera audit, reviews.
+- RTX laptop (worker): verification films and stills, before/after graphics captures, light baking experiments.
+- Mac (attached): iPhone builds, on-device performance, Metal captures.
+- Workers use their own copy (`hr-worker/auto`) and the `hr-render-queue` branch; your `~/Developer/auto` and the
+  development branch are only touched by Claude's own commits, with your approval on the Mac.

@@ -1,0 +1,19 @@
+{
+ "name": "cy_b3_v6remains",
+ "kind": "shots",
+ "at": "9,10.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "14dd85f",
+ "args": [
+  "--savedir=_cy_b3_v6remains",
+  "--name=cy_b3_v6remains",
+  "--screen=explore",
+  "--stage=0",
+  "--body=f",
+  "--camat=-7.2,4.4,-60.4;-4.5,5.2,-63",
+  "--camlook=-11.6,3.9,-58.1;-11.8,4.5,-58",
+  "--camfov=50",
+  "--nogrow"
+ ]
+}

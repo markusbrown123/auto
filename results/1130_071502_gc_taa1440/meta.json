@@ -1,0 +1,15 @@
+{
+ "id": "1130_071502_gc_taa1440",
+ "name": "gc_taa1440",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "2560x1440",
+ "fps": 30,
+ "kind": "godot",
+ "commit": "28b59cf6ff6159d244008c22160900887b9a2d7c",
+ "import_s": 80.3,
+ "render_s": 88.4,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 169.6
+}

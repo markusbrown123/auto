@@ -23,5 +23,5 @@ void fragment() {
 	float near = smoothstep(1.5, 5.0, length(VERTEX));
 	ALBEDO = tint;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-	ALPHA = clamp(body * rim * near * COLOR.a * 0.24, 0.0, 1.0);
+	ALPHA = clamp(body * rim * near * COLOR.a * 0.17, 0.0, 1.0);
 }

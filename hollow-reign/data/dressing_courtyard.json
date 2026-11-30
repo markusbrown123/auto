@@ -4,7 +4,8 @@
   "props: [asset (assets/models/env_<asset>.glb), x, z, height, yaw degrees, casts a shadow]; crags: [x, z, size x, y, z, yaw]; mist: [x, z, half x, half z, strength]; shafts: [x, y, z of the gap the light comes through, width, strength]; ivy_hang: [x, y, z of the top edge's middle, width, drop, the face's normal x, z]; camps: [x, z, yaw]; remains: against prop N, facing (x, z).",
   "Rules place the growth (nothing is scattered evenly); tables place the single pieces. World metres, x east, z south (the road runs toward -z).",
   "Heights marked 'ground' are taken from the floor or the land under the point when it is built.",
-  "Sections: 0 hill road and bridge, 1 terrace, breach and outer ward, 2 forecourt and barbican, 3 winch yard and passage, 4 chapel court, steps and inner ward."
+  "Sections: 0 hill road and bridge, 1 terrace, breach and outer ward, 2 forecourt and barbican, 3 winch yard and passage, 4 chapel court, steps and inner ward.",
+  "On the Performance preset: one mist card per pool instead of three, three tufts in five, and only the first prop of each section."
  ],
  "light": {
   "_doc": "The road's key light: lower and warmer against a cooler sky fill. Rotation in degrees (x pitch, y yaw). sun_color may go over 1 (a brighter, warmer key without touching the road's own energies).",
@@ -71,7 +72,7 @@
  "sections": {
   "0": {
    "props": [
-    ["road_dead_tree", -15.5, -51.0, 7.0, 40, 1],
+    ["road_dead_tree", -11.8, -58.0, 6.5, 40, 1],
     ["road_dead_tree", 12.5, -55.2, 5.5, 200, 0]
    ],
    "crags": [
@@ -79,13 +80,19 @@
     [-21.5, -58.5, 2.2, 1.6, 2.0, 140],
     [16.5, -54.0, 2.4, 1.8, 2.2, 80]
    ],
-   "mist": []
+   "mist": [],
+   "remains": [
+    {
+     "prop": 0,
+     "face": [0.9, -0.4],
+     "_doc": "an old knight sat down against the dead tree on the terrace before the breach, in sight of the wall he did not get through, and was grown over"
+    }
+   ]
   },
   "1": {
    "props": [
-    ["road_dead_tree", -18.0, -65.0, 7.5, 120, 1],
+    ["road_dead_tree", -18.0, -65.0, 7.5, 120, 0],
     ["road_dead_tree", 17.5, -69.5, 6.0, 300, 0],
-    ["road_dead_tree", -12.6, -90.6, 6.5, 75, 1],
     ["road_dead_tree", -27.0, -92.0, 8.0, 10, 0]
    ],
    "crags": [
@@ -97,22 +104,15 @@
    ],
    "mist": [
     [0.0, -67.0, 13.0, 7.0, 0.55],
-    [0.0, -78.0, 5.0, 3.5, 0.8],
-    [-1.0, -93.0, 14.0, 11.0, 0.7]
+    [0.0, -78.0, 5.0, 3.5, 0.6],
+    [-1.0, -93.0, 14.0, 11.0, 0.6]
    ],
    "shafts": [],
-   "ivy_hang": [],
-   "remains": [
-    {
-     "prop": 2,
-     "face": [0.85, 0.5],
-     "_doc": "an old knight sat down against the dead tree by the guardhouse and was grown over"
-    }
-   ]
+   "ivy_hang": []
   },
   "2": {
    "props": [
-    ["road_dead_tree", -9.3, -114.2, 6.0, 215, 1],
+    ["road_dead_tree", -9.3, -114.2, 6.0, 215, 0],
     ["road_dead_tree", -27.0, -122.0, 8.5, 60, 0]
    ],
    "crags": [
@@ -120,13 +120,10 @@
     [-29.0, -131.0, 4.2, 3.4, 3.8, 250]
    ],
    "mist": [
-    [0.0, -119.5, 11.0, 6.5, 0.75],
-    [0.0, -129.5, 2.4, 4.5, 0.9]
+    [0.0, -119.5, 11.0, 6.5, 0.6],
+    [0.0, -129.5, 2.4, 4.5, 0.6]
    ],
-   "shafts": [
-    [-3.4, 15.3, -125.2, 1.6, 0.5],
-    [2.6, 15.3, -125.2, 1.8, 0.45]
-   ],
+   "shafts": [],
    "ivy_hang": [
     [0.0, 11.3, -125.45, 5.2, 2.6, 0, 1]
    ],
@@ -136,8 +133,7 @@
   },
   "3": {
    "props": [
-    ["road_dead_tree", -12.8, -140.6, 6.5, 330, 1],
-    ["road_dead_tree", 10.0, -149.3, 5.5, 110, 0],
+    ["road_dead_tree", -12.8, -140.6, 6.5, 330, 0],
     ["road_dead_tree", -26.0, -150.0, 8.0, 0, 0]
    ],
    "crags": [
@@ -145,9 +141,9 @@
     [-27.5, -162.0, 4.0, 3.4, 3.6, 290]
    ],
    "mist": [
-    [-2.0, -147.0, 12.5, 9.0, 0.8],
-    [0.0, -158.5, 2.8, 3.0, 0.9],
-    [0.0, -168.0, 2.6, 7.5, 0.9]
+    [-2.0, -147.0, 12.5, 9.0, 0.6],
+    [0.0, -158.5, 2.8, 3.0, 0.6],
+    [0.0, -168.0, 2.6, 7.5, 0.6]
    ],
    "shafts": [
     [-9.0, 14.7, -156.5, 1.8, 0.5],
@@ -162,9 +158,8 @@
   },
   "4": {
    "props": [
-    ["road_dead_tree", 18.6, -206.0, 7.0, 150, 1],
+    ["road_dead_tree", 18.6, -206.0, 7.0, 150, 0],
     ["road_dead_tree", -19.4, -236.4, 7.5, 20, 0],
-    ["road_dead_tree", 19.6, -235.6, 6.0, 250, 0],
     ["road_dead_tree", -30.0, -190.0, 8.5, 80, 0]
    ],
    "crags": [
@@ -172,10 +167,10 @@
     [-31.0, -205.0, 5.0, 4.2, 4.6, 200]
    ],
    "mist": [
-    [0.0, -184.0, 11.0, 7.0, 0.8],
-    [-13.0, -219.0, 9.0, 20.0, 0.8],
-    [13.0, -222.0, 9.0, 18.0, 0.7],
-    [0.0, -236.0, 14.0, 5.0, 0.8]
+    [0.0, -184.0, 11.0, 7.0, 0.6],
+    [-13.0, -219.0, 9.0, 20.0, 0.6],
+    [13.0, -222.0, 9.0, 18.0, 0.6],
+    [0.0, -236.0, 14.0, 5.0, 0.6]
    ],
    "shafts": [
     [-16.0, 20.1, -198.2, 1.9, 0.5],

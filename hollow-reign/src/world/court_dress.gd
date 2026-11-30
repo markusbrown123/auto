@@ -1535,6 +1535,8 @@ static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int,
 		var x := float(pr[1])
 		var z := float(pr[2])
 		stood.append(Vector3.INF)
+		if Future.low() and stood.size() > 1:
+			continue      # (Performance: one tree a section; each is a model of some thousands of triangles)
 		# (a place in a way: the nearest clear ground within a few steps of it)
 		for tr: int in 17:
 			if not blocked(x, z, 1.0):
@@ -1554,7 +1556,7 @@ static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int,
 			continue
 		_near(node, 130.0)
 		for tm: MeshInstance3D in (node as Node3D).find_children("*", "MeshInstance3D", true, false):
-			tm.lod_bias = 0.15      # (a silhouette at the edge of the picture: its coarse levels early)
+			tm.lod_bias = 0.06      # (a silhouette at the edge of the picture: its coarse levels early)
 		stood[stood.size() - 1] = (node as Node3D).position
 		at2 = (node as Node3D).position
 		_decal(B, at2, 3.4, Color(0.1, 0.09, 0.06, 0.6), g)

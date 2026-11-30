@@ -1,0 +1,19 @@
+{
+ "id": "1130_022856_fin_fall2_m",
+ "name": "fin_fall2_m",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "960x540",
+ "fps": 30,
+ "kind": "film",
+ "commit": "9f5bb12bd8fc76438de72a59acbc5f2002811da0",
+ "import_s": 81.0,
+ "render_s": 43.1,
+ "godot_rc": 0,
+ "frames": 1800,
+ "s_per_frame": 0.0239,
+ "realtime_factor": 0.718,
+ "ok": false,
+ "error": "ffmpeg -y -loglevel error failed (1): [aac @ 055e63e0] The encoder 'aac' is experimental but experimental codecs are not enabled, add '-strict -2' if you want to use it.\n[aac @ 055e63e0] Alternatively use the non experimental encoder 'libvo_aacenc'.\n",
+ "total_s": 125.3
+}

@@ -1,0 +1,14 @@
+{
+ "name": "mp1_pro0_old",
+ "kind": "shots",
+ "at": "4,9,14",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "cbd3e482a4ebb439c48f8c578a440d4b58fb07f8",
+ "args": [
+  "--screen=prologue",
+  "--beat=0",
+  "--auto",
+  "--oldmat"
+ ]
+}

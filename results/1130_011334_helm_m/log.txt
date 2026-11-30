@@ -1,0 +1,7 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+partsbench loadout={ "helm": "crownless", "chest": "crownless", "shoulders": "crownless", "arms": "crownless", "legs": "crownless", "boots": "crownless" } cost={ "tris": 57469, "surfaces": 7, "materials": 2 }
+render t=1.0 draw_calls=47 primitives=729721 objects=47 video_mem=78.4MB nodes=461
+
+---stderr---

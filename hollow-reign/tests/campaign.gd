@@ -61,7 +61,18 @@ func saved_and_loaded(label: String) -> void:
 	var run: Dictionary = Game.run
 	var good := Game.load_slot(Game.slot)
 	Game.run = run
-	ok(good and JSON.stringify(Game.profile, "", true) == before, "save/load %s: the save read back is the save written" % label)
+	# compared as values: a whole number may come back as 0 where 0.0 was written (same value, other JSON spelling)
+	var same: bool = good and JSON.stringify(JSON.parse_string(JSON.stringify(Game.profile)), "", true) == JSON.stringify(JSON.parse_string(before), "", true)
+	if good and not same:
+		# name what differs, so a failure says where to look
+		var b: Dictionary = JSON.parse_string(before)
+		for k in b.keys():
+			if JSON.stringify(b[k]) != JSON.stringify(Game.profile.get(k)):
+				print("    differs: %s  written %s  read %s" % [k, JSON.stringify(b[k]).left(160), JSON.stringify(Game.profile.get(k)).left(160)])
+		for k in Game.profile.keys():
+			if not b.has(k):
+				print("    only read back: %s = %s" % [k, JSON.stringify(Game.profile[k]).left(160)])
+	ok(same, "save/load %s: the save read back is the save written" % label)
 
 func layer_of(p: Dictionary) -> Dictionary:
 	# what a transition must not touch (the family's own)

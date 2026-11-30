@@ -1,0 +1,13 @@
+{
+ "name": "helm_f_heir",
+ "kind": "shots",
+ "at": "10.0,11.5,19.5,20.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "args": [
+  "--screen=heirreturn",
+  "--auto",
+  "--body=f"
+ ]
+}

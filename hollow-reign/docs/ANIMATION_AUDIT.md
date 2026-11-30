@@ -355,7 +355,15 @@ files are not on the render worker and may not be put there through the reposito
 
 ## 8. Before and after, the same sequence
 
-The Fallen Courtyard from the winch yard through the fight with the Gate Colossus, same cameras, same run:
-`--screen=routewalk --from=3 --until=5 --fight --bot=3 --want=4:gate_colossus`, with `--oldmotion` for the before.
-Films: `marketing/anim_audit/sequence_before_after.mp4` and its sheet (see the pass's report for where they are if
-the render worker had not delivered them when this was written).
+The Fallen Courtyard from the winch yard through the fight with the Gate Colossus, the same build, cameras and run,
+`--oldmotion` on the left:
+
+| Film (`marketing/anim_audit/`) | Run | What to look at |
+|---|---|---|
+| `seq_walk_winch_before_after.mp4` (+ `_sheet.jpg`) | `--screen=routewalk --from=3 --until=4` | Standing at the fork, the walk to the winch-house, the turn to the crank, the crank, the gate. Before, the knight's back is turned to the right of the way they walk and the right boot points out; after, the body is square to the path. Start, stop, turn and the crank itself are the same code in both. |
+| `seq_colossus_fight_before_after.mp4` (+ `_sheet.jpg`) | `--screen=routewalk --from=4 --until=5 --fight --bot=3 --want=4:gate_colossus` | The Colossus rising and coming on (unchanged: code), the fight, the death. After: the Colossus's trunk gives to each cut that lands, a stagger opens with a reel, the knight's hurt is the pack's stumble instead of a lean, the giant comes down in the two-handed set's death at a giant's pace. |
+
+The two fights are not blow for blow the same: where a blade meets a body is measured on the posed figures, so a
+changed pose changes which cuts bite and when, and the bot's fight runs on from there. Same seed, same rules, same
+cameras. Rendered with software Vulkan at 1280x720 (the render worker did not take the two jobs queued for it:
+`anim_seq_before`, `anim_seq_after`; they can be fetched later with `tools/hr_jobs.py fetch`, with sound).

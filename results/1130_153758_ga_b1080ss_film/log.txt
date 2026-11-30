@@ -1,0 +1,23 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+GFXDEV { "scale": 2.0, "msaa": 4.0, "sun": 8192.0, "splits": 4.0, "sdist": 120.0, "atlas": 8192.0, "aniso": 16.0, "soft": 5.0, "lod": 0.0 } on mobile
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+ROUTEWALK press PULL frame=751
+ROUTEWALK press ONWARD frame=1059
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+ROUTEWALK press CONTINUE frame=3007
+--------------------------------------------------------------------------------
+Done recording movie at path: C:\Users\brown\hr-worker\tmp\1130_153758_ga_b1080ss_film\movie.avi
+3500 frames at 30 FPS (movie length: 00:01:56:20), recorded in 00:03:05 (62% of real-time speed).
+CPU render time: 3.61 seconds (average: 1.03 ms/frame)
+GPU render time: 60.74 seconds (average: 17.36 ms/frame)
+Encoding time: 38.39 seconds (average: 10.97 ms/frame)
+--------------------------------------------------------------------------------
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

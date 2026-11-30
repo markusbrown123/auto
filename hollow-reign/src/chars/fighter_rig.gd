@@ -712,6 +712,11 @@ func clash(world_point: Vector3, hold: float = 0.2) -> void:
 	var local: Vector3 = body.to_local(world_point)
 	var shoulder := Vector3(0.25, 1.35, 0.0)
 	var dir := Vector3(-0.3 * signf(local.x + 0.001), 0.85, -0.4).normalized()
+	if local.y < 1.2:
+		# a low blow (at the hip or the thigh) is taken on a hanging blade: the hand stays up at the chest and the point
+		# goes down and forward across the blow. (Point up, the hand was sent down to the knee, out of the arm's reach,
+		# and the blade stood behind the knight's own body where the camera never saw it meet anything.)
+		dir = Vector3(-0.42 * signf(local.x + 0.001), -0.74, -0.52).normalized()
 	var hand := local - dir * weapon_len * 0.55
 	var max_reach := (UPPER + FORE) * arm_scale - 0.03
 	if (hand - shoulder).length() > max_reach:

@@ -1,0 +1,20 @@
+{
+ "name": "gp_old_q2",
+ "kind": "shots",
+ "at": "30,62,70",
+ "res": "2868x1320",
+ "tag": "rtx",
+ "sha": "2a0c232bd22ea2d06ae769a3884f27c14534d02a",
+ "args": [
+  "--screen=routewalk",
+  "--from=3",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--body=m",
+  "--want=4:gate_colossus",
+  "--gfx=perf",
+  "--quality=2",
+  "--oldgfx"
+ ]
+}

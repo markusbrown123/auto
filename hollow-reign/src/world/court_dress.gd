@@ -1240,8 +1240,8 @@ static func _weeds(route: CourtRoute, d: Node3D, pts: Array) -> void:
 		var lean := Basis(Vector3(cos(yaw2 * 3.0), 0, sin(yaw2 * 3.0)), float(sp.lean) * (float(e[3]) * 2.0 - 1.0))
 		# the patch it is in: lush, dry or dead (by 5 m, so neighbours agree), and its own shade
 		var patch := fposmod(sin(floorf(at.x / 5.0) * 12.99 + floorf(at.z / 5.0) * 78.23) * 43758.5, 1.0)
-		var col := Color(0.8, 1.0, 0.7) if patch < 0.45 else (Color(1.2, 1.08, 0.72) if patch < 0.8 else Color(0.95, 0.78, 0.55))
-		col = col * (0.75 + 0.4 * float(e[4]))
+		var col := Color(0.8, 1.0, 0.7) if patch < 0.45 else (Color(1.0, 0.96, 0.7) if patch < 0.8 else Color(0.95, 0.78, 0.55))
+		col = col * (0.7 + 0.3 * float(e[4]))
 		for j2 in 2:
 			xf.append(Transform3D(lean * Basis(Vector3.UP, yaw2 + j2 * PI * 0.5) * Basis.from_scale(Vector3(w, h, w)), at))
 			cols.append(col)
@@ -1442,10 +1442,16 @@ static func _camp(B: Bins, g: RandomNumberGenerator, p: Vector3, yaw: float, wee
 static func _remains(B: Bins, g: RandomNumberGenerator, base: Vector3, f: Vector3, weeds: Array) -> void:
 	f = f.normalized()
 	var side := Vector3(-f.z, 0, f.x)
-	var p := base + f * 0.5
+	# (the tree stands on a mound of its own roots and stones, a metre and a half across: he sits at its edge)
+	var p := base + f * 1.55
 	p.y = _gy(p.x, p.z)
 	_corpse(B, g, p, atan2(f.x, f.z), "sit")
-	_ivy(B, g, base + f * 0.34 + Vector3(0, 2.6, 0), side * 1.1, Vector3(0, -2.6, 0), f)
+	# the creeper has come down off the roots and over his lap; his head and his shins are clear of it
+	var right := side * 1.7
+	var down := f * 1.15 - Vector3(0, 0.95, 0)
+	if right.cross(down).dot(f + Vector3.UP) < 0.0:
+		right = -right
+	_ivy(B, g, Vector3(p.x, p.y + 0.98, p.z) - f * 0.55, right, down, f)
 	var sw := p + side * 0.62 + f * 0.3
 	var tilt := Basis.from_euler(Vector3(0.1, atan2(f.x, f.z) + 0.4, -0.14))
 	B.at("iron", sw).box(Vector3(0.06, 1.0, 0.014), Transform3D(tilt, sw + tilt * Vector3(0, 0.36, 0)), Color(0.75, 0.68, 0.6))
@@ -1456,9 +1462,9 @@ static func _remains(B: Bins, g: RandomNumberGenerator, base: Vector3, f: Vector
 		var a := g.randf() * TAU
 		var r := g.randf_range(0.35, 1.5)
 		var q := p + f * 0.4 + Vector3(cos(a), 0, sin(a)) * r
-		if (q - p).dot(f) > 0.25 and absf((q - p).dot(side)) < 0.3:
-			continue      # (his legs are left to be seen from the way)
-		_tuft(weeds, g, q, [0.15, 0.55, 0.3], 1.35 - r * 0.3)
+		if (q - p).dot(f) > 0.1 and absf((q - p).dot(side)) < 0.4:
+			continue      # (he is left to be seen from the way)
+		_tuft(weeds, g, q, [0.15, 0.55, 0.3], 1.25 - r * 0.3)
 
 ## A section's share of the plan: soil in the paving, ivy in the arches, camps, trees and crags, the remains.
 static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int, weeds: Array) -> void:

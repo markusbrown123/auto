@@ -12,7 +12,13 @@ var parked: Explore               # the Courtyard's road, held under a duel foug
 var _combos_before: Array = []     # sequences known when a duel began, to name the ones found in it
 
 func _ready() -> void:
-	for a in OS.get_cmdline_user_args():
+	var argv: Array = Array(OS.get_cmdline_user_args())
+	if OS.is_debug_build() and FileAccess.file_exists("user://dev_args.txt"):
+		# (debug builds) dev arguments from a file, for a phone, where a launch cannot pass them. Read once and
+		# removed, so the next launch is an ordinary one (docs/GRAPHICS_AUDIT.md, the iPhone capture)
+		argv.append_array(Array(FileAccess.get_file_as_string("user://dev_args.txt").strip_edges().split(" ", false)))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://dev_args.txt"))
+	for a: String in argv:
 		var kv := a.trim_prefix("--").split("=")
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	var fl := CanvasLayer.new()

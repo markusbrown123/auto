@@ -1,0 +1,20 @@
+{
+ "id": "1130_153640_anim_seq_before",
+ "name": "anim_seq_before",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "commit": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "import_s": 77.3,
+ "render_s": 71.3,
+ "godot_rc": 0,
+ "frames": 3000,
+ "s_per_frame": 0.0238,
+ "realtime_factor": 0.713,
+ "encode_s": 22.0,
+ "ok": true,
+ "total_s": 171.4
+}

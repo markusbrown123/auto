@@ -1,0 +1,19 @@
+{
+ "id": "1130_011446_vo1_road_m",
+ "name": "vo1_road_m",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "commit": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "import_s": 77.1,
+ "render_s": 32.4,
+ "godot_rc": 0,
+ "frames": 1500,
+ "s_per_frame": 0.0216,
+ "realtime_factor": 0.648,
+ "encode_s": 12.8,
+ "ok": true,
+ "total_s": 123.2
+}

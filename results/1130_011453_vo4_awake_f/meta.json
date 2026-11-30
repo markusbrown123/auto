@@ -1,0 +1,19 @@
+{
+ "id": "1130_011453_vo4_awake_f",
+ "name": "vo4_awake_f",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "commit": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "import_s": 77.6,
+ "render_s": 27.2,
+ "godot_rc": 0,
+ "frames": 1500,
+ "s_per_frame": 0.0181,
+ "realtime_factor": 0.544,
+ "encode_s": 9.2,
+ "ok": true,
+ "total_s": 115.1
+}

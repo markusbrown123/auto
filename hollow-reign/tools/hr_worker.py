@@ -163,8 +163,16 @@ class Worker:
                 meta["s_per_frame"] = round(meta["render_s"] / frames, 4)
                 meta["realtime_factor"] = round(meta["render_s"] / (frames / float(spec.get("fps", 30))), 3)
                 te = time.time()
-                run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(avi), "-c:v", "libx264", "-crf", str(spec.get("crf", 28)),
-                     "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-strict", "-2", "-b:a", "96k", str(out / ("%s.mp4" % meta["name"]))])
+                enc = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(avi), "-c:v", "libx264", "-crf", str(spec.get("crf", 28)),
+                       "-preset", "medium", "-pix_fmt", "yuv420p"]
+                mp4 = str(out / ("%s.mp4" % meta["name"]))
+                try:
+                    run(enc + ["-strict", "-2", "-c:a", "aac", "-b:a", "96k", mp4])
+                except RuntimeError as e:
+                    # some FFmpeg builds refuse to encode AAC: the picture is what a render is for, so it is kept
+                    # without sound and the result says so (ask for "wav" to get the sound as a separate file)
+                    meta["audio"] = "none (%s)" % str(e)[-160:].strip()
+                    run(enc + ["-an", mp4])
                 meta["encode_s"] = round(time.time() - te, 1)
                 if spec.get("wav"):
                     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(avi), "-vn", "-c:a", "flac", str(out / ("%s.flac" % meta["name"]))])

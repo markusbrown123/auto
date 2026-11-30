@@ -191,8 +191,9 @@ func play(id: String, force: bool = false, aside: bool = false, lift: float = 0.
 		var hold: float = 1.4 + float(str(line.text).length()) / 15.0
 		var path := audio_path(lid)
 		# a line marked "recorded": false is text only: never play a stale take left under the same id
-		if bool(line.get("recorded", true)) and ResourceLoader.exists(path):
-			var s: AudioStream = load(path)
+		# (a take whose import is broken loads as null: the line is then text only, never a crash mid-scene)
+		var s: AudioStream = load(path) if bool(line.get("recorded", true)) and ResourceLoader.exists(path) else null
+		if s != null:
 			_player.stream = s
 			_player.play()
 			if Sfx.logging():

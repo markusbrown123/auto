@@ -1,0 +1,16 @@
+{
+ "name": "vo3_fall_f",
+ "kind": "film",
+ "frames": 2100,
+ "res": "1280x720",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "wav": false,
+ "args": [
+  "--screen=prologue",
+  "--beat=5",
+  "--auto",
+  "--body=f"
+ ]
+}

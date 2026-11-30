@@ -1,0 +1,14 @@
+{
+ "id": "1130_032653_cy_b3_v4winch",
+ "name": "cy_b3_v4winch",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "14dd85fc50d0bd6cc627dd017055e7dc844c6093",
+ "import_s": 78.7,
+ "ok": false,
+ "error": "Command '['C:\\\\Users\\\\brown\\\\Godot46\\\\Godot_v4.6-stable_win64_console.exe', '--path', 'C:\\\\Users\\\\brown\\\\hr-worker\\\\auto\\\\hollow-reign', '--rendering-method', 'mobile', '--resolution', '1280x720', '--fixed-fps', '30', '--rendering-driver', 'vulkan', '--', '--savedir=_w1130_032653_cy_b3_v4winch', '--savedir=_cy_b3_v4winch', '--name=cy_b3_v4winch', '--screen=explore', '--stage=3', '--body=f', '--camat=5,7.8,-139.5;0,7.5,-146', '--camlook=-5,7.5,-157;0,8.5,-157', '--camfov=50', '--nogrow', '--shots=C:\\\\Users\\\\brown\\\\hr-worker\\\\tmp\\\\1130_032653_cy_b3_v4winch\\\\shots', '--at=9,10.5', '--name=cy_b3_v4winch']' timed out after 7200 seconds",
+ "total_s": 7279.8
+}

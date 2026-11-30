@@ -60,7 +60,7 @@ if __name__ == "__main__":
     files = [a for a in sys.argv[1:] if not a.startswith("--")]
     done = []
     for line in LINES:
-        if (roles and line["role"] not in roles) or (files and line["file"] not in files):
+        if line.get("skip") or (roles and line["role"] not in roles) or (files and line["file"] not in files):
             continue
         r = build(line)
         print("%-26s %-9s %s" % (line["file"], line["role"], r), flush=True)

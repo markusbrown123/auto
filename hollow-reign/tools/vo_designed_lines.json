@@ -1530,21 +1530,24 @@
 "role": "heir_m",
 "voice": "jxvOuoC4RVD9hCJPClXU",
 "prompt": "[low] Three of us came to this door. I will not ask a fourth.",
-"new": true
+"new": true,
+"skip": "endings stay subtitles only for now (tests/integration); master kept in art/vo_designed"
 },
 {
 "file": "ending_steward_01_m",
 "role": "heir_m",
 "voice": "jxvOuoC4RVD9hCJPClXU",
 "prompt": "[steady] Then it answers to me. And I answer to them.",
-"new": true
+"new": true,
+"skip": "endings stay subtitles only for now (tests/integration); master kept in art/vo_designed"
 },
 {
 "file": "ending_cities_01_m",
 "role": "heir_m",
 "voice": "jxvOuoC4RVD9hCJPClXU",
 "prompt": "[steady] No one rules it. Not him. Not me.",
-"new": true
+"new": true,
+"skip": "endings stay subtitles only for now (tests/integration); master kept in art/vo_designed"
 },
 {
 "file": "executioner_intro_02_m",

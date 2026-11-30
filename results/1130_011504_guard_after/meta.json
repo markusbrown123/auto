@@ -1,0 +1,19 @@
+{
+ "id": "1130_011504_guard_after",
+ "name": "guard_after",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "640x360",
+ "fps": 30,
+ "kind": "film",
+ "commit": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "import_s": 84.5,
+ "render_s": 51.2,
+ "godot_rc": 0,
+ "frames": 1800,
+ "s_per_frame": 0.0284,
+ "realtime_factor": 0.853,
+ "encode_s": 10.5,
+ "ok": true,
+ "total_s": 147.1
+}

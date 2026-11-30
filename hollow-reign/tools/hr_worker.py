@@ -199,13 +199,15 @@ class Worker:
         self.do_job(spec)
 
     def reload_if_changed(self):
-        # each job checks out the latest code into this same copy, this script included: when it has changed, start
-        # again as the new version (same arguments), so a fix never needs the owner to restart the worker
-        import hashlib
-        now = hashlib.sha1(open(__file__, "rb").read()).hexdigest()
-        if now != SELF_HASH:
-            print("worker updated: restarting as the new version")
-            os.execv(sys.executable, [sys.executable] + sys.argv)
+        # The worker runs from its own copy (root/bin, see main) and takes a new version only from the development
+        # branch's tip: a job's checkout of an older commit must never swap an older worker in (that is how the AAC
+        # fix was lost for a few films).
+        git("fetch", "-q", "origin", DEV, cwd=self.repo)
+        r = subprocess.run(["git", "show", "origin/%s:hollow-reign/tools/hr_worker.py" % DEV], cwd=self.repo, capture_output=True)
+        if r.returncode == 0 and r.stdout and r.stdout != open(__file__, "rb").read():
+            Path(__file__).write_bytes(r.stdout)
+            print("worker updated from the development branch: restarting as the new version")
+            os.execv(sys.executable, [sys.executable, __file__] + sys.argv[1:])
 
     def loop(self):
         print("Worker '%s' ready (tags: %s). Waiting for jobs on %s. Ctrl+C to stop." % (self.o.name, ",".join(sorted(self.tags)), QUEUE))
@@ -229,6 +231,13 @@ SELF_HASH = _h.sha1(open(__file__, "rb").read()).hexdigest()
 
 
 def main():
+    # run from a stable copy outside the work tree that jobs check out
+    root = Path(next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--root=")), "~/hr-worker")).expanduser().resolve()
+    stable = root / "bin" / "hr_worker.py"
+    if Path(__file__).resolve() != stable.resolve():
+        stable.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(__file__, stable)
+        os.execv(sys.executable, [sys.executable, str(stable)] + sys.argv[1:])
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True)
     ap.add_argument("--godot", required=True)

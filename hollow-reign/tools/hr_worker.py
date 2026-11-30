@@ -160,7 +160,7 @@ class Worker:
                 meta["realtime_factor"] = round(meta["render_s"] / (frames / float(spec.get("fps", 30))), 3)
                 te = time.time()
                 run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(avi), "-c:v", "libx264", "-crf", str(spec.get("crf", 28)),
-                     "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", str(out / ("%s.mp4" % meta["name"]))])
+                     "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-strict", "-2", "-b:a", "96k", str(out / ("%s.mp4" % meta["name"]))])
                 meta["encode_s"] = round(time.time() - te, 1)
                 if spec.get("wav"):
                     run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(avi), "-vn", "-c:a", "flac", str(out / ("%s.flac" % meta["name"]))])
@@ -186,6 +186,15 @@ class Worker:
         self.sync_queue()
         self.do_job(spec)
 
+    def reload_if_changed(self):
+        # each job checks out the latest code into this same copy, this script included: when it has changed, start
+        # again as the new version (same arguments), so a fix never needs the owner to restart the worker
+        import hashlib
+        now = hashlib.sha1(open(__file__, "rb").read()).hexdigest()
+        if now != SELF_HASH:
+            print("worker updated: restarting as the new version")
+            os.execv(sys.executable, [sys.executable] + sys.argv)
+
     def loop(self):
         print("Worker '%s' ready (tags: %s). Waiting for jobs on %s. Ctrl+C to stop." % (self.o.name, ",".join(sorted(self.tags)), QUEUE))
         while True:
@@ -198,8 +207,13 @@ class Worker:
                 self.do_job(spec)
                 if self.o.once:
                     return
+                self.reload_if_changed()
                 continue
             time.sleep(POLL)
+
+
+import hashlib as _h
+SELF_HASH = _h.sha1(open(__file__, "rb").read()).hexdigest()
 
 
 def main():

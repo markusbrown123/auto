@@ -2164,7 +2164,7 @@ const AU_NEAR := {
 const AU_RE := {"th_wind_l": ["th_cut_l", 0.44]}      # clip -> [the clip whose `_re` reaction pairs with its cut, that clip's contact time]
 const AU_FOE := {
 	"ss": {"R": [["ss_cut_r2", 0]]},
-	"th": {"L": [["th_wind_l", 0]]},
+	"th": {"L": [["th_wind_l", 0, {"follow": 0.07}]]},
 }
 
 static func clip_meta(n: String) -> Dictionary:
@@ -2314,6 +2314,8 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 				t_out = maxf(tc + 0.03, tq2 - 0.033)
 				break
 			tq2 += 0.033
+	if opt.has("follow"):
+		t_out = minf(t_out, tc + float(opt.follow))      # (a cut taken out of a chain: not on into the next cut's wind-up)
 	te = minf(te, t_out)
 	# the wound-up pose: the moment before the cut at which the blade is furthest back along the line it will travel
 	# (high for a falling cut, out to the left for a cut to the right). A foe holds it for the whole warning; the

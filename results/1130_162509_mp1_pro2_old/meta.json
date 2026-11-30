@@ -1,0 +1,16 @@
+{
+ "id": "1130_162509_mp1_pro2_old",
+ "name": "mp1_pro2_old",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "commit": "cbd3e482a4ebb439c48f8c578a440d4b58fb07f8",
+ "import_s": 74.7,
+ "render_s": 8.6,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 84.2
+}

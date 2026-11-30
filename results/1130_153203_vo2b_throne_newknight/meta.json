@@ -1,0 +1,20 @@
+{
+ "id": "1130_153203_vo2b_throne_newknight",
+ "name": "vo2b_throne_newknight",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "commit": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "import_s": 86.6,
+ "render_s": 25.6,
+ "godot_rc": 0,
+ "frames": 1200,
+ "s_per_frame": 0.0213,
+ "realtime_factor": 0.64,
+ "encode_s": 8.9,
+ "ok": true,
+ "total_s": 122.7
+}

@@ -1,0 +1,29 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+ROUTEWALK press PULL frame=751
+render t=25.3 draw_calls=162 primitives=289603 objects=162 video_mem=192.0MB nodes=765
+render t=25.8 draw_calls=163 primitives=278705 objects=163 video_mem=192.0MB nodes=765
+render t=26.3 draw_calls=163 primitives=273989 objects=163 video_mem=192.0MB nodes=765
+render t=26.8 draw_calls=163 primitives=273813 objects=163 video_mem=192.0MB nodes=765
+render t=27.3 draw_calls=159 primitives=273449 objects=159 video_mem=192.0MB nodes=765
+render t=27.8 draw_calls=118 primitives=187827 objects=118 video_mem=192.0MB nodes=765
+render t=28.3 draw_calls=202 primitives=332290 objects=202 video_mem=192.0MB nodes=765
+render t=28.8 draw_calls=221 primitives=314108 objects=221 video_mem=192.0MB nodes=765
+render t=29.3 draw_calls=222 primitives=313974 objects=222 video_mem=192.0MB nodes=765
+render t=29.8 draw_calls=229 primitives=330886 objects=229 video_mem=192.0MB nodes=765
+render t=30.3 draw_calls=231 primitives=326280 objects=231 video_mem=192.0MB nodes=765
+render t=30.8 draw_calls=235 primitives=333000 objects=235 video_mem=192.0MB nodes=765
+render t=31.3 draw_calls=237 primitives=335184 objects=237 video_mem=192.0MB nodes=765
+render t=31.8 draw_calls=237 primitives=332950 objects=237 video_mem=192.0MB nodes=765
+render t=32.3 draw_calls=237 primitives=328738 objects=237 video_mem=192.0MB nodes=765
+render t=32.8 draw_calls=241 primitives=334570 objects=241 video_mem=192.0MB nodes=765
+render t=33.3 draw_calls=241 primitives=334570 objects=241 video_mem=192.0MB nodes=765
+render t=33.8 draw_calls=251 primitives=335416 objects=451 video_mem=192.5MB nodes=777
+render t=34.3 draw_calls=251 primitives=335446 objects=451 video_mem=192.5MB nodes=777
+render t=34.8 draw_calls=251 primitives=335524 objects=451 video_mem=192.5MB nodes=777
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)

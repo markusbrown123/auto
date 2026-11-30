@@ -1,0 +1,15 @@
+{
+ "id": "1130_012123_w7_winch",
+ "name": "w7_winch",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "80bb971492d4c3a0565dc3afad2e99bdb1aa8450",
+ "import_s": 76.2,
+ "render_s": 16.0,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 93.1
+}

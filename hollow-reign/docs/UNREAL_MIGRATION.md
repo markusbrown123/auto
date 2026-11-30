@@ -198,6 +198,34 @@ the parts as skinned GLB on the base knight skeleton from the same tool, or impo
 | `ROAD`, `PROFILE`, `SEASONS`, `SKY`, `RING_SECTION` | `highland.gd` | Road line, height profile, per-generation look |
 | `EXIT_PATH`, `EXIT_END`, cradle and holder positions | `chamber.gd`, `src/cine/awakening.gd` | The chamber's walk and marks |
 | `THEMES`, `LAYOUTS`, `LOOKS` | `arena.gd`, `future.gd` | Per-region look and arena arrangement |
+| Courtyard dressing plan | `data/dressing_courtyard.json` | Growth rules, single placements, mist pools, light shafts, the road's key light (section 2.6) |
+
+### 2.6 Courtyard overgrowth, air and framing (end of Phone Test 03)
+
+The owner's target is `docs/art_reference/target_ruins.webp` (reference only). What was added to the Fallen Courtyard
+is driven by one data file, `data/dressing_courtyard.json`, read by `src/world/court_dress.gd` (`plan()`, `_grow`,
+`_foot_growth`, `_air_cards`, `_light`). `--nogrow` builds the place without it. Rebuild in Unreal from the data, not
+from the Godot meshes:
+
+| Piece | Kind | Data | Godot now | Unreal |
+|---|---|---|---|---|
+| Tufts at wall feet | rule | `growth.wall_foot`, `growth.species` | Clumps per metre of wall, more on the sunless side and in buttress corners, taller against the stone; crossed cards in one MultiMesh per section, three "species" by proportion, tinted lush, dry or dead by 5 m patch | Foliage instances (scanned grass, dock, fern) spawned by the same rule along the wall splines |
+| Soil in the paving | rule | `growth.cracks` | Patches off the worn ways (`CourtRoute.near_way`, the fighting grounds), thicker near masonry, each on a damp-earth decal and stretched along a joint | Decals plus foliage; mask by the walkable-path data |
+| Creeper | rule and table | `growth.ivy`, `sections.N.ivy_hang` | Extra hangings by how sheltered the face is, a skirt over the wall's foot, hangings in the gate arches; alpha-cut cards (`court_ivy.gdshader`) | Ivy meshes or a procedural ivy tool on the same faces |
+| Green under drips | rule | `growth.drip` | Damp decal and thick tufts under broken wall-heads and hangings | Same, with wetness in the wall material |
+| Broken wall-heads | rule | `ruin` | Merlons missing in runs with stumps beside the gaps (box walls, east curtain, barbican gate block); the fallen blocks lie under each gap | Modular broken-merlon pieces; rubble under the gaps |
+| Dead trees | table (asset) | `sections.N.props` | `assets/models/env_road_dead_tree.glb` at x, z, height, yaw; lifted slabs and litter at each root | The source model (see 1.2) or a scanned dead tree at the same marks |
+| Crags | table (procedural) | `sections.N.crags` | `Highland._crag_mesh` in one MultiMesh, each with two smaller ones against it | Scanned rock at the same marks and sizes |
+| Old camps | table (procedural) | `sections.N.camps` | Sooted stone ring, charred logs, bedroll, pot, a box (merged boxes and prisms) | Authored props at the same marks |
+| The knight's remains | table (procedural) | `sections.1.remains` | A seated figure in plate against the dead tree by the guardhouse, creeper on the trunk, grass to his chest, his sword driven in beside him | A modelled set piece at the same mark |
+| Soot over torch brackets | rule | (in `_bay`) | A dark stain on the wall above each bracket | Decal |
+| Ground mist | table | `sections.N.mist` | Three flat cards per pool just off the floor (`court_mist.gdshader`), one MultiMesh per section; one card on the Performance preset | Local volumetric fog volumes of the same footprint |
+| Light shafts | table | `sections.N.shafts` | Two crossed additive cards per gap along the sun's direction (`court_shaft.gdshader`) | Real shafts from volumetric fog and the directional light; the table says where the gaps are |
+| Key light and haze | data | `light` | Sun pitch, yaw and colour, sky-fill colour, contrast, fog scatter toward the sun, aerial perspective; applied to the road's own environment | Directional light and sky atmosphere settings; exponential height fog |
+
+Positions are world metres (x east, the road runs toward -z); a height is given only where the piece hangs on a wall,
+everything else stands on the floor or the land under it. Rules use their own random streams seeded from the wall or
+section they belong to, so the result is the same every run.
 
 ## 3. Data that transfers as it is
 

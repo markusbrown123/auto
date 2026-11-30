@@ -146,12 +146,12 @@ func _sample_held() -> void:
 		var state := "%s%s" % [str(FighterRig.Mode.keys()[r.mode]), ("/" + str(r.get("_au_state"))) if str(r.get("_au_state")) != "" else ""]
 		var away := float(r.get("_sheath_w")) > 0.0 or r.mode == FighterRig.Mode.DEAD
 		var gt := r.body.global_transform
-		if r.weapon_r.get_child_count() > 0:
+		if r.weapon_r.get_child_count() > 0 and r.weapon_r.is_visible_in_tree():
 			var d := r.weapon_r.position.distance_to(_hand_grip(r, "Right"))
 			_note("%s weapon_r %s" % [who, "sheathed/dead" if away else "in hand"], d, gt * r.weapon_r.position, state)
 		if r.dual and r.weapon_l.get_child_count() > 0 and not away:
 			_note("%s weapon_l in hand" % who, r.weapon_l.position.distance_to(_hand_grip(r, "Left")), gt * r.weapon_l.position, state)
-		if r.two_handed and not away:
+		if r.two_handed and not away and r.weapon_r.is_visible_in_tree():      # (a hidden weapon has no handle to hold: the kneeling vigil)
 			# the off hand on the handle: its grip point to the handle's line
 			var a: Vector3 = r.weapon_r.position - r.weapon_r.transform.basis.y * 0.45
 			var b: Vector3 = r.weapon_r.position + r.weapon_r.transform.basis.y * 0.45

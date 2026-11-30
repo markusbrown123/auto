@@ -111,7 +111,6 @@ var _fav: Button
 var _fav_star: InvGlyph
 var _pad: Control
 var _acts: Control
-var _foot: Control
 var _tag: Label
 var _act: Button
 var _focus_btn: Button
@@ -599,7 +598,7 @@ func _enter_slot(s: String, want_item: String = "") -> void:
 	carousel.keep = 7
 	# the middle piece is shown large: a blade is laid over to lie across the whole of the left half; the others
 	# stand upright with their neighbours further off
-	carousel.zoom = 1.12 if slot == "weapon" else 0.92
+	carousel.zoom = 1.12 if slot == "weapon" else 0.82
 	carousel.side_scale = 0.46 if slot == "weapon" else 0.4
 	carousel.step = 0.37 if slot == "weapon" else 0.44
 	carousel.lay = PI * 0.385

@@ -637,6 +637,9 @@ func _scan(mi: MeshInstance3D, best: Dictionary) -> void:
 		var arr := mi.mesh.surface_get_arrays(s)
 		if arr.size() <= Mesh.ARRAY_VERTEX:
 			continue
+		# (a headless run has no mesh data: the arrays are there, their entries are null)
+		if not arr[Mesh.ARRAY_VERTEX] is PackedVector3Array:
+			continue
 		var pos: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		var bones = arr[Mesh.ARRAY_BONES]
 		var weights = arr[Mesh.ARRAY_WEIGHTS]

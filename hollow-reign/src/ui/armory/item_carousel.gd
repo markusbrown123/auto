@@ -38,7 +38,6 @@ var vertical := false:
 		vertical = v
 		if _view and _view.material:
 			(_view.material as ShaderMaterial).set_shader_parameter("vert", 1.0 if v else 0.0)
-			(_view.material as ShaderMaterial).set_shader_parameter("edge", 0.42 if v else 0.5)
 var step := 0.37                  # column only: how far apart the pieces are, as a part of the control's height
 var side_scale := 0.6             # size of a neighbour (the middle piece is `zoom`)
 var lay := 0.0                    # column only: a single blade is laid this far over from upright (radians; 0 keeps the rack's tilt)

@@ -544,7 +544,9 @@ func _tune(n: Node3D) -> void:
 
 ## An occluder says "nothing behind this is drawn": it covers solid masonry only, never a passage that is walked
 ## through or a room that is walked into (a figure or a lens inside one is hidden, or sees nothing).
+var _tt_skip := false  # TEMPTRACE
 func _occluder(n: Node3D, centre: Vector3, size: Vector3, turn: Basis = Basis.IDENTITY) -> void:
+	if OS.get_environment("HR_OCCL") == "none" or (OS.get_environment("HR_OCCL") == "old" and _tt_skip): return  # TEMPTRACE
 	var o := OccluderInstance3D.new()
 	var b := BoxOccluder3D.new()
 	b.size = size
@@ -1188,6 +1190,8 @@ func _outer(n: Node3D, k: Future.Kit) -> void:
 	_lamp(n, gh + Vector3(-1.0, 3.3, 0), Color("#ffc890"), 1.2, 6.5)
 	# (its walls and roof, each a slab inside the masonry: the room and the doorway are open, so what is in the room is
 	# drawn when it is looked into through the door, and the knight is when she is in it)
+	if OS.get_environment("HR_OCCL") == "old": _occluder(n, gh + Vector3(0, 2.1, 0), Vector3(7.4, 3.8, 9.4))  # TEMPTRACE
+	_tt_skip = true  # TEMPTRACE
 	for z4: float in [-5.0, 5.0]:
 		_occluder(n, gh + Vector3(0, 2.0, z4), Vector3(8.2, 4.0, 0.3))
 	_occluder(n, gh + Vector3(-4.0, 2.0, 0), Vector3(0.3, 4.0, 10.2))
@@ -1195,6 +1199,7 @@ func _outer(n: Node3D, k: Future.Kit) -> void:
 		_occluder(n, gh + Vector3(4.0, 2.0, z5), Vector3(0.3, 4.0, 3.8))
 	_occluder(n, gh + Vector3(4.0, 3.7, 0), Vector3(0.3, 0.8, 2.4))
 	_occluder(n, gh + Vector3(0, 4.4, 0), Vector3(9.0, 0.3, 11.0), Basis(Vector3.RIGHT, 0.04))
+	_tt_skip = false  # TEMPTRACE
 	# the fallen head in the rubble (where the Witness is found), the old wall lengths, a wreck
 	await _prop(n, "statue_head", 2.4, MONUMENT + Vector3(0.6, 0, -0.4), -50.0, 0.04, 1)
 	await _prop(n, "fu_wall", 5.8, Vector3(-13.0, 3.2, -86.0), 90.0, 0.03, 1)
@@ -1242,10 +1247,13 @@ func _barbican(n: Node3D, k: Future.Kit) -> void:
 	Future._box(k.pale(false), Vector3(4.4, 6.0, 1.4), c + Vector3(11.0, 3.0, 2.0))
 	# (the masonry either side of the passage and over it, and the towers' cores: the passage itself, x -2.6..2.6 under
 	# the lintel at 5.5, is open, the knight walks through it with the lens behind her)
+	if OS.get_environment("HR_OCCL") == "old": _occluder(n, c + Vector3(0, 5.0, 0), Vector3(14.0, 10.0, 9.0))  # TEMPTRACE
+	_tt_skip = true  # TEMPTRACE
 	for sx4: float in [-1.0, 1.0]:
 		_occluder(n, c + Vector3(sx4 * 4.2, 2.75, 0), Vector3(2.8, 5.5, 9.6))
 		_occluder(n, c + Vector3(sx4 * 6.2, 6.0, 0), Vector3(4.0, 12.0, 4.0))
 	_occluder(n, c + Vector3(0, 7.6, 0), Vector3(8.4, 3.8, 9.6))
+	_tt_skip = false  # TEMPTRACE
 	_clutter(n, -12.0, 12.0, -106.0, -127.0, 62)
 	# the banner that still flies, hung on the face of the west tower beside the gate (the banneret stands under it)
 	await _prop(n, "banner", 4.6, c + Vector3(-4.2, 1.4, 5.4), 0.0, 0.0, 0)

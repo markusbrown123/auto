@@ -1642,6 +1642,7 @@ func _gate_cam_tick() -> void:
 var _occl: Array = []
 var _occl_n := 0
 func _occluder_guard() -> void:
+	if OS.has_environment("HR_OCCLLOG") and Engine.get_process_frames() % 10 == 0 and get_viewport().get_camera_3d(): print("OCCLLOG ", get_viewport().get_camera_3d().global_position.snapped(Vector3.ONE * 0.1), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " objects ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME), " prims ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))  # TEMPTRACE
 	if OS.has_environment("HR_NOGUARD"): return  # TEMPTRACE
 	_occl_n -= 1
 	if _occl_n <= 0:

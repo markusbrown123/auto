@@ -114,6 +114,11 @@ static func mat(nm: String) -> Material:
 			d.shader = load("res://src/world/court_decal.gdshader")
 			d.set_shader_parameter("noise_tex", Highland._noise_tex())
 			m = d
+		"mist", "shaft":
+			var ar := ShaderMaterial.new()
+			ar.shader = load("res://src/world/court_%s.gdshader" % nm)
+			ar.set_shader_parameter("noise_tex", Highland._noise_tex())
+			m = ar
 		"coal": m = Look.glow(Color("#ff6a24"), 2.2)
 		"window": m = Look.glow(Color("#d89a58"), 0.9)
 		"dark": m = Look.flat(Color("#0b0b0c"), 0.95)
@@ -653,6 +658,11 @@ static func build(route: CourtRoute, i: int, host: Node3D, walls: Array = []) ->
 	await _yield(route)
 	if not is_instance_valid(d):
 		return
+	if grown():
+		await _grow(B, route, host, d, i, weeds)
+		if not is_instance_valid(d):
+			return
+		_air_cards(d, i)
 	var tris := B.commit(d)
 	_weeds(route, d, weeds)
 	d.set_meta("tris", tris)
@@ -1192,19 +1202,416 @@ static func _weeds(route: CourtRoute, d: Node3D, pts: Array) -> void:
 	blade.size = Vector2(0.55, 0.5)
 	blade.center_offset = Vector3(0, 0.24, 0)
 	mm.mesh = blade
-	mm.instance_count = pts.size() * 2
+	# (a point alone is a tuft as it always was; [point, species, gain, three numbers 0..1] is one of the plan's
+	# species (`_tuft`): its own width, height, lean and colour; dry, lush and dead go by patches)
+	var species: Array = plan().growth.species if grown() else []
+	var xf: Array = []
+	var cols: Array = []
+	var low := Future.low()
 	for i in pts.size():
-		var q: Vector3 = pts[i]
-		var yaw := float(i) * 1.7
-		var s := 0.55 + fposmod(float(i) * 0.37, 0.6)
-		for j in 2:
-			mm.set_instance_transform(i * 2 + j, Transform3D(Basis(Vector3.UP, yaw + j * PI * 0.5).scaled(Vector3.ONE * s), q))
+		if pts[i] is Vector3:
+			var q: Vector3 = pts[i]
+			var yaw := float(i) * 1.7
+			var s := 0.55 + fposmod(float(i) * 0.37, 0.6)
+			for j in 2:
+				xf.append(Transform3D(Basis(Vector3.UP, yaw + j * PI * 0.5).scaled(Vector3.ONE * s), q))
+				cols.append(Color.WHITE)
+			continue
+		if low and i % 5 >= 3:
+			continue
+		var e: Array = pts[i]
+		var at: Vector3 = e[0]
+		var sp: Dictionary = species[int(e[1])]
+		var w := lerpf(float(sp.w[0]), float(sp.w[1]), float(e[3])) / 0.55
+		var h := lerpf(float(sp.h[0]), float(sp.h[1]), float(e[4])) * float(e[2]) / 0.5
+		var yaw2 := float(e[5]) * TAU
+		var lean := Basis(Vector3(cos(yaw2 * 3.0), 0, sin(yaw2 * 3.0)), float(sp.lean) * (float(e[3]) * 2.0 - 1.0))
+		# the patch it is in: lush, dry or dead (by 5 m, so neighbours agree), and its own shade
+		var patch := fposmod(sin(floorf(at.x / 5.0) * 12.99 + floorf(at.z / 5.0) * 78.23) * 43758.5, 1.0)
+		var col := Color(0.8, 1.0, 0.7) if patch < 0.45 else (Color(1.2, 1.08, 0.72) if patch < 0.8 else Color(0.95, 0.78, 0.55))
+		col = col * (0.75 + 0.4 * float(e[4]))
+		for j2 in 2:
+			xf.append(Transform3D(lean * Basis(Vector3.UP, yaw2 + j2 * PI * 0.5) * Basis.from_scale(Vector3(w, h, w)), at))
+			cols.append(col)
+	mm.use_colors = grown()
+	mm.instance_count = xf.size()
+	for i2 in xf.size():
+		mm.set_instance_transform(i2, xf[i2])
+		if mm.use_colors:
+			mm.set_instance_color(i2, cols[i2])
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "Dress_weeds"
 	mi.multimesh = mm
 	mi.material_override = route._mat("grass")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 50.0
+	d.add_child(mi)
+	if OS.get_cmdline_user_args().has("--routecost"):
+		print("DRESS %s: %d tufts (%d cards)" % [d.get_parent().name, pts.size(), xf.size()])
+
+# ================================================================ overgrowth, air and framing
+## (End of Phone Test 03; the owner's target is docs/art_reference/target_ruins.webp.) What time did to the place, by
+## rule and by table, both in data/dressing_courtyard.json so that other regions and another engine can reuse them:
+##   - growth follows water and soil: tufts in clumps along every wall's foot (thicker on the side the sun does not
+##     reach and in the corners, taller against the stone), patches of soil in the paving kept off the worn way and
+##     thicker near masonry, creeper hanging from wall-heads and spilling over their feet, green under drips;
+##   - single pieces from tables: dead trees and crags at the edges and outside the walls, ivy hung in the arches,
+##     old camps, the remains of a knight under a tree, pools of ground mist, light falling through gaps in the
+##     wall-heads; the road's key light (lower, warmer) and the haze toward the sun.
+## Its own random streams: nothing the dressing above places moves. `--nogrow` (dev) builds the place without it.
+static var _plan_d: Dictionary = {}
+static var _grown := -1
+
+static func plan() -> Dictionary:
+	if _plan_d.is_empty():
+		var f := FileAccess.open("res://data/dressing_courtyard.json", FileAccess.READ)
+		if f != null:
+			var j = JSON.parse_string(f.get_as_text())
+			if j is Dictionary:
+				_plan_d = j
+	return _plan_d
+
+static func grown() -> bool:
+	if _grown < 0:
+		_grown = 0 if OS.get_cmdline_user_args().has("--nogrow") or plan().is_empty() else 1
+	return _grown == 1
+
+## The way to the sun, as the plan's key light has it.
+static func _to_sun() -> Vector3:
+	var r: Array = plan().light.sun_rot
+	return Basis.from_euler(Vector3(deg_to_rad(float(r[0])), deg_to_rad(float(r[1])), 0.0)).z
+
+## The road's own light and haze (once, from the far layer): a lower, warmer sun against a cooler fill, haze that
+## brightens toward the sun (the road walks into it) and takes the sky's colour with distance.
+static func _light(route: CourtRoute) -> void:
+	var a := route.arena
+	if a == null or a.sun == null or a.env == null:
+		return
+	var L: Dictionary = plan().light
+	a.sun.rotation_degrees = Vector3(float(L.sun_rot[0]), float(L.sun_rot[1]), float(L.sun_rot[2]))
+	a.sun.light_color = Color(str(L.sun_color))
+	a.env.ambient_light_color = Color(str(L.ambient_color))
+	a.env.adjustment_contrast = float(L.contrast)
+	a.env.fog_sun_scatter = float(L.fog_sun_scatter)
+	a.env.fog_aerial_perspective = float(L.fog_aerial_perspective)
+
+## How much of merlon `j` of the wall-head seeded `sd` still stands (1 whole, 0 gone): they went in runs, the ones
+## beside a gap left as stumps (the plan's `ruin`).
+static func _stands(j: int, sd: int) -> float:
+	if not grown():
+		return 1.0
+	var R: Dictionary = plan().ruin
+	var a := fposmod(sin(float(j / int(R.run)) * 12.9898 + sd * 4.137) * 43758.5453, 1.0)
+	var b := fposmod(sin(float(j) * 78.233 + sd * 1.71) * 43758.5453, 1.0)
+	if a < float(R.gone):
+		return 0.0 if b > 0.3 else 0.4
+	return 1.0 if b > float(R.stump) else 0.45 + 0.4 * b / float(R.stump)
+
+## What came down from a gap in a wall-head lies under it: a few blocks at `p`, where there is room on the floor.
+static func _fell(B: Bins, p: Vector3, sd: int) -> void:
+	if blocked(p.x, p.z, 0.6):
+		return
+	var g := RandomNumberGenerator.new()
+	g.seed = sd
+	p.y = _gy(p.x, p.z)
+	p = B.solid.settle(p, 0.4)
+	if p != Vector3.INF:
+		_heap(B, g, p, 0.7, g.randi_range(2, 4))
+
+## Whether feet keep (x, z) bare: a way, a stop's fighting ground.
+static func _worn(x: float, z: float, clear: float) -> bool:
+	if CourtRoute.near_way(x, z, clear):
+		return true
+	_clear_init()
+	for ring: Array in _rings:
+		if float(ring[1]) >= 8.0 and Vector2(x, z).distance_to(ring[0]) < 5.5:
+			return true
+	return false
+
+## One tuft at `q` for `_weeds`: its species drawn from `mix` (shares, in the order of the plan's species), `gain`
+## its size against the species' own.
+static func _tuft(weeds: Array, g: RandomNumberGenerator, q: Vector3, mix: Array, gain: float = 1.0) -> void:
+	if CourtRoute.near_way(q.x, q.z, 0.9):
+		return
+	q.y = _gy(q.x, q.z) - 0.02
+	var r := g.randf()
+	var sp := 0
+	for i in mix.size():
+		r -= float(mix[i])
+		if r <= 0.0:
+			sp = i
+			break
+	weeds.append([q, sp, gain, g.randf(), g.randf(), g.randf()])
+
+## A stain on a wall's face (soot over an old fire, damp under a drip): `w` by `h`, its middle at `at`.
+static func _wall_stain(B: Bins, at: Vector3, face: Vector3, w: float, h: float, col: Color) -> void:
+	var right := Vector3(-face.z, 0, face.x) * w
+	B.at("decal", at).card(at + face * 0.03 - right * 0.5 + Vector3(0, h * 0.5, 0), right, Vector3(0, -h, 0), 1, 1, col)
+
+## What grows along one bay of a wall (see `_bay` for the arguments).
+static func _foot_growth(B: Bins, foot: Vector3, dir: Vector3, face: Vector3, w: float, h: float, broken: bool, up: Vector3, weeds: Array) -> void:
+	var G: Dictionary = plan().growth
+	var g := RandomNumberGenerator.new()
+	g.seed = hash(Vector3i(foot * 10.0))
+	var wf: Dictionary = G.wall_foot
+	var sheltered := face.dot(_to_sun()) < 0.15
+	var per := g.randf_range(float(wf.per_metre[0]), float(wf.per_metre[1])) * (float(wf.sheltered_gain) if sheltered else 1.0)
+	var reach := float(wf.reach)
+	var clumps := maxi(1, int(w / 2.2))
+	var centres: Array = []
+	for c in clumps:
+		centres.append(g.randf_range(-0.5, 0.5) * w)
+	for k in int(w * per):
+		var along := clampf(float(centres[g.randi() % clumps]) + g.randfn(0.0, 0.45), -w * 0.5, w * 0.5)
+		var off := absf(g.randfn(0.0, reach * 0.45))
+		_tuft(weeds, g, foot + dir * along + face * (0.06 + off), wf.mix, 1.25 - 0.6 * minf(off / reach, 1.0))
+	# the corners, where the buttress meets the wall and the wind leaves what it carries
+	for e: float in [-0.5, 0.5]:
+		for k2 in int(g.randf_range(1.0, 2.5) * float(wf.corner_gain)):
+			_tuft(weeds, g, foot + dir * (e * w + g.randf_range(-0.25, 0.25)) + face * (0.08 + absf(g.randfn(0.0, 0.3))), [0.2, 0.45, 0.35], 1.2)
+	# creeper: more hangings where the sun does not dry the face, a skirt of it over the foot
+	var iv: Dictionary = G.ivy
+	var drip := broken
+	if h > 2.5 and g.randf() < float(iv.sheltered if sheltered else iv.sunlit):
+		var iw := w * g.randf_range(0.4, 0.8)
+		var ih := h * g.randf_range(0.3, 0.7)
+		_ivy(B, g, foot + dir * g.randf_range(-0.3, 0.3) * w + up * (h - 0.05), dir * iw, -up * ih, face)
+		drip = true
+	if h > 1.5 and g.randf() < float(iv.skirt_sheltered if sheltered else iv.skirt_sunlit):
+		var sh := g.randf_range(0.5, 1.3)
+		var right := dir * w * g.randf_range(0.45, 0.9)
+		var down := face * g.randf_range(0.45, 0.9) - up * (sh + 0.04)
+		if right.cross(down).dot(face + up) < 0.0:
+			right = -right
+		_ivy(B, g, foot + dir * g.randf_range(-0.2, 0.2) * w + up * sh, right, down, face)
+	if drip:
+		# under a broken head or a hanging: the foot stays wet, green and thick
+		var dp := foot + dir * g.randf_range(-0.2, 0.2) * w + face * 0.5
+		if not blocked(dp.x, dp.z, 0.2):
+			_decal(B, dp, g.randf_range(1.6, 2.6), Color(0.11, 0.15, 0.06, 0.6), g)
+		for k3 in g.randi_range(int(G.drip.tufts[0]), int(G.drip.tufts[1])):
+			_tuft(weeds, g, dp + dir * g.randfn(0.0, 0.6) + face * g.randf_range(-0.35, 0.5), [0.25, 0.35, 0.4], 1.3)
+
+## An old camp: a ring of sooted stones round dead coals, a bedroll, a pot, a box to sit on. Somebody held out here
+## after the place fell.
+static func _camp(B: Bins, g: RandomNumberGenerator, p: Vector3, yaw: float, weeds: Array) -> void:
+	if blocked(p.x, p.z, 1.2):
+		return
+	p.y = _gy(p.x, p.z)
+	p = B.solid.settle(p, 1.2)
+	if p == Vector3.INF:
+		return
+	var b := Basis(Vector3.UP, yaw)
+	_decal(B, p, 2.8, Color(0.04, 0.035, 0.03, 0.8), g)
+	for k in 9:
+		var a := k * TAU / 9.0 + g.randf_range(-0.15, 0.15)
+		var s := g.randf_range(0.16, 0.26)
+		var q := p + Vector3(cos(a), 0, sin(a)) * 0.48
+		B.at("rubble", q).box(Vector3(s * 1.3, s * 0.8, s), _xf(q + Vector3(0, s * 0.25, 0), g.randf() * TAU, g.randf_range(-0.2, 0.2), g.randf_range(-0.2, 0.2)), _shade(g, 0.4, 0.65))
+	for k2 in 4:
+		var la := g.randf() * TAU
+		var l0 := p + Vector3(cos(la), 0, sin(la)) * 0.32 + Vector3(0, 0.05, 0)
+		B.at("wood", p).beam(l0, p * 2.0 - l0 + Vector3(0, 0.1 + 0.05 * k2, 0), 0.07, -1.0, Color(0.16, 0.14, 0.13))
+	var roll := p + b * Vector3(1.25, 0.13, 0.2)
+	B.at("bone", roll).prism(Transform3D(b * Basis(Vector3.RIGHT, PI * 0.5), roll - b * Vector3(0, 0, 0.4)), 0.13, 0.13, 0.8, 8, Color(0.4, 0.34, 0.25))
+	B.at("bone", roll).box(Vector3(0.7, 0.03, 1.7), Transform3D(b, p + b * Vector3(1.9, 0.02, 0.2)), Color(0.33, 0.29, 0.22))
+	var pot := p + b * Vector3(-0.2, 0.0, 0.75)
+	B.at("iron", pot).prism(Transform3D(Basis(Vector3.FORWARD, 0.5), pot + Vector3(0, 0.06, 0)), 0.12, 0.16, 0.2, 8, Color(0.7, 0.62, 0.55))
+	var seat := p + b * Vector3(-1.15, 0, -0.3)
+	if B.solid.clear(seat, 0.4, 0.5) and not blocked(seat.x, seat.z, 0.4):
+		_crate(B, g, seat, 0.5, yaw + 0.3)
+	# nothing grows in the ash; a ring of it does round the edge of the trodden ground
+	for k3 in 10:
+		var ta := g.randf() * TAU
+		_tuft(weeds, g, p + Vector3(cos(ta), 0, sin(ta)) * g.randf_range(2.0, 2.7), [0.6, 0.3, 0.1], 0.9)
+
+## The remains of a knight who sat down against `base` (a tree's foot) facing `f`, and was grown over: the creeper
+## has the trunk behind him, the grass stands to his chest, his sword is where he drove it in.
+static func _remains(B: Bins, g: RandomNumberGenerator, base: Vector3, f: Vector3, weeds: Array) -> void:
+	f = f.normalized()
+	var side := Vector3(-f.z, 0, f.x)
+	var p := base + f * 0.5
+	p.y = _gy(p.x, p.z)
+	_corpse(B, g, p, atan2(f.x, f.z), "sit")
+	_ivy(B, g, base + f * 0.34 + Vector3(0, 2.6, 0), side * 1.1, Vector3(0, -2.6, 0), f)
+	var sw := p + side * 0.62 + f * 0.3
+	var tilt := Basis.from_euler(Vector3(0.1, atan2(f.x, f.z) + 0.4, -0.14))
+	B.at("iron", sw).box(Vector3(0.06, 1.0, 0.014), Transform3D(tilt, sw + tilt * Vector3(0, 0.36, 0)), Color(0.75, 0.68, 0.6))
+	B.at("iron", sw).box(Vector3(0.3, 0.04, 0.04), Transform3D(tilt, sw + tilt * Vector3(0, 0.88, 0)), Color(0.7, 0.6, 0.5))
+	B.at("wood", sw).box(Vector3(0.04, 0.22, 0.04), Transform3D(tilt, sw + tilt * Vector3(0, 1.0, 0)), Color(0.5, 0.4, 0.35))
+	_decal(B, p + f * 0.4, 3.0, Color(0.1, 0.14, 0.06, 0.6), g)
+	for k in 26:
+		var a := g.randf() * TAU
+		var r := g.randf_range(0.35, 1.5)
+		var q := p + f * 0.4 + Vector3(cos(a), 0, sin(a)) * r
+		if (q - p).dot(f) > 0.25 and absf((q - p).dot(side)) < 0.3:
+			continue      # (his legs are left to be seen from the way)
+		_tuft(weeds, g, q, [0.15, 0.55, 0.3], 1.35 - r * 0.3)
+
+## A section's share of the plan: soil in the paving, ivy in the arches, camps, trees and crags, the remains.
+static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int, weeds: Array) -> void:
+	var P: Dictionary = plan().sections.get(str(sec), {})
+	var G: Dictionary = plan().growth
+	var g := RandomNumberGenerator.new()
+	g.seed = 9100 + sec * 17
+	# soil in the joints of the paving, off the worn ways, thickest where masonry shelters it
+	var ck: Dictionary = G.cracks
+	var zr: Array = CourtRoute.SECTIONS[sec]
+	for f: Array in CourtRoute.FLOORS:
+		if int(f[6]) != 0 or str(f[8]) != "stone":
+			continue
+		var x0 := float(f[0])
+		var x1 := float(f[1])
+		var z0 := maxf(minf(float(f[2]), float(f[3])), float(zr[1]))
+		var z1 := minf(maxf(float(f[2]), float(f[3])), float(zr[0]))
+		if z1 <= z0:
+			continue
+		for i in int((x1 - x0) * (z1 - z0) / float(ck.m2_per_patch)):
+			var c := Vector3(g.randf_range(x0, x1), 0, g.randf_range(z0, z1))
+			var keep := g.randf()
+			var turn := Basis(Vector3.UP, g.randf() * TAU)
+			var n := g.randi_range(int(ck.per_patch[0]), int(ck.per_patch[1]))
+			if _worn(c.x, c.z, float(ck.worn_clear)) or CourtRoute.floor_at(c.x, c.z) != f:
+				continue
+			c.y = _gy(c.x, c.z)
+			var by_stone: bool = not B.solid.clear(c, 2.2, 1.0)
+			if (not by_stone and keep > float(ck.open_keep)) or not B.solid.clear(c, 0.3, 0.5):
+				continue
+			_decal(B, c, g.randf_range(1.4, 2.4), Color(0.12, 0.15, 0.07, 0.6), g)
+			for k in n * (2 if by_stone else 1):
+				var a := g.randf() * TAU
+				var r := sqrt(g.randf()) * float(ck.patch_r)
+				# (longer one way than the other: it follows a joint)
+				_tuft(weeds, g, c + turn * Vector3(cos(a) * r * 1.7, 0, sin(a) * r * 0.55), ck.mix, 1.1 - 0.4 * r)
+		await _yield(route)
+		if not is_instance_valid(d):
+			return
+	for hg: Array in P.get("ivy_hang", []):
+		var face := Vector3(float(hg[5]), 0, float(hg[6]))
+		_ivy(B, g, Vector3(float(hg[0]), float(hg[1]), float(hg[2])), Vector3(-face.z, 0, face.x) * float(hg[3]), Vector3(0, -float(hg[4]), 0), face)
+	for cp: Array in P.get("camps", []):
+		_camp(B, g, Vector3(float(cp[0]), 0, float(cp[1])), deg_to_rad(float(cp[2])), weeds)
+	# crags: each with two smaller ones against it, bedded in the land
+	var xf: Array = []
+	for cr: Array in P.get("crags", []):
+		var size := Vector3(float(cr[2]), float(cr[3]), float(cr[4]))
+		var at := Vector3(float(cr[0]), 0, float(cr[1]))
+		for k2 in 3:
+			var s := size * ([1.0, 0.55, 0.35][k2] as float)
+			var q := at + (Vector3.ZERO if k2 == 0 else Basis(Vector3.UP, g.randf() * TAU) * Vector3(size.x * 0.9, 0, 0))
+			q.y = _gy(q.x, q.z) + s.y * 0.2
+			xf.append(Transform3D(Basis.from_euler(Vector3(g.randf_range(-0.2, 0.2), deg_to_rad(float(cr[5])) + k2 * 1.9, g.randf_range(-0.2, 0.2))).scaled(s), q))
+			for k3 in 5:
+				var ta := g.randf() * TAU
+				_tuft(weeds, g, q + Vector3(cos(ta) * s.x, 0, sin(ta) * s.z) * 1.05, [0.3, 0.5, 0.2], 1.2)
+	if not xf.is_empty():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = Highland._crag_mesh(31)
+		mm.instance_count = xf.size()
+		for i2 in xf.size():
+			mm.set_instance_transform(i2, xf[i2])
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "Dress_crags"
+		mi.multimesh = mm
+		mi.material_override = route._mat("rock")
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		d.add_child(mi)
+	# the table's models (dead trees): each breaks the paving it came up through, and keeps its litter
+	var stood: Array = []
+	for pr: Array in P.get("props", []):
+		var x := float(pr[1])
+		var z := float(pr[2])
+		stood.append(Vector3.INF)
+		# (a place in a way: the nearest clear ground within a few steps of it)
+		for tr: int in 17:
+			if not blocked(x, z, 1.0):
+				break
+			var ta3 := tr * TAU / 8.0
+			x = float(pr[1]) + cos(ta3) * (1.5 if tr < 8 else 3.0)
+			z = float(pr[2]) + sin(ta3) * (1.5 if tr < 8 else 3.0)
+		if blocked(x, z, 1.0):
+			if OS.get_cmdline_user_args().has("--routecost"):
+				print("GROW section %d: %s at (%.1f, %.1f) is in a way, left out" % [sec, str(pr[0]), x, z])
+			continue
+		var at2 := Vector3(x, _gy(x, z), z)
+		var node = await route._prop(host, str(pr[0]), float(pr[3]), at2, float(pr[4]), 0.03, int(pr[5]))
+		if not is_instance_valid(d):
+			return
+		if node == null or not is_instance_valid(node):
+			continue
+		_near(node, 130.0)
+		stood[stood.size() - 1] = (node as Node3D).position
+		at2 = (node as Node3D).position
+		_decal(B, at2, 3.4, Color(0.1, 0.09, 0.06, 0.6), g)
+		if not CourtRoute.floor_at(at2.x, at2.z).is_empty():
+			for k4 in 3:
+				var sa := g.randf() * TAU
+				var sq := at2 + Vector3(cos(sa), 0, sin(sa)) * g.randf_range(0.7, 1.3)
+				if not blocked(sq.x, sq.z, 0.5):
+					_slab(B, g, sq)
+		for k5 in 12:
+			var ta2 := g.randf() * TAU
+			_tuft(weeds, g, at2 + Vector3(cos(ta2), 0, sin(ta2)) * g.randf_range(0.3, 1.6), [0.35, 0.4, 0.25], 1.1)
+	for rm: Dictionary in P.get("remains", []):
+		var base: Vector3 = stood[int(rm.prop)] if int(rm.prop) < stood.size() else Vector3.INF
+		if base != Vector3.INF:
+			_remains(B, g, base, Vector3(float(rm.face[0]), 0, float(rm.face[1])), weeds)
+
+## A section's mist and light shafts: two MultiMeshes (one draw each), not seen from far off.
+static func _air_cards(d: Node3D, sec: int) -> void:
+	var P: Dictionary = plan().sections.get(str(sec), {})
+	var pools: Array = P.get("mist", [])
+	if not pools.is_empty():
+		var layers: Array = [[0.16, 1.0]] if Future.low() else [[0.16, 1.0], [0.4, 0.7], [0.7, 0.45]]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		var pl := PlaneMesh.new()
+		pl.size = Vector2.ONE
+		mm.mesh = pl
+		mm.instance_count = pools.size() * layers.size()
+		var n := 0
+		for mp: Array in pools:
+			var y := _gy(float(mp[0]), float(mp[1]))
+			for ly: Array in layers:
+				mm.set_instance_transform(n, Transform3D(Basis(Vector3.UP, n * 0.12) * Basis.from_scale(Vector3(float(mp[2]) * 2.0, 1.0, float(mp[3]) * 2.0)), Vector3(float(mp[0]), y + float(ly[0]), float(mp[1]))))
+				mm.set_instance_color(n, Color(1, 1, 1, float(mp[4]) * float(ly[1])))
+				n += 1
+		_air_mmi(d, "Dress_mist", mm, "mist", 95.0)
+	var shafts: Array = P.get("shafts", [])
+	if not shafts.is_empty():
+		var fall := -_to_sun()
+		var mm2 := MultiMesh.new()
+		mm2.transform_format = MultiMesh.TRANSFORM_3D
+		mm2.use_colors = true
+		var qd := QuadMesh.new()
+		qd.size = Vector2.ONE
+		mm2.mesh = qd
+		mm2.instance_count = shafts.size() * 2
+		var n2 := 0
+		for sf: Array in shafts:
+			var top := Vector3(float(sf[0]), float(sf[1]), float(sf[2]))
+			var length := (top.y - _gy(top.x, top.z)) / maxf(-fall.y, 0.2)
+			var land := top + fall * length
+			length = clampf((top.y - _gy(land.x, land.z)) / maxf(-fall.y, 0.2), 3.0, 28.0)
+			var across := fall.cross(Vector3.UP).normalized()
+			for k in 2:
+				var xa := across if k == 0 else across.cross(fall).normalized()
+				var w := float(sf[3]) * 2.6
+				mm2.set_instance_transform(n2, Transform3D(Basis(xa * w, -fall * length, xa.cross(-fall).normalized()), top + fall * length * 0.5))
+				mm2.set_instance_color(n2, Color(1.0, 0.86, 0.62, float(sf[4])))
+				n2 += 1
+		_air_mmi(d, "Dress_shafts", mm2, "shaft", 80.0)
+
+static func _air_mmi(d: Node3D, nm: String, mm: MultiMesh, m: String, reach: float) -> void:
+	var mi := MultiMeshInstance3D.new()
+	mi.name = nm
+	mi.multimesh = mm
+	mi.material_override = mat(m)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = reach
+	mi.visibility_range_end_margin = 8.0
 	d.add_child(mi)
 
 # ================================================================ along the walls
@@ -1224,6 +1631,8 @@ const BOX_WALLS := {
 ## on the ground; `dir` along the wall; `face` the open side; `w` the bay's width; `h` its height; `broken` whether
 ## its top came down; `up` the face's own up (a leaning wall's).
 static func _bay(B: Bins, rng: RandomNumberGenerator, foot: Vector3, dir: Vector3, face: Vector3, w: float, h: float, broken: bool, up: Vector3, sec: int, weeds: Array) -> void:
+	if grown():
+		_foot_growth(B, foot, dir, face, w, h, broken, up, weeds)
 	var ivy_p := 0.5 if sec == 4 else 0.34
 	# ivy, hanging from the top or climbing from the foot
 	if rng.randf() < ivy_p and h > 2.5:
@@ -1281,6 +1690,8 @@ static func _bay(B: Bins, rng: RandomNumberGenerator, foot: Vector3, dir: Vector
 			t0 = on_face
 			B.at("iron", t0).box(Vector3(0.06, 0.06, 0.35), Transform3D(Basis(Vector3.UP, atan2(face.x, face.z)) * Basis(Vector3.RIGHT, -0.6), t0 + face * 0.13 + Vector3(0, 0.08, 0)))
 			B.at("iron", t0).prism(Transform3D(Basis.IDENTITY, t0 + face * 0.26 + Vector3(0, 0.15, 0)), 0.04, 0.08, 0.16, 6)
+			if grown():
+				_wall_stain(B, t0 + Vector3(0, 1.0, 0), face, 0.8, 1.7, Color(0.035, 0.03, 0.028, 0.8))      # (soot over where the torch burned)
 
 ## A kit-built curtain wall (recorded by Future._court_wall).
 static func _dress_wall(B: Bins, rng: RandomNumberGenerator, w: Dictionary, sec: int, weeds: Array) -> void:
@@ -1333,7 +1744,10 @@ static func _dress_box_wall(B: Bins, rng: RandomNumberGenerator, bw: Array, sec:
 		for j in m:
 			if rng.randf() < 0.1:
 				continue
-			var mh := rng.randf_range(0.8, 1.0)
+			var mh := rng.randf_range(0.8, 1.0) * _stands(j, int(a.x * 7.0 + a.z * 13.0))
+			if mh < 0.05:
+				_fell(B, a + dir * (j + 0.5) * length / m + face * 1.1, int(a.x * 7.0 + a.z * 13.0) + j)
+				continue
 			sb.box(Vector3(0.6, mh, 0.72), _xf(a + dir * (j + 0.5) * length / m + Vector3(0, top + mh * 0.5, 0) + face * 0.05, yaw), Color.WHITE)
 		B.at("trim", a, false, true).box(Vector3(0.6, 0.3, length + 0.1), _xf((a + e) * 0.5 + Vector3(0, top - 0.3, 0) + face * 0.12, yaw))
 
@@ -1492,8 +1906,11 @@ static func _outer(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, d: No
 	var z := -77.4
 	while z > -125.0:
 		if rng.randf() > 0.1:
-			var mh := rng.randf_range(0.75, 0.95)
-			st.box(Vector3(0.62, mh, 0.78), _xf(Vector3(16.85, 9.8 + mh * 0.5, z)), Color.WHITE)
+			var mh := rng.randf_range(0.75, 0.95) * _stands(int(-z / 1.35), 31)
+			if mh > 0.05:
+				st.box(Vector3(0.62, mh, 0.78), _xf(Vector3(16.85, 9.8 + mh * 0.5, z)), Color.WHITE)
+			else:
+				_fell(B, Vector3(15.0, 0, z), int(-z * 3.0))
 		z -= 1.35
 	B.at("trim", Vector3(16, 0, -100), false, true).box(Vector3(0.5, 0.3, 48.0), _xf(Vector3(15.5, 9.55, -101.0)))
 	# shoring at the torn ends of the breach, scaffolding on the curtain where they tried to raise it again
@@ -1548,10 +1965,16 @@ static func _barbican(B: Bins, rng: RandomNumberGenerator, route: CourtRoute, d:
 		B.at("dark", Vector3.ZERO, false).box(Vector3(0.36, 0.06, 0.3), _xf(Vector3(-3.5 + j * 1.0, 13.62, zf + 0.42)))
 	st.box(Vector3(9.4, 0.9, 0.5), _xf(Vector3(0, 14.05, zf + 0.6)))
 	for k in 8:
-		st.box(Vector3(0.6, 0.85, 0.5), _xf(Vector3(-4.1 + k * 1.17, 14.92, zf + 0.6)))
+		var mh := 0.85 * _stands(k, 57)
+		if mh > 0.05:
+			st.box(Vector3(0.6, mh, 0.5), _xf(Vector3(-4.1 + k * 1.17, 14.495 + mh * 0.5, zf + 0.6)))
+		else:
+			_fell(B, Vector3(-4.1 + k * 1.17, 0, zf + 2.2), 570 + k)
 	for side: float in [-1.0, 1.0]:
 		for k2 in 8:
-			st.box(Vector3(0.5, 0.85, 0.6), _xf(Vector3(side * 4.55, 14.92, -126.6 - k2 * 1.2)))
+			var mh2 := 0.85 * _stands(k2, 58 + int(side))
+			if mh2 > 0.05:
+				st.box(Vector3(0.5, mh2, 0.6), _xf(Vector3(side * 4.55, 14.495 + mh2 * 0.5, -126.6 - k2 * 1.2)))
 	# chains hung either side of the arch, a banner on the east tower (the west has its own)
 	# (Geometry QC: the swags hung 0.35 m in front of the arch's own stones and through the west tower's banner, their
 	# ends on nothing. They hang now on the gate block's plain face over the arch, each end on a staple in the wall.)
@@ -1782,6 +2205,8 @@ static func _far(route: CourtRoute, host: Node3D, walls: Array) -> void:
 	if host.has_node("Dress"):
 		return
 	_devcam(route)
+	if grown():
+		_light(route)
 	var d := Node3D.new()
 	d.name = "Dress"
 	host.add_child(d)

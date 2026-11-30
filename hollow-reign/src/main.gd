@@ -1362,6 +1362,7 @@ func _route_walk() -> void:
 			if b.is_visible_in_tree() and b.text.to_lower() in ["open", "pull", "rest", "onward", "continue"]:
 				await get_tree().create_timer(1.6).timeout
 				if is_instance_valid(b) and b.is_visible_in_tree():
+					print("ROUTEWALK press %s frame=%d" % [b.text, Engine.get_process_frames()])      # (where to point a capture)
 					b.pressed.emit()
 				break
 		if not current is Explore or current._leaving or current._staging or Story.busy or current.layer == null or not is_instance_valid(current.layer):

@@ -18,7 +18,7 @@ void vertex() {
 
 void fragment() {
 	vec4 a = texture(albedo_tex, UV);
-	ALBEDO = a.rgb;
+	ALBEDO = a.rgb * COLOR.rgb;      // (a MultiMesh's own colours, where it has them: dry, lush and dead tufts)
 	ALPHA = a.a;
 	ALPHA_SCISSOR_THRESHOLD = 0.35;
 	ROUGHNESS = 1.0;

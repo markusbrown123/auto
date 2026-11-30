@@ -2239,17 +2239,20 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			# a hand on the stone under the ring, the head bowed; the light that is not a candle answers
 			r.dir = Vector3.UP
 			r.curl = 0.1
-			# (the way is called Kneel: they go down on their knees before it, as the one at his vigil does, and the
-			# hand is laid on the stone lower, where a kneeling arm reaches)
+			# (the way is called Kneel: they go down on their knees before it, as the one at his vigil does, the head
+			# bowed and the hands let down onto the thighs. The stone itself is out of a kneeling arm's reach across its
+			# steps: a hand held out at it stopped 40 cm short in the air.)
 			var knees := CineSeat.make(rig)
 			knees.kneel = true
 			knees.amount = 0.0
-			r.at = prop.global_transform * Vector3(0.0, 0.98, 0.24)
+			if _room.is_empty():
+				# the camera comes down with them: the same place, aimed lower and between the knight and the stone
+				backdrop.cam_speed = 1.2
+				backdrop.move_camera(backdrop.cam.global_position, prop.global_position.lerp(rig.position, 0.4) + Vector3(0, 0.85, 0))
 			var tw3 := _act_tw().set_parallel(true)
 			tw3.tween_property(knees, "amount", 1.0, 1.0).set_trans(Tween.TRANS_SINE)
-			tw3.tween_property(r, "w", 1.0, 0.8).set_trans(Tween.TRANS_SINE).set_delay(0.5)
-			tw3.tween_property(r, "lean", 0.22, 0.9).set_trans(Tween.TRANS_SINE).set_delay(0.4)
-			tw3.tween_property(r, "look_w", 0.0, 0.1)
+			tw3.tween_property(knees, "slump", 0.5, 0.9).set_trans(Tween.TRANS_SINE).set_delay(0.5)
+			tw3.tween_property(r, "lean", 0.12, 0.9).set_trans(Tween.TRANS_SINE).set_delay(0.4)
 			await tw3.finished
 			for l: Node in prop.get_children():
 				if l is OmniLight3D:
@@ -2260,7 +2263,7 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			Sfx.play("swell", -10.0, 0.7)
 			await _act_wait(1.6)
 			var back3 := _act_tw().set_parallel(true)
-			back3.tween_property(r, "w", 0.0, 0.6)
+			back3.tween_property(knees, "slump", 0.0, 0.6)
 			back3.tween_property(r, "lean", 0.0, 0.8)
 			back3.tween_property(knees, "amount", 0.0, 1.0).set_trans(Tween.TRANS_SINE).set_delay(0.3)
 			await back3.finished

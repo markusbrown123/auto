@@ -3762,7 +3762,7 @@ func _ease_tick(dt: float) -> void:
 			if _rig_on() and SkinDriver.has_clip(EASE_CLIP_B):
 				# (rig pass) the weight goes over by giving way to the second standing idle and back, not by a coded shift
 				_shift_to = 0.0
-				_ease_mix_to = 0.0 if _ease_mix_to > 0.0 else _rng_ease.randf_range(0.45, 0.75)
+				_ease_mix_to = 0.0 if _ease_mix_to > 0.0 else _rng_ease.randf_range(0.25, 0.45)
 		_glance_t -= dt
 		if _glance_t <= 0.0:
 			_glance_t = _rng_ease.randf_range(5.0, 11.0)

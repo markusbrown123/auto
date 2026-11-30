@@ -97,7 +97,10 @@ const ENCOUNTERS := {
 	4: {"how": "barricade", "post": [0.3, -167.0], "yaw": 180.0, "barricade": [0.0, -165.4], "out": [[0.2, -162.0], [0.3, -158.4]],
 		"meet": [0.3, -153.6], "face": 0.0, "blocks": true,
 		"why": "the last of the defenders, behind the barricade they threw across the gate passage",
-		"by_foe": {"gate_colossus": {"how": "wake", "post": [0.0, -167.6], "yaw": 180.0, "out": [[0.0, -162.0], [0.2, -158.4]],
+		# (its seat is off the passage's middle: in the middle the way on ran through the block once the guardian had left
+		# it, and the lens passed over it with the knight's legs behind it. To the right: on the left it sat behind the
+		# knight's back in the stop's own picture, tests/fix_pass.gd)
+		"by_foe": {"gate_colossus": {"how": "wake", "post": [1.6, -167.6], "yaw": 180.0, "out": [[0.6, -162.0], [0.2, -158.4]],
 			"why": "the gate's own guardian, left sitting in the passage when the garrison fell, waiting to be needed"}}},
 	6: {"how": "post", "vigil": true, "post": [0.0, -212.2], "yaw": 180.0, "meet": [0.0, -209.2], "face": 0.0,
 		"why": "the Sentinel, keeping his vigil on his knees where he was posted, in front of the keep"},
@@ -156,7 +159,8 @@ const SPOTS := {
 	"3|The Well": {"prop": [6.6, -144.5], "stand": [5.0, -144.5], "via": []},
 	"4|The Murder Hole": {"prop": [6.7, -163.4], "stand": [5.0, -163.4], "via": [[1.5, -158.0], [2.0, -163.3], [3.4, -163.3]],
 		"room": {"door": [3.4, -163.3], "eye": [4.2, 7.45, -165.65], "look": [6.3, 6.1, -163.2]}},
-	"5|Kneel": {"prop": [-8.7, -187.0], "stand": [-6.7, -186.6], "via": []},
+	# (stood 2.45 m from the stone: at 2 m the point of the carried sword came down inside the plinth's lowest step)
+	"5|Kneel": {"prop": [-8.7, -187.0], "stand": [-6.3, -186.5], "via": []},
 }
 ## Rooms under a roof: no turf grows in them [x0, x1, z0, z1].
 const ROOFED := [[12.4, 15.8, -89.0, -93.8], [-16.5, -7.5, -95.5, -106.5], [-12.5, -5.5, -140.0, -149.0], [2.8, 8.0, -160.5, -166.5], [-12.5, -6.0, -183.0, -191.0], [-3.5, 3.5, -127.0, -137.0], [-3.5, 3.5, -158.5, -176.0]]

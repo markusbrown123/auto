@@ -1,0 +1,63 @@
+Frames in which the Ashen Sentinel's blade is within 26 cm of the knight's spine, outside a blade lock.
+Headless, 30 fps, seed 3: --demo=ashen_sentinel --bot=<2 blocking|3 careless|0 skilled> --skip_intro --body=m --bladelog
+
+== base (before this pass)
+-- bot 2
+t 13.31 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last blocked D slam: 0.22 m from the spine at 0.95, 0.15 m of blade beyond; apart 2.77 reach 2.53 f_back -0.37 p_back -0.03
+t 14.01 IDLE foe STRIKE clip -@0.00(tc 0.00) last blocked R sweep: 0.08 m from the spine at 1.00, 0.13 m of blade beyond; apart 2.90 reach 2.93 f_back 0.35 p_back -0.63
+t 14.04 IDLE foe FOLLOW clip -@0.00(tc 0.00) last blocked R sweep: 0.08 m from the spine at 1.01, 0.14 m of blade beyond; apart 2.88 reach 2.93 f_back 0.33 p_back -0.63
+t 14.08 IDLE foe FOLLOW clip -@0.00(tc 0.00) last blocked R sweep: 0.09 m from the spine at 0.95, 0.12 m of blade beyond; apart 2.87 reach 2.93 f_back 0.32 p_back -0.63
+t 14.11 IDLE foe FOLLOW clip -@0.00(tc 0.00) last blocked R sweep: 0.26 m from the spine at 0.95, 0.12 m of blade beyond; apart 2.86 reach 2.93 f_back 0.30 p_back -0.62
+t 25.13 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last guard_break DR slash: 0.21 m from the spine at 0.95, 0.19 m of blade beyond; apart 2.73 reach 2.53 f_back -0.49 p_back 0.04
+t 59.70 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last guard_break R slash: 0.21 m from the spine at 0.95, 0.20 m of blade beyond; apart 2.72 reach 2.53 f_back -0.50 p_back 0.05
+-- bot 3
+t 5.66 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last hit U slash: 0.25 m from the spine at 0.95, 0.07 m of blade beyond; apart 2.86 reach 2.53 f_back -0.05 p_back -0.26
+t 9.00 IDLE foe STRIKE clip -@0.00(tc 0.00) last hit D slam: 0.09 m from the spine at 1.13, 0.46 m of blade beyond; apart 2.60 reach 2.93 f_back 0.15 p_back -0.73
+t 9.04 IDLE foe FOLLOW clip -@0.00(tc 0.00) last hit D slam: 0.09 m from the spine at 1.12, 0.42 m of blade beyond; apart 2.63 reach 2.93 f_back 0.16 p_back -0.71
+t 9.07 IDLE foe FOLLOW clip -@0.00(tc 0.00) last hit D slam: 0.08 m from the spine at 1.01, 0.33 m of blade beyond; apart 2.66 reach 2.93 f_back 0.17 p_back -0.68
+t 9.10 IDLE foe FOLLOW clip -@0.00(tc 0.00) last hit D slam: 0.15 m from the spine at 0.95, 0.25 m of blade beyond; apart 2.69 reach 2.93 f_back 0.17 p_back -0.66
+t 12.31 RECOVER foe RECOVER clip -@0.00(tc 0.00) last dodged U lunge: 0.18 m from the spine at 1.40, 0.00 m of blade beyond; apart 2.51 reach 2.93 f_back 0.14 p_back -0.80
+t 26.52 WINDUP foe FOLLOW clip th_cut_l@0.44(tc 0.44) last hit L slash: 0.18 m from the spine at 0.95, 0.27 m of blade beyond; apart 2.64 reach 2.53 f_back -0.37 p_back -0.16
+t 26.55 RECOVER foe RECOVER clip th_cut_l@0.44(tc 0.44) last hit R sweep: 0.25 m from the spine at 0.95, 0.09 m of blade beyond; apart 2.84 reach 2.53 f_back -0.17 p_back -0.16
+t 30.06 IDLE foe STRIKE clip -@0.00(tc 0.00) last parried U slash: 0.09 m from the spine at 1.20, 0.60 m of blade beyond; apart 2.49 reach 2.93 f_back 0.08 p_back -0.76
+t 30.10 IDLE foe FOLLOW clip -@0.00(tc 0.00) last parried U slash: 0.09 m from the spine at 1.18, 0.55 m of blade beyond; apart 2.54 reach 2.93 f_back 0.09 p_back -0.73
+t 30.13 IDLE foe FOLLOW clip -@0.00(tc 0.00) last parried U slash: 0.09 m from the spine at 1.06, 0.45 m of blade beyond; apart 2.58 reach 2.93 f_back 0.11 p_back -0.71
+t 30.16 IDLE foe FOLLOW clip -@0.00(tc 0.00) last parried U slash: 0.14 m from the spine at 0.95, 0.34 m of blade beyond; apart 2.62 reach 2.93 f_back 0.12 p_back -0.68
+t 30.50 IDLE foe GUARD clip -@0.00(tc 0.00) last parried U slash: 0.24 m from the spine at 0.97, 0.00 m of blade beyond; apart 2.94 reach 2.93 f_back 0.19 p_back -0.42
+t 39.97 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last dodged U lunge: 0.22 m from the spine at 0.95, 0.16 m of blade beyond; apart 2.77 reach 2.53 f_back -0.39 p_back -0.02
+t 46.77 STAGGER foe STAGGER clip -@0.00(tc 0.00) last parried D slam: 0.11 m from the spine at 1.00, 0.00 m of blade beyond; apart 2.57 reach 2.93 f_back 0.27 p_back -0.87
+t 53.88 STAGGER foe STAGGER clip -@0.00(tc 0.00) last parried D slam: 0.11 m from the spine at 0.95, 0.00 m of blade beyond; apart 2.58 reach 2.93 f_back 0.28 p_back -0.87
+t 61.58 WINDUP foe THRUST_WINDUP clip th_combo_thrust@1.20(tc 1.40) last blocked R sweep: 0.25 m from the spine at 0.95, 0.08 m of blade beyond; apart 2.86 reach 2.74 f_back -0.37 p_back 0.05
+t 61.58 WINDUP foe THRUST_WINDUP clip th_combo_thrust@1.20(tc 1.40) last blocked R sweep: 0.01 m from the spine at 0.98, 0.07 m of blade beyond; apart 2.86 reach 2.74 f_back -0.37 p_back 0.05
+t 61.58 WINDUP foe THRUST_WINDUP clip th_combo_thrust@1.20(tc 1.40) last blocked R sweep: 0.01 m from the spine at 0.99, 0.07 m of blade beyond; apart 2.86 reach 2.74 f_back -0.37 p_back 0.05
+t 61.61 WINDUP foe THRUST_WINDUP clip th_combo_thrust@1.20(tc 1.40) last blocked R sweep: 0.01 m from the spine at 0.99, 0.01 m of blade beyond; apart 2.93 reach 2.74 f_back -0.36 p_back 0.11
+-- bot 0
+t 15.11 WINDUP foe WINDUP clip th_cut_l@0.44(tc 0.44) last parried L slash: 0.12 m from the spine at 0.95, 0.23 m of blade beyond; apart 2.75 reach 2.53 f_back 0.21 p_back -0.63
+t 16.31 STAGGER foe STAGGER clip th_cut_l@0.44(tc 0.44) last parried R slash: 0.25 m from the spine at 0.95, 0.09 m of blade beyond; apart 2.85 reach 2.53 f_back -0.15 p_back -0.18
+== final (after)
+-- bot 2
+t 3.73 IDLE foe GUARD clip -@0.00(tc 0.00) last blocked U slash: 0.14 m from the spine at 1.17, 0.17 m of blade beyond; apart 2.65 reach 2.93 f_back 0.13 p_back -0.65
+t 11.41 IDLE foe GUARD clip -@0.00(tc 0.00) last blocked D slam: 0.09 m from the spine at 1.28, 0.13 m of blade beyond; apart 2.71 reach 2.93 f_back 0.19 p_back -0.65
+t 13.31 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last blocked D slam: 0.22 m from the spine at 0.95, 0.15 m of blade beyond; apart 2.77 reach 2.53 f_back -0.37 p_back -0.03
+t 14.14 WINDUP foe WINDUP clip th_cut_r2@0.00(tc 0.47) last blocked R sweep: 0.26 m from the spine at 1.32, 0.19 m of blade beyond; apart 2.82 reach 2.33 f_back 0.25 p_back -0.61
+t 14.18 WINDUP foe WINDUP clip th_cut_r2@0.02(tc 0.47) last blocked R sweep: 0.00 m from the spine at 1.25, 0.21 m of blade beyond; apart 2.80 reach 2.33 f_back 0.21 p_back -0.59
+t 25.13 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last guard_break DR slash: 0.21 m from the spine at 0.95, 0.18 m of blade beyond; apart 2.74 reach 2.53 f_back -0.48 p_back 0.04
+t 59.70 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last guard_break R slash: 0.21 m from the spine at 0.95, 0.19 m of blade beyond; apart 2.74 reach 2.53 f_back -0.49 p_back 0.05
+-- bot 3
+t 5.66 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last hit U slash: 0.26 m from the spine at 0.95, 0.07 m of blade beyond; apart 2.86 reach 2.53 f_back -0.05 p_back -0.26
+t 9.14 WINDUP foe WINDUP clip th_cut_r2@0.00(tc 0.47) last hit D slam: 0.17 m from the spine at 1.15, 0.09 m of blade beyond; apart 2.69 reach 2.33 f_back 0.15 p_back -0.63
+t 9.17 WINDUP foe WINDUP clip th_cut_r2@0.02(tc 0.47) last hit D slam: 0.03 m from the spine at 1.07, 0.09 m of blade beyond; apart 2.70 reach 2.33 f_back 0.13 p_back -0.61
+t 12.31 RECOVER foe RECOVER clip -@0.00(tc 0.00) last dodged U lunge: 0.18 m from the spine at 1.41, 0.00 m of blade beyond; apart 2.51 reach 2.93 f_back 0.14 p_back -0.80
+t 12.78 IDLE foe GUARD clip -@0.00(tc 0.00) last dodged U lunge: 0.21 m from the spine at 0.96, 0.00 m of blade beyond; apart 2.71 reach 2.93 f_back 0.19 p_back -0.65
+t 26.52 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last hit L slash: 0.22 m from the spine at 0.95, 0.18 m of blade beyond; apart 2.75 reach 2.53 f_back -0.27 p_back -0.16
+t 30.20 IDLE foe GUARD clip -@0.00(tc 0.00) last parried U slash: 0.05 m from the spine at 1.15, 0.20 m of blade beyond; apart 2.65 reach 2.93 f_back 0.13 p_back -0.65
+t 30.23 IDLE foe GUARD clip -@0.00(tc 0.00) last parried U slash: 0.24 m from the spine at 1.60, 0.36 m of blade beyond; apart 2.69 reach 2.93 f_back 0.14 p_back -0.62
+t 39.97 WINDUP foe STRIKE clip th_cut_l@0.44(tc 0.44) last dodged U lunge: 0.22 m from the spine at 0.95, 0.16 m of blade beyond; apart 2.77 reach 2.53 f_back -0.39 p_back -0.02
+t 53.42 RECOVER foe RECOVER clip -@0.00(tc 0.00) last parried D slam: 0.24 m from the spine at 0.95, 0.11 m of blade beyond; apart 2.37 reach 2.93 f_back 0.10 p_back -0.90
+t 61.58 WINDUP foe THRUST_WINDUP clip th_combo_thrust@1.20(tc 1.40) last blocked R sweep: 0.01 m from the spine at 0.97, 0.05 m of blade beyond; apart 2.88 reach 2.74 f_back -0.34 p_back 0.05
+t 61.58 WINDUP foe THRUST_WINDUP clip th_combo_thrust@1.20(tc 1.40) last blocked R sweep: 0.01 m from the spine at 0.99, 0.05 m of blade beyond; apart 2.88 reach 2.74 f_back -0.34 p_back 0.05
+t 61.61 WINDUP foe THRUST_WINDUP clip th_combo_thrust@1.20(tc 1.40) last blocked R sweep: 0.02 m from the spine at 0.99, 0.00 m of blade beyond; apart 2.96 reach 2.74 f_back -0.33 p_back 0.11
+-- bot 0
+t 4.20 IDLE foe GUARD clip -@0.00(tc 0.00) last parried U slash: 0.10 m from the spine at 1.24, 0.13 m of blade beyond; apart 2.71 reach 2.93 f_back 0.19 p_back -0.66
+t 4.27 WINDUP foe WINDUP clip th_cut_r2@0.02(tc 0.47) last parried U slash: 0.12 m from the spine at 1.60, 0.33 m of blade beyond; apart 2.72 reach 2.33 f_back 0.14 p_back -0.60
+t 16.31 STAGGER foe STAGGER clip th_cut_l@0.44(tc 0.44) last parried R slash: 0.25 m from the spine at 0.95, 0.09 m of blade beyond; apart 2.85 reach 2.53 f_back -0.15 p_back -0.18

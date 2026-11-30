@@ -327,6 +327,8 @@ func _blades_cross() -> Vector3:
 	var near := Geometry3D.get_closest_points_between_segments(player_rig.weapon_r.global_position, player_rig.blade_tip(), foe_rig.weapon_r.global_position, foe_rig.blade_tip())
 	return near[0].lerp(near[1], 0.5)
 var foot := {"circle": 0.08, "keep": 0.7}
+const SHIELD_OUT := 0.3       # metres in front of the knight's body a raised shield takes a blow
+var _strike_back := 0.0       # how far back the foe stood to throw its last blow (kept until the blade has stopped)
 const KEEP_CLOSE := 0.25      # share of a foe's authored stand-off it actually keeps while prowling: close enough to feel engaged
 var _can_step := true
 var _voice_key := ""
@@ -750,6 +752,8 @@ func _process(delta: float) -> void:
 	_footwork(delta * ts)
 	if _dev_hp > 0.0 and stage == Stage.FIGHT:
 		sim.b_hp = minf(sim.b_hp, _dev_hp)
+	if _blade_log and stage == Stage.FIGHT and foe_rig is FighterRig:
+		_blade_log_tick()
 	_camera(delta)
 	_trauma = maxf(0.0, _trauma - delta * 1.8)
 
@@ -767,13 +771,24 @@ func _footwork(dt: float) -> void:
 			DuelSim.B.WINDUP:
 				# step to exactly striking distance, so the blade arrives where the knight is
 				f_back_t = clampf(foe_rig.reach() + 0.22 - gap - p_back, -1.0, 1.4) if foe_rig is FighterRig else 0.05
+				if FighterRig.owned and foe_rig is FighterRig and player_rig.blocking and player_rig.shield != null:
+					f_back_t = minf(f_back_t + SHIELD_OUT * player_rig.scale.y, 1.4)      # (the board is met, not the body behind it)
+				_strike_back = f_back_t
 			DuelSim.B.RECOVER:
 				f_back_t = 1.7 if sim.b_far else 0.1
 			DuelSim.B.SHIFT:
 				f_back_t = 1.2
+		if FighterRig.owned and foe_rig is FighterRig and sim.b_state in [DuelSim.B.IDLE, DuelSim.B.RECOVER] \
+				and (foe_rig as FighterRig).mode in [FighterRig.Mode.STRIKE, FighterRig.Mode.FOLLOW, FighterRig.Mode.THRUST]:
+			# the blow is still travelling: the foe does not walk in behind it (the rules are done with the blow at its
+			# middle; closing to its prowling distance then carried the rest of the arc through the knight: PT03 Sentinel)
+			f_back_t = maxf(f_back_t, _strike_back)
 		p_back_t = lerpf(p_back_t, 0.0, 1.0 - exp(-dt * 1.6))
 		f_back_t = minf(f_back_t, 2.2)
-	f_back = lerpf(f_back, f_back_t, 1.0 - exp(-dt * (5.0 if f_back_t < f_back else 3.0)))
+	# (a knight who steps in to cut during the wind-up closes at 6 a second: the foe makes its room as fast, or its
+	# blade, measured for the distance it wanted, came down a pace beyond them)
+	var away := 7.0 if (FighterRig.owned and stage == Stage.FIGHT and sim.b_state == DuelSim.B.WINDUP) else 3.0
+	f_back = lerpf(f_back, f_back_t, 1.0 - exp(-dt * (5.0 if f_back_t < f_back else away)))
 	var stumble: float = player_rig.react_frac() if not _p_react.is_empty() else -1.0
 	if stumble >= 0.0:
 		# struck: the knight is carried back by the reaction's own steps (its root motion decides when, the duel how far)
@@ -1205,7 +1220,10 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			var met: Vector3 = foe_rig.blade_mid()
 			if foe_rig is FighterRig and sim.b_state == DuelSim.B.IDLE and not d.get("whiff", false):
 				met = _cut_point().lerp(player_rig.chest_point(), 0.3)
-				foe_rig.parry(DuelSim.dir_vec(DuelSim.parry_dir_for(str(d.dir))))
+				if FighterRig.owned:
+					(foe_rig as FighterRig).ward()
+				else:
+					foe_rig.parry(DuelSim.dir_vec(DuelSim.parry_dir_for(str(d.dir))))
 				foe_rig.clash(met, 0.2)
 				player_rig.halt(0.14)
 			sparks(met, Vector3(0, 0.6, 1), 14, Color(1, 0.9, 0.7), 4.5)
@@ -1313,6 +1331,7 @@ func _creature(what: String, vol: float = 0.0, gap: float = 0.0) -> void:
 
 func _on_strike(d: Dictionary) -> void:
 	var a: Dictionary = d.attack
+	_last_result = "%s %s %s" % [str(d.result), str(a.dir), str(a.kind)]
 	var heavy := float(a.dmg) >= 30.0
 	hud.cue.clear()
 	_set_foe_blade_warning(false)
@@ -1449,6 +1468,22 @@ func _begin_finisher(d: Dictionary) -> void:
 	get_tree().create_timer(1.6).timeout.connect(func(): Sfx.sting("sting_victory", -2.0, "victory"))
 
 var _dev_hp := 0.0
+## (dev, `--bladelog`) every frame the foe's blade is inside the knight: how near the blade passes the line of the
+## knight's spine, how much of it is beyond that line, and what both are doing.
+static var _blade_log := OS.get_cmdline_user_args().has("--bladelog")
+var _last_result := ""
+func _blade_log_tick() -> void:
+	var f: FighterRig = foe_rig
+	var k: float = player_rig.scale.y
+	var a0: Vector3 = f.weapon_r.global_position
+	var a1: Vector3 = f.blade_tip()
+	var near := Geometry3D.get_closest_points_between_segments(a0, a1, player_rig.global_position + Vector3(0, 0.95 * k, 0), player_rig.global_position + Vector3(0, 1.6 * k, 0))
+	var d: float = (near[0] as Vector3).distance_to(near[1])
+	if d < 0.26:
+		var au: Dictionary = f.cut_now()
+		print("BLADELOG t %.2f %s foe %s clip %s@%.2f(tc %.2f) last %s blocking %s: %.2f m from the spine at %.2f, %.2f m of blade beyond; apart %.2f reach %.2f f_back %.2f p_back %.2f" % [sim.time, DuelSim.B.keys()[sim.b_state],
+			FighterRig.Mode.keys()[f.mode], str(au.get("clip", "-")), float(au.get("t", 0.0)), float(au.get("tc", 0.0)), _last_result, str(player_rig.blocking), d, (near[1] as Vector3).y - player_rig.global_position.y,
+			(near[0] as Vector3).distance_to(a1), foe_rig.position.distance_to(player_rig.position), f.reach(), f_back, p_back])
 var _dying: CineSeat             # the beaten foe is on his knees with his last words still to say
 var _dying_dir := 1.0
 ## Whether the one just beaten speaks before he dies (his own line in his death scene, not yet heard).

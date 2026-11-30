@@ -58,7 +58,9 @@ func _process(_delta: float) -> void:
 			_aim(skel, sk.bone[side[0] + "Leg"], sk.bone[side[0] + "Foot"], (Vector3.DOWN + fwd * 0.1 + out * spread * 0.4).normalized(), k)
 		var foot: int = sk.bone[side[0] + "Foot"]
 		var fp := skel.get_bone_global_pose(foot)
-		fp.basis = fp.basis.slerp((sk.rest[side[0] + "Foot"] as Transform3D).basis, k)
+		# (orthonormalised: a pose aimed twice over is a rotation only to five places, and Basis.slerp refuses anything
+		# looser, logging an engine error every frame of the kneel and leaving the foot unlevelled)
+		fp.basis = fp.basis.orthonormalized().slerp((sk.rest[side[0] + "Foot"] as Transform3D).basis.orthonormalized(), k)
 		skel.set_bone_global_pose(foot, fp)
 		if kneel and sk.bone.has(side[0] + "ToeBase"):
 			_aim(skel, foot, sk.bone[side[0] + "ToeBase"], (-fwd * 0.4 + Vector3.DOWN).normalized(), k)
@@ -76,8 +78,7 @@ func _process(_delta: float) -> void:
 			_aim(skel, sk.bone[side[0] + "ForeArm"], sk.bone[side[0] + "Hand"], (fwd * 0.75 + Vector3.DOWN * 0.55 - out2 * 0.1).normalized(), sk2)
 	# the weapons ride the hands the pose has just moved (as CineActor does for its clips)
 	var into: Transform3D = sk.root.transform * (sk.root.global_transform.affine_inverse() * skel.global_transform)
-	if rig.weapon_r.visible:
-		rig.refit_held()
+	rig.refit_carried()
 	if not rig.two_handed:
 		rig.weapon_l.position = into * sk._palm("Left", skel.get_bone_global_pose(sk.bone["LeftHand"]).origin)
 	if rig.shield:

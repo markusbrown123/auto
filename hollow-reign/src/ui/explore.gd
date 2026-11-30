@@ -161,7 +161,10 @@ func _open_stop() -> void:
 			# a remark on the place does not hold the road up: the ways onward come up under it after a moment, the
 			# words sit above them, and choosing a way ends the remark (it is said again another time)
 			_aside = true
-			_say_aside(str(region.id), stage)
+			# (said under the stop's name at the head of the screen, over sky and wall: above the cards the words lay
+			# across the knight and whoever stood at the marker: PT03)
+			var screen_h := get_viewport().get_visible_rect().size.y
+			_say_aside(str(region.id), stage, maxf(screen_h + Story.BOX_TOP - (head.get_global_rect().end.y + 6.0), ASIDE_LIFT))
 			await get_tree().create_timer(CHOICES_AFTER).timeout
 		if not is_inside_tree():
 			return
@@ -208,11 +211,11 @@ func _marker_mat() -> Material:
 	return _mk_mat
 
 const CHOICES_AFTER := 1.6      # seconds of a companion's remark before the ways onward appear under it
-const ASIDE_LIFT := 236.0       # how far above the foot of the screen its words sit: clear of the prompt and the cards
+const ASIDE_LIFT := 236.0       # the least a remark's words are lifted above the foot of the screen: clear of the prompt and the cards
 var _aside := false             # a remark is being made over the choices
 
-func _say_aside(region_id: String, stage: int) -> void:
-	await Companion.on_stage_aside(region_id, stage, ASIDE_LIFT)
+func _say_aside(region_id: String, stage: int, lift: float = ASIDE_LIFT) -> void:
+	await Companion.on_stage_aside(region_id, stage, lift)
 	_aside = false
 
 func _at(a: float, v: Vector3) -> Vector3:
@@ -537,6 +540,11 @@ func _process(_dt: float) -> void:
 	# the stop's own words step back while someone speaks (PT03: at the Breach they sat under Lyra's subtitle, three texts at once)
 	if prompt:
 		prompt.modulate.a = move_toward(prompt.modulate.a, 0.0 if Story.busy else 1.0, _dt * 3.0)
+	if OS.get_cmdline_user_args().has("--framelog") and backdrop and backdrop.cam and backdrop.rig:
+		var c3 := backdrop.cam
+		var to_k := (backdrop.rig.position + Vector3(0, 1.1, 0) - c3.global_position)
+		print("FRAMELOG f %d knight %s yaw %.0f cam %s off-axis %.0f dist %.1f walk %s camyaw %.0f target %s" % [Engine.get_process_frames(), str(backdrop.rig.position.snapped(Vector3.ONE * 0.1)), rad_to_deg(backdrop.rig.rotation.y), str(c3.global_position.snapped(Vector3.ONE * 0.1)),
+			rad_to_deg((-c3.global_basis.z).angle_to(to_k.normalized())), to_k.length(), str(not _walk.is_empty()), rad_to_deg(_cam_yaw), str(backdrop.cam_pos.snapped(Vector3.ONE * 0.1))])
 	# keep each pouch's tap target over its place in the world
 	for e in pouches:
 		var p: Vector3 = e[0].global_position + Vector3(0, 0.15, 0)
@@ -1291,6 +1299,8 @@ var _path_then := Callable()
 var _cam_yaw := 0.0
 var _interacted := false          # the knight has just used a chest, the winch or the shrine (see _walk_path)
 var _snap_cam := false
+var _cam_seek := INF               # radians round from where it is to the nearest clear place, while behind the knight is not one
+var _cam_seek_n := 0
 var _cam_off := 0.0                # radians the follow camera stands round from behind the knight, where behind had no room
 var _cam_side := 1.0               # which shoulder the road camera is over (1: the sword side)
 var _cam_x := 1.0
@@ -1426,6 +1436,12 @@ func travel() -> void:
 		_interacted = true      # (from the shot over the body the follow camera is cut to, not slid back through the knight)
 	if not is_inside_tree():
 		return
+	if SkinDriver.straight:
+		# a way authored from the stop's middle is joined where the knight is: from a fight fought further along it
+		# they do not walk back to its first point and out again (the rampart stair after the guard at its foot)
+		var at := backdrop.rig.position
+		while leg.size() > 2 and Vector2(at.x - leg[1].x, at.z - leg[1].z).length() < Vector2(leg[0].x - leg[1].x, leg[0].z - leg[1].z).length():
+			leg.remove_at(0)
 	_walk_path(leg, _open_stop)
 
 const BODY_HOLD := 2.8      # the light under a fallen foe's plate comes up 2.5 s after it falls (RouteLife._ember)
@@ -1760,13 +1776,21 @@ func _occluder_guard() -> void:
 		if o.visible == inside:
 			o.visible = not inside
 
+## The follow camera's place kept above the ground it stands over. Coming down a stair the place behind the knight is
+## higher up the stair than they are: a lens at their own shoulder height there was under the treads, and was pulled in
+## to the back of their head all the way down (PT03 road, the stair off the wall-walk). `--oldmotion`: as it was.
+func _over_ground(eye: Vector3) -> Vector3:
+	if SkinDriver.straight and route:
+		eye.y = maxf(eye.y, CourtRoute.ground_y(eye.x, eye.z) + 1.25)
+	return eye
+
 ## Whether the follow camera, standing `yaw` round the knight at its full distance, has all of them in a clear picture:
 ## nothing drawn between the lens and the head, the chest, either shoulder's width or the knees, nor beside the lens.
 func _shot_ok(yaw: float) -> bool:
 	var rig := backdrop.rig
 	var b := Basis(Vector3.UP, yaw)
 	var k: float = rig.scale.y
-	var eye := rig.position + b * Vector3(1.05 * _cam_side, 1.55, 3.9)
+	var eye := _over_ground(rig.position + b * Vector3(1.05 * _cam_side, 1.55, 3.9))
 	var head := rig.position + Vector3(0, 1.6 * k, 0)
 	var chest := rig.position + Vector3(0, 1.15 * k, 0)
 	var wide := b * Vector3(0.9, 0, 0)
@@ -1791,7 +1815,30 @@ func _route_cam() -> void:
 	var dt := get_process_delta_time()
 	if _cam_off != 0.0 and _shot_ok(rig.rotation.y + _cam_off * 0.5):
 		_cam_off = move_toward(_cam_off, 0.0, dt * 0.9)      # (round behind again as soon as there is room there)
-	_cam_yaw = lerp_angle(_cam_yaw, rig.rotation.y + _cam_off, 1.0 - exp(-dt * 1.4))
+	var behind := rig.rotation.y + _cam_off
+	# Round a corner into a place with a wall at the knight's back (the foot of the rampart stair under the guard post,
+	# the head of the stair down off the wall-walk), the camera swung in behind them all the same and was pulled in
+	# until the back and hips filled the frame (PT03 road). With no room behind, it keeps to the nearest place round
+	# them from where it is that has them whole, seeing them from the quarter or the side, and comes round behind once
+	# there is room there. `--oldmotion`: always round behind at once.
+	if SkinDriver.straight:
+		_cam_seek_n -= 1
+		if _cam_seek_n <= 0:
+			_cam_seek_n = 4
+			_cam_seek = INF
+			var round_to := wrapf(behind - _cam_yaw, -PI, PI)
+			if not _shot_ok(behind):
+				_cam_seek = 0.0      # (nowhere near is clear either: it waits where it is rather than swing into the wall)
+				for off: float in [0.0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9, 1.25, -1.25]:
+					if _shot_ok(_cam_yaw + off):
+						_cam_seek = off
+						break
+			elif absf(round_to) > 0.6 and not _shot_ok(_cam_yaw + round_to * 0.5):
+				# (nor is it brought round behind through a place that is not clear: a step that way if that is, or it waits)
+				_cam_seek = 0.6 * signf(round_to) if _shot_ok(_cam_yaw + 0.3 * signf(round_to)) else 0.0
+		if _cam_seek != INF:
+			behind = _cam_yaw + _cam_seek * 0.5      # (half of what is left each time it is looked for: it settles there)
+	_cam_yaw = lerp_angle(_cam_yaw, behind, 1.0 - exp(-dt * 1.4))
 	var b := Basis(Vector3.UP, _cam_yaw)
 	var u: float = float(_walk.get("u", 0.0)) if not Game.settings.reduce_motion else 0.0
 	var head := rig.position + Vector3(0, 1.6 * rig.scale.y, 0)
@@ -1810,7 +1857,7 @@ func _route_cam() -> void:
 		want_side = 1.0
 	_cam_side = want_side
 	_cam_x = lerpf(_cam_x, _cam_side, 1.0 - exp(-get_process_delta_time() * 1.2))
-	var eye := rig.position + b * Vector3((1.05 - 0.3 * u) * _cam_x, 1.55 + 0.15 * u, 3.9)
+	var eye := _over_ground(rig.position + b * Vector3((1.05 - 0.3 * u) * _cam_x, 1.55 + 0.15 * u, 3.9))
 	var look := rig.position + b * Vector3(-0.25 * _cam_x, 1.25, -3.2)
 	backdrop.cam_fov = 48.0
 	backdrop.cam_speed = 2.4
@@ -1994,7 +2041,9 @@ func _route_interact(o: Dictionary, index: int) -> Node3D:
 	var eye := Vector3.ZERO
 	var best := -1.0
 	for sgn: float in [1.0, -1.0]:
-		var e2 := p0 + back * (3.0 if tall else 2.7) + side * sgn * (1.6 if tall else 1.9) + Vector3(0, 1.5 if tall else 1.55, 0)
+		# (a shrine's is stood further off: from 1.9 m the knight filled the frame and the taller of them rose out of
+		# the top of it as they got up off their knees)
+		var e2 := p0 + back * (3.9 if tall else 2.7) + side * sgn * (2.0 if tall else 1.9) + Vector3(0, 1.5 if tall else 1.55, 0)
 		var look := p0 + back * 0.8 + Vector3(0, 1.1, 0)      # (just in front of the thing, or it would block its own view)
 		var seg := e2 - look
 		var t := clampf((chest - look).dot(seg) / seg.length_squared(), 0.0, 1.0)
@@ -2268,7 +2317,9 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			if _room.is_empty():
 				# the camera comes down with them: the same place, aimed lower and between the knight and the stone
 				backdrop.cam_speed = 1.2
-				backdrop.move_camera(backdrop.cam.global_position, prop.global_position.lerp(rig.position, 0.35) + Vector3(0, 1.0, 0))
+				# (low enough to keep their knees and the floor under them: aimed a metre up, the kneeling figure's legs
+				# were under the foot of the frame)
+				backdrop.move_camera(backdrop.cam.global_position, prop.global_position.lerp(rig.position, 0.35) + Vector3(0, 0.6, 0))
 			var tw3 := _act_tw().set_parallel(true)
 			tw3.tween_property(knees, "amount", 1.0, 1.0).set_trans(Tween.TRANS_SINE)
 			tw3.tween_property(knees, "slump", 0.5, 0.9).set_trans(Tween.TRANS_SINE).set_delay(0.5)
@@ -2388,10 +2439,126 @@ func _pouches_all() -> void:
 			_world_pouches["%d|%d" % [st, i]] = backdrop.add_prop("pouch", at)
 	Game.run.stage = keep
 
-## The way walked goes round whoever lies on it (the knight does not walk over the fallen).
+## The way walked goes round whoever lies on it (the knight does not walk over the fallen). A body is as long as it
+## lies: its head, hips, hands and feet as they are on the ground (the skin's bones; the rig's own chest node stays
+## where it stood). The way passes the nearer end of it, a stride clear, wherever there is floor to do so on.
+## `--oldmotion`: round the chest node alone, as before (PT03 road: straight over the legs).
+const BODY_CLEAR := 0.45          # metres between the way and the nearest part of a body, besides its own thickness
 func _around(pts: Array) -> Array:
 	if life == null or life.laid.is_empty() or pts.size() < 2:
 		return pts
+	if not SkinDriver.straight:
+		return _around_chest(pts)
+	var lying: Array = []         # [points on the ground (Vector2), thickness]
+	for body: Node3D in life.laid:
+		if is_instance_valid(body):
+			lying.append([_body_points(body), 0.22 * body.scale.y])
+	# a point of the way that somebody has fallen on is not walked to: the way runs on to the next point, where the
+	# floor between allows it, and is taken round the body from there
+	var open: Array = [pts[0]]
+	for i in range(1, pts.size() - 1):
+		var here := Vector2(pts[i].x, pts[i].z)
+		var taken := false
+		for e: Array in lying:
+			for q: Vector2 in e[0]:
+				taken = taken or q.distance_to(here) < float(e[1]) + BODY_CLEAR + 0.6
+		var last: Vector3 = open[open.size() - 1]
+		if not (taken and _floor_along(Vector2(last.x, last.z), Vector2(pts[i + 1].x, pts[i + 1].z), Vector2.ZERO)):
+			open.append(pts[i])
+	open.append(pts[pts.size() - 1])
+	pts = open
+	var out: Array = [pts[0]]
+	for i in range(1, pts.size()):
+		var a: Vector3 = out[out.size() - 1]
+		var b: Vector3 = pts[i]
+		var a2 := Vector2(a.x, a.z)
+		var ab := Vector2(b.x - a.x, b.z - a.z)
+		var run := ab.length()
+		if run > 0.5:
+			var fwd := ab / run
+			var side := Vector2(-fwd.y, fwd.x)
+			var round_pts: Array = []      # [how far along, the point]
+			for e: Array in lying:
+				var clear: float = float(e[1]) + BODY_CLEAR
+				var s0 := 1e9
+				var s1 := -1e9
+				var l0 := 1e9
+				var l1 := -1e9
+				for q: Vector2 in e[0]:
+					var s := (q - a2).dot(fwd)
+					var l := (q - a2).dot(side)
+					s0 = minf(s0, s)
+					s1 = maxf(s1, s)
+					l0 = minf(l0, l)
+					l1 = maxf(l1, l)
+				if s1 < -clear or s0 > run + clear or l0 - clear * 0.9 > 0.0 or l1 + clear * 0.9 < 0.0:
+					continue      # (not on this stretch of the way)
+				var from := maxf(s0 - 0.7, 0.0)
+				var to := minf(s1 + 0.7, run)
+				var offs: Array = [l0 - clear, l1 + clear]
+				if absf(offs[1]) < absf(offs[0]):
+					offs.reverse()
+				for off: float in offs:
+					var p0 := a2 + fwd * from + side * off
+					var p1 := a2 + fwd * to + side * off
+					var beyond := side * signf(off) * 0.35
+					if not (_floor_along(a2, p0, Vector2.ZERO) and _floor_along(p0, p1, beyond) and _floor_along(p1, a2 + ab, Vector2.ZERO)):
+						continue
+					if from > 0.3:
+						round_pts.append([from, p0])
+					elif out.size() > 1:
+						out[out.size() - 1] = Vector3(p0.x, 0, p0.y)      # (the stretch begins beside the body)
+					if to < run - 0.3:
+						round_pts.append([to, p1])
+					elif i < pts.size() - 1:
+						b = Vector3(p1.x, b.y, p1.y)                      # (or ends beside it)
+					break
+			round_pts.sort_custom(func(x: Array, y: Array) -> bool: return float(x[0]) < float(y[0]))
+			for r: Array in round_pts:
+				out.append(Vector3((r[1] as Vector2).x, 0, (r[1] as Vector2).y))
+		out.append(b)
+	if OS.get_cmdline_user_args().has("--bodylog"):
+		# (dev) how near the way as walked comes to each body
+		var walk := CourtRoute.path(out)
+		for e: Array in lying:
+			var near := 1e9
+			for q: Vector2 in e[0]:
+				for w: Vector3 in walk:
+					near = minf(near, q.distance_to(Vector2(w.x, w.z)))
+			print("BODYLOG body %s nearest the way %.2f m" % [str(e[0]), near])
+		print("BODYLOG way %s" % str(out))
+	return out
+
+## Whether there is floor to walk on from `p` to `q` (and `beyond` to the side of it), with no drop or ledge on the way
+## (a stair's treads are 0.2 m; the side of a stair or of the wall-walk is not).
+func _floor_along(p: Vector2, q: Vector2, beyond: Vector2) -> bool:
+	var n := maxi(1, int(ceil(p.distance_to(q) / 0.25)))
+	var was := CourtRoute.ground_y(p.x, p.y)
+	for k in n + 1:
+		var at := p.lerp(q, float(k) / n)
+		if CourtRoute.floor_at(at.x, at.y).is_empty() or CourtRoute.floor_at(at.x + beyond.x, at.y + beyond.y).is_empty():
+			return false
+		var h := CourtRoute.ground_y(at.x, at.y)
+		if absf(h - was) > 0.3:
+			return false
+		was = h
+	return true
+
+## Where a body lies, on the ground: the ends of it and the middle.
+func _body_points(body: Node3D) -> Array:
+	var out: Array = []
+	var r := body as FighterRig
+	if r != null and r.skin != null and r.skin.skel != null:
+		var sk: SkinDriver = r.skin
+		for bn: String in ["Head", "Hips", "Spine2", "LeftFoot", "RightFoot", "LeftHand", "RightHand", "LeftLeg", "RightLeg", "LeftForeArm", "RightForeArm", "LeftToeBase", "RightToeBase"]:
+			if sk.bone.has(bn):
+				var q: Vector3 = sk.skel.global_transform * sk.skel.get_bone_global_pose(int(sk.bone[bn])).origin
+				out.append(Vector2(q.x, q.z))
+	if out.is_empty():
+		out.append(Vector2(body.global_position.x, body.global_position.z))
+	return out
+
+func _around_chest(pts: Array) -> Array:
 	var out: Array = [pts[0]]
 	for i in range(1, pts.size()):
 		var a: Vector3 = out[out.size() - 1]

@@ -666,6 +666,16 @@ func parry(dir: Vector2) -> void:
 	_go(Mode.STRIKE, 0.16)
 	_theta = -0.9
 
+## A foe's guard meeting the knight's cut: the blade is brought across by `clash` alone and goes back to the guard
+## from there. (`parry` also throws the short arc of a parry cut, which a foe's long blade carried on through the
+## knight who had stepped in to cut once the clash's hold ran out: PT03 Sentinel.)
+func ward() -> void:
+	exert(0.04)
+	_parry_t = 0.5
+	_finish = ""
+	_au_stop()
+	guard()
+
 func recover() -> void:
 	if mode != Mode.DEAD:
 		_go(Mode.RECOVER)
@@ -764,6 +774,19 @@ func clash(world_point: Vector3, hold: float = 0.2) -> void:
 	_pin_t = hold
 	_solve(0.0)      # take the pose now, so the contact shows during the hit-stop
 	_pin_true(world_point)
+	if owned and mirror < 0.0:
+		# A foe's long blade, aimed from the end of its arm at a meeting point out in front, ran on through whoever stood
+		# beyond it (the Sentinel's greatsword, 2.3 m, through the knight who had stepped in to cut: PT03). Where the
+		# blade as pinned is in the opponent, it is stood up out of the line between them until it is clear: the guard
+		# is held across the foe's own front, a little short of the exact crossing, and not in the knight.
+		var caps := _targets()
+		var fwd := _pin_blade.z
+		for i in range(1, 6):
+			if caps.is_empty() or not _blade_in(_pin_hand, _pin_blade, caps, 0.3, -0.6):
+				break
+			_pin_blade = Vector3(_pin_blade.x, _pin_blade.y, fwd * (1.0 - i / 5.0)).normalized()
+			_solve(0.0)
+		_pin_t = hold      # (each pose taken above spent a frame of it: a 0.2 s hold was over in 0.07)
 
 ## The pinned blade is laid exactly on `world_point`: the weapon sits in the closed hand, a palm's width from the wrist
 ## the pin moves, and is kept off the floor and the bearer's own body after that, so the fitted blade passed 5 to 19 cm
@@ -1781,6 +1804,19 @@ func _on_forearm(grip_at: Vector3, x: Vector3) -> Vector3:
 ## The weapon put back in hands that something has moved after the rig's own fit (a held clip, a seat): the right hand
 ## is closed round the handle where it now is, and a long blade's second hand goes back onto it where it can reach.
 ## (The weapon sat at the open palm before, 6 cm off the grip, and the second hand was left wherever the pose had it.)
+## What is carried is put back where it belongs once something has moved the skeleton after this rig's own frame (a
+## seat, a kneel: `CineSeat`): a weapon put away at the hip or on the back and the scabbard go with the hips, a weapon in
+## the hand with the hand. (A sheathed sword was put in the hand instead, the hand lying on the thigh of a kneeling
+## knight: the blade ran down into the shrine's plinth, and the empty scabbard stayed up where the hips had been.)
+func refit_carried() -> void:
+	if skin == null or not skin.ok:
+		return
+	if _sheath_w > 0.0 or _draw_dir != 0:
+		_fit_sheath()
+	elif weapon_r.visible:
+		refit_held()
+	_fit_scabbard()
+
 func refit_held() -> void:
 	var dir := weapon_r.transform.basis.y.normalized()
 	var pr: Vector3 = skin.grip("Right", dir)
@@ -3018,6 +3054,8 @@ func preview_block(hold: float = 1.0) -> float:
 	_preview_block = hold
 	return hold + AU_OUT
 
+const HIP_OUT_MAX := 0.32     # metres from the spine to the outside of the hip at most, for a figure of scale 1 (the knights: 0.27, the soldiers 0.29)
+var _hip_buried := false      # the hips are under a robe or skirts: nothing is seen to hang at them
 ## Where the weapon in the given hand hangs when it is put away, in rig body space: [grip point, the way the blade points].
 func _holster(side: String) -> Array:
 	if two_handed:
@@ -3027,6 +3065,11 @@ func _holster(side: String) -> Array:
 	var sx := -1.0 if side == "Right" else 1.0      # the right hand's sword hangs at the left hip
 	var bone_n := "LeftUpLeg" if side == "Right" else "RightUpLeg"
 	var out: float = maxf(skin.extent("Hips", Vector3(sx, 0, 0)), skin.extent(bone_n, Vector3(sx, 0, 0)) + absf((skin.point(bone_n) - skin.point("Hips")).dot(ht.x))) + 0.04
+	# (a robe skinned to the hips is not the hip: the Monarch's skirts measured 0.75 m to the side, and the scabbard
+	# hung in the air a metre from the body, a pole standing beside the throne. The belt is where a body's hip is; under
+	# that much cloth the scabbard is worn out of sight: `_fit_scabbard`)
+	_hip_buried = out > HIP_OUT_MAX + 0.15
+	out = minf(out, HIP_OUT_MAX)
 	var hang := (ht * Vector3(sx * 0.1, -0.86, 0.5)).normalized()
 	var hip_at: Vector3 = skin.point("Hips") + ht * Vector3(sx * out, 0.04, -0.06)
 	if SkinDriver.straight:
@@ -3051,6 +3094,10 @@ func _fit_scabbard() -> void:
 			_scabbard.visible = false
 		return
 	var hs := _holster("Right")
+	if _hip_buried:
+		if _scabbard:
+			_scabbard.visible = false
+		return
 	var hpos: Vector3 = hs[0]
 	var d := _off_floor(hpos, hs[1], weapon_len, _pommel)
 	if _scabbard == null:

@@ -1,0 +1,18 @@
+{
+ "name": "fin_road45_m",
+ "kind": "film",
+ "frames": 4500,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--from=4",
+  "--until=6",
+  "--fight",
+  "--bot=3",
+  "--body=m"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+ "id": "1130_021230_cy_a2_v3barb",
+ "name": "cy_a2_v3barb",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "c3500e0a0397e42955c1c5fa3b56ee8431dc6035",
+ "import_s": 82.2,
+ "render_s": 9.7,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 92.9
+}

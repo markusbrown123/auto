@@ -1,0 +1,16 @@
+{
+ "name": "vo4_awake_f",
+ "kind": "film",
+ "frames": 1500,
+ "res": "1280x720",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "wav": false,
+ "args": [
+  "--screen=awakening",
+  "--from=witness",
+  "--auto",
+  "--body=f"
+ ]
+}

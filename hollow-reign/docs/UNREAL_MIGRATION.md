@@ -31,6 +31,7 @@ Almost everything that makes the picture (the world, the shaders, the rig) is co
 | Ground textures | `art/floors/` (9 sources), `assets/textures/floor_*` (18) | yes | `tools/floors.py`, 1024 px |
 | Voice | `assets/audio/vo/` (343 `.ogg`, `jobs.json`, `takes.json`, `lowered.json`) | yes | Processed, lossy |
 | Voice masters | `art/vo_masters/` (117 files, 13 MB) | **no** | Exist only in this cloud container |
+| Designed-voice masters | `art/vo_designed/` (one unprocessed ElevenLabs mp3 per line: Witness, Monarch, narrator, Lyra; slow first takes kept as `*_take1_slow.mp3`), auditions in `marketing/audition/designed_*` | yes | Owner's ElevenLabs plan, 2026-11-29. Lines and prompts `tools/vo_designed_lines.json`, job ids `tools/vo_designed_jobs.json`, `vo_designed_retakes.json`; game chain `tools/vo_designed.py` |
 | Music | `assets/audio/music/` (12 `.ogg`), `art/music_pt03/` (10 `.mp3`), `art/music_audition/` (3) | yes | See 1.4 |
 | Effects | `assets/audio/sfx/` (158 `.wav`), `amb/` (5), `sfx_synth_backup/` | yes | Synthesised by `tools/gen_audio*.py`, plus installed pack cuts |
 | Effect sources | `art/sfx_pack_cuts/` (94 wav), `art/sfx_recorded/` (123 wav) | yes | Ledger in `docs/AUDIO_SOURCES_RECORDED.md` |
@@ -83,6 +84,12 @@ travel) and the tables in `docs/ANIMATION_LIBRARY.md`. They are measurements of 
   `tools/voices.py`). `assets/audio/vo/jobs.json` records a Higgsfield job id for 161 of them (plus 12 superseded
   takes): those can be fetched again by id at no cost, as the tool already does. **The other 182 takes have no job id
   on record**: the committed `.ogg` is the only copy the repository knows of.
+- **Designed voices (2026-11-29).** The owner cast four ElevenLabs Voice Design voices (saved in the owner's ElevenLabs
+  library: Witness `Pz1IXpz14GiDa71kYNKC`, Monarch `F6tGPL5SpuKxRDMmTf3h`, narrator `wBCAfWwUsOSkOreXF8jI`, Lyra
+  `Y3o5JdaFLXXh61P8GBzw`; female knight candidate `Cftm1EJEZIbx8fg187B3`). Their game lines have clean, unprocessed
+  masters in `art/vo_designed/` (committed): Unreal should start from these and rebuild the chains in MetaSounds or
+  offline (`tools/vo_designed.py` holds each role's chain and loudness targets). New lines can be recorded in the same
+  voices with model `eleven_v4`, the line's direction as a bracketed tag.
 - **Voice masters.** `art/vo_masters/` holds clean pre-effect takes for the knight (45 `player_m` wav, 45
   `player_f_pre_helm`), earlier Orren takes and audition rounds. Git-ignored, **only in this container**.
 - **Music.** Ten delivered masters in `art/music_pt03/` (mp3 as delivered by the service, so already lossy). Six cues

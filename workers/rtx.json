@@ -2,12 +2,12 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "a08841d568",
- "updated_utc": "2026-11-30T23:35:39Z",
+ "updated_utc": "2026-11-30T23:37:41Z",
  "state": "working",
  "job": "1130_000104_mp3_duel_old",
  "attempt": 1,
  "claimed": true,
  "priority": 10,
- "stage": "checkout",
- "stage_started_utc": "2026-11-30T23:35:38Z"
+ "stage": "import",
+ "stage_started_utc": "2026-11-30T23:35:42Z"
 }

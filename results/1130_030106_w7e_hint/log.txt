@@ -1,0 +1,13 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+ROUTEWALK stop 2: taking The Guardhouse (treasure)
+render t=9.0 draw_calls=233 primitives=406601 objects=264 video_mem=208.6MB nodes=863
+render t=10.0 draw_calls=184 primitives=302001 objects=215 video_mem=208.6MB nodes=863
+render t=11.0 draw_calls=162 primitives=283177 objects=162 video_mem=208.6MB nodes=861
+render t=12.0 draw_calls=159 primitives=281613 objects=159 video_mem=208.6MB nodes=861
+render t=13.0 draw_calls=133 primitives=265103 objects=133 video_mem=208.6MB nodes=861
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)

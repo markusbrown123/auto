@@ -1,0 +1,15 @@
+{
+ "id": "1130_014226_helm_garr_after",
+ "name": "helm_garr_after",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "ad9f4285e28b22b9ab7bac721f808bad832f0958",
+ "import_s": 77.8,
+ "render_s": 5.8,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 85.0
+}

@@ -1,0 +1,9 @@
+{
+ "id": "1130_011510_arv2_phone",
+ "name": "arv2_phone",
+ "ok": false,
+ "machine": "coordinator",
+ "stage": "cancelled",
+ "error": "cancelled by coordinator 2026-11-30 22:45:53 UTC: hung or stale claim (do not retry)",
+ "cancelled": true
+}

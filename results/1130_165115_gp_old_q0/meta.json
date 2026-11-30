@@ -1,0 +1,9 @@
+{
+ "id": "1130_165115_gp_old_q0",
+ "name": "gp_old_q0",
+ "ok": false,
+ "machine": "coordinator",
+ "stage": "cancelled",
+ "error": "cancelled by coordinator 2026-11-30 22:45:53 UTC: hung or stale claim (do not retry)",
+ "cancelled": true
+}

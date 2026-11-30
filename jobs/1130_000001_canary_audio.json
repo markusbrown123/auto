@@ -1,0 +1,16 @@
+{
+ "name": "canary_audio",
+ "kind": "film",
+ "frames": 300,
+ "res": "1280x720",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "d7345352f0edb23490f1dcfb6b2e5cddbd7b831b",
+ "wav": false,
+ "args": [
+  "--demo=hollow_soldier",
+  "--bot=3",
+  "--skip_intro",
+  "--body=m"
+ ]
+}

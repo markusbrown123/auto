@@ -1,0 +1,14 @@
+{
+ "name": "gp_texA_m",
+ "kind": "shots",
+ "at": "2",
+ "res": "2868x1320",
+ "tag": "rtx",
+ "sha": "2a0c232bd22ea2d06ae769a3884f27c14534d02a",
+ "args": [
+  "--screen=partsbench",
+  "--body=m",
+  "--cam=upper",
+  "--quality=2"
+ ]
+}

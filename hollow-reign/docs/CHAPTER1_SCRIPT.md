@@ -1,7 +1,15 @@
 # Hollow Reign: Chapter I script (revised)
 
-Version 1, 2026-11-30, for the owner's review. Nothing here is in the game yet, and nothing has been recorded.
-Canon: `STORY_BIBLE.md`, `TIMELINE.md`, `CHARACTER_BIBLE.md`.
+Version 2, 2026-11-30 (story revision 2), for the owner's review. Nothing here is in the game yet, and nothing has
+been recorded. The text before this revision is kept in `docs/archive/CHAPTER1_SCRIPT_v2.md`. Canon: `STORY_BIBLE.md`,
+`TIMELINE.md`, `CHARACTER_BIBLE.md`.
+
+**[Revised (owner decisions, 2026-11-30)]** Changed to apply the owner's decisions: Lyra is not identified as Taren's
+sister (or as the voice) in Generation I; the father's sword keeps a record that the Engine copies into the heir's
+chosen blade, and the sword stays in the block; the first time jump shows the child growing up and the heir's own
+child. Every changed scene starts with the same mark, and every changed line says "text revised 2026-11-30" and what
+it was. The owner will review the full dialogue before any replacement line is recorded; the list of changed line ids
+is in `docs/STORY_REVISION_2_SUMMARY.md`.
 
 From pressing **New Legacy** to the sanctuary after the Ashen Sentinel, in the order the player experiences it. The
 existing structure is kept: the five Generation I beats, the years, the arrival, the awakening chamber, the seven
@@ -14,6 +22,7 @@ the waystation behind the Sentinel) and the hero choice moves from the cradle to
   - `REVISE id`: an existing line with new words. Needs a new take. `(TRIM)` means the new words are the old take with
     words removed; it can probably be cut from the existing take without recording (to be checked by ear).
   - `NEW id`: a new line (proposed id). Needs a take.
+  - `TEXT id`: words shown on screen, not spoken (revision 2: the letter).
 - **Heir** lines are spoken by the player's knight and need two takes (male: designed voice D, recorded; female: voice
   undecided). A KEEP heir line has both takes today, but the female takes are the old placeholder voice and are
   re-recorded once the female knight is cast.
@@ -55,16 +64,19 @@ Steward's blue. Petitioners wait on benches. Taren walks past them.*
 - **Narrator:** "Harvests failed and were mended. Villages fell silent and were forgotten. Upon the throne, nothing changed." *[measured]* · KEEP gen1_open_02
 - **Narrator:** "One warden of the low road dared to ask what such permanence had cost." *[quieter]* · KEEP gen1_open_03
 
-*At the gate Taren stops. He takes a folded letter from a case at his belt. Insert, close: a woman's quick, slanted
-hand. He reads it again, though he knows it.*
+**[Revised (owner decisions, 2026-11-30)]** *At the gate Taren stops. He takes a folded letter from a case at his belt.
+It has been folded and unfolded many times. Insert, close: a woman's quick, slanted hand, legible for as long as it
+takes to read twice. He reads it again, though he knows it.*
 
-- **Lyra:** "Taren. They aren't moving the villages. They're taking them. Don't come here." *[her own voice, no machine; written in a hurry, frightened and trying not to be; subtitle speaker "Letter"]* · NEW gen1_letter_01
+- **Letter (insert, not spoken):** "Taren. They aren't moving the villages. They're taking them. Don't come here. Kiss the little one for me. L." · TEXT gen1_letter_01 (text revised 2026-11-30; was a NEW voiced line, "Taren. They aren't moving the villages. They're taking them. Don't come here.", in Lyra's own voice. Unvoiced so that her voice is first heard in the Cathedral: open decision 29. If the owner prefers it voiced, it is NEW with these words.)
 
 *He folds it, puts it away, looks up at the gate. Fade.*
 
 ---
 
 ## 2. Generation I, beat 2: before the throne (the Gate Hall)
+**[Revised (owner decisions, 2026-11-30)]** gen1_sister_01 no longer says "my sister"; the player learns only that Lyra
+is a Crownwright he came to find.
 *The Gate Hall at its height: a long vault of alloy ribs with light in each, warm and bright, the throne set into a
 standing ring of the makers' ceramic. The Monarch sits, still. Taren walks the length of the hall. Halfway, he takes
 off his helm and carries it under his arm (face shown; fallback: visor raised). The Monarch's music, low.*
@@ -75,7 +87,7 @@ off his helm and carries it under his arm (face shown; fallback: visor raised). 
 - **Monarch:** "Their silence has bought another winter for thousands." *[regal, unhurried]* · KEEP gen1_throne_02
 - **Taren:** "You speak of people as though they were coin." *[hard]* · KEEP gen1_throne_03
 - **Monarch:** "A ruler must count what others refuse to count." *[patient]* · KEEP gen1_throne_04
-- **Taren:** "And my sister. Lyra Marrek. Your record says she died in your lower works." *[lower; this is why he came]* · NEW gen1_sister_01
+- **Taren:** "And Lyra. A Crownwright. Your record says she died in your lower works." *[lower; this is why he came; her name costs him something]* · NEW gen1_sister_01 (text revised 2026-11-30; was "And my sister. Lyra Marrek. Your record says she died in your lower works.")
 
 *The Monarch looks at him for a long moment. It is the first time anything crosses his face.*
 
@@ -116,10 +128,12 @@ and wet. He staggers back against the records panel; the panel cracks and opens.
 legible for two seconds:*
 
 `WENMERE · CALLOW · STAYNE — CONSIGNED`
-`MARREK, LYRA — INTEGRATED`
+`LYRA, CROWNWRIGHT 3RD GRADE — INTEGRATED`
 
-*Taren's breath. He does not know what "integrated" means. He knows it is not "dead". He throws himself through the
-narrow door with his family's mark on it.*
+**[Revised (owner decisions, 2026-11-30)]** *(The panel was "MARREK, LYRA"; Crownwrights are recorded without house
+names.) Taren's breath. He does not know what "integrated" means. He knows it is not "dead". He drags off his right
+gauntlet, presses the bare, bloody hand to the narrow door's mark (his family's), a line of light runs round the hand,
+and the door gives. He throws himself through.*
 
 - **Monarch:** "Enough. Seal the hall." *[cold; to someone unseen]* · KEEP gen1_seal_01
 
@@ -129,6 +143,9 @@ wakes in the awakening chamber, sound design only). The slab comes down.*
 ---
 
 ## 5. Generation I, beat 5: the fall (the Engine chamber)
+**[Revised (owner decisions, 2026-11-30)]** The voice names neither herself nor him: the Monarch is at the door. The
+block reads Taren through his bare hand on the grip, and the light is seen running into the sword's pommel. In
+Generation I, Lyra's lines are subtitled "Voice".
 *Inside: the chamber, as the heir will find it, but newer: the cradle under its cage, the block on its plinth, two
 stasis pods in the bays, a grille in the wall. Taren comes through the doorway with the hall's light behind him; the
 slab drops at his heels and the bars run across it; the red alarm light (existing staging). He is holding his side.*
@@ -141,28 +158,33 @@ slab drops at his heels and the bars run across it; the red alarm light (existin
 
 *Silence. Then the grille crackles. A light behind it, weak.*
 
-- **Lyra:** "Taren." *[the machine edge heavy and broken, as if through water; barely a voice]* · NEW gen1_engine_01
+- **Lyra (Voice):** "Warden. Here." *[the machine edge heavy and broken, as if through water; barely a voice; low, afraid of being overheard]* · NEW gen1_engine_01 (text revised 2026-11-30; was "Taren.")
 
-*He turns his head. He knows the voice.*
+*He turns his head toward the grille.*
 
-- **Taren:** "...You're alive." *[disbelief; the first relief and the worst]* · NEW gen1_engine_02
-- **Lyra:** "Not the way you mean. The sword. Put it in the block." *[urgent; holding herself together]* · NEW gen1_engine_03
+- **Taren:** "Who's there?" *[weak; wary even now]* · NEW gen1_engine_02 (text revised 2026-11-30; was "...You're alive.")
+- **Lyra (Voice):** "Quietly. He's at the door. Put your sword in the block." *[urgent, low; holding herself together]* · NEW gen1_engine_03 (text revised 2026-11-30; was "Not the way you mean. The sword. Put it in the block.")
 
-*He looks at the block, at his blade. Raised in both hands (one-handed with the shield, existing), driven point down into
-the block at half speed (existing). Sparks; the block's light flares; the blade stays.*
+*He looks at the door, at the block, at his blade. Raised in both hands (one-handed with the shield, existing), driven
+point down into the block at half speed (existing). Sparks; the block's light flares; a scorched ring on the steel; the
+blade stays. He closes his bare right hand (its gauntlet left at the door) on the grip.*
 
-- **Lyra:** "It will keep what you know. For your child." *[breaking on 'child']* · NEW gen1_engine_04
+- **Lyra (Voice):** "Keep your hand on it. It will keep what you know. For your child." *[the first sentence steady, an instruction; breaking on 'child']* · NEW gen1_engine_04 (text revised 2026-11-30; was "It will keep what you know. For your child.")
 
-*He kneels on one knee before the sword, head bowed, seen low from the side (existing).*
+*Close on his face: something crosses it at the break in her voice, and he looks at the grille a moment too long. The
+player cannot tell whether it is recognition. He kneels on one knee before the sword, the bare hand still on the grip,
+head bowed, seen low from the side (existing). Insert: light from the block climbs the blade and gathers in the
+pommel's dark glass.*
 
 - **Narrator:** "He could not end the Monarch. So he chose what his death would leave behind." *[grave, plain; no rise]* · REVISE gen1_kneel_01 (was "He could not defeat the Monarch. So he chose what his defeat would leave behind.")
 - **Narrator:** "He knelt, and sealed all he had learned inside the machine, to wait for an heir." *[quieter; a breath after 'knelt']* · KEEP gen1_kneel_02
 
-*Wider: the light leaves the block, crosses past him and settles on the cradle, which wakes to hold it (existing). The
+*Wider: the cradle's lamps wake in answer to the block (existing staging; revised meaning: the Engine is ready to give
+what the sword now holds). The
 room goes dark round the two lights. Close on him, helm off now (fallback: visor up, face in shadow). He is very pale.
 Almost a smile.*
 
-- **Taren:** "Tell them I'll be late home." *[the last breath; gentle, to her and to no one]* · NEW gen1_last_01
+- **Taren:** "Tell them I'll be late home." *[the last breath; gentle, to the voice and to no one]* · NEW gen1_last_01
 
 *His hand slips from the hilt. His head goes down. He stays kneeling, his shoulder against the block. The grille's light
 gutters and goes out. No music. Hold for three seconds.*
@@ -179,8 +201,19 @@ gutters and goes out. No music. Hold for three seconds.*
 
 - **Narrator:** "He left a child. For twenty-two years that child was hidden, and trained, and told the truth." *[measured; each 'and' a step]* · KEEP gen1_years_01
 
-Card: "TWENTY-TWO YEARS". *Weather crosses; the same view dissolves into the aged fortress: an arc of the ring lying on
-the slope, the road grown over, fires dead, banners gone, autumn dusk. A slow push toward the gate.*
+Card: "TWENTY-TWO YEARS".
+
+**[Revised (owner decisions, 2026-11-30)]** *Three wordless shots, a few seconds each, dissolving through the same
+weather (PROPOSAL, open decision 34; staging only, no lines):*
+1. *Cairnmouth, autumn dusk. A child of eight at the forge door, looking up the headland road. Behind, through the
+   door, a table with a place laid and nobody in it.*
+2. *The beach below the town, ten years on. The same child at eighteen in the road watch's plain surcoat, at drill
+   with a practice blade, square-footed: their father's stance.*
+3. *The forge door at dawn, late summer, twelve years on. The heir at thirty, in Orren's plain plate. Their partner
+   (back to camera) holds a child of three. The heir lays a hand on the child's head, and turns to the road.*
+
+*Weather crosses; the one view of the Ring-Gate dissolves into the aged fortress: an arc of the ring lying on the
+slope, the road grown over, fires dead, banners gone, autumn dusk. A slow push toward the gate.*
 
 - **Narrator:** "The machine would give what he left only to a grown heir. Now the child is grown, and climbs the same road." *[measured; near whisper on 'the same road']* · REVISE gen1_years_02 (was "Now the child is grown, and climbs the same road, to take up the sword he left.")
 
@@ -191,7 +224,8 @@ the slope, the road grown over, fires dead, banners gone, autumn dusk. A slow pu
 - "WHO RETURNS": the male or female knight (the body choice that was in the cradle).
 - "THEIR NAME": typed; defaults Corran / Elin (PROPOSAL).
 - "THE BLADE ORREN MADE YOU": one of four starting blades, each shown turning (the blade choice that was at the holder;
-  new names, see `STORY_COMPARISON.md`).
+  new names, see `STORY_COMPARISON.md`). **[Revised (owner decisions, 2026-11-30)]** Each pommel holds a pale, unlit
+  core: blank.
 
 ---
 
@@ -212,14 +246,16 @@ turf, a low door of dark metal. On it, the family mark. The heir pulls off a gau
 plate. A pause long enough to doubt. Then a lamp above the door wakes, a line of light runs round the hand, and the door
 draws back into the hill. Dust and cold air.*
 
-*Inside, down a short passage: the chamber, dark but for the cradle's lamps, which come up one by one as if someone
-were lighting the way. The heir walks in. They stop at the block: their father's sword standing in it, cold, its
-pommel empty where a core once sat. Then at the first stasis pod: frost on the window, a shape inside, a silver
+**[Revised (owner decisions, 2026-11-30)]** *Inside, down a short passage: the chamber, dark but for the cradle's
+lamps, which come up one by one as if someone were lighting the way. The heir walks in. They stop at the block: their
+father's sword standing in it as he left it. Dust on the crossguard; two deep notches near the hilt; dried blood dark
+along the fuller; a scorched ring where it entered the block; the core still in the pommel, dark; on the grip wrap, the
+dark print of a bare right hand. The heir, gauntlet still off from the door, lays their own hand over the print. Then at the first stasis pod: frost on the window, a shape inside, a silver
 gauntlet. (PROPOSAL: Taren's body. The camera stays on the heir's face, not the pod.) The heir lays a hand flat on the
 glass. Silence. A long breath.*
 
 *Interaction:* `LAY DOWN YOUR BLADE` *(the heir sets their own sword into the holder's clamps, in front of the father's;
-the clamps close).*
+the clamps close; its pale, blank core faces the block).*
 
 *The heir takes off the helm (face shown; fallback: keep it on), looks at the cradle, and lies down in it.*
 
@@ -227,6 +263,11 @@ the clamps close).*
 
 *The cage swings over. The seal clamps close; their lamps come on. The oculus lamp above; a time-lapse from the same
 angle: the light through the oculus goes from dusk to night to day to night again. A night and a day. (No card.)*
+**[Revised (owner decisions, 2026-11-30)]** *Inside the time-lapse, so that the transfer is seen and not only said:
+through the night, a slow band of light passes over the body in the cradle again and again (the cradle mapping the
+heir; nothing moves between the blades). Through the day, light leaves the father's pommel, runs along the block to the
+clamps and into the blank core of the heir's blade, which darkens and begins to glow, while a second thread of light
+runs into the cradle. At the end of the day the father's core dims back to rest. It stays where it is.*
 
 ---
 
@@ -258,10 +299,11 @@ Back to the face.*
 - **Heir:** "Why are you helping me?" *[still wary]* · NEW awakening_10
 - **Lyra:** "He asked me to." *[a beat before; the truth, not all of it]* · NEW awakening_11
 
-*The chamber's music. The holder lights. Close on the heir's own blade standing in the clamps: in its pommel, where
-there was plain steel, a dark glass core, glowing (the father's). Behind it, the father's sword, dark.*
+**[Revised (owner decisions, 2026-11-30)]** *The chamber's music. The holder lights. Close on the heir's own blade
+standing in the clamps: in its pommel, where the core was pale and blank, dark glass, glowing. Behind it, the father's
+sword, its own core still in place, resting.*
 
-- **Lyra:** "His blade gave yours its core." *[gentle]* · NEW awakening_12
+- **Lyra:** "What his sword kept, yours carries now." *[gentle]* · NEW awakening_12 (text revised 2026-11-30; was "His blade gave yours its core.")
 
 *Interaction:* `TAKE UP YOUR SWORD` *(existing: the heir walks to the holder, closes the hand on the grip and draws it up
 out of the clamps).*
@@ -474,7 +516,7 @@ for a moment. Then he does. A long look. He puts the hammer down.*
 - **Orren:** "Come here. Let's see what you've brought me." *[a craftsman sizing up a job, to hide everything else]* · REVISE orren_intro_01 (TRIM: "So you're the one she woke." removed)
 
 *He takes the sword in both hands, turns it to the light, and stops at the pommel.*
-- **Orren:** "That's his core. In the blade I made you." *[quiet; the joke gone]* · NEW orren_meet_03
+- **Orren:** "I set that core in blank. Look at it now." *[quiet; the joke gone]* · NEW orren_meet_03 (text revised 2026-11-30; was "That's his core. In the blade I made you."; the father's core never left his sword)
 - **Orren:** "That core's older than my whole line. Mind you don't drop it." *[dry; 'Mind you' a plain warning, not a joke]* · REVISE orren_intro_02 (was "That sword's older than my whole line...")
 - **Orren:** "Twenty-two years mending that thing for her. You'd better have come out right." *[back to gruff; 'for her' slips out]* · NEW orren_meet_04
 - **Heir:** "Her. The voice. Who is she?" *[sharp]* · NEW orren_meet_05
@@ -555,20 +597,21 @@ no longer played; rebirth_2_01 and rebirth_5_01 are kept and moved (above).
 ---
 
 ## 14. The nineteen points of section 16, and where each is answered
+**[Revised (owner decisions, 2026-11-30)]** Points 3, 4, 8, 9, 10, 11 and 12 updated.
 | # | Point | Where it is answered |
 |---|---|---|
 | 1 | Humanity's ancient pursuit of immortality | Section 1: opening_01 to _04 ("Then men became gods"; "bodies that could not grow old") |
 | 2 | The history of Vaelora without every secret | Section 1: opening_05/_06, gen1_open_01 to _03 (the fall, three hundred years, a steward left with the machines, villages silent). The fleet, the shield and the safeguards are not mentioned. |
-| 3 | The father's personal motivation | Sections 1 and 2: the letter (gen1_letter_01), the villages (gen1_throne_01), "And my sister" (gen1_sister_01, _03); Section 11 stop 3: he followed the taken to the Courtyard |
-| 4 | His connection to Lyra, not every detail | Sections 1, 2, 4, 5: the letter signed to "Taren"; "my sister, Lyra Marrek"; the panel "MARREK, LYRA — INTEGRATED"; a voice in the Engine that knows his name and he knows hers. Not said: that the voice is Lyra, where she is, what "integrated" means. |
+| 3 | The father's personal motivation | Sections 1 and 2: the letter (gen1_letter_01, unvoiced), the villages (gen1_throne_01), "And Lyra. A Crownwright." and "Where is she?" (gen1_sister_01, _03); Section 11 stop 3: he followed the taken to the Courtyard |
+| 4 | His connection to Lyra, not every detail | Sections 1, 2, 4: a letter carried for a year, written to "Taren", signed "L.", warning him off and asking after his child ("Kiss the little one for me"): she knows him and his child well and fears for him; at the throne she is the question he ends on; the panel "LYRA, CROWNWRIGHT 3RD GRADE — INTEGRATED": not dead. That is why he cares, shown. Not said (owner): that she is his sister, that she is the heir's aunt, that the voice in the Engine is hers (Section 5: the voice names neither of them), where she is, what "integrated" means. All of it lands in the Cathedral of Ash. |
 | 5 | Why he confronts the Monarch | Section 2 (the villages, his sister) and section 4 (the records: "The count is behind that seal") |
 | 6 | Why he cannot defeat the Monarch permanently | Section 4: he beats him; the throne's light runs into the Monarch and closes the wound; monarch_restored_01 "I am not the thing that is keeping me." Then gen1_kneel_01 "He could not end the Monarch." |
 | 7 | What physically causes his death | Section 4: the Monarch's thrust under the arm, the bloodied gauntlet, the trail on the deck; Section 5: he kneels and dies of the wound, the hand slipping from the hilt |
-| 8 | What he leaves behind | Section 5: the sword and core in the block, his knowledge in the Engine ("It will keep what you know. For your child."; gen1_kneel_02); Section 10: the core in the heir's blade, the shield ("That was his, too."), the memory flashes |
-| 9 | Why twenty-two years pass | Section 6: hidden and trained (gen1_years_01); "The machine would give what he left only to a grown heir" (gen1_years_02); Section 13: "Twenty-two years mending that thing for her" (orren_meet_04) |
-| 10 | How his child enters the Inheritance Engine | Section 9: the buried door opens to the heir's bare hand; they lay down their blade and lie in the cradle themselves ("Orren said it would be cold."); a night and a day pass on screen |
-| 11 | Why the inherited memories matter | Section 10: "I remember dying here", "What he knew, and how he fought. Pieces of what he saw. Not him."; first_road_01 (the body remembers how to fight); first_road_03 (he saw people taken into the keep); Section 11 stop 3 (the memory at the winch-house) and stop 6 ("He was standing there then, too") |
-| 12 | Why Lyra helps | Section 10: "He asked me to." (awakening_11), backed by Section 5, where the player saw him ask; her own reasons stay hidden |
+| 8 | What he leaves behind | Section 5: his sword in the block, his bare hand on the grip, the light gathering in its pommel ("Keep your hand on it. It will keep what you know. For your child."; gen1_kneel_02); Section 9: the sword as he left it, every mark kept; the time-lapse shows the record copied into the heir's blank core; Section 10: "What his sword kept, yours carries now." (awakening_12), the shield ("That was his, too."), the memory flashes; Section 13: "I set that core in blank. Look at it now." |
+| 9 | Why twenty-two years pass | Section 6: hidden and trained (gen1_years_01); three wordless shots: the child at the forge door, the youth in the road watch, the heir leaving their own child; "The machine would give what he left only to a grown heir" (gen1_years_02); Section 13: "Twenty-two years mending that thing for her" (orren_meet_04); optional "The Warden" talk (the fortnight; the place kept at the table). Full account: `TIMELINE.md` 10.4 |
+| 10 | How his child enters the Inheritance Engine | Section 9: the buried door opens to the heir's bare hand (as the Gate Hall's door opened to Taren's); they lay their own blade, with its blank core, in the clamps and lie in the cradle themselves ("Orren said it would be cold."); a night (the cradle maps them) and a day (the record runs from the father's pommel into the heir's blade and into the cradle) pass on screen |
+| 11 | Why the inherited memories matter | Section 10: "I remember dying here", "What he knew, and how he fought. Pieces of what he saw. Not him." (what the block could read through his hand, and nothing more); first_road_01 (the body remembers how to fight); first_road_03 (he saw people taken into the keep); Section 11 stop 3 (the memory at the winch-house) and stop 6 ("He was standing there then, too") |
+| 12 | Why Lyra helps | Section 10: "He asked me to." (awakening_11), backed by Section 5, where the player saw a voice help him and heard his last words to it ("Tell them I'll be late home."); her own reasons, and who she is, stay hidden |
 | 13 | Why Rook is found in the chamber | Section 10: "They set me here to watch that cradle" and "This door answers to the old seals. So, as it happens, do I.": he is there because he opens the lockdown. Who set him there and why the door is locked are kept for later (his secret). The chime links him to the sealing for the attentive player. |
 | 14 | Why the player leaves the chamber | Section 10: the way in is sealed; "It's the only way out, too" (first_road_04); and the father's memory of the keep (first_road_03); objective "REACH THE KEEP" |
 | 15 | What the player is searching for throughout the Courtyard | The station under the keep, where the taken were led (first_road_03/_04, courtyard_3_02, courtyard_6_02). Along the way: that the guardians were people (courtyard_1_01, courtyard_2_01, the records, the Relief Order) |
@@ -577,13 +620,16 @@ no longer played; rebirth_2_01 and rebirth_5_01 are kept and moved (above).
 | 18 | Why the player visits Orren | Section 12: "Someone's been waiting at the bottom of it." / "Orren."; Section 13: he raised them, he made their blade and mended the Engine, he knows the Blackwood and can arm them for it |
 | 19 | What motivates the journey into the Blackwood | Sections 12 and 13: thirty-eight people taken eleven days ago, possibly still alive, "If they are, they're in the Blackwood"; "Every road in this kingdom ends at him. Start with the forest."; "Harrowby first. Then him."; objective "THE BLACKWOOD · FIND THE HOLDING" |
 
-Not revealed in Chapter I, on purpose: that the voice is Lyra and is the heir's aunt; what the Crown is and why it takes
+Not revealed in Chapter I, on purpose: that Lyra is Taren's sister; that the voice is Lyra and is the heir's aunt; what the Crown is and why it takes
 people; the fleet and the shield; House Marrek's office and the safeguards; Rook's part in the lockdown; why the Monarch
 fears the family.
 
 ---
 
 ## 15. Line counts and recording (Chapter I)
+**[Revised (owner decisions, 2026-11-30)]** Recounted after revision 2: the letter is now an unvoiced insert (TEXT), so
+there is one NEW line fewer; Lyra and Taren have slightly fewer characters. Nothing is to be recorded until the owner
+has reviewed the full dialogue.
 
 Counted by script from this document (every spoken line above, optional ones included). Characters are the spoken
 words only, which is what the recording service bills; a knight line is counted once per body.
@@ -592,9 +638,10 @@ words only, which is what the recording service bills; a knight line is counted 
 |---|---|
 | KEEP | 83 |
 | REVISE | 9 (one of them, orren_intro_01, is a trim that may be cut from the existing take) |
-| NEW | 51 |
+| NEW | 50 |
 | Split | 1 (the arrival line: male KEEP gen2_arrive_m_01, female REVISE gen2_arrive_f_01) |
-| Total | 144 |
+| TEXT | 1 (the letter, shown, not spoken; NEW again if the owner wants it voiced: +1 Lyra line, 108 characters) |
+| Total | 144 (143 spoken) |
 
 Characters to record, by voice:
 
@@ -602,14 +649,14 @@ Characters to record, by voice:
 |---|---|---|---|---|---|---|
 | Narrator (designed C) | 0 | 0 | 3 | 233 | 233 | 0 |
 | Forgotten Monarch (designed B) | 1 | 55 | 0 | 0 | 55 | 0 |
-| Taren, the father (male knight D) | 4 | 131 | 0 | 0 | 131 | 0 |
+| Taren, the father (male knight D) | 4 | 124 | 0 | 0 | 124 | 0 |
 | Heir, male (designed D) | 18 | 566 | 0 | 0 | 566 | 100 |
 | Heir, female (undecided) | 18 | 566 | 1 | 48 | 614 | 100 |
-| Lyra (designed B; machine edge, letter without) | 14 | 607 | 1 | 63 | 670 | 0 |
+| Lyra (designed B; machine edge) | 13 | 570 | 1 | 63 | 633 | 0 |
 | Rook (designed C) | 4 | 229 | 3 | 236 | 465 | 311 |
 | Archive (Knox) | 2 | 186 | 0 | 0 | 186 | 0 |
 | Orren (Barrett, Scottish brogue) | 8 | 495 | 2 | 105 | 600 | 145 |
-| **All voices** | **69 takes** | **2,835** | **10 takes** | **685** | **3,520** | **656** |
+| **All voices** | **68 takes** | **2,791** | **10 takes** | **685** | **3,476** | **656** |
 
 - If orren_intro_01 can be cut from its existing take, Orren's total falls by 44 characters.
 - The female knight's KEEP lines (9 lines, 198 characters) must also be recorded once she is cast, because her present
@@ -617,4 +664,4 @@ Characters to record, by voice:
 - On the owner's ElevenLabs plan this is well inside the monthly allowance (`docs/SPENDING_LOG.md`: 51,710 characters a
   month); retakes at a natural pace have run at about 2 percent of a batch. Nothing is to be recorded until the
   owner approves this script.
-- Per-line counts are in `CHAPTER1_IMPLEMENTATION_PLAN.md`, section 3.
+- Per-line counts are in `CHAPTER1_IMPLEMENTATION_PLAN.md`, section 3 (written before revision 2: the eight changed lines listed in `STORY_REVISION_2_SUMMARY.md` need their counts refreshed there).

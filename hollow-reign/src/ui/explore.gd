@@ -2182,7 +2182,8 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			r.at = func() -> Vector3: return (lid.global_transform * Vector3(0, 0.0, 0.56)) if is_instance_valid(lid) else prop.global_position
 			var tw := _act_tw().set_parallel(true)
 			tw.tween_property(r, "w", 1.0, 0.6).set_trans(Tween.TRANS_SINE)
-			tw.tween_property(r, "lean", 0.42, 0.6).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(r, "lean", 0.3, 0.6).set_trans(Tween.TRANS_SINE)
+			tw.tween_property(rig, "stoop", 0.75, 0.6).set_trans(Tween.TRANS_SINE)      # down to it: the lid is at the knee
 			tw.tween_property(r, "look_w", 0.8, 0.5)
 			await tw.finished
 			if lid and lid.rotation.x > -1.0:
@@ -2192,6 +2193,7 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			var back := _act_tw().set_parallel(true)
 			back.tween_property(r, "w", 0.0, 0.55).set_trans(Tween.TRANS_SINE)
 			back.tween_property(r, "lean", 0.12, 0.6).set_trans(Tween.TRANS_SINE)
+			back.tween_property(rig, "stoop", 0.0, 0.7).set_trans(Tween.TRANS_SINE)
 			await back.finished
 		"lever":
 			var winch := prop.get_node_or_null("Crank") != null
@@ -2209,7 +2211,10 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			# (hurried from the start, the crank is spun and the gate thrown up in under half the time; held part way
 			# through, the knight's own movements quicken and the gate keeps its pace)
 			var secs := 4.6 if _act_rate() <= 1.0 else 2.0
-			var turn := RouteKit.turn_winch(prop, 4.0, secs, func(u: float): r.lean = 0.18 + 0.1 * sin(u * 4.0 * TAU))
+			var turn := RouteKit.turn_winch(prop, 4.0, secs, func(u: float):
+				# the whole body goes round with the handle: over it and down as it comes forward and under, up as it comes back
+				r.lean = 0.2 + 0.12 * sin(u * 4.0 * TAU)
+				rig.stoop = 0.22 + 0.2 * sin(u * 4.0 * TAU + 0.6))
 			get_tree().create_timer(0.6).timeout.connect(func():
 				if route:
 					route.open_gate("inner", secs)
@@ -2227,16 +2232,24 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			back2.tween_property(r, "w", 0.0, 0.5)
 			back2.tween_property(r, "lean", 0.0, 0.5)
 			back2.tween_property(r, "look_w", 0.0, 0.5)
+			back2.tween_property(rig, "stoop", 0.0, 0.5)
 			await back2.finished
 			await _act_wait(0.8)
 		"shrine":
 			# a hand on the stone under the ring, the head bowed; the light that is not a candle answers
 			r.dir = Vector3.UP
 			r.curl = 0.1
-			r.at = prop.global_transform * Vector3(0.0, 1.25, 0.24)
+			# (the way is called Kneel: they go down on their knees before it, as the one at his vigil does, and the
+			# hand is laid on the stone lower, where a kneeling arm reaches)
+			var knees := CineSeat.make(rig)
+			knees.kneel = true
+			knees.amount = 0.0
+			r.at = prop.global_transform * Vector3(0.0, 0.98, 0.24)
 			var tw3 := _act_tw().set_parallel(true)
-			tw3.tween_property(r, "w", 1.0, 0.8).set_trans(Tween.TRANS_SINE)
-			tw3.tween_property(r, "lean", 0.3, 0.9).set_trans(Tween.TRANS_SINE)
+			tw3.tween_property(knees, "amount", 1.0, 1.0).set_trans(Tween.TRANS_SINE)
+			tw3.tween_property(r, "w", 1.0, 0.8).set_trans(Tween.TRANS_SINE).set_delay(0.5)
+			tw3.tween_property(r, "lean", 0.22, 0.9).set_trans(Tween.TRANS_SINE).set_delay(0.4)
+			tw3.tween_property(r, "look_w", 0.0, 0.1)
 			await tw3.finished
 			for l: Node in prop.get_children():
 				if l is OmniLight3D:
@@ -2247,9 +2260,11 @@ func _act(o: Dictionary, prop: Node3D) -> void:
 			Sfx.play("swell", -10.0, 0.7)
 			await _act_wait(1.6)
 			var back3 := _act_tw().set_parallel(true)
-			back3.tween_property(r, "w", 0.0, 0.7)
+			back3.tween_property(r, "w", 0.0, 0.6)
 			back3.tween_property(r, "lean", 0.0, 0.8)
+			back3.tween_property(knees, "amount", 0.0, 1.0).set_trans(Tween.TRANS_SINE).set_delay(0.3)
 			await back3.finished
+			knees.queue_free()
 	_act_tweens.clear()
 	if is_inside_tree() and Game.profile.has("flags"):
 		Game.profile.flags[kind] = true

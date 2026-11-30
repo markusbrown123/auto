@@ -744,6 +744,7 @@ func _pin_true(world_point: Vector3) -> void:
 		_solve(0.0)
 
 # ---------------------------------------------------------------- the bind (blades locked)
+var stoop := 0.0              # 0..1: bent to something low (a chest's lid, a crank at the hip): the knees give and the back goes over it
 var _bind_t := 0.0            # seconds the bind is still held (the duel renews it every frame of a blade struggle)
 var _bind_push := 0.0         # -1 driven back .. +1 driving the other back
 var _bind_fix := Vector3.ZERO # what the fitted blade was off the crossing by last frame (body space), taken out of the next
@@ -1320,6 +1321,9 @@ func _solve(dt: float) -> void:
 		lean_t = 0.14
 		crouch_t = 0.12
 		twist_t = 0.25
+	if stoop > 0.0 and mode == Mode.GUARD:
+		crouch_t += 0.5 * stoop
+		lean_t += 0.3 * stoop
 	if _bind_t > 0.0:
 		# blades locked: the weight goes in behind the hilt, knees bent; winning it the body drives forward over the
 		# blade, losing it the back is bent and the feet give ground. The strain shows as a tremor through the trunk.

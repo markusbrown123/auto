@@ -279,7 +279,7 @@ func _beat_road(me: int) -> void:
 	Story.play("opening", true)
 	if not await _w(3.0, me):
 		return
-	road.stride(HighRoad.VISTA_S, HighRoad.VISTA_S + 8.0 * HighRoad.WALK)
+	road.stride(HighRoad.VISTA_S, HighRoad.VISTA_S + 9.0)       # (a fixed nine metres up the road, whatever the pace: the figure stays the size the shot was framed for)
 	if not await _until("opening", 2, me):
 		return
 	# one shot to a line or so of the narrator; none held longer than it is worth

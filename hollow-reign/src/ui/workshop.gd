@@ -114,7 +114,7 @@ func _room() -> void:
 	# PT03 (owner: "character looks good and clean, background doesn't"): the flags run under the whole room now, the
 	# knight's feet included (the stage's own flat pool of colour is put away in here: KnightStage), so the figure
 	# stands on the same floor as everything behind it and throws its shadow on it
-	var flags := _box(Vector3(14, 0.04, 12.6), Vector3(-1.0, -0.02, 0.9), Look.stone(Color("#2c2723"), 0.5, 0.95))
+	var flags := _box(Vector3(14, 0.04, 12.6), Vector3(-1.0, -0.02, 0.9), Look.stone(Color("#17130f"), 0.5, 0.95))
 	flags.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# cables from the old bench along the foot of the wall
 	for i in 3:
@@ -127,7 +127,7 @@ func _room() -> void:
 ## PT03: the room was lit from one side in one colour (the forge's orange) and read as a flat brown behind the
 ## knight. A tall window in the back wall, right of the racks: cold light through it onto the flags behind the anvil,
 ## the one cool thing in a warm room, so the smith and the wares have an edge and the floor has a pool to read depth
-## by. A faint shaft hangs in it, and dust turns in the shaft.
+## by. Dust turns in it.
 func _window(at: Vector3) -> void:
 	var n := Node3D.new()
 	n.position = at
@@ -145,42 +145,16 @@ func _window(at: Vector3) -> void:
 	var fall := Vector3(-0.55, 0.0, -1.7)          # where its light lands: the flags behind the anvil, toward the knight
 	var sun := SpotLight3D.new()
 	sun.light_color = Color("#b4cdf5")
-	sun.light_energy = 7.0
+	sun.light_energy = 4.5
 	sun.light_specular = 0.6
 	sun.spot_range = 9.0
 	sun.spot_angle = 24.0
 	sun.spot_attenuation = 0.5
 	add_child(sun)
 	sun.look_at_from_position(at + Vector3(0, 0.2, 0.25), fall)
-	# the shaft: two crossed sheets of faint light from the pane to the floor, brightest at the window
 	var dir := fall - at
-	var g := Gradient.new()
-	g.colors = PackedColorArray([Color(0.7, 0.8, 1.0, 0.16), Color(0.7, 0.8, 1.0, 0.0)])
-	var gt := GradientTexture2D.new()
-	gt.gradient = g
-	gt.fill_from = Vector2(0.5, 0.0)
-	gt.fill_to = Vector2(0.5, 1.0)
-	gt.width = 8
-	gt.height = 64
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	sm.albedo_texture = gt
-	sm.disable_fog = true
-	for turn: float in [0.0, PI * 0.5]:
-		var q := QuadMesh.new()
-		q.size = Vector2(0.95 if turn == 0.0 else 1.5, dir.length())
-		var sheet := MeshInstance3D.new()
-		sheet.mesh = q
-		sheet.material_override = sm
-		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(sheet)
-		# the quad's +Y runs back up the beam to the window (the gradient's bright end)
-		var up := -dir.normalized()
-		var side := up.cross(Vector3.BACK).normalized()
-		sheet.global_transform = Transform3D(Basis(side, up, side.cross(up)).rotated(up, turn), to_global(at + dir * 0.5))
+	# (a shaft drawn as sheets of light was tried and read as panes of glass standing in the room: the pool on the
+	# flags and the dust turning in it say "light through a window" without it)
 	var dust := CPUParticles3D.new()
 	dust.amount = maxi(6, int(22.0 * Game.particle_scale()))
 	dust.lifetime = 7.0

@@ -46,6 +46,17 @@ func stride(a: float, b: float) -> void:
 		_walk.kill()
 	_walk = create_tween()
 	_walk.tween_property(self, "s", b, absf(b - a) / WALK).from(a)      # (from `a`, whatever else wrote `s` before its first step)
+	# (PT03, the road's pace raised to 1.5 m/s: a stride now ends before some shots do. The walker stops at its mark
+	# and stands; it marched on the spot until the cut)
+	_walk.tween_callback(func():
+		if is_instance_valid(hero):
+			hero.walking = false)
+
+## A shot's stride, ending at `b`: begun far enough back that the walker is still walking when the shot is cut
+## (HOLD seconds at the road's pace), and never later than `a`. The marks the shots are composed on (the rise, the
+## dead tree, the gate's foot) are where strides end, so those stay put whatever the pace is.
+func _stride_shot(i: int, a: float, b: float) -> void:
+	stride(maxf(minf(a, b - float(HOLD[i]) * WALK), 0.0), b)
 
 func stand(at: float) -> void:
 	if _walk:
@@ -109,22 +120,22 @@ func shot(i: int) -> void:
 			cam.cut(v[0], v[1], v[2])
 			cam.move(v[0] + Vector3(0.3, 0.5, -1.6), v[1] + Vector3(0.0, 1.5, 0.0), 14.0)
 		2:  # low, through the grass, beside them: the cliff's edge, the sea and the light beyond
-			stride(118.0, 134.0)
+			_stride_shot(2, 118.0, 134.0)
 			cam.ride(hero, Vector3(-3.3, 0.72, -2.1), Vector3(0.2, 1.2, 0.6))
 			cam.fov = 42.0
 		3:  # the climb: in profile on a leg of the switchback, the slope folding up behind and the ring over it
 			var s3 := Highland.road_at_z(196.0)
-			stride(s3 - 20.0, s3 - 6.0)
+			_stride_shot(3, s3 - 20.0, s3 - 6.0)
 			cam.ride(hero, Vector3(-5.6, 1.25, -1.6), Vector3(0.6, 1.75, -0.4))
 			cam.fov = 44.0
 		4:  # over the shoulder, topping the rise: the gate's foot comes up out of the ground
 			var s4 := Highland.road_at_z(108.0)
-			stride(s4 - 12.0, s4 + 3.0)
+			_stride_shot(4, s4 - 12.0, s4 + 3.0)
 			cam.ride(hero, Vector3(0.85, 1.2, 3.1), Vector3(-0.3, 2.5, -8.0))
 			cam.fov = 44.0
 		5:  # passing the dead tree: from low behind them, the tree going by and the ring filling the sky
 			var s5 := Highland.tree_s()
-			stride(s5 - 9.0, s5 + 4.0)
+			_stride_shot(5, s5 - 9.0, s5 + 4.0)
 			cam.ride(hero, Vector3(2.3, 0.7, 5.6), Vector3(-1.6, 3.6, -8.0))
 			cam.fov = 44.0
 		6:  # arrival: the court between the ring's feet, and the shut gate

@@ -3829,7 +3829,7 @@ const START_W := 0.7          # most of the pose the start clip takes (the pack'
 const STOP_W := 0.65
 const TURN_W := 0.9
 const TURN_MIN := 0.6         # radians: a smaller turn is the body's own (no clip)
-const TURN_PACE := 0.8        # share of the turn clips' own pace (they are an unarmoured figure's)
+const TURN_PACE := 0.6        # share of the turn clips' own pace (they are an unarmoured figure's)
 const EASE_CLIP_B := "idle_talk" # the second standing idle (UAL1 Idle_Talking_Loop, body only: it stands as the first does), for the weight going over
 const EASE_W_RIG := 0.7
 const CALM_MOTION_RIG := 0.38 # share of a fighting stance's own motion when calm (was 0.12: the stance all but stood still; the packs' heave 5.6 cm)
@@ -3850,9 +3850,8 @@ var _tn := ""                 # the turn clip in play
 var _tn_t := 0.0
 var _tn_from := 0.0           # the turn still owed when it began (radians)
 var _tn_len := 1.0            # seconds it takes
-var _tn_yaw := 0.0            # the clip's own turn of the hips last frame, what it has turned in all, and the share done
-var _tn_sum := 0.0
-var _tn_done := 0.0
+var _tn_reps := 1             # times the quarter turn is made (twice for an about face)
+var _tn_done := 0.0           # share of the turn made
 
 func _rig_on() -> bool:
 	return SkinDriver.rigpass and polish and loco and skin != null and skin.ok
@@ -3953,21 +3952,20 @@ func _turn_clip_tick(d: float, dt: float) -> bool:
 	if _tn == "":
 		if absf(_face_off) < TURN_MIN:
 			return false
-		var half := absf(_face_off) > 2.2
-		var name := ("turn_l" if _face_off < 0.0 else "turn_r") + ("180" if half else "90")
+		var name := "turn_l90" if _face_off < 0.0 else "turn_r90"
 		if not SkinDriver.has_clip(name):
 			return false
+		# (about face is the quarter turn made twice: the library's half turn spins on its feet in under a second, an
+		# unarmoured figure's, and its planted foot slid 19 cm on the woman's body)
 		_tn = name
+		_tn_reps = 2 if absf(_face_off) > 2.2 else 1
 		_tn_t = 0.0
-		_tn_sum = 0.0
 		_tn_done = 0.0
-		_tn_yaw = SkinDriver.clip_yaw(name, 0.0)
 		_tn_from = _face_off
-		_tn_len = SkinDriver.clip_length(name) / (TURN_PACE * (0.8 if half else 1.0)) * clampf(absf(_face_off) / (PI if half else PI * 0.5), 0.75, 1.3)
+		_tn_len = SkinDriver.clip_length(name) / TURN_PACE * clampf(absf(_face_off) / (PI * 0.5), 0.75, 2.2)
 	else:
 		_tn_from -= d      # (turned further while turning: the same clip takes the body the rest of the way)
 	_tn_t += dt
-	var length := SkinDriver.clip_length(_tn)
 	var p := clampf(_tn_t / _tn_len, 0.0, 1.0)
 	# (the free library's turns begin in its own bladed stance, 59 degrees round: the turn is what the hips do from there)
 	var lt := _turn_time()
@@ -3979,3 +3977,8 @@ func _turn_clip_tick(d: float, dt: float) -> bool:
 		_tn = ""
 		_face_off = 0.0
 	return true
+
+## The time in the turn clip now (the quarter turn is played once, or twice for an about face).
+func _turn_time() -> float:
+	var p := clampf(_tn_t / maxf(_tn_len, 0.01), 0.0, 1.0) * _tn_reps
+	return (p - minf(floorf(p), _tn_reps - 1.0)) * SkinDriver.clip_length(_tn)

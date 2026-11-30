@@ -1,0 +1,15 @@
+{
+ "id": "1130_012400_helm_f_before",
+ "name": "helm_f_before",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "1c0fa639f474f421cbc130a593dfda10bc955792",
+ "import_s": 77.1,
+ "render_s": 5.5,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 83.9
+}

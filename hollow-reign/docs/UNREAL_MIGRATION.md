@@ -116,7 +116,7 @@ Everything else is in git. A tagged commit at the end of Phone Test 03 is the pr
 
 ### 1.6 Materials pass (2026-11-30): baked maps, detail textures and their sources
 
-What `docs/GRAPHICS_AUDIT.md` section 16 added, and what of it carries over. Everything here is data: textures and
+What `docs/GRAPHICS_AUDIT.md` section 17 added, and what of it carries over. Everything here is data: textures and
 numbers, no engine feature.
 
 | Item | Where | Carries over as |
@@ -127,7 +127,7 @@ numbers, no engine feature.
 | Ashen Sentinel: corrected roughness and metal (it was a glossy non-metal) | the same ORM file; rule in `fix_sentinel` in `tools/bake_ao.py` | The map as it is |
 | Tiling detail textures: scratched steel, leather, linen, stone face | `assets/textures/detail/detail_<family>.png` (512 x 512; R, G normal x and y; B roughness about its mean; A brightness about its mean), packed by `tools/make_detail.py` from `art/detail_src/` | Either the packed textures (a detail-normal and roughness-offset node per family) or the unmodified sources as ordinary Unreal detail maps |
 | Material values | `ArmorParts.FINISH_STEEL` and `ArmorParts.PASS` (the knights' plate: metal 1.0, steel base colour, roughness 0.4), `Look.PASS` (per asset class: occlusion, metal snapped to metal or not, detail family and repeat) | The numbers. The shader maths is small: occlusion to AO, a metal threshold, one added detail layer |
-| Reflection probes and sky ambient | `src/world/light_probes.gd`, `Arena._environment`, `CourtRoute._probe` | The idea and the positions (one box per arena and per Courtyard section, captured from head height on the road); Unreal has its own reflection captures and sky light |
+| Reflection probes (written, off by default: `--probes`) and sky ambient | `src/world/light_probes.gd`, `Arena._environment`, `CourtRoute._probe` | The idea and the positions (one box per arena and per Courtyard section, captured from head height on the road); Unreal has its own reflection captures and sky light |
 
 Sources and licences of the detail textures (all free, no account, no attribution required; nothing was bought):
 

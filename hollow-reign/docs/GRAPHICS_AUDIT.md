@@ -783,3 +783,103 @@ use their own save folder and the preset is given on the command line, not store
    in a table under this section and the stills in `marketing/graphics_pass/phone/`.
 9. Decide the default from the numbers: Balanced stays the first launch only if it holds 16.7 ms for the ten
    minutes at Nominal or Fair. If it does not, lower `sun_reach` first (16.2), then MSAA.
+
+## 17. The materials pass (fixes 3, 4, 5 and 6): baked occlusion, steel, detail layers, the Sentinel, probes
+
+Applied 2026-11-30. `--oldmat` shows materials and lighting as they were, for identical-camera comparisons
+(`--lookdev=key=value,...` tries the pass's values without an edit; `--probes` turns the reflection probes on).
+Pictures: `marketing/graphics_pass/materials/` (1920 x 1080, software renderer, Balanced preset as it is now; every
+`*_old.jpg` has a `*_new.jpg` from the same camera and frame; `sheet_old_new.jpg` is the numbered sheet, `crop_*` the
+close crops).
+
+### What changed, by material family
+
+| Family | Before | Now | Where |
+|---|---|---|---|
+| Occlusion (all) | ORM red channel 0.99 to 1.00, ignored by every shader | Baked from each model's own mesh on its own UVs (64 rays a point, reach 9% of the model's size) into the red channel of 82 models and the 10 gear hilts; `AO` written by the character, armour and masonry shaders, 30 to 40% of it also dims direct light (there is no other contact shadow on this renderer) | `tools/bake_ao.py`, `pbr_clamp.gdshader`, `armor_part.gdshader`; originals in `art/textures_original/` |
+| Steel (the knights' plate) | 72% metal, one dark colour (0.15 linear), procedural noise at 70 to 900 cycles | Metal 1.0, steel colour (0.5, 0.51, 0.53 sRGB), roughness 0.45 varied by the suit's own map, darker, duller and less of a mirror in the recesses the bake finds, a scanned scratched-steel detail layer; the fine procedural noise and etched ripples fade out before they are smaller than a pixel | `ArmorParts.FINISH_STEEL`, `ArmorParts.PASS` |
+| Steel (weapons, foes, scenery metal) | Whatever the generated metal map said, in between included | Metal map snapped to metal or not (`metal_snap`), the same steel detail layer on what is metal | `Look.PASS` |
+| Cloth (the knights' undersuit) | Roughness 0.5 with a drawn weave: it read as rubber | Roughness 0.74, scanned linen detail (normal, roughness, brightness) | `under_rough`, `FINISH_STEEL.fam` |
+| Leather (non-metal parts of foes, weapons, the other suits) | Generated maps only | Scanned leather grain as the detail layer on what is not metal | `Look.PASS`, `ArmorParts.PASS` |
+| Stone (Courtyard masonry and paving, stone kit props) | Drawn blocks with one coarse rock grain repeating every 8 m | A scanned stone face at 0.8 repeats a metre over it, each block cut from its own part: pitting and tooling close up | `court_stone.gdshader` (`detail`), `Look.PASS.stone` |
+| Ashen Sentinel | Roughness 0.17 to 0.39, metal 0.11 to 0.34 (the two maps nearly the same picture): wet plastic | Burnt, rusted iron: roughness 0.51 to 0.78 keeping the map's own variation, metal only on the brightest 5% (worn bare), ember cracks rough and not metal. Written into its ORM map; `--oldmat` loads the original | `fix_sentinel` in `tools/bake_ao.py` |
+| Ambient light (day regions) | One flat colour from every side | 70% from the sky (blue from above, pale from the horizon, the ground's colour from below), 30% the flat colour | `Arena._environment` |
+
+The four detail textures are CC0 scans (ambientCG Metal039; Poly Haven brown_leather, rough_linen, rock_face_03),
+packed to 512 x 512 by `tools/make_detail.py`; sources, pages and licence in `docs/UNREAL_MIGRATION.md` section 1.6 and
+`art/detail_src/SOURCES.md`. Nothing was bought.
+
+### Reflection probes: written, measured, and left off
+
+`src/world/light_probes.gd` places one box probe per arena and one per Courtyard section (rendered once, from head
+height on the road; figures are not drawn into them). They are **off unless `--probes` is given**, for this reason:
+
+- On the RTX worker (first version of the pass, commit cbd3e48, 1280 x 720, before the two-cascade presets) they did
+  what was wanted: the plate mirrors the yard instead of a sky gradient and the shade in the gate passage loses its
+  flat blue (`probes_rtx_720p_knight_old_new.jpg`, `probes_rtx_720p_gate_passage_old_new.jpg`).
+- On the software renderer with the current presets, as soon as any probe is in the scene the ivy, the grass and the
+  kit props lose their direct sunlight (`probes_lavapipe_lost_sunlight.jpg`: probes off, probes on, difference). It
+  does not depend on the probe's ambient mode, its shadows, or its masks (each was switched off in turn). A bare scene
+  shows the same (`tools/dev/probe_test.tscn`: on the Mobile renderer a plane is sunlit only while a probe is paired
+  with it; on Forward+ it is right in every case). Whether this is the software Vulkan driver or the Mobile renderer
+  itself could not be settled: the RTX worker stopped taking jobs for the rest of the session (23 jobs of this pass
+  are still queued).
+- A second finding, for whoever turns them on: a probe's ambient light is what was seen from one point, so upward
+  faces take the sky's deep blue (the sky colour is chosen to look right, not to light with) and green foliage lost a
+  fifth of its red and green. Leaves and grass are therefore kept on the open sky's ambient (`keep_foliage`).
+- Memory: the first probe makes the engine allocate the whole probe atlas. With the default 64 probes at 256 px that
+  was +212 to +216 MB (measured, RTX). `reflection_count=8` is now in `project.godot` (b0a7954): +48 MB for an arena
+  (one probe) and +53 to +67 MB on the Courtyard road (five alive), measured on the software renderer at 256 px.
+
+To turn them on: run the same cameras with `--probes` on a real GPU with the current presets; if leaves and props
+keep their sun, make `LightProbes.enabled()` return true without the flag.
+
+### Cost on the phone (as shipped: probes off)
+
+| | Before | After |
+|---|---|---|
+| Video memory, Courtyard road, 1080p, same frame | 356.2 MB (winch yard), 375.4 MB (outer yard) | 352.2 MB, 376.8 MB (the four detail textures are 1.4 MB; the difference is run-to-run) |
+| Video memory, duel | 226.4 MB | 227.4 MB |
+| Draw calls, primitives | 283 / 356,497 (winch yard); 106 / 251,152 (duel) | the same |
+| Texture reads a pixel | 3 on characters and armour | 5 (two detail textures); masonry one more |
+| Baked occlusion | | free: the same textures at the same size |
+
+Nothing here has run on a phone. The two extra texture reads on figures and one on masonry are the only per-pixel
+cost; if the device run shows them, `detail = 0` in `Look.PASS` and `ArmorParts.PASS` removes them.
+
+### Strict read of the stills (no reviewer subagent could be started from this pass)
+
+1. **Knights' plate: better, clearly.** Old: glossy blue-violet lacquer with a plastic sheen. New: dark worn steel
+   with broad soft reflections, scratches that show close up and vanish at distance, dark recesses under the pauldrons
+   and plate overlaps, a matt woven undersuit (`crop_knight_m_old_new.jpg`, `crop_knight_f_old_new.jpg`). The first
+   attempt at steel's true colour (0.66) read as kitchen foil in the Courtyard sun and was thrown out for 0.5.
+2. **Still wrong on the knights:** the lower plates pick up an orange cast from the sun's warm colour that reads as a
+   coppery stain in some frames; the stepped, pixelated border between plate and undersuit is the 1024 px mask and is
+   unchanged; the meshes are still soft generated shapes. In full sun the female knight's plate (all of her is plate)
+   is bright: with only the sky to mirror, large flat plates still show a gradient, which is what probes are for.
+3. **Ashen Sentinel: better.** No longer wet plastic: matt burnt iron with the ember cracks reading as the only bright
+   thing on it (`crop_sentinel_old_new.jpg`). It is now rather uniformly brown: an authored map would separate plate,
+   rust and soot.
+4. **Gate Colossus: slightly better.** A little surface grain and darker joints (`crop_colossus_old_new.jpg`); at
+   fighting distance the difference is small. Its maps say non-metal stone-grey throughout and that is what it stays.
+5. **Courtyard walls: surface better, shape unchanged.** Blocks now have a stone face with pitting instead of a smooth
+   gradient (`crop_wall_old_new.jpg`), visible to about 10 m. **The walls are still flat planes with a drawn block
+   pattern**: no relief at the joints, ruled edges, stepped-cube crenels. Fix 10 (an authored modular stone kit) is
+   untouched by this pass and remains the largest item.
+6. **Shaded stone under the new two-cascade presets:** the winch yard's far wall and gatehouse are 2 to 3% brighter
+   than with `--oldmat` (mean of the wall band 90, 92, 95 to 93, 95, 96 out of 255): the sky ambient gives a trace of
+   direction, it does **not** give the shaded walls their light back. That needs bounce light: the probes' ambient
+   (which did it on the RTX stills) or baked lightmaps.
+7. **Foliage, ground, sky:** unchanged within a few per cent (ivy and grass mean 74, 86, 61 to 78, 90, 64).
+8. **Not verified:** the chamber, the throne room and the shop at full resolution with the final values (the RTX stills
+   of the first version showed the sanctuary and the highland opening unchanged apart from the figures); the other
+   nine armour suits and most foes got the occlusion, metal snap and detail layer without a per-model look.
+
+### What still needs authored assets
+
+- Masonry geometry (fix 10): the walls read as planes.
+- The knights' and the Sentinel's material masks: plate against cloth is found by darkness of the generated colour
+  map, at 1024 px; an authored mask (or 2048 with the settings pass's imports) would remove the stepped borders.
+- Curvature: edge wear still comes from the steepness of the generated normal map; a baked curvature map needs a
+  fourth channel or a second texture.
+- Foes' roughness and metal maps other than the Sentinel's are generated patchwork, clamped and snapped, not authored.

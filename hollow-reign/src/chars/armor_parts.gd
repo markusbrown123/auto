@@ -65,7 +65,7 @@ const FINISH_DEFAULT := {"rough_min": 0.4, "rough_max": 1.0, "rough_pivot": 0.38
 const FINISH_COAT := {"coat": 1.0, "coat_color": Color(0.42, 0.43, 0.45), "coat_metal": 0.72, "coat_rough": 0.33, "coat_rough_var": 1.0, "edge_shine": 0.25,
 	"wear": 0.85, "wear_edge": 0.0, "wear_color": Color(0.06, 0.06, 0.065), "spec": 0.42,
 	"etch": 1.0, "trim": 0.6, "motif": 0.0, "visor": 0.0, "fx": 0.0, "under_lift": 1.0}
-## Materials pass (docs/GRAPHICS_AUDIT.md section 16; `--oldmat` shows the suit without it). On every suit: the
+## Materials pass (docs/GRAPHICS_AUDIT.md section 17; `--oldmat` shows the suit without it). On every suit: the
 ## occlusion baked into its ORM map, the tiling detail layer (scratched steel on metal; `fam` names what is on the rest)
 ## and the distance fade of the fine procedural noise.
 const PASS := {"ao_amount": 1.0, "ao_light": 0.4, "detail": 1.0, "detail_scale": Vector2(14.0, 18.0), "fine_fade": 1.0, "fam": ["steel", "leather"]}

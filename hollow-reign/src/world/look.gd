@@ -156,7 +156,7 @@ const SURFACE := {
 const PBR_SHADER := "res://src/fx/pbr_clamp.gdshader"
 
 ## Dev: `--oldmat` shows materials and lighting as they were before the materials pass (docs/GRAPHICS_AUDIT.md
-## section 16): no baked occlusion, no detail layer, the earlier plate and Sentinel, flat ambient colour, no probes.
+## section 17): no baked occlusion, no detail layer, the earlier plate and Sentinel, flat ambient colour, no probes.
 static var oldmat: bool = OS.get_cmdline_user_args().has("--oldmat")
 ## Dev: `--lookdev=probe_i=0.8,sky=0.5,probe_amb=0,ao_light=0.2` tries lighting values of the pass without an edit
 ## (look studies: the same frames rendered with each). Keys: probe_i, probe_amb, sky (Arena, CourtRoute),

@@ -77,7 +77,7 @@ uniform float trim = 0.0;
 uniform float under_lift = 0.0;
 uniform vec3 under_color : source_color = vec3(0.21, 0.215, 0.225);
 uniform float under_rough = 0.5;
-// Materials pass (docs/GRAPHICS_AUDIT.md section 16); every one off at its default, which is the shader as it was
+// Materials pass (docs/GRAPHICS_AUDIT.md section 17); every one off at its default, which is the shader as it was
 // (`--oldmat`):
 //  ao_amount   the occlusion baked into the ORM's red channel (tools/bake_ao.py): it is the AO output, and it is what
 //              `wear` reads as a crease (crease_gain: how strongly), so recesses are darker, duller and less of a mirror

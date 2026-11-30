@@ -4,7 +4,7 @@ shader_type spatial;
 // are clamped per pixel into a range chosen by asset class, so nothing renders as liquid chrome
 // or wet plastic. Optional fresnel rim keeps a figure readable against a dark arena.
 // Cost: 3 texture samples, no extra passes. Works on the Mobile renderer.
-// Materials pass (docs/GRAPHICS_AUDIT.md section 16), all off at their defaults so `--oldmat` is the shader as it was:
+// Materials pass (docs/GRAPHICS_AUDIT.md section 17), all off at their defaults so `--oldmat` is the shader as it was:
 //  ao_amount    the occlusion baked into the ORM's red channel by tools/bake_ao.py; ao_light is how much of it also
 //               dims direct light (there is no other contact shadow on the Mobile renderer)
 //  metal_snap   a surface is a metal or it is not: the generated metal map's in-between values (grey paint over a

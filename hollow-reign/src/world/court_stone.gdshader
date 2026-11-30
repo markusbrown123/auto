@@ -33,7 +33,7 @@ uniform float paving = 0.0;
 uniform float sea_level = -42.0;
 uniform float future_x = 100000.0;
 uniform vec3 future_tint : source_color = vec3(0.68, 0.69, 0.66);
-// Materials pass (docs/GRAPHICS_AUDIT.md section 16; 0 = as it was): a scanned stone face (tools/make_detail.py:
+// Materials pass (docs/GRAPHICS_AUDIT.md section 17; 0 = as it was): a scanned stone face (tools/make_detail.py:
 // normal, roughness, brightness about their means) at `detail_scale` repeats a metre, each block cut from its own
 // part of it, over the coarse grain: the stone's own pitting and tooling close up. Its mip levels fade it with distance.
 uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;

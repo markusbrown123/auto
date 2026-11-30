@@ -2,7 +2,7 @@
 
 Every file here is the untouched original of the texture of the same name in `assets/models/` (or
 `assets/models/gear/hilts/`), copied before `tools/bake_ao.py` wrote baked ambient occlusion into the red channel of
-the game's copy (materials pass, `docs/GRAPHICS_AUDIT.md` section 16). Roughness (green) and metal (blue) in the game's
+the game's copy (materials pass, `docs/GRAPHICS_AUDIT.md` section 17). Roughness (green) and metal (blue) in the game's
 copy are the original's, re-encoded once, except for the models listed in `FIX` in `tools/bake_ao.py`
 (the Ashen Sentinel: its roughness and metal were corrected).
 

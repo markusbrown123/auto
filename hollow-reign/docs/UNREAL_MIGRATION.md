@@ -217,14 +217,15 @@ from the Godot meshes:
 | Dead trees | table (asset) | `sections.N.props` | `assets/models/env_road_dead_tree.glb` at x, z, height, yaw; lifted slabs and litter at each root | The source model (see 1.2) or a scanned dead tree at the same marks |
 | Crags | table (procedural) | `sections.N.crags` | `Highland._crag_mesh` in one MultiMesh, each with two smaller ones against it | Scanned rock at the same marks and sizes |
 | Old camps | table (procedural) | `sections.N.camps` | Sooted stone ring, charred logs, bedroll, pot, a box (merged boxes and prisms) | Authored props at the same marks |
-| The knight's remains | table (procedural) | `sections.1.remains` | A seated figure in plate against the dead tree by the guardhouse, creeper on the trunk, grass to his chest, his sword driven in beside him | A modelled set piece at the same mark |
+| The knight's remains | table (procedural) | `sections.0.remains` | A seated figure in plate against the dead tree on the terrace before the breach, creeper on the trunk, grass to his chest, his sword driven in beside him | A modelled set piece at the same mark |
 | Soot over torch brackets | rule | (in `_bay`) | A dark stain on the wall above each bracket | Decal |
 | Ground mist | table | `sections.N.mist` | Three flat cards per pool just off the floor (`court_mist.gdshader`), one MultiMesh per section; one card on the Performance preset | Local volumetric fog volumes of the same footprint |
 | Light shafts | table | `sections.N.shafts` | Two crossed additive cards per gap along the sun's direction (`court_shaft.gdshader`) | Real shafts from volumetric fog and the directional light; the table says where the gaps are |
 | Key light and haze | data | `light` | Sun pitch, yaw and colour, sky-fill colour, contrast, fog scatter toward the sun, aerial perspective; applied to the road's own environment | Directional light and sky atmosphere settings; exponential height fog |
 
 Positions are world metres (x east, the road runs toward -z); a height is given only where the piece hangs on a wall,
-everything else stands on the floor or the land under it. Rules use their own random streams seeded from the wall or
+everything else stands on the floor or the land under it. A prop whose mark is in a walked way is moved to the
+nearest clear ground within 3 m (`_grow`); on the Performance preset only the first prop of a section is built. Rules use their own random streams seeded from the wall or
 section they belong to, so the result is the same every run.
 
 ## 3. Data that transfers as it is

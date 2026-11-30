@@ -1,0 +1,18 @@
+{
+ "name": "cy_after_v4winch",
+ "kind": "shots",
+ "at": "9,10.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "args": [
+  "--savedir=_cy_after_v4winch",
+  "--name=cy_after_v4winch",
+  "--screen=explore",
+  "--stage=3",
+  "--body=f",
+  "--camat=6,9.5,-134;0,7.5,-146",
+  "--camlook=-6,7,-150;0,8.5,-157",
+  "--camfov=50"
+ ]
+}

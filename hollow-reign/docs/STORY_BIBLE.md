@@ -536,3 +536,10 @@ Numbered for reply. Each is a PROPOSAL in the text above or in the companion doc
     fights to keep them, not to kill them.
 24. **The Monarch's look:** a bare-faced statesman of about sixty in ivory-and-gold ceremonial armour, with the seams
     of reconstruction at jaw, throat and hands (agreeing with the art plan).
+25. **Lyra's name in subtitles:** shown as "Voice" until the Cathedral of Ash reveal (quest givers likewise).
+26. **The hero choice moves** from the cradle to a short screen after the years, before the arrival, so the arrival can
+    show the chosen knight and play their line.
+27. **Starter blade names** (Hearthsteel, Tidewater, Forge-Black, Long Watch) for Orren's four blades, and the later
+    rewards that share their models (Ashbrand, Silver Vow, Veilcutter) given their own finish (`STORY_COMPARISON.md`,
+    section 4).
+28. **Generation II's chapter card** "THE BROKEN CROWN" shown at the arrival, in the same style as Generation I's.

@@ -114,6 +114,18 @@ static func mat(nm: String) -> Material:
 			d.shader = load("res://src/world/court_decal.gdshader")
 			d.set_shader_parameter("noise_tex", Highland._noise_tex())
 			m = d
+		"crag":
+			# (the route's rock, paler: these stand against the light and went black)
+			var cr := StandardMaterial3D.new()
+			cr.albedo_texture = Future._tex("res://assets/textures/floor_roost.jpg")
+			cr.albedo_color = Color("#d6d0c2")
+			cr.uv1_triplanar = true
+			cr.uv1_world_triplanar = true
+			cr.uv1_scale = Vector3(0.12, 0.12, 0.12)
+			cr.normal_enabled = true
+			cr.normal_texture = Future._tex("res://assets/textures/floor_roost_n.png")
+			cr.roughness = 0.95
+			m = cr
 		"mist", "shaft":
 			var ar := ShaderMaterial.new()
 			ar.shader = load("res://src/world/court_%s.gdshader" % nm)
@@ -1289,7 +1301,7 @@ static func _light(route: CourtRoute) -> void:
 		return
 	var L: Dictionary = plan().light
 	a.sun.rotation_degrees = Vector3(float(L.sun_rot[0]), float(L.sun_rot[1]), float(L.sun_rot[2]))
-	a.sun.light_color = Color(str(L.sun_color))
+	a.sun.light_color = Color(float(L.sun_color[0]), float(L.sun_color[1]), float(L.sun_color[2]))
 	a.env.ambient_light_color = Color(str(L.ambient_color))
 	a.env.adjustment_contrast = float(L.contrast)
 	a.env.fog_sun_scatter = float(L.fog_sun_scatter)
@@ -1499,7 +1511,7 @@ static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int,
 		for k2 in 3:
 			var s := size * ([1.0, 0.55, 0.35][k2] as float)
 			var q := at + (Vector3.ZERO if k2 == 0 else Basis(Vector3.UP, g.randf() * TAU) * Vector3(size.x * 0.9, 0, 0))
-			q.y = _gy(q.x, q.z) + s.y * 0.2
+			q.y = _gy(q.x, q.z) + s.y * 0.05
 			xf.append(Transform3D(Basis.from_euler(Vector3(g.randf_range(-0.2, 0.2), deg_to_rad(float(cr[5])) + k2 * 1.9, g.randf_range(-0.2, 0.2))).scaled(s), q))
 			for k3 in 5:
 				var ta := g.randf() * TAU
@@ -1514,7 +1526,7 @@ static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int,
 		var mi := MultiMeshInstance3D.new()
 		mi.name = "Dress_crags"
 		mi.multimesh = mm
-		mi.material_override = route._mat("rock")
+		mi.material_override = mat("crag")
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		d.add_child(mi)
 	# the table's models (dead trees): each breaks the paving it came up through, and keeps its litter
@@ -1541,6 +1553,8 @@ static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int,
 		if node == null or not is_instance_valid(node):
 			continue
 		_near(node, 130.0)
+		for tm: MeshInstance3D in (node as Node3D).find_children("*", "MeshInstance3D", true, false):
+			tm.lod_bias = 0.15      # (a silhouette at the edge of the picture: its coarse levels early)
 		stood[stood.size() - 1] = (node as Node3D).position
 		at2 = (node as Node3D).position
 		_decal(B, at2, 3.4, Color(0.1, 0.09, 0.06, 0.6), g)

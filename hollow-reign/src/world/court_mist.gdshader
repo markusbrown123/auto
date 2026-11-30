@@ -18,10 +18,10 @@ void fragment() {
 	vec2 q = UV * 2.0 - 1.0;
 	float n = texture(noise_tex, wpos.xz * 0.045 + vec2(TIME * 0.006, TIME * 0.004) + wpos.y * 0.3).r;
 	float n2 = texture(noise_tex, wpos.xz * 0.13 - vec2(TIME * 0.009, 0.0) + wpos.y).r;
-	float body = smoothstep(0.3, 0.7, n * 0.65 + n2 * 0.35);
+	float body = smoothstep(0.4, 0.78, n * 0.65 + n2 * 0.35);
 	float rim = 1.0 - smoothstep(0.4, 1.0, length(q));
 	float near = smoothstep(1.5, 5.0, length(VERTEX));
 	ALBEDO = tint;
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-	ALPHA = clamp(body * rim * near * COLOR.a * 0.55, 0.0, 1.0);
+	ALPHA = clamp(body * rim * near * COLOR.a * 0.24, 0.0, 1.0);
 }

@@ -1,0 +1,90 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+ROUTEWALK stop 3: taking The Barbican (fight)
+ROUTEWALK press CONTINUE frame=803
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+ROUTEWALK press PULL frame=2270
+ROUTEWALK press ONWARD frame=2578
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+ROUTEWALK press CONTINUE frame=4422
+ROUTEWALK press REST frame=5549
+ROUTEWALK stop 6 reached; walked 82 m
+--------------------------------------------------------------------------------
+Done recording movie at path: ~\hr-worker\tmp\1130_000010_seq_old\movie.avi
+5641 frames at 30 FPS (movie length: 00:03:08:01), recorded in 00:03:26 (91% of real-time speed).
+CPU render time: 5.34 seconds (average: 0.95 ms/frame)
+GPU render time: 9.10 seconds (average: 1.61 ms/frame)
+Encoding time: 56.74 seconds (average: 10.06 ms/frame)
+--------------------------------------------------------------------------------
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+
+---worker---
+1130_000010_seq_old on rtx (Windows AMD64), FAILED at render: crash: Godot ended with exit code 3221225477 after 5641 of 7200 frames
+limits (s): {"checkout": 900, "encode": 420, "import": 600, "render": 1920, "texture_import": 900, "upload": 600}
+[attempt 2] import: exit code 0 after 190.3 s
+[attempt 2] render: exit code 0 after 202.8 s
+[attempt 3] render: exit code 3221225477 after 210.2 s
+
+=== render failed on attempt 2 at 2026-11-30T23:11:41Z: crash: Godot ended (exit code 0) with 5697 of 7200 frames in the movie ===
+--- the end of its output ---
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+ROUTEWALK stop 3: taking The Barbican (fight)
+ROUTEWALK press CONTINUE frame=803
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+ROUTEWALK press PULL frame=2270
+ROUTEWALK press ONWARD frame=2578
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+ROUTEWALK press CONTINUE frame=4552
+ROUTEWALK stop 6 reached; walked 75 m
+--------------------------------------------------------------------------------
+Done recording movie at path: ~\hr-worker\tmp\1130_000010_seq_old\movie.avi
+5697 frames at 30 FPS (movie length: 00:03:09:27), recorded in 00:03:21 (94% of real-time speed).
+CPU render time: 5.37 seconds (average: 0.94 ms/frame)
+GPU render time: 9.59 seconds (average: 1.68 ms/frame)
+Encoding time: 58.12 seconds (average: 10.20 ms/frame)
+--------------------------------------------------------------------------------
+
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+
+
+=== render failed on attempt 3 at 2026-11-30T23:15:14Z: crash: Godot ended with exit code 3221225477 after 5641 of 7200 frames ===
+--- the end of its output ---
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+ROUTEWALK stop 3: taking The Barbican (fight)
+ROUTEWALK press CONTINUE frame=803
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+ROUTEWALK press PULL frame=2270
+ROUTEWALK press ONWARD frame=2578
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+ROUTEWALK press CONTINUE frame=4422
+ROUTEWALK press REST frame=5549
+ROUTEWALK stop 6 reached; walked 82 m
+--------------------------------------------------------------------------------
+Done recording movie at path: ~\hr-worker\tmp\1130_000010_seq_old\movie.avi
+5641 frames at 30 FPS (movie length: 00:03:08:01), recorded in 00:03:26 (91% of real-time speed).
+CPU render time: 5.34 seconds (average: 0.95 ms/frame)
+GPU render time: 9.10 seconds (average: 1.61 ms/frame)
+Encoding time: 56.74 seconds (average: 10.06 ms/frame)
+--------------------------------------------------------------------------------
+
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+

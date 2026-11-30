@@ -1,0 +1,20 @@
+{
+ "id": "1130_153715_fin_awake_f",
+ "name": "fin_awake_f",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "960x540",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "commit": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "import_s": 75.5,
+ "render_s": 159.1,
+ "godot_rc": 0,
+ "frames": 6600,
+ "s_per_frame": 0.0241,
+ "realtime_factor": 0.723,
+ "encode_s": 47.5,
+ "ok": true,
+ "total_s": 283.2
+}

@@ -9,7 +9,7 @@ Chains are the ones the owner approved on the casting page (scratchpad vcmp.py /
   witness  designed C, light machine room;  monarch designed B;  narrator designed C;  lyra designed B, "stronger machine".
 Owner's note on the Witness (round 2): "fear is too loud": whispered, frightened and hushed lines sit 3.5 dB under the rest.
 """
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 LINES = json.load(open(R + "tools/vo_designed_lines.json"))
 FX = {
@@ -26,6 +26,13 @@ def target(line):
     d = line["prompt"].split("]")[0] if line["prompt"].startswith("[") else ""
     return QUIET if HUSH.search(d) else TARGET
 
+TAKES = R + "assets/audio/vo/takes.json"   # file -> hash of the text it was recorded from (tools/gen_dialogue.py reads it)
+DIALOGUE = json.load(open(R + "data/dialogue.json"))["lines"]
+
+def text_of(f):
+    lid = re.sub(r"_[mf]$", "", f) if f not in DIALOGUE else f
+    return DIALOGUE[lid]["text"]
+
 def build(line):
     src = R + "art/vo_designed/%s.mp3" % line["file"]
     out = R + "assets/audio/vo/%s.ogg" % line["file"]
@@ -36,10 +43,21 @@ def build(line):
                     "-c:a", "libvorbis", "-q:a", "5", out], check=True)
     return "ok %.1f" % target(line)
 
+def note_takes(files):
+    t = json.load(open(TAKES)) if os.path.exists(TAKES) else {}
+    for f in files:
+        t[f + ".ogg"] = hashlib.sha1(text_of(f).encode()).hexdigest()[:12]
+    json.dump(t, open(TAKES, "w"), indent=1, sort_keys=True)
+
 if __name__ == "__main__":
     roles = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--role=")]
     files = [a for a in sys.argv[1:] if not a.startswith("--")]
+    done = []
     for line in LINES:
         if (roles and line["role"] not in roles) or (files and line["file"] not in files):
             continue
-        print("%-26s %-9s %s" % (line["file"], line["role"], build(line)), flush=True)
+        r = build(line)
+        print("%-26s %-9s %s" % (line["file"], line["role"], r), flush=True)
+        if r.startswith("ok"):
+            done.append(line["file"])
+    note_takes(done)   # then run tools/gen_dialogue.py: a changed line counts as recorded once its take is noted

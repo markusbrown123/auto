@@ -217,6 +217,9 @@ def model_of(role):
 
 # --files=a.ogg,b.ogg: only these takes (an audition of a few lines from larger scenes)
 FILES = set(next((x[8:].split(",") for x in ARGS if x.startswith("--files=")), []))
+# Roles cast with the owner's designed ElevenLabs voices (2026-11-29) are recorded and processed by tools/vo_designed.py,
+# never here: a run of this tool would otherwise put the old voices back.
+DESIGNED = {l["role"] for l in json.load(open("tools/vo_designed_lines.json"))} if os.path.exists("tools/vo_designed_lines.json") else set()
 jobs = []          # (line id, role, base speaker, file)
 wanted = [a for a in sys.argv[1:] if not a.startswith("--")] or list(D["scenes"])
 seen = set()
@@ -234,7 +237,7 @@ for sid in sorted(wanted, key=lambda s: (priority(s), list(D["scenes"]).index(s)
             roles = [(sp, "")]
         for role, suffix in roles:
             f = "%s%s.ogg" % (lid, suffix)
-            if role not in D["voices"] or f in seen or (ONLY and role not in ONLY) or (FILES and f not in FILES):
+            if role in DESIGNED or role not in D["voices"] or f in seen or (ONLY and role not in ONLY) or (FILES and f not in FILES):
                 continue
             seen.add(f)
             recast = bool(ONLY) and JOBS.get(f, {}).get("voice") != model_of(role)[1]   # --only=: a take made with another voice is redone

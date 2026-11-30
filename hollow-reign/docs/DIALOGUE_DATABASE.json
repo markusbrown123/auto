@@ -197,26 +197,22 @@
   "gen1_kneel_01": {
    "speaker": "narrator",
    "text": "He could not defeat the Monarch. So he chose what his defeat would leave behind.",
-   "dir": "grave, plain; no rise",
-   "recorded": false
+   "dir": "grave, plain; no rise"
   },
   "gen1_kneel_02": {
    "speaker": "narrator",
    "text": "He knelt, and sealed all he had learned inside the machine, to wait for an heir.",
-   "dir": "quieter; a breath after 'knelt'",
-   "recorded": false
+   "dir": "quieter; a breath after 'knelt'"
   },
   "gen1_years_01": {
    "speaker": "narrator",
    "text": "He left a child. For twenty-two years that child was hidden, and trained, and told the truth.",
-   "dir": "measured; each 'and' a step",
-   "recorded": false
+   "dir": "measured; each 'and' a step"
   },
   "gen1_years_02": {
    "speaker": "narrator",
    "text": "Now the child is grown, and climbs the same road, to take up the sword he left.",
-   "dir": "near whisper on 'the sword he left'",
-   "recorded": false
+   "dir": "near whisper on 'the sword he left'"
   },
   "gen1_close_m_01": {
    "speaker": "narrator",

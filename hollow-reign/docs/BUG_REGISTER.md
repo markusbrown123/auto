@@ -462,3 +462,14 @@ Captures in `marketing/prebuild_fixes/`, clip frames in `marketing/clip_rerender
 | PB6 | B | Male knight reads black from the duel camera, blotches on the thighs | Undersuit texels are near-black and vary; the flat undersuit mesh was 3% grey | `under_lift` in `armor_part.gdshader` (set by `FINISH_COAT`): undersuit texels take one charcoal with a fine weave and a soft sheen; the undersuit mesh takes the same charcoal for the benchmark suit. Plates unchanged. The female uses the same path | `f6_after_duel`, `f6_after_bench` |
 | PB7 | B | A stacked pause panel stayed up after Resume (dev-bot run) | `Overlays.pause` opened a new panel on every call; Resume closes only its own and unpauses | One panel at a time (`Overlays._pause_layer`) | `tests/integration.gd` "pause: two requests, one panel" |
 
+
+## Animation audit pass (2026-11-30; `docs/ANIMATION_AUDIT.md`, films in `marketing/anim_audit/`)
+
+| ID | Sev | Problem | Cause | Fix / state |
+|---|---|---|---|---|
+| AA1 | B | Both knights stood turned against every authored clip (male 12.5 degrees, female 7.8): a walk went crabwise to its path, cuts were aimed off the opponent, the right boot stood 31 degrees out | `SkinDriver` read "forward" off the left boot of rest poses whose boots are turned differently on each side | Forward is square to the hip joints and both boots' rests point ahead (`_rest_forward`, `_square_feet`). Measured hips' turn against the source: 13 -> 0 (m), 8 -> 0 (f) in idles and walks |
+| AA2 | B | A foe struck by the knight's cut did not react unless its poise broke | no reaction was played (`boss_hit`: flash, sparks, a pace back) | `FighterRig.flinch`: the pack's hit clip under the body, weapon arms kept on guard |
+| AA3 | B | Hurt and death were one free clip each, whatever the weapon and the blow's side; a giant fell at a man's pace | the packs' `Hit_*` and `Death_*` were baked and never played | `hurt(blow)`, `die(dir)` play the packs' by weapon set and side; a giant's death at a third of the pace |
+| AA4 | A | open: an attack shows 6 to 64% of its clip, the blow itself two source frames fitted to the rules' time | "the rules own the time" (`_au_time`) | not changed: needs clip-led telegraph times in the combat data (audit, section 6) |
+| AA5 | B | open: no finger animation; hands up to 48 cm from the source's in a cut | 22-bone turn-for-turn retarget | not changed (audit, sections 3 and 6) |
+| AA6 | C | open: roar, recover, sitting and rising, turns on the spot, start and stop of the road walk are code | no such clip in the bought packs | not changed (audit, sections 2 and 5) |

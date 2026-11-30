@@ -2490,7 +2490,7 @@ func _au_other() -> void:
 			st = "parry"
 			n = AU_PARRY[k]
 			t = (0.5 - _parry_t) * (1.6 if k == "ss" else 0.66)
-		elif _hit_n != "" and mode in [Mode.HURT, Mode.STAGGER, Mode.GUARD, Mode.RECOVER] and not (blocking and mode == Mode.GUARD) and _walk_amount < 0.3:
+		elif _hit_n != "" and mode in [Mode.HURT, Mode.STAGGER, Mode.GUARD, Mode.RECOVER] and not (blocking and mode == Mode.GUARD) and (combat_steps or _walk_amount < 0.3):
 			st = "hit"
 			n = _hit_n
 			t = _hit_t

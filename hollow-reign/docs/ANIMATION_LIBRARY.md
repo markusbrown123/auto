@@ -1,6 +1,6 @@
 # Animation library
 
-One baked library, `assets/anim/humanoid.res` (**176 clips, 2.9 MB**; Stage 1 added `sit_idle`, `sit_exit`, `pickup_table`, `interact` (UAL 1), `lay_to_idle` (UAL 2), `getup`, `pickup_low` (Explosive), of which the awakening uses `getup`; 169 clips, 2.75 MB, 221 s of motion before that; it was 41 clips and 0.80 MB before the bought packs went in), built by `tools/bake_anims.gd` from sources kept
+One baked library, `assets/anim/humanoid.res` (**182 clips, 2.93 MB** since the animation audit pass, see the end of this file; 176 clips, 2.9 MB before it; Stage 1 added `sit_idle`, `sit_exit`, `pickup_table`, `interact` (UAL 1), `lay_to_idle` (UAL 2), `getup`, `pickup_low` (Explosive), of which the awakening uses `getup`; 169 clips, 2.75 MB, 221 s of motion before that; it was 41 clips and 0.80 MB before the bought packs went in), built by `tools/bake_anims.gd` from sources kept
 outside the build (`art/anim_src/`, `art/anim/`). Each clip stores every bone's model-space turn away from rest in a
 canonical frame (fighter faces -Z, Y up), so any humanoid with the standard bone names plays it (`src/chars/skin_driver.gd`).
 Every clip has the same 23 tracks: rotation for 22 bones (hips, three spine bones, neck, head, both shoulders, upper arms, forearms and **hands**, both legs to the toes) and one hip position track. Fingers are not baked; the grip is closed by code.
@@ -534,3 +534,21 @@ GLB sources: put the file under `art/`, add it to `SOURCES` in `tools/bake_anims
 Bought packs (FBX, read with `FBXDocument`): add a line to `tools/anim_pack_clips.json`: `"<prefix>_<name>": {"src": "<clip name without the pack prefix and _IP/_RM>", "kind": "attack|combo|finisher|shield_attack|block|block_hit|parry|hit|death|dodge|idle|move|equip"}` plus, as needed, `"loop": true`, `"rm": true` (take the root-motion file), `"from"` / `"to"` (seconds: bake part of a clip), `"after"` (ignore cuts before this time), `"chain"` / `"stage"`, `"use_for"`, `"seen"`.
 Then run `godot --headless --path . --script tools/bake_anims.gd` (about 15 s; rewrites the library and `clip_meta.json`; the first 41 clips come out bit-identical) and look at the result: `--screen=animtest --clip=<name> [--model=<glb>] [--body=f]`, or a contact sheet with `tools/dev/clip_sheet.sh --clips=a,b --out=<png> [--views=front,side] [--weapon=greatsword|dual] [--n=7]`.
 `tools/bake_anims.gd -- --catalogue=<json>` measures every file in the packs instead (this is what `ANIMATION_PACKS.md` is made from); `tools/dev/fbx_probe.gd -- <file>` prints one file's skeleton and tracks.
+
+## Animation audit pass (2026-11-30)
+
+Full account: `docs/ANIMATION_AUDIT.md`. The library is now **182 clips, 2.93 MB**: added `ss_walk_f_start`,
+`ss_walk_f_end` (baked for a later guarded gait, not played), `th_death_l`, `th_death_r`, `dw_death_l`, `dw_death_r`.
+
+- **Facing.** `SkinDriver._rest_forward` / `_square_feet`: a figure's forward is square to the line through its hip
+  joints and both boots' rests point that way. It was read off the left boot, which the knights' rest poses turn in
+  (12.5 degrees on knight_m_v4, 7.8 on knight_f_v3): every clip was played on a body turned by that much.
+- **Hit reactions.** `FighterRig.hurt(blow)` plays `ss_/th_/dw_hit_f/l/r` (whole body, the clip's own head, the
+  clip's own pace and length; `blow` is the way the blow travelled on screen). `flinch(blow, amount)`: the same clip
+  under the body only, for a foe struck while on guard, spent or staggered. `stagger()` opens with the hit.
+- **Deaths.** `die(dir)` plays `<set>_death_l/r` by the side of the killing blow, else `_b`, else `_f`
+  (`DEATH_SKIP`: `ss_death_r`), 45% of the clip's travel, a giant's at a third of the pace. `death_time()`.
+- Claw fighters and wraiths keep the free `hit_chest` and `death`.
+- `--oldmotion` (`SkinDriver.straight`, `FighterRig.owned` false) plays all of it as before.
+- `src/dev/anim_audit.gd`: source clip on its own skeleton | baked clip on the knight | the game's state machine;
+  `--measure` prints source against retarget without a window.

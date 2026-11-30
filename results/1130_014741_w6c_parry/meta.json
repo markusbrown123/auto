@@ -1,0 +1,15 @@
+{
+ "id": "1130_014741_w6c_parry",
+ "name": "w6c_parry",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "2043332fa9c8045c0edd3e7601cb2260f9ac339a",
+ "import_s": 81.9,
+ "render_s": 12.2,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 95.0
+}

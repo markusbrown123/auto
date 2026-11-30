@@ -1,0 +1,17 @@
+{
+ "name": "sent_death2",
+ "kind": "film",
+ "frames": 900,
+ "res": "640x360",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "wav": false,
+ "args": [
+  "--demo=ashen_sentinel",
+  "--bot=3",
+  "--skip_intro",
+  "--foehp=1",
+  "--body=f"
+ ]
+}

@@ -1220,13 +1220,13 @@ func _aim(snap: bool) -> void:
 		var h := vs.y - head_y - 10.0
 		r = Rect2(cx - h * 0.5, head_y, h, h)
 		if _pulse > 0.0 and not focused:
-			# the look at a blade that has just changed: the middle of the blade is brought to the middle of the window
+			# the look at a blade that has just changed: the middle of the blade is brought level with the middle of the window and half way toward it (the arm that holds it stays in the picture)
 			# (KnightStage only draws the part toward the rectangle's middle, so the rectangle is moved the rest of the way)
 			var z := stage_view.zoom
 			var u := clampf((KnightStage.ZOOM_MAX - z) / (KnightStage.ZOOM_MAX - KnightStage.ZOOM_MIN), 0.0, 1.0)
 			var off: Vector3 = (stage_view.bone_point(str(FOCUS[slot][0])) - Vector3(0, (stage_view.knight_top() + 0.04) * 0.5, 0)) * (1.0 - u)
 			var ppm_z := h / (stage_view.knight_top() + 0.16) / maxf(z, 0.1)
-			r.position += Vector2(-off.x, off.y) * ppm_z + Vector2(0, vs.y * 0.5 - r.get_center().y)
+			r.position += Vector2(-off.x * 0.45, off.y) * ppm_z + Vector2(0, vs.y * 0.5 - r.get_center().y)
 	else:
 		# the portrait: KnightStage fits the whole figure into the rectangle it is given, so it is given one that runs
 		# off the bottom of the screen by as much as is not to be seen

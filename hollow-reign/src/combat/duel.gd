@@ -294,6 +294,11 @@ func _struggle_tick(dt: float) -> void:
 	player_rig.bind(_struggle_pt, push, 0.2, dt <= 0.0)
 	foe_rig.bind(_struggle_pt, -push, 0.2, dt <= 0.0)
 
+## The knight's own voice (the owner's pack takes, one pool per body): "effort", "pain" or "breath". Sfx lets one be
+## heard at a time and none within 0.45 s of the last, so a flurry is not a grunt on every blow.
+func _knight_voice(what: String, vol: float = 0.0) -> void:
+	Sfx.play("%s_%s" % [what, "f" if str(Game.profile.get("body", "m")) == "f" else "m"], vol)
+
 ## Where the locked blades cross: on the line from the knight to the foe, an arm and half a blade in front of the
 ## knight, at the knight's eye; carried toward the foe as the knight wins it, back and lower as the foe bears in.
 func _bind_point(push: float, sag: float) -> Vector3:
@@ -976,6 +981,8 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			player_rig.swing(DuelSim.dir_vec(d.dir), d.time, str(d.get("finish", "")))
 			p_back_t = clampf(player_rig.reach() + 0.18 * float(foe.rig.scale) - gap - f_back, -1.1, 0.3)      # (after the swing: the reach is that of the cut chosen)
 			Sfx.play_after(float(d.time) * 0.32, "swing", -4.0 if not d.get("tired", false) else -8.0, 1.25 - float(d.time) * 0.8)      # with the cut, not the gather
+			if str(d.get("finish", "")) != "" or float(d.time) >= 0.4:
+				_knight_voice("effort", -3.0)      # a combination's last cut, or a slow heavy weapon's: not every light tap
 		&"player_parry_swing":
 			player_rig.parry(DuelSim.dir_vec(d.dir))
 			Sfx.play("swing", -9.0, 1.3)
@@ -991,6 +998,10 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			player_rig.roll(float(d.side))
 			fx.dust(_feet(player_rig), 8)
 			Sfx.play("roll", -2.0)
+			_knight_voice("effort", -5.0)
+			if randf() < 0.4:
+				# now and then the breath is heard as they come up out of it
+				get_tree().create_timer(0.85).timeout.connect(func(): _knight_voice("breath", -4.0))
 			_lesson_defended(_lesson_step("roll") if _lesson >= 0 and _lesson_kind() == "roll" else -9)
 		&"poise_break":
 			_break_from = str(d.get("from", ""))
@@ -1042,6 +1053,8 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 				player_rig.hurt()
 				foe_rig.guard()
 				fx.dust(_feet(player_rig), 8)
+				Sfx.play("stagger", -3.0)
+				_knight_voice("pain", -2.0)
 				hud.toast("OVERPOWERED", Color("#d23a2a"), 0.9)
 				hud.hurt_flash(0.4)
 				Sfx.play("guard_break", 0.0)
@@ -1089,6 +1102,7 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			Sfx.play("footstep", -4.0)
 		&"exhausted":
 			hud.flash_stamina()
+			_knight_voice("breath", -2.0)      # out of wind
 		&"rift":
 			hud.rift.show_dir(d.dir if _lesson < 0 else "")      # the lesson draws its own strokes; a seam beside them would only confuse
 		&"surge_ready":
@@ -1333,6 +1347,7 @@ func _on_strike(d: Dictionary) -> void:
 			fx.dust(_feet(player_rig), 8)
 			p_back_t = 1.1
 			Sfx.play("guard_break", 0.0)
+			Sfx.play("stagger", -5.0)      # driven back off the broken guard
 			player_rig.hurt()
 			player_rig.blocking = false
 			shake(0.7)
@@ -1345,6 +1360,9 @@ func _on_strike(d: Dictionary) -> void:
 			p_back_t = 0.95 if heavy else 0.55
 			Sfx.play("hit_armor", 0.0, 0.9)
 			Sfx.play("hit_flesh", -2.0)
+			if heavy:
+				Sfx.play("stagger", -4.0)      # knocked back by it
+			_knight_voice("pain")
 			player_rig.hurt()
 			hud.hurt_flash(0.55 if heavy else 0.4)
 			shake(0.75 if heavy else 0.5)
@@ -1389,6 +1407,7 @@ func _begin_finisher(d: Dictionary) -> void:
 			_dying_dir = -1.0 if str(d.get("dir", "L")).contains("L") else 1.0
 		else:
 			foe_rig.die(-1.0 if str(d.get("dir", "L")).contains("L") else 1.0)
+			Sfx.play("death", -3.0)      # the armoured body going down; body_fall is the plate meeting the stones
 		Sfx.when_landed(foe_rig, "body_fall", -2.0)      # plate meeting the stones, on the frame the body reaches them
 		if foe_rig.eye_light:
 			create_tween().tween_property(foe_rig.eye_light, "light_energy", foe_rig.eye_light.light_energy * 0.35 if _dying != null else 0.0, 1.5)
@@ -1419,6 +1438,7 @@ func _die_now() -> void:
 	_dying.queue_free()
 	_dying = null
 	foe_rig.die(_dying_dir)
+	Sfx.play("death", -3.0)
 	Sfx.when_landed(foe_rig, "body_fall", -4.0)
 	await get_tree().create_timer(1.5).timeout
 

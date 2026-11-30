@@ -64,6 +64,13 @@ const EVENTS := {
 	# sidestep and the rustle of the whole body going over for a roll. roll_N.wav, if they are ever made, still win.
 	"dodge": [{"pool": "armor_mv"}],
 	"roll": [{"pool": "rustle"}],
+	# the owner's pack takes, round 3: played by these names (Sfx.play), each from its own pool. Before this the old
+	# single files of the same names were what was heard ("I don't hear the new sound effects for fighting").
+	"stagger": [{"pool": "stagger"}], "finisher": [{"pool": "finisher"}], "death": [{"pool": "death"}],
+	"shield_heavy": [{"pool": "shield_heavy"}], "shield_scrape": [{"pool": "shield_scrape"}],
+	"effort_m": [{"pool": "effort_m"}], "effort_f": [{"pool": "effort_f"}],
+	"pain_m": [{"pool": "pain_m"}], "pain_f": [{"pool": "pain_f"}],
+	"breath_m": [{"pool": "breath_m"}], "breath_f": [{"pool": "breath_f"}],
 }
 const SURFACES := {"stone": "stone", "rock": "stone", "metal": "metal", "metal_deck": "metal", "deck": "metal", "grass": "grass",
 	"earth": "grass", "dirt": "grass", "grass_earth": "grass", "snow": "snow", "water": "water", "water_shallow": "water", "shallow": "water"}

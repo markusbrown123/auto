@@ -1,0 +1,20 @@
+{
+ "id": "1130_153801_ga_c1080ss_film",
+ "name": "ga_c1080ss_film",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "film",
+ "method": "forward_plus",
+ "commit": "cddda004cd8a386be067be55180f9c43291fa5a3",
+ "import_s": 72.3,
+ "render_s": 218.9,
+ "godot_rc": 0,
+ "frames": 3500,
+ "s_per_frame": 0.0625,
+ "realtime_factor": 1.876,
+ "encode_s": 27.2,
+ "ok": true,
+ "total_s": 319.7
+}

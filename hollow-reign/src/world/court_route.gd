@@ -406,6 +406,7 @@ func setup(at: Vector3) -> void:
 	far.name = "Far"
 	add_child(far)
 	_far_layer()
+	LightProbes.far_only(far)
 	_sync = true
 	_focus(at, true)
 	_sync = false
@@ -484,9 +485,21 @@ func _build(i: int) -> void:
 	k.commit()
 	_tune(n)
 	n.visible = true
+	_probe(n, i)
 	_done[i] = true
 	built_log.append([i, Engine.get_process_frames() - f0, Time.get_ticks_msec() - ms0])
 	_building = -1
+
+## Each section's reflection probe (LightProbes): its box is the section along the road, the picture is taken from
+## head height on the road at PROBE_Z, where the knight spends that section. None with `--oldmat`.
+const PROBE_Z := [-30.0, -86.0, -124.0, -152.0, -212.0]
+func _probe(n: Node3D, i: int) -> void:
+	var z_hi := minf(float(SECTIONS[i][0]), 30.0) + 3.0
+	var z_lo := maxf(float(SECTIONS[i][1]), -250.0) - 3.0
+	var ez := float(PROBE_Z[i])
+	var ex := _road_x(ez)
+	var ey := ground_y(ex, ez)
+	LightProbes.add(n, Vector3(ex, ey + 12.0, (z_hi + z_lo) * 0.5), Vector3(70.0, 34.0, z_hi - z_lo), Vector3(ex, ey + 1.7, ez), {"blend": 6.0})
 
 ## Reads a section's models on a thread before it is built.
 func _prefetch(i: int) -> void:

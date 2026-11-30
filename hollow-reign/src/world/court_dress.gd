@@ -72,6 +72,9 @@ static func _stone(tint: String, tint_b: String, course: float, block: float, ex
 	m.set_shader_parameter("block", block)
 	m.set_shader_parameter("sea_level", CourtRoute.SEA)
 	m.set_shader_parameter("future_x", 150.0)
+	if not Look.oldmat and Look.detail("stone") != null:
+		m.set_shader_parameter("detail_tex", Look.detail("stone"))
+		m.set_shader_parameter("detail", 1.0)
 	for k: String in extra:
 		m.set_shader_parameter(k, extra[k])
 	return m

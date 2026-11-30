@@ -155,6 +155,76 @@ const SURFACE := {
 }
 const PBR_SHADER := "res://src/fx/pbr_clamp.gdshader"
 
+## Dev: `--oldmat` shows materials and lighting as they were before the materials pass (docs/GRAPHICS_AUDIT.md
+## section 16): no baked occlusion, no detail layer, the earlier plate and Sentinel, flat ambient colour, no probes.
+static var oldmat: bool = OS.get_cmdline_user_args().has("--oldmat")
+## Dev: `--lookdev=probe_i=0.8,sky=0.5,probe_amb=0,ao_light=0.2` tries lighting values of the pass without an edit
+## (look studies: the same frames rendered with each). Keys: probe_i, probe_amb, sky (Arena, CourtRoute),
+## ao_light, detail (every class).
+static func dev(key: String, fallback: float) -> float:
+	if not _cache.has("lookdev"):
+		var o := {}
+		for a: String in OS.get_cmdline_user_args():
+			if a.begins_with("--lookdev="):
+				for kv: String in a.trim_prefix("--lookdev=").split(","):
+					if kv.split("=").size() == 2:
+						o[kv.split("=")[0]] = float(kv.split("=")[1])
+		_cache["lookdev"] = o
+	return float(_cache["lookdev"].get(key, fallback))
+## The materials pass by asset class, on top of SURFACE: occlusion (and how much of it dims direct light), metal
+## snapped to metal or not, and the tiling detail layer: [family on metal, family on the rest, repeats across the
+## model's UV square for each]. See src/fx/pbr_clamp.gdshader.
+const PASS := {
+	"stone": {"ao_amount": 1.0, "ao_light": 0.3, "detail": 0.7, "fam": ["stone", "stone"], "detail_scale": Vector2(9.0, 9.0)},
+	"wood": {"ao_amount": 1.0, "ao_light": 0.3},
+	"scenery_metal": {"ao_amount": 1.0, "ao_light": 0.3, "metal_snap": 1.0, "metal_max": 1.0, "detail": 0.8, "fam": ["steel", "stone"], "detail_scale": Vector2(10.0, 9.0)},
+	"regal": {"ao_amount": 1.0, "ao_light": 0.3, "detail": 0.7, "fam": ["steel", "cloth"], "detail_scale": Vector2(10.0, 16.0)},
+	"ice": {"ao_amount": 1.0, "ao_light": 0.2},
+	"weapon": {"ao_amount": 1.0, "ao_light": 0.35, "metal_snap": 1.0, "detail": 1.0, "fam": ["steel", "leather"], "detail_scale": Vector2(5.0, 6.0)},
+	"character": {"ao_amount": 1.0, "ao_light": 0.4, "metal_snap": 1.0, "metal_max": 1.0, "detail": 1.0, "fam": ["steel", "leather"], "detail_scale": Vector2(14.0, 18.0)},
+}
+const DETAIL_DIR := "res://assets/textures/detail/"
+
+## The tiling detail texture of a material family (tools/make_detail.py; sources in art/detail_src/SOURCES.md).
+static func detail(family: String) -> Texture2D:
+	var key := "detail_" + family
+	if not _cache.has(key):
+		var path := DETAIL_DIR + key + ".png"
+		_cache[key] = load(path) if ResourceLoader.exists(path) else null
+	return _cache[key]
+
+## `--oldmat` (dev machines only): the models whose roughness and metal maps the pass corrected (tools/bake_ao.py FIX)
+## take their original map back from art/textures_original/.
+const OLD_ORM := ["ashen_sentinel"]
+static func _old_orm(tex: Texture2D) -> Texture2D:
+	if not oldmat:
+		return tex
+	var f := tex.resource_path.get_file()
+	for m: String in OLD_ORM:
+		var path := ProjectSettings.globalize_path("res://art/textures_original/" + f)
+		if f.begins_with(m + "_ORM_") and FileAccess.file_exists(path):
+			if not _cache.has(path):
+				var img := Image.load_from_file(path)
+				img.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
+				img.generate_mipmaps()
+				_cache[path] = ImageTexture.create_from_image(img)
+			return _cache[path]
+	return tex
+
+## Sets the materials pass of class `cls` on a pbr_clamp (or armor_part) material; nothing with `--oldmat`.
+static func apply_pass(sm: ShaderMaterial, cls: String, metal_map: bool = true) -> void:
+	if oldmat or not PASS.has(cls):
+		return
+	var p: Dictionary = PASS[cls]
+	for k: String in p:
+		if k != "fam" and (metal_map or not k.begins_with("metal_")):
+			sm.set_shader_parameter(k, dev(k, p[k]) if p[k] is float else p[k])
+	if p.has("fam") and detail(p.fam[0]) != null and detail(p.fam[1]) != null:
+		sm.set_shader_parameter("detail_a", detail(p.fam[0]))
+		sm.set_shader_parameter("detail_b", detail(p.fam[1]))
+	else:
+		sm.set_shader_parameter("detail", 0.0)
+
 static func _pbr_shader(two_sided: bool) -> Shader:
 	var key := "pbr2" if two_sided else "pbr1"
 	if _cache.has(key):
@@ -210,7 +280,7 @@ static func sanitise(root: Node, cls: String, unique: bool = false) -> void:
 					sm.set_shader_parameter("normal_scale", bm.normal_scale)
 				var orm: Texture2D = bm.roughness_texture if bm.roughness_texture else bm.metallic_texture
 				if orm:
-					sm.set_shader_parameter("orm_tex", orm)
+					sm.set_shader_parameter("orm_tex", _old_orm(orm))
 				# without a packed texture the scalar values stand in: white ORM -> rough_max / metal_max
 				var top: float = float(r.rough_max) if orm else clampf(bm.roughness, float(r.rough_min), float(r.rough_max))
 				var metal: float = float(r.metal_max) if bm.metallic_texture else minf(bm.metallic, float(r.metal_max))
@@ -221,6 +291,7 @@ static func sanitise(root: Node, cls: String, unique: bool = false) -> void:
 				if bm.emission_enabled:
 					sm.set_shader_parameter("emissive", bm.emission * bm.emission_energy_multiplier)
 					sm.set_shader_parameter("emissive_tex", bm.emission_texture if bm.emission_texture else _white())
+				apply_pass(sm, cls, bm.metallic_texture != null)
 				out = sm
 			else:
 				var d: BaseMaterial3D = bm.duplicate()

@@ -33,6 +33,12 @@ uniform float paving = 0.0;
 uniform float sea_level = -42.0;
 uniform float future_x = 100000.0;
 uniform vec3 future_tint : source_color = vec3(0.68, 0.69, 0.66);
+// Materials pass (docs/GRAPHICS_AUDIT.md section 16; 0 = as it was): a scanned stone face (tools/make_detail.py:
+// normal, roughness, brightness about their means) at `detail_scale` repeats a metre, each block cut from its own
+// part of it, over the coarse grain: the stone's own pitting and tooling close up. Its mip levels fade it with distance.
+uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float detail = 0.0;
+uniform float detail_scale = 0.8;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -167,6 +173,12 @@ void fragment() {
 	vec2 tilt = dir * (vec2(1.0) - smoothstep(vec2(0.0), vec2(bv), near - vec2(mo))) * 0.55;
 	tilt += (vec2(n3, texture(noise_tex, p * 0.41 + vec2(id * 0.53, 0.5)).r) - 0.5) * 0.22;
 	tilt += gn.xy * 0.4;
+	if (detail > 0.0) {
+		vec4 dt = (texture(detail_tex, p * detail_scale + vec2(id * 3.1, id * 5.7)) - 0.5) * detail * (1.0 - joint);
+		tilt += dt.xy * 2.2;
+		rough += dt.z * 0.6;
+		c *= 1.0 + dt.w * 1.3;
+	}
 	tilt *= (1.0 - fut) * (1.0 - wetness);
 	vec3 wn = normalize(n + s * tilt.x + t * tilt.y);
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);

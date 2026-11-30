@@ -76,6 +76,24 @@ uniform float trim = 0.0;
 //        weave and a soft sheen, in place of the texture's near-black and its dark blotches. Plates are not touched.
 uniform float under_lift = 0.0;
 uniform vec3 under_color : source_color = vec3(0.21, 0.215, 0.225);
+uniform float under_rough = 0.5;
+// Materials pass (docs/GRAPHICS_AUDIT.md section 16); every one off at its default, which is the shader as it was
+// (`--oldmat`):
+//  ao_amount   the occlusion baked into the ORM's red channel (tools/bake_ao.py): it is the AO output, and it is what
+//              `wear` reads as a crease (crease_gain: how strongly), so recesses are darker, duller and less of a mirror
+//  ao_light    how much of the occlusion also dims direct light
+//  detail      the tiling detail layer (tools/make_detail.py), detail_a on metal and detail_b on the rest: normal,
+//              roughness and brightness about their means; its mip levels fade it out with distance
+//  fine_fade   1: the fine procedural grain, noise and etched ripples fade out before they are smaller than a pixel
+//              (they sparkled on a small or moving figure)
+uniform float ao_amount = 0.0;
+uniform float ao_light = 0.0;
+uniform float crease_gain = 1.5;
+uniform float detail = 0.0;
+uniform sampler2D detail_a : filter_linear_mipmap, repeat_enable;
+uniform sampler2D detail_b : filter_linear_mipmap, repeat_enable;
+uniform vec2 detail_scale = vec2(14.0, 30.0);
+uniform float fine_fade = 0.0;
 
 float line_at(float d, float half_w, float aa) { return 1.0 - smoothstep(half_w, half_w + aa, abs(d)); }
 float diamond(vec2 d, float r, float aa) { return 1.0 - smoothstep(r, r + aa, abs(d.x) + abs(d.y)); }
@@ -103,13 +121,17 @@ void fragment() {
 	vec3 alb = a.rgb;
 	float r = clamp((orm.g - rough_pivot) * rough_gain + rough_pivot + rough_lift, rough_min, rough_max);
 	float metal = min(orm.b, metal_max);
+	float occ = mix(1.0, orm.r, ao_amount);
+	float px = max(fwidth(UV.x), fwidth(UV.y));
+	float f70 = 1.0 - fine_fade * smoothstep(0.12, 0.45, px * 70.0);
+	float f260 = 1.0 - fine_fade * smoothstep(0.12, 0.45, px * 260.0);
 	if (coat > 0.0) {
 		float plate = coat * smoothstep(cloth_dark, cloth_dark * 2.5, lum);
 		// the coat: the texture's light and dark stay as a soft variation, its colour does not
 		float n0 = vnoise(UV * 7.0);
 		vec3 coated = coat_color * mix(0.8, 1.05, smoothstep(0.04, 0.5, lum)) * (1.0 - 0.1 * wear * smoothstep(0.35, 0.8, n0));
 		float slope = length(nm.xy * 2.0 - 1.0);
-		float crease = (1.0 - orm.r) * 1.5 + (1.0 - smoothstep(cloth_dark * 1.6, cloth_dark * 4.0, lum)) * 0.75;
+		float crease = (1.0 - occ) * crease_gain + (1.0 - smoothstep(cloth_dark * 1.6, cloth_dark * 4.0, lum)) * 0.75;
 		float n1 = vnoise(UV * 70.0);
 		float n2 = vnoise(UV * 260.0);
 		float chip = smoothstep(0.12, 0.34, slope) * smoothstep(0.36, 0.62, n1 * 0.65 + n2 * 0.35) * wear_edge;
@@ -121,11 +143,12 @@ void fragment() {
 		alb = mix(a.rgb, coated, plate);
 		alb = mix(alb, wear_color, w);
 		float grain = vnoise(UV * vec2(18.0, 300.0)) - 0.5;      // a fine brushed run, long one way
-		float worked = coat_rough_var * ((r - 0.62) * 0.55 + grain * 0.16 + (n1 - 0.5) * 0.12 + 0.1 * clamp(crease, 0.0, 1.0));
-		r = mix(r, clamp(coat_rough + 0.06 * (n2 - 0.5) - 0.14 * edge * step(0.001, edge_shine) + worked, 0.12, 0.9), plate);
+		float worked = coat_rough_var * ((r - 0.62) * 0.55 + grain * 0.16 * f260 + (n1 - 0.5) * 0.12 * f70 + 0.1 * clamp(crease, 0.0, 1.0));
+		r = mix(r, clamp(coat_rough + 0.06 * (n2 - 0.5) * f260 - 0.14 * edge * step(0.001, edge_shine) + worked, 0.12, 0.9), plate);
 		r = mix(r, 0.78, w);
 		metal = mix(metal, coat_metal, plate);
 		metal = mix(metal, 0.35, w * step(0.5, chip));
+		metal = mix(metal, metal * 0.35, w * ao_amount);      // what gathers in a recess is not metal
 	}
 	if (etch > 0.0 && coat > 0.0) {
 		float code = floor((UV2.x + 5.0) / 10.0);
@@ -148,7 +171,7 @@ void fragment() {
 		// shins: ruled lines, closer toward the ankle
 		float shin = span(code, 5.5, 7.5);
 		field += sin(q.x * 900.0) * shin * span(q.y, 0.045, 0.19) * (1.0 - smoothstep(0.02, 0.032, abs(q.x)));
-		field *= plate * etch;
+		field *= plate * etch * (1.0 - fine_fade * smoothstep(0.1, 0.3, max(fwidth(q.x), fwidth(q.y)) * 120.0));
 		alb *= 1.0 - 0.085 * field;
 		r = clamp(r + 0.13 * field, 0.2, 1.0);
 		// the sigil, incised: an open ring, a diamond, a stem (breast), and smaller on the brow
@@ -175,9 +198,9 @@ void fragment() {
 		float cl = under * under_lift;
 		float wv = sin(UV.x * 380.0) * sin(UV.y * 380.0);
 		float wfade = 1.0 - smoothstep(0.12, 0.45, fwidth(UV.x) * 380.0);
-		vec3 charcoal = under_color * (1.0 + 0.2 * wv * wfade);
+		vec3 charcoal = under_color * (1.0 + 0.2 * wv * wfade * (1.0 - step(0.001, detail)));
 		alb = mix(alb, charcoal, cl);
-		r = mix(r, 0.5, cl);
+		r = mix(r, under_rough, cl);
 		metal = mix(metal, 0.0, cl);
 		under *= 1.0 - cl;
 	}
@@ -258,11 +281,21 @@ void fragment() {
 		r = mix(r, r * 0.6, sheen);
 		glow += mix(vec3(1.0), glow_color, 0.35) * 0.07 * sheen;
 	}
+	r = mix(r, 0.86, under);
+	metal *= 1.0 - under;
+	if (detail > 0.0) {
+		vec4 d = (mix(texture(detail_b, UV * detail_scale.y), texture(detail_a, UV * detail_scale.x), smoothstep(0.3, 0.6, metal)) - 0.5) * detail;
+		nm.xy = clamp(nm.xy + d.xy, 0.0, 1.0);
+		r = clamp(r + d.z * 1.2, 0.1, 1.0);
+		alb *= 1.0 + d.w * 1.4;
+	}
 	ALBEDO = alb * tint.rgb;
-	ROUGHNESS = mix(r, 0.86, under);
-	METALLIC = metal * (1.0 - under);
+	ROUGHNESS = r;
+	METALLIC = metal;
 	SPECULAR = mix(spec, 0.2, under);
 	NORMAL_MAP = nm;
+	AO = occ;
+	AO_LIGHT_AFFECT = ao_light;
 	NORMAL_MAP_DEPTH = normal_scale;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), rim_power);
 	EMISSION = flash + rim_color * rim + glow;

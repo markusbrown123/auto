@@ -92,6 +92,9 @@ func build(theme_id: String) -> void:
 		_floor()
 		call("_layout_" + theme.layout)
 	_particles(theme.particles)
+	# what the metal mirrors and what lights the shade: the arena itself, captured once from the duel's centre
+	LightProbes.add(self, Vector3(0, 10.0, 0), Vector3(76, 24, 76), Vector3(0, 1.7, 0),
+		{"ambient": bool(theme.get("probe_amb", true)), "intensity": float(theme.get("probe_i", 1.0))})
 
 # ---------------------------------------------------------------- environment
 func _environment() -> void:
@@ -117,6 +120,11 @@ func _environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(theme.amb)
 	env.ambient_light_energy = float(light("amb_e"))
+	if not Look.oldmat and theme.get("day", false):
+		# under an open sky the ambient light is mostly the sky's own: blue from above, pale from the horizon, the
+		# ground's colour from below (outside a reflection probe's box; inside one the probe's capture is used)
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_BG
+		env.ambient_light_sky_contribution = Look.dev("sky", 0.7)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	# restrained filmic curve with headroom: silver armour and fire keep detail instead of clipping
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC

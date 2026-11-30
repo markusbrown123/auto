@@ -3,7 +3,7 @@ extends Node
 ## effects are synthesised by tools/gen_audio.py; four music cues and all speech are generated.
 
 ## Flat variant sets for the sounds that have no pool of their own (picked without repeating the last one).
-const VARIANTS := {"roar": 3, "armor": 3}
+const VARIANTS := {"roar": 2, "armor": 3}      # roar: the owner's pack takes (tools/sfx_install3b.py)
 ## Combat and footstep one-shots. Every file in these pools starts with PREROLL seconds of silence (tools/gen_audio_combat.py),
 ## so a start offset of 0..PREROLL is sample-accurate and costs no attack. pool -> [file format, variants,
 ## pitch jitter (+/- fraction), volume jitter (+/- dB), voice family].
@@ -17,12 +17,12 @@ const POOLS := {
 	# the air of the blade, 0.7-9 kHz (CC0 swishes): the whooshes are under 300 Hz and a phone speaker plays none of it
 	# (docs/VOICE_AND_SOUND_RESEARCH.md): this layer is what is heard of a swing there
 	"air": ["air_%d", 4, 0.06, 1.5, "layer"],
-	"thump": ["thump_%d", 3, 0.04, 1.0, "layer"], "crack": ["crack_%d", 3, 0.03, 1.0, "layer"],
+	"thump": ["thump_%d", 2, 0.04, 1.0, "layer"], "crack": ["crack_%d", 3, 0.03, 1.0, "layer"],
 	"rattle": ["rattle_%d", 3, 0.04, 1.5, "layer"], "swell": ["swell_%d", 3, 0.03, 1.0, "layer"],
 	"jingle": ["jingle_%d", 4, 0.05, 2.0, "layer"],
 	"step_stone": ["step_stone_%d", 6, 0.05, 1.0, "step"], "step_metal": ["step_metal_%d", 6, 0.05, 1.0, "step"],
 	"step_grass": ["step_grass_%d", 6, 0.05, 1.0, "step"], "step_snow": ["step_snow_%d", 6, 0.05, 1.0, "step"],
-	"step_water": ["step_water_%d", 6, 0.05, 1.0, "step"],
+	"step_water": ["step_water_%d", 4, 0.05, 1.0, "step"],
 	# generated slots (tools/sfx_buy.py): count 0 = none required; whatever numbered files exist are used (see _n)
 	"shield_hit": ["shield_hit_%d", 0, 0.03, 1.0, "shield"], "draw": ["draw_%d", 0, 0.03, 1.0, "foley"],
 	"sheath": ["sheath_%d", 0, 0.03, 1.0, "foley"], "body_fall": ["body_fall_%d", 0, 0.03, 1.0, "fall"],

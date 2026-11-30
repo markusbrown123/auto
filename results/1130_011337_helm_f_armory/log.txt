@@ -1,0 +1,7 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+render t=3.5 draw_calls=224 primitives=177919 objects=937 video_mem=144.0MB nodes=364
+render t=6.5 draw_calls=224 primitives=177919 objects=937 video_mem=144.0MB nodes=364
+
+---stderr---

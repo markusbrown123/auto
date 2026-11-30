@@ -101,7 +101,7 @@ describes it (commit 76bc49d). "Revised" is the canon in `STORY_BIBLE.md`, `TIME
 | data/bosses.json (tools/gen_bosses.py) | ashen_sentinel phase at 22% | "He plants the blade and stands to attention one last time." |
 | data/quests.json | relief_of_the_gate text | "The Sentinel was promised one winter and kept three hundred years. Gather what the Courtyard still records of his posting, so that someone can finally say he is relieved." |
 | data/quests.json | lyra_courtyard giver | shown as "the Voice" until the Cathedral |
-| data/lore.json | the Relief Order record text (secret) | names Sergeant Hal Brannock and his term of one winter |
+| data/secrets.json (tools/gen_secrets.py) | the Relief Order's found text (cy_loose_stone) | names Sergeant Hal Brannock and his term of one winter |
 | data/items.json (and equipment.json) | w_rusted_sword "Wayfarer's Blade": "The sword you woke holding..." | becomes the father's sword, "The Warden's Blade": "Taren Marrek's sword. It stands in the Engine's block, its core given to his child." Not a player item in Generation II |
 | data/equipment.json | basic_swords (Wayfarer's Blade, Silver Vow, Ashbrand, Veilcutter) | four new starter items made by Orren, reusing the four models with Orren's plain finish. PROPOSAL names: **Hearthsteel** (the Wayfarer model), **Tidewater** (the Silver Vow model), **Forge-Black** (the Ashbrand model), **Long Watch** (the Veilcutter model) |
 | data/equipment.json | starting shield | the father's round shield, "Taren's Round": "Dented by the Gatekeeper's blows. It hung by the door for twenty-two years." |

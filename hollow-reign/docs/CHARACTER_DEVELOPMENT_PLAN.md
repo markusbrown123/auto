@@ -228,7 +228,7 @@ comes from his forge.
 | **Age** | Born summer S.270; **30** in Chapter I and at the second fall. Taren, the father, is 42 in Generation I |
 | **Role** | The player's knight in Chapter I's Generation II. The same body plays Taren in Generation I, and the Kept in Generation III. Helm off: entering the Engine, meeting Orren, Rook's confession, the second fall (fallback: visor raised, face in shadow) |
 | **Personality** | Controlled, watchful, quick to act, slow to trust. A dry Calder-table humour; anger banked like a fire |
-| **Voice** | Designed voice D: mature, grounded, a warm low-mid baritone, plain neutral British, the helmet effect with the helm on. Recorded directions: "low, wary, plain; never melodrama". The same voice D is Taren's (an open decision in the bible) |
+| **Voice** | **Phone Test 04: designed voice E (male)**, the helmet effect with the helm on, chosen from the existing auditions so that he is distinct from his father, who keeps voice D (owner decision 17; `VOICE_SELECTION.md`). Same design brief as D: mature, grounded, warm low-mid, plain neutral British. Not yet recorded (Phone Test 03 plays D) and not yet heard. Recorded directions: "low, wary, plain; never melodrama" |
 | **Face** | Taren's level brow and long straight nose, without the break; grey eyes; clean-shaven or short stubble. A face that reads older than 30 when still and younger when it smiles, which is rare. The jaw works when he holds something back |
 | **Skin** | Weathered by road-watch service; a burn scar across the back of the right hand from the Calder forge |
 | **Hair** | Dark, longer, tied back for the helm |
@@ -265,7 +265,7 @@ parent's sandy hair, hazel eyes, coast freckles, the Marrek brows.
 | **Age** | Born summer S.270; **30** in Chapter I |
 | **Role** | As Corran, if the player chooses her. She is also the Kept if chosen, and the parent of the female Last Heir line |
 | **Personality** | As Corran: controlled, watchful, slow to trust, dry. "Regal" through stillness, not ornament |
-| **Voice** | **Not cast.** Candidate D: mature, grounded, low-mid, composed, regal. Her face should be finalised against the cast voice, not before (open question 6) |
+| **Voice** | **Phone Test 04: designed voice D (female)**, chosen from the existing auditions (owner decision A6; `VOICE_SELECTION.md`): mature, grounded, low-mid, composed, regal. Not yet recorded (Phone Test 03 plays Victoria) and not yet heard. Her face should be finalised against this voice (open question 6) |
 | **Face** | Taren's level brows, strong jaw and long straight nose, in her own proportions; grey eyes. Composed; reads older than 30 when still |
 | **Skin** | Weathered; the same right-hand forge burn |
 | **Hair** | Dark, in a single tight braid (pinned up under the helm) |

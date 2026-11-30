@@ -127,3 +127,20 @@ never light, thin or theatrical. Companions (the Witness) too: weary and dry rat
 cold, commanding authority. The pattern the owner has approved before still holds: natural English voices lowered in
 pitch, or very deep voices; no put-on accents. References the owner gives (real performers or game characters) describe
 qualities only: never clone or imitate a specific person's or character's voice.
+
+## Phone Test 04 casting: the father and the second heirs (2026-11-30)
+Chosen by us from the existing auditions under the owner's decisions A6 and 17; nothing new generated, designed or
+recorded. Reasons, measurements and listening reels: `docs/VOICE_SELECTION.md`, `marketing/voice_selection/`.
+Not yet heard by anyone: the owner's ears decide.
+
+| Role | Voice | Id | Runner-up | Status |
+|---|---|---|---|---|
+| Taren Marrek, the father (`forebear_m`) | Designed D (male), helmet chain when helmed | `jxvOuoC4RVD9hCJPClXU` | – | Kept; his four lines are recorded |
+| Corran, the male second heir (`player_m`, `kept_m`) | Designed E (male), helmet chain when helmed | preview `zGUUde2VNAdYe3jwvhz4` (not yet saved to the library) | Designed F (male), `jstpPRmunx859p85LmTp` | Not recorded; his lines now play in D |
+| Elin, the female second heir (`player_f`, `kept_f`) | Designed D (female), helmet chain when helmed | `Cftm1EJEZIbx8fg187B3` (in the library) | Designed E (female), `ci1QVjhZcRzTikoIDJ3E` | Not recorded; her lines now play in Victoria |
+
+- Phone Test 03 is unchanged: male knight and father in male D, female knight in Victoria (`HELM_F`).
+- Generation III (Ansel, Neve, `heir_m` / `heir_f`) is not part of this choice; the bible wants them younger than the
+  second heirs. Until they are cast, Ansel's lines stay in male D and Neve's in Olivia.
+- The casting page saved "E, helmet" as the owner's male-knight pick (2026-11-30 02:38 UTC) while male D was recorded;
+  put that to the owner with the male reel.

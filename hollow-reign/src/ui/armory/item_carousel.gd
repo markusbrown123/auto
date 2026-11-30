@@ -18,7 +18,7 @@ signal tapped(index: int)         # the middle item was tapped
 const WORLD_H := 1.3              # world units from top to bottom of the viewport at the item plane
 const FOV := 30.0
 var keep := 7                     # built pieces kept alive (the owner lowers it for heavy pieces such as whole suits)
-const FADE_SHADER := "shader_type canvas_item;\nuniform float edge = 0.5;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tfloat d = abs(UV.x - 0.5) * 2.0;\n\tc.a *= 1.0 - smoothstep(edge, 1.0, d) * 0.9;\n\tCOLOR = c;\n}\n"
+const FADE_SHADER := "shader_type canvas_item;\nuniform float edge = 0.5;\nuniform float vert = 0.0;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tfloat d = abs(mix(UV.x, UV.y, vert) - 0.5) * 2.0;\n\tc.a *= 1.0 - smoothstep(edge, 1.0, d) * 0.9;\n\tCOLOR = c;\n}\n"
 
 var entries: Array = []
 var body := "m"
@@ -30,6 +30,17 @@ var res_scale := 1.0              # viewport pixels per screen pixel (lowered on
 var moving := false
 var zoom := 1.0                   # size of the middle piece (the armoury shows it large)
 var drop := 0.0                   # pieces sit this far below the middle (world units; the viewport is WORLD_H tall), clear of a heading laid over the top
+## The armoury's column: the items run from top to bottom instead of left to right (drag up and down), the middle
+## piece floats large with nothing drawn round it, and the one before and the one after show small and faint above
+## and below. The drag_* steps then take the finger's y. Set before `set_entries`; the row is the default.
+var vertical := false:
+	set(v):
+		vertical = v
+		if _view and _view.material:
+			(_view.material as ShaderMaterial).set_shader_parameter("vert", 1.0 if v else 0.0)
+			(_view.material as ShaderMaterial).set_shader_parameter("edge", 0.42 if v else 0.5)
+var side_scale := 0.6             # size of a neighbour (the middle piece is `zoom`)
+var lay := 0.0                    # column only: a single blade is laid this far over from upright (radians; 0 keeps the rack's tilt)
 
 var _target := 0.0
 var _touch := -1
@@ -138,7 +149,21 @@ func go_to(i: int) -> void:
 	_wake()
 
 func spacing() -> float:
+	if vertical:
+		return clampf(size.y * 0.37, 120.0, 300.0)
 	return clampf(size.x * 0.34, 150.0, 300.0)
+
+## The length of the control along the way the items run, and where the item `o` places from the middle is drawn.
+func _axis() -> float:
+	return size.y if vertical else size.x
+
+func _centre_of(o: float, y: float) -> Vector2:
+	if vertical:
+		return Vector2(size.x * 0.5, y + o * spacing())
+	return Vector2(size.x * 0.5 + o * spacing(), y)
+
+func _along(p: Vector2) -> float:
+	return p.y if vertical else p.x
 
 func _key(e: Dictionary) -> String:
 	return "%s|%s|%s|%s" % [str(e.id), body, "d" if e.get("dark", false) else "", ItemModel.sig(Db.item(str(e.id)), e.get("mod"))]
@@ -148,19 +173,19 @@ func _gui_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed and _touch == -1:
 			_touch = e.index
-			drag_begin(e.position.x)
+			drag_begin(_along(e.position))
 		elif not e.pressed and e.index == _touch:
 			_touch = -1
-			drag_end(e.position.x)
+			drag_end(_along(e.position))
 		accept_event()
 	elif e is InputEventScreenDrag and e.index == _touch:
-		drag_move(e.position.x)
+		drag_move(_along(e.position))
 		accept_event()
 	elif e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 		go_to(int(roundf(_target)) + (1 if e.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1))
 		accept_event()
 
-## The three steps of a drag, in this control's own pixels. The touch handler calls them, and so does the
+## The three steps of a drag, in this control's own pixels (x along the row; y down the column when `vertical`). The touch handler calls them, and so does the
 ## capture script, so a scripted swipe goes down exactly the path a finger does.
 func drag_begin(x: float) -> void:
 	_press_x = x
@@ -192,7 +217,7 @@ func drag_move(x: float) -> void:
 func drag_end(x: float) -> void:
 	if not _dragging:
 		# a tap: which item was under it?
-		var off := int(roundf((x - size.x * 0.5) / spacing() + (pos - roundf(pos))))
+		var off := int(roundf((x - _axis() * 0.5) / spacing() + (pos - roundf(pos))))
 		var i := int(roundf(pos)) + off
 		if off == 0 and i == index and absf(pos - roundf(pos)) < 0.05:
 			tapped.emit(index)
@@ -258,7 +283,7 @@ func _process(delta: float) -> void:
 
 func _scale_at(o: float) -> float:
 	var a := absf(o)
-	return lerpf(zoom, 0.6, minf(a, 1.0)) - 0.1 * clampf(a - 1.0, 0.0, 1.0)
+	return lerpf(zoom, side_scale, minf(a, 1.0)) - 0.1 * clampf(a - 1.0, 0.0, 1.0)
 
 func _alpha_at(o: float) -> float:
 	return clampf(1.0 - 0.5 * minf(absf(o), 1.0) - 0.35 * clampf(absf(o) - 1.0, 0.0, 1.0), 0.0, 1.0)
@@ -296,6 +321,11 @@ func _layout() -> void:
 		seen[k] = true
 		var s := _scale_at(o)
 		node.position = Vector3(o * spacing() / ppu, -0.02 - drop, -0.6 * minf(absf(o), 2.0))
+		if vertical:
+			node.position = Vector3(0.0, -o * spacing() / ppu - 0.02 - drop, -0.6 * minf(absf(o), 2.0))
+			var tilt: Node3D = node.get_node("Tilt")
+			if lay != 0.0 and str(e.slot) == "weapon" and tilt.rotation.z != 0.0:
+				tilt.rotation.z = -lay
 		# the push back in depth is undone in size, so the 2D marks and the 3D pieces agree on where things are
 		var depth: float = (WORLD_H / (2.0 * tan(deg_to_rad(FOV * 0.5))) + 0.6 * minf(absf(o), 2.0)) / (WORLD_H / (2.0 * tan(deg_to_rad(FOV * 0.5))))
 		node.position.x *= depth
@@ -343,10 +373,17 @@ func _draw() -> void:
 		var o := float(i) - pos
 		var s := _scale_at(o)
 		var a := _alpha_at(o)
-		var c := Vector2(size.x * 0.5 + o * spacing(), cy)
+		var c := _centre_of(o, cy)
 		var col: Color = e.color
 		# a pool of light under the piece: rarity for the one in the middle
 		var near := clampf(1.0 - absf(o), 0.0, 1.0)
+		if vertical:
+			# the column: nothing under the piece; a faint breath of its rank behind the middle one only
+			for ring in 6:
+				draw_circle(c, minf(size.x, size.y) * 0.5 * (1.0 - ring / 6.0), Color(col.lerp(Color.WHITE, 0.2), 0.012 * near * near))
+			if not has_piece(i):
+				_medallion(c, minf(size.x, size.y) * 0.27 * s / maxf(zoom, 0.01), e, a * a)
+			continue
 		var rx := size.y * 0.44 * s
 		for ring in 5:
 			var f := 1.0 - ring / 5.0
@@ -379,8 +416,23 @@ func _draw_over() -> void:
 		var o := float(i) - pos
 		var s := _scale_at(o)
 		var a := _alpha_at(o)
-		var c := Vector2(size.x * 0.5 + o * spacing(), size.y * 0.5)
+		var c := _centre_of(o, size.y * 0.5)
 		var near := clampf(1.0 - absf(o), 0.0, 1.0)
+		if vertical:
+			# the column carries marks only (the card beside it says the rest): a lock on what is not held, a gold
+			# diamond beside the worn piece, the favourite's star
+			var reach := minf(size.x, size.y) * 0.3 * s / maxf(zoom, 0.01)
+			if e.get("locked", false):
+				var lh := 34.0 * s / maxf(zoom, 0.01) + 6.0
+				_over.draw_circle(c, lh * 0.95, Color(0.03, 0.03, 0.04, 0.72 * a))
+				InvGlyph.paint(_over, "lock", c + Vector2(-lh * 0.5, -lh * 0.55), lh, Color(0.82, 0.78, 0.7, a))
+			if e.get("equipped", false) and near < 0.6:
+				var vd := 8.0
+				var vc := c + Vector2(-reach - 22.0, 0)
+				_over.draw_colored_polygon(PackedVector2Array([vc + Vector2(0, -vd), vc + Vector2(vd, 0), vc + Vector2(0, vd), vc + Vector2(-vd, 0)]), Color(UI.GOLD, a))
+			if e.get("fav", false):
+				InvGlyph.paint(_over, "star", c + Vector2(reach + 10.0, -11.0), 22.0, Color(UI.GOLD, a), 1)
+			continue
 		if e.get("locked", false):
 			var h := 30.0 * s
 			var lc := c + Vector2(0, drop * size.y / WORLD_H)

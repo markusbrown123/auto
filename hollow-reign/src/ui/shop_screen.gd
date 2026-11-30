@@ -43,6 +43,7 @@ var first_visit := false           # set by the Sanctuary before this is shown: 
 var _intro := false                # the walk-in is on: the camera is its own, the counter is not up yet
 var _intro_skip := false
 var _seen_piece := ""              # the piece the camera last went in on
+var _moved := false                # the row has been moved since the counter opened
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _case: Control
@@ -199,6 +200,7 @@ func catalogue() -> Array:
 	return out.filter(func(e): return want.is_empty() or want.has(e.slot))
 
 func refresh() -> void:
+	_moved = _moved or not _first      # (a category chosen, a purchase: from then on the camera goes to the piece)
 	GearUI.clear(_modes)
 	for c: Array in CATEGORIES:
 		var on: bool = str(c[1]) == mode and (mode != "Wares" or int(c[2]) == filter)
@@ -263,6 +265,7 @@ func _on_centre() -> void:
 	var id := str(_ids[carousel.index]) if carousel.index < _ids.size() else ""
 	if id == sel:
 		return
+	_moved = _moved or sel != ""
 	if id != bought:
 		bought = ""
 	sel = id
@@ -556,6 +559,8 @@ func _stance() -> void:
 	var r := bd.rig as ArmoryRig
 	if r == null:
 		return
+	if _intro:
+		return                      # (the walk-in has the knight turned to Orren: the counter's stance comes after it)
 	r.motion = 0.0 if Game.settings.reduce_motion else 1.0
 	var sl := str(Db.item(previewing).get("slot", ""))
 	var clip: String = str(ArmoryScreen.IDLE.get(str(bd.look_now.get("weapon", "sword")), "ss_idle")) if sl in ["weapon", "shield"] else "idle"
@@ -600,7 +605,8 @@ func _process_stage(delta: float) -> void:
 		var focus: Array = ArmoryScreen.FOCUS.get(sl, ArmoryScreen.FOCUS[""])
 		if previewing != _seen_piece:
 			_seen_piece = previewing
-			stage_view.zoom = lerpf(1.0, float(focus[3]), 0.8) if str(focus[0]) != "" else 1.0
+			# (not for the piece the counter opens on: the first sight of the shop is the whole knight)
+			stage_view.zoom = lerpf(1.0, float(focus[3]), 0.8) if str(focus[0]) != "" and _moved else 1.0
 		stage_view.aim(r, get_viewport().get_visible_rect().size, str(focus[0]) if str(focus[0]) != "" else "Spine2", _first)
 	_first = false
 

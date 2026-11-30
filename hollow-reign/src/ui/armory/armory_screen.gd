@@ -1,16 +1,20 @@
 class_name ArmoryScreen
 extends Control
-## The armoury (equipment screen). The knight stands full height in the middle of the screen on a clean, lit
-## display stage (KnightStage), and nothing is ever drawn over it: the equipment slots are icon tiles in a column
-## down each side of the figure (armour on the left, hands and trinkets on the right), the collection of the open
-## slot is a swipe row in the panel at the far left, and the comparison against what is worn is the panel at the
-## far right. Drag turns the knight, pinch / wheel / + - zoom toward the part being looked at.
+## The armoury (equipment screen). The piece being looked at floats large on the left half of the screen over the
+## dark (a column of the collection: the one before and the one after show small and faint above and below; drag up
+## and down). The knight stands large on the right, from the crown to the knee, in a hard key and rim light against
+## an all but black cove (KnightStage "armory"). Between them one small card says what the piece is: its name, rank,
+## mastery, two or three figures that matter, and whether it is worn (the seal with the tick). The equipment slots
+## are one row of icons along the bottom. Everything used less often (the long description, every figure, compare,
+## inspect, favourite, sort, grid, preview a cut, the whole figure) is in the panel behind More (or a long press on
+## the card). Drag turns the knight, pinch / wheel zoom toward the part being looked at; when the blade in hand
+## changes the camera eases in on it and back.
 ## Nothing here writes to the save except Equip, Remove, Favourite and Sort; browsing dresses the backdrop's
 ## knight from `Game.trial_profile` (a copy).
 ##
 ## One function shows an item on the knight: `apply_preview(slot, id)`.
 
-## The two columns of slot tiles, from the head down; every slot of Db.EQUIP_SLOTS has a tile.
+## The row of slot tiles, from the head down and then the hands and trinkets; every slot of Db.EQUIP_SLOTS has a tile.
 const LEFT_COL := ["helm", "shoulders", "chest", "gauntlets", "legs", "boots"]
 const RIGHT_COL := ["weapon", "shield", "offhand", "ring", "relic"]
 const RAIL := LEFT_COL + RIGHT_COL
@@ -43,6 +47,20 @@ const PACK := {"sword": "ss", "axe": "ss", "greatsword": "th", "dual": "dw"}
 ## Cuts looked at on the knight and found to start and end in the stance; the metadata rule below is the fallback.
 const ATTACK_PREFER := {"ss": "ss_cut_r_high", "th": "th_cut_dl2", "dw": "dw_cut_r"}
 const TILE_W := 78.0
+## 44 points on the smallest phone this is laid out for (720 units tall on a 393 point screen): the least height of
+## what is pressed on this screen.
+const TAP := 81.0
+const CARD_AT := 0.44             # where the card's left edge is, as a part of the screen's width
+const CARD_W := 348.0
+const LEFT_W := 0.47              # the column of pieces takes this much of the width
+## What of the knight is shown for a slot when nothing closer is asked for: [lowest, highest] in metres above the
+## floor (a highest of 0 or less is measured from the crown). The portrait is crown to knee; leg and foot pieces
+## are looked at from the waist down.
+const PORTRAIT := [0.47, 0.0]
+const FRAME := {"legs": [-0.05, 1.32], "boots": [-0.05, 1.12]}
+## How close the camera comes for a slot's close-up (KnightStage.zoom); the others use FOCUS[slot][3].
+const CLOSE := {"weapon": 0.5, "shield": 0.56, "offhand": 0.5}
+const PULSE := 1.5                # seconds the camera stays in on the blade after it changes
 
 var host: Node                    # the Sanctuary (open_forge, refresh_purse, layer)
 var backdrop: Backdrop
@@ -51,13 +69,26 @@ var entries: Array = []
 var previewing := ""              # the item the knight wears that is not equipped ("" = the equipped look)
 var compare_on := false
 var last_change := ""            # what the last apply_preview changed on the figure
-var focused := false              # the camera is close on the slot's part (false: the whole knight)
+var focused := false              # the camera is close on the slot's part
+var view := "portrait"            # "portrait": the slot's framing (crown to knee); "full": the whole knight
+var more_open := false            # the panel behind More is up
 var carousel: ItemCarousel
 var inspect: ArmoryInspect
 var stage_view: KnightStage
 
 var _rail := {}
-var _cols: Array = []
+var _row: HBoxContainer           # the slot tiles, along the bottom
+var _case: Control                # the left of the screen: the column of pieces (and the grid and the More panel over it)
+var _card: PanelContainer
+var _seal: Seal
+var _hint: Label                  # the card's one line for a piece not held: how it is come by
+var _keys: VBoxContainer          # the card's two or three figures
+var _more: Button
+var _drawer: PanelContainer
+var _full_btn: Button
+var _wash: Array = []             # the dark the left half and the bottom row are read against
+var _pulse := 0.0                 # seconds left of the camera's look at the blade that has just changed
+var _hold := -1.0                 # seconds a finger has rested on the card (a long press opens More)
 var _title: Label
 var _count: Label
 var _sort: Button
@@ -118,8 +149,8 @@ func _ready() -> void:
 	backdrop.cam_speed = 5.0
 	backdrop.cam_drift = 0.12
 	backdrop.cam_fov = FOV
-	stage_view = KnightStage.new(backdrop, "studio")
-	stage_view.light_up(true, "studio")
+	stage_view = KnightStage.new(backdrop, "armory")
+	stage_view.light_up(true, "armory")
 	backdrop.refresh_knight()
 	_rig_ready()
 	_enter_slot(slot, str(get_meta("start_item")))
@@ -152,15 +183,6 @@ func _btn(text: String, w: float, size: int = 20) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	return b
 
-func _side_panel() -> PanelContainer:
-	var p := UI.panel(Color(0.025, 0.025, 0.03, 0.9), Color(0.26, 0.24, 0.19))
-	p.get_theme_stylebox("panel").set_content_margin_all(8)
-	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.size_flags_stretch_ratio = 1.0
-	p.custom_minimum_size.x = 300
-	UI.corners(p, UI.GOLD_DIM, 10.0)
-	return p
-
 func _clipped(text: String, size: int, color: Color, kind: String = "body") -> Label:
 	var l := UI.label(text, size, color, kind)
 	l.clip_text = true
@@ -168,84 +190,172 @@ func _clipped(text: String, size: int, color: Color, kind: String = "body") -> L
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 
+func _wrapped(text: String, size: int, color: Color, lines: int) -> Label:
+	var l := UI.label(text, size, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.max_lines_visible = lines
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+## The mark of how the piece stands, drawn (never a font's glyph): a gold lozenge with a tick when it is worn, an
+## empty one when it is held and could be, a lock when it is not held.
+class Seal extends Control:
+	var state := "owned"
+	var color := UI.GOLD
+	func _init() -> void:
+		custom_minimum_size = Vector2(54, 54)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var c := size * 0.5
+		var r := minf(size.x, size.y) * 0.5 - 2.0
+		var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)])
+		var edge := PackedVector2Array(pts)
+		edge.append(pts[0])
+		if state == "equipped":
+			draw_colored_polygon(pts, Color(UI.GOLD, 0.95))
+			draw_polyline(edge, Color("#f2dfa8"), 1.5, true)
+			draw_polyline(PackedVector2Array([c + Vector2(-r * 0.36, r * 0.02), c + Vector2(-r * 0.08, r * 0.3), c + Vector2(r * 0.4, -r * 0.28)]), UI.INK, maxf(3.0, r * 0.16), true)
+		else:
+			draw_colored_polygon(pts, Color(0.04, 0.04, 0.05, 0.9))
+			draw_polyline(edge, Color(color, 0.8), 1.5, true)
+			if state == "locked":
+				InvGlyph.paint(self, "lock", c - Vector2(r * 0.36, r * 0.42), r * 0.72, Color(color, 0.95))
+
+func _shade(horizontal: bool, stops: Array) -> TextureRect:
+	var g := Gradient.new()
+	var offs := PackedFloat32Array()
+	var cols := PackedColorArray()
+	for st: Array in stops:
+		offs.append(float(st[0]))
+		cols.append(Color(0.012, 0.012, 0.016, float(st[1])))
+	g.offsets = offs
+	g.colors = cols
+	var gt := GradientTexture2D.new()
+	gt.gradient = g
+	gt.width = 256 if horizontal else 4
+	gt.height = 4 if horizontal else 128
+	gt.fill_to = Vector2(1, 0) if horizontal else Vector2(0, 1)
+	var t := TextureRect.new()
+	t.texture = gt
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_SCALE
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.top_level = true           # laid out in screen pixels, under everything else the hub draws
+	t.z_index = -1
+	add_child(t)
+	_wash.append(t)
+	return t
+
 func _build() -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	UI.full(row)
-	add_child(row)
-	# ---------------- far left: the collection of the open slot
-	var lp := _side_panel()
-	row.add_child(lp)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 2)
-	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lp.add_child(left)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
-	_title = UI.title("", 22)
-	head.add_child(_title)
-	_count = _clipped("", 20, UI.DIM)
-	head.add_child(_count)
-	left.add_child(head)
-	var case := UI.panel(Color(0.012, 0.012, 0.016, 0.9), Color(0.2, 0.19, 0.16))
-	case.get_theme_stylebox("panel").set_content_margin_all(1)
-	case.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	case.custom_minimum_size.y = 110     # the least it can be while a spoken line lifts the hub's bottom edge on a phone
-	left.add_child(case)
+	# ---------------- the dark the left half is read against, and a little under the row of slots
+	_shade(true, [[0.0, 0.97], [0.55, 0.9], [0.82, 0.45], [1.0, 0.0]])
+	_shade(false, [[0.0, 0.0], [1.0, 0.8]])
+	# ---------------- the right: the knight; a finger on it turns it
+	_pad = Control.new()
+	_pad.anchor_left = 0.5
+	_pad.anchor_right = 1.0
+	_pad.anchor_bottom = 1.0
+	_pad.mouse_filter = Control.MOUSE_FILTER_STOP
+	_pad.gui_input.connect(_pad_input)
+	add_child(_pad)
+	# ---------------- the left: the column of pieces, floating
+	_case = Control.new()
+	_case.anchor_right = LEFT_W
+	_case.anchor_bottom = 1.0
+	_case.offset_bottom = -(TAP + 6.0)
+	_case.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_case)
 	carousel = ItemCarousel.new()
+	carousel.vertical = true
 	carousel.body = str(Game.profile.get("body", "m"))
-	case.add_child(carousel)
+	UI.full(carousel)
+	_case.add_child(carousel)
 	carousel.centred.connect(_on_centred)
 	carousel.settled.connect(_on_settled)
 	carousel.tapped.connect(func(_i: int): _open_inspect())
-	_name = _clipped("", 24, UI.BONE, "head")
-	left.add_child(_name)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	head.position = Vector2(4, 0)
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title = UI.title("", 22)
+	head.add_child(_title)
+	_count = UI.label("", 18, UI.DIM)
+	head.add_child(_count)
+	_case.add_child(head)
+	_build_drawer()
+	# ---------------- along the bottom: one row of slots
+	_row = HBoxContainer.new()
+	_row.add_theme_constant_override("separation", 2)
+	_row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_row)
+	for s: String in RAIL:
+		_row.add_child(_tile(s))
+	resized.connect(_size_tiles)
+	# ---------------- between the piece and the knight: the card
+	_card = UI.panel(Color(0.028, 0.028, 0.034, 0.9), Color(0.3, 0.27, 0.2))
+	_card.get_theme_stylebox("panel").set_content_margin_all(14)
+	_card.anchor_left = CARD_AT
+	_card.anchor_right = CARD_AT
+	_card.anchor_top = 0.43
+	_card.anchor_bottom = 0.43
+	_card.offset_right = CARD_W
+	_card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_card.custom_minimum_size.x = CARD_W
+	_card.mouse_filter = Control.MOUSE_FILTER_STOP
+	_card.gui_input.connect(_card_input)
+	UI.corners(_card, UI.GOLD_DIM, 10.0)
+	add_child(_card)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 6)
+	cv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_card.add_child(cv)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cv.add_child(top)
+	_seal = Seal.new()
+	top.add_child(_seal)
+	var names := VBoxContainer.new()
+	names.add_theme_constant_override("separation", 0)
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(names)
+	_state = _clipped("", 18, UI.GOLD, "head")
+	names.add_child(_state)
+	_name = UI.label("", 24, UI.BONE, "head")
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name.max_lines_visible = 2
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.add_child(_name)
 	_meta = HBoxContainer.new()
 	_meta.add_theme_constant_override("separation", 8)
-	_meta.custom_minimum_size.y = 26
-	left.add_child(_meta)
-	_note = _clipped("", 20, UI.DIM)
-	left.add_child(_note)
-	_extra = _clipped("", 20, UI.GOLD_DIM.lightened(0.25))
-	left.add_child(_extra)
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 6)
-	left.add_child(tools)
-	_sort = _btn("", 0, 16)
-	_sort.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_sort.clip_text = true
-	_sort.pressed.connect(func():
-		var mode := str(Game.profile.get("inv_sort", "equipped"))
-		Game.set_sort(Game.SORTS[(Game.SORTS.find(mode) + 1) % Game.SORTS.size()])
-		_enter_slot(slot, _centre_id()))
-	tools.add_child(_sort)
-	_grid_btn = _btn("Grid", 84, 16)
-	_grid_btn.pressed.connect(func(): _show_grid(_grid == null))
-	tools.add_child(_grid_btn)
-	_fav = _btn("", 64)
-	_fav.tooltip_text = "Favourite: cannot be sold"
-	_fav_star = InvGlyph.new("star", UI.DIM, 0, 26.0)
-	_fav_star.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_fav_star.offset_left = -13
-	_fav_star.offset_right = 13
-	_fav_star.offset_top = -13
-	_fav_star.offset_bottom = 13
-	_fav.add_child(_fav_star)
-	_fav.pressed.connect(func():
-		Game.toggle_favourite(_centre_id())
-		_sync_flags()
-		_fill_detail())
-	tools.add_child(_fav)
+	_meta.custom_minimum_size.y = 24
+	cv.add_child(_meta)
+	_mastery = HBoxContainer.new()
+	_mastery.add_theme_constant_override("separation", 10)
+	_mastery.custom_minimum_size.y = 24
+	cv.add_child(_mastery)
+	cv.add_child(UI.rule(Color(0.3, 0.27, 0.2, 0.7)))
+	_keys = VBoxContainer.new()
+	_keys.add_theme_constant_override("separation", -2)
+	cv.add_child(_keys)
+	_hint = _wrapped("", 18, UI.GOLD_DIM.lightened(0.25), 2)
+	cv.add_child(_hint)
 	var acts := HBoxContainer.new()
 	acts.add_theme_constant_override("separation", 6)
-	left.add_child(acts)
+	cv.add_child(acts)
 	_acts = acts
 	_equip = _btn("Equip", 0, 22)
+	_equip.custom_minimum_size.y = TAP
 	_equip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_equip.pressed.connect(_do_equip)
 	acts.add_child(_equip)
-	_upgrade = _btn("Upgrade", 146, 18)
+	_upgrade = _btn("Upgrade", 104, 18)
+	_upgrade.custom_minimum_size.y = TAP
 	_upgrade.tooltip_text = "Take it to Orren's forge"
 	_upgrade.pressed.connect(func():
 		var id := _centre_id()
@@ -254,84 +364,134 @@ func _build() -> void:
 		else:
 			host.call("open_forge", id))
 	acts.add_child(_upgrade)
-	# ---------------- the two columns of slot tiles either side of the knight
-	for col: Array in [LEFT_COL, RIGHT_COL]:
-		var c := VBoxContainer.new()
-		c.add_theme_constant_override("separation", 8)
-		c.alignment = BoxContainer.ALIGNMENT_CENTER
-		c.custom_minimum_size.x = TILE_W
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_cols.append(c)
-		for s: String in col:
-			c.add_child(_tile(s, col == LEFT_COL))
-		c.resized.connect(_size_tiles.bind(c))
-		if col == LEFT_COL:
-			row.add_child(c)
-			# ---------------- the middle: the knight, unobstructed; only its own controls sit under its feet
-			_pad = Control.new()
-			_pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_pad.size_flags_stretch_ratio = 1.35
-			_pad.mouse_filter = Control.MOUSE_FILTER_STOP
-			_pad.gui_input.connect(_pad_input)
-			row.add_child(_pad)
-			_build_foot()
-		else:
-			row.add_child(c)
-	# ---------------- far right: what it does against what is worn, and the ways on from here
-	var rp := _side_panel()
-	row.add_child(rp)
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 4)
-	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rp.add_child(right)
-	_tag = _clipped("", 20, UI.GOLD, "head")
-	right.add_child(_tag)
-	_state = _clipped("", 20, UI.BONE, "bold")
-	right.add_child(_state)
-	right.add_child(UI.rule(Color(0.3, 0.27, 0.2)))
-	_stats_head = _clipped("", 17, UI.DIM, "head")
-	right.add_child(_stats_head)
+	_more = _btn("More", 82, 18)
+	_more.custom_minimum_size.y = TAP
+	_more.tooltip_text = "Its story, every figure, compare, inspect, sort and the rest"
+	_more.pressed.connect(func(): _show_more(not more_open))
+	acts.add_child(_more)
+
+## The panel behind More, laid over the column of pieces: the piece's own line, every figure against what is worn,
+## and the things done now and then.
+func _build_drawer() -> void:
+	_drawer = UI.panel(Color(0.024, 0.024, 0.03, 0.96), Color(0.26, 0.24, 0.19))
+	_drawer.get_theme_stylebox("panel").set_content_margin_all(12)
+	UI.full(_drawer)
+	_drawer.offset_top = 34.0
+	_drawer.offset_right = -24.0
+	_drawer.visible = false
+	UI.corners(_drawer, UI.GOLD_DIM, 10.0)
+	_case.add_child(_drawer)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	_drawer.add_child(v)
+	_note = _wrapped("", 20, UI.DIM, 3)
+	v.add_child(_note)
+	_extra = _wrapped("", 20, UI.GOLD_DIM.lightened(0.25), 2)
+	v.add_child(_extra)
+	_tag = _clipped("", 18, UI.GOLD, "head")
+	v.add_child(_tag)
+	v.add_child(UI.rule(Color(0.3, 0.27, 0.2)))
+	_stats_head = _clipped("", 18, UI.DIM, "head")
+	v.add_child(_stats_head)
 	var psc := ScrollContainer.new()
 	psc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	psc.custom_minimum_size.y = 60
+	psc.custom_minimum_size.y = 56
 	psc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right.add_child(psc)
+	v.add_child(psc)
 	_stats = VBoxContainer.new()
 	_stats.add_theme_constant_override("separation", -4)
 	_stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	psc.add_child(_stats)
-	_mastery = HBoxContainer.new()
-	_mastery.add_theme_constant_override("separation", 8)
-	right.add_child(_mastery)
-	var racts := HBoxContainer.new()
-	racts.add_theme_constant_override("separation", 6)
-	right.add_child(racts)
-	_compare = _btn("Compare", 0, 20)
-	_compare.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var rows: Array = []
+	for i in 3:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		v.add_child(h)
+		rows.append(h)
+	_compare = _wide("Compare", rows[0])
 	_compare.tooltip_text = "Equipped figures beside these"
 	_compare.pressed.connect(func():
 		compare_on = not compare_on
 		_fill_detail())
-	racts.add_child(_compare)
-	_inspect_btn = _btn("Inspect", 0, 20)
-	_inspect_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inspect_btn = _wide("Inspect", rows[0])
 	_inspect_btn.tooltip_text = "The piece alone, close, to turn"
 	_inspect_btn.pressed.connect(_open_inspect)
-	racts.add_child(_inspect_btn)
+	_fav = _btn("", TAP)
+	_fav.custom_minimum_size.y = TAP
+	_fav.tooltip_text = "Favourite: cannot be sold"
+	_fav_star = InvGlyph.new("star", UI.DIM, 0, 28.0)
+	_fav_star.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_fav_star.offset_left = -14
+	_fav_star.offset_right = 14
+	_fav_star.offset_top = -14
+	_fav_star.offset_bottom = 14
+	_fav.add_child(_fav_star)
+	_fav.pressed.connect(func():
+		Game.toggle_favourite(_centre_id())
+		_sync_flags()
+		_fill_detail())
+	rows[0].add_child(_fav)
+	_act = _wide("Attack", rows[1])
+	_act.pressed.connect(func():
+		_show_more(false)
+		if slot == "shield":
+			preview_block()
+		else:
+			preview_attack())
+	_full_btn = _wide("Full Body", rows[1])
+	_full_btn.tooltip_text = "The whole knight, or the portrait"
+	_full_btn.pressed.connect(func():
+		_show_more(false)
+		_set_view("portrait" if view == "full" else "full"))
+	_focus_btn = _wide("Close Up", rows[1])
+	_focus_btn.pressed.connect(func():
+		_show_more(false)
+		_set_focus(not focused))
+	_sort = _wide("", rows[2])
+	_sort.size_flags_stretch_ratio = 2.0
+	_sort.pressed.connect(func():
+		var mode := str(Game.profile.get("inv_sort", "equipped"))
+		Game.set_sort(Game.SORTS[(Game.SORTS.find(mode) + 1) % Game.SORTS.size()])
+		_enter_slot(slot, _centre_id())
+		_show_more(true))
+	_grid_btn = _wide("Grid", rows[2])
+	_grid_btn.tooltip_text = "The whole collection at once"
+	_grid_btn.pressed.connect(func(): _show_grid(_grid == null))
 
-func _tile(s: String, left_side: bool) -> Button:
+func _wide(text: String, into: Control) -> Button:
+	var b := _btn(text, 0, 18)
+	b.custom_minimum_size.y = TAP
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.clip_text = true
+	into.add_child(b)
+	return b
+
+## Puts the panel behind More up or away (the column of pieces is under it).
+func _show_more(on: bool) -> void:
+	more_open = on
+	if on:
+		_show_grid(false)
+	_drawer.visible = on
+	_more.text = "CLOSE" if on else "MORE"
+	_more.add_theme_color_override("font_color", UI.GOLD if on else UI.BONE)
+
+## A long press on the card opens More (a tap does nothing: its buttons are its own).
+func _card_input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
+		_hold = 0.0 if e.pressed else -1.0
+
+func _tile(s: String) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(TILE_W, UI.TAP)
+	b.custom_minimum_size = Vector2(TILE_W, TAP)
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = str(TITLE[s])
-	b.set_meta("left", left_side)
 	var g := InvGlyph.new(s, UI.DIM, 0, 32.0)
 	g.name = "Glyph"
 	g.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	g.offset_left = -16
 	g.offset_right = 16
-	g.offset_top = -19
-	g.offset_bottom = 13
+	g.offset_top = -24
+	g.offset_bottom = 8
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(g)
 	# the worn piece's forge level, small, under the icon
@@ -339,8 +499,8 @@ func _tile(s: String, left_side: bool) -> Button:
 	lv.name = "Level"
 	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lv.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	lv.offset_top = -20
-	lv.offset_bottom = -1
+	lv.offset_top = -28
+	lv.offset_bottom = -8
 	lv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(lv)
 	b.pressed.connect(func():
@@ -352,42 +512,12 @@ func _tile(s: String, left_side: bool) -> Button:
 	_rail[s] = b
 	return b
 
-## The tiles are square when there is room and never shorter than a finger.
-func _size_tiles(c: VBoxContainer) -> void:
-	var n := c.get_child_count()
-	if n == 0:
-		return
-	var h := clampf((c.size.y - 8.0 * (n - 1)) / n, UI.TAP, TILE_W)
-	for t: Control in c.get_children():
-		t.custom_minimum_size.y = h
-
-func _build_foot() -> void:
-	var foot := HBoxContainer.new()
-	_foot = foot
-	foot.alignment = BoxContainer.ALIGNMENT_CENTER
-	foot.add_theme_constant_override("separation", 6)
-	foot.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	foot.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pad.add_child(foot)
-	_act = _btn("Attack", 120, 18)
-	_act.pressed.connect(func():
-		if slot == "shield":
-			preview_block()
-		else:
-			preview_attack())
-	foot.add_child(_act)
-	_focus_btn = _btn("Close Up", 140, 18)
-	_focus_btn.pressed.connect(func(): _set_focus(not focused))
-	foot.add_child(_focus_btn)
-	for z: Array in [["−", 1.18], ["+", 1.0 / 1.18]]:
-		var zb := _btn(str(z[0]), 60, 26)
-		zb.tooltip_text = "Zoom out" if z[1] > 1.0 else "Zoom in"
-		zb.pressed.connect(func():
-			stage_view.zoom_by(float(z[1]))
-			focused = stage_view.zoom < 0.99
-			_focus_btn.text = "FULL BODY" if focused else "CLOSE UP")
-		foot.add_child(zb)
+## The tiles share the row: as wide as a finger wants where there is room, never narrower than the hub's own least.
+func _size_tiles() -> void:
+	var n := _rail.size()
+	var w := clampf((size.x * 0.74 - 2.0 * (n - 1)) / n, UI.TAP, TAP)
+	for t: Control in _rail.values():
+		t.custom_minimum_size.x = floorf(w)
 
 # ================================================================ the collection
 func _entry(id: String) -> Dictionary:

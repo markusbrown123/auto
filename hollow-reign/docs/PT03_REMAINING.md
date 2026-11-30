@@ -89,6 +89,20 @@ the numbered QC report (images in scratchpad qcreport/img).
 - [ ] W7 winch, chest and shrine hand animation; hold to hurry through seen interactions: not started.
 - [ ] qc_check: skip hidden weapons (the kneeling vigil's) so the check stops reporting a false off-hand.
 
+
+## Cameras and combat (camera agent report)
+- [x] Winch gate after Continue: the shortcut leg went through the winch-house wall; now round it, gate shot clear.
+      Verified in footage (gate_after). A post in the foreground at the cut: re-film queued.
+- [x] Empty passage / flat blue plane after the Banneret: occlusion-culling boxes contained the knight or the lens;
+      guarded in explore.gd. Barbican walk verified clean in footage (barb_after). Proper data fix (wall slabs) and the
+      shortcut leg in court_route.gd: agent working.
+- [x] Leaving the winch, shrine and rooms: camera cuts to the clear side; through/occluder/blocked 0 on the road audit.
+- [x] Witness behind the foe: pushed out to the side of the foe's outline (covered 16/503 to 5/515 samples).
+- [x] Foes announce themselves (W5): a pace short, roar pose and voice, then the fight. Not yet seen in a render.
+- [x] The Sentinel's last words (W3): he kneels, head up, says them, then falls. Not yet seen in a render.
+- [ ] Dodged blow through empty air: not reproduced in about 30 bot dodges; needs a frame-by-frame late dodge.
+- New: `--camaudit` runs headless (a full road in about 100 s instead of an hour of rendering).
+
 ## Look
 - [~] Female starter helmet reads as an alien skull (swept fin crest): being reshaped into a restrained close helm
       (Fable agent); original kept. The other female suits' helms are all more exaggerated (spikes, fins, horns).

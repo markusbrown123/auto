@@ -1,0 +1,19 @@
+{
+ "name": "meet_f",
+ "kind": "film",
+ "frames": 1100,
+ "res": "640x360",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "b3cccea1a6380e6278dcf91f035b20f527126736",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--from=0",
+  "--until=1",
+  "--fight",
+  "--bot=3",
+  "--foehp=1",
+  "--body=f"
+ ]
+}

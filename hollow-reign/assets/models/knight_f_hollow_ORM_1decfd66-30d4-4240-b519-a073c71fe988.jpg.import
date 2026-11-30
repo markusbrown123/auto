@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5otf6piam2qt"
-path.s3tc="res://.godot/imported/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg-5866813b1d633e878b806523f7fd75a2.s3tc.ctex"
-path.etc2="res://.godot/imported/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg-5866813b1d633e878b806523f7fd75a2.etc2.ctex"
+path.bptc="res://.godot/imported/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg-5866813b1d633e878b806523f7fd75a2.bptc.ctex"
+path.astc="res://.godot/imported/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg-5866813b1d633e878b806523f7fd75a2.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg"
-dest_files=["res://.godot/imported/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg-5866813b1d633e878b806523f7fd75a2.s3tc.ctex", "res://.godot/imported/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg-5866813b1d633e878b806523f7fd75a2.etc2.ctex"]
+dest_files=["res://.godot/imported/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg-5866813b1d633e878b806523f7fd75a2.bptc.ctex", "res://.godot/imported/knight_f_hollow_ORM_1decfd66-30d4-4240-b519-a073c71fe988.jpg-5866813b1d633e878b806523f7fd75a2.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

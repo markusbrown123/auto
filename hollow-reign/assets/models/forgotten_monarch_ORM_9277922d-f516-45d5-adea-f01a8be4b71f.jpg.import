@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bmm52nqltui3u"
-path.s3tc="res://.godot/imported/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg-51890f4761d3d41d8d4d0c5622ed66ba.s3tc.ctex"
-path.etc2="res://.godot/imported/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg-51890f4761d3d41d8d4d0c5622ed66ba.etc2.ctex"
+path.bptc="res://.godot/imported/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg-51890f4761d3d41d8d4d0c5622ed66ba.bptc.ctex"
+path.astc="res://.godot/imported/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg-51890f4761d3d41d8d4d0c5622ed66ba.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg"
-dest_files=["res://.godot/imported/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg-51890f4761d3d41d8d4d0c5622ed66ba.s3tc.ctex", "res://.godot/imported/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg-51890f4761d3d41d8d4d0c5622ed66ba.etc2.ctex"]
+dest_files=["res://.godot/imported/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg-51890f4761d3d41d8d4d0c5622ed66ba.bptc.ctex", "res://.godot/imported/forgotten_monarch_ORM_9277922d-f516-45d5-adea-f01a8be4b71f.jpg-51890f4761d3d41d8d4d0c5622ed66ba.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

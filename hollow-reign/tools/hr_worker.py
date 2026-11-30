@@ -141,6 +141,16 @@ class Worker:
             ti = time.time()
             run([self.o.godot, "--headless", "--path", str(self.repo / "hollow-reign"), "--import"], check=False, quiet=True,
                 timeout=3600)
+            # import settings of the textures Godot extracts from the models (not in the repository): set through the
+            # editor's importer by tools/texture_import.gd, once per version of that script on this machine
+            tex = self.repo / "hollow-reign" / "tools" / "texture_import.gd"
+            stamp = self.repo / "hollow-reign" / ".godot" / "texture_import.stamp"
+            if tex.exists():
+                want = _h.sha1(tex.read_bytes()).hexdigest()
+                if not stamp.exists() or stamp.read_text() != want:
+                    run([self.o.godot, "--headless", "--editor", "--path", str(self.repo / "hollow-reign"), "--script",
+                         "tools/texture_import.gd"], check=False, quiet=True, timeout=3600)
+                    stamp.write_text(want)
             meta["import_s"] = round(time.time() - ti, 1)
             args = ["--", "--savedir=_w%s" % jid] + list(spec.get("args", []))
             log = out / "log.txt"

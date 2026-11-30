@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhhuyw5utbqww"
-path.s3tc="res://.godot/imported/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg-255f953d83d021ebfc939f3a23d9b6a3.s3tc.ctex"
-path.etc2="res://.godot/imported/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg-255f953d83d021ebfc939f3a23d9b6a3.etc2.ctex"
+path.bptc="res://.godot/imported/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg-255f953d83d021ebfc939f3a23d9b6a3.bptc.ctex"
+path.astc="res://.godot/imported/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg-255f953d83d021ebfc939f3a23d9b6a3.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg"
-dest_files=["res://.godot/imported/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg-255f953d83d021ebfc939f3a23d9b6a3.s3tc.ctex", "res://.godot/imported/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg-255f953d83d021ebfc939f3a23d9b6a3.etc2.ctex"]
+dest_files=["res://.godot/imported/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg-255f953d83d021ebfc939f3a23d9b6a3.bptc.ctex", "res://.godot/imported/merchant_v1_ORM_54ad119e-c0ac-4d19-be7a-c9ccf687082e.jpg-255f953d83d021ebfc939f3a23d9b6a3.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

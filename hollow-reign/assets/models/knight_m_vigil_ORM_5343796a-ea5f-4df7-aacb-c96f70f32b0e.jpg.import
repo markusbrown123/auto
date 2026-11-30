@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdp11ikhfvp62"
-path.s3tc="res://.godot/imported/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg-5a4b527a553a0d3782bb0ca11beca67a.s3tc.ctex"
-path.etc2="res://.godot/imported/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg-5a4b527a553a0d3782bb0ca11beca67a.etc2.ctex"
+path.bptc="res://.godot/imported/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg-5a4b527a553a0d3782bb0ca11beca67a.bptc.ctex"
+path.astc="res://.godot/imported/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg-5a4b527a553a0d3782bb0ca11beca67a.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg"
-dest_files=["res://.godot/imported/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg-5a4b527a553a0d3782bb0ca11beca67a.s3tc.ctex", "res://.godot/imported/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg-5a4b527a553a0d3782bb0ca11beca67a.etc2.ctex"]
+dest_files=["res://.godot/imported/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg-5a4b527a553a0d3782bb0ca11beca67a.bptc.ctex", "res://.godot/imported/knight_m_vigil_ORM_5343796a-ea5f-4df7-aacb-c96f70f32b0e.jpg-5a4b527a553a0d3782bb0ca11beca67a.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

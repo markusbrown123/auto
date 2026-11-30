@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://42hiejkixrgy"
-path.s3tc="res://.godot/imported/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg-ddd8bd2ded423c45abf521ea04127afa.s3tc.ctex"
-path.etc2="res://.godot/imported/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg-ddd8bd2ded423c45abf521ea04127afa.etc2.ctex"
+path.bptc="res://.godot/imported/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg-ddd8bd2ded423c45abf521ea04127afa.bptc.ctex"
+path.astc="res://.godot/imported/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg-ddd8bd2ded423c45abf521ea04127afa.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg"
-dest_files=["res://.godot/imported/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg-ddd8bd2ded423c45abf521ea04127afa.s3tc.ctex", "res://.godot/imported/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg-ddd8bd2ded423c45abf521ea04127afa.etc2.ctex"]
+dest_files=["res://.godot/imported/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg-ddd8bd2ded423c45abf521ea04127afa.bptc.ctex", "res://.godot/imported/cls_monstrosity_ORM_df203308-ebd8-460a-a2f3-dd8dcd796c8f.jpg-ddd8bd2ded423c45abf521ea04127afa.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

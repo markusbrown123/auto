@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cuewk0rxbovsp"
-path.s3tc="res://.godot/imported/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg-8888ea2c7e9fbecda16e1081c7ea9a85.s3tc.ctex"
-path.etc2="res://.godot/imported/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg-8888ea2c7e9fbecda16e1081c7ea9a85.etc2.ctex"
+path.bptc="res://.godot/imported/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg-8888ea2c7e9fbecda16e1081c7ea9a85.bptc.ctex"
+path.astc="res://.godot/imported/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg-8888ea2c7e9fbecda16e1081c7ea9a85.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg"
-dest_files=["res://.godot/imported/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg-8888ea2c7e9fbecda16e1081c7ea9a85.s3tc.ctex", "res://.godot/imported/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg-8888ea2c7e9fbecda16e1081c7ea9a85.etc2.ctex"]
+dest_files=["res://.godot/imported/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg-8888ea2c7e9fbecda16e1081c7ea9a85.bptc.ctex", "res://.godot/imported/cls_twin_bladed_ORM_57e079b7-6d95-4b36-bb25-d18c5d94b561.jpg-8888ea2c7e9fbecda16e1081c7ea9a85.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

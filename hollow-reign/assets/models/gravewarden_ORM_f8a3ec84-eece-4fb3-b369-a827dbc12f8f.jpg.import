@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxv6mtwloef4p"
-path.s3tc="res://.godot/imported/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg-64e059810f3e1d7b16b83c2dcbcd6e85.s3tc.ctex"
-path.etc2="res://.godot/imported/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg-64e059810f3e1d7b16b83c2dcbcd6e85.etc2.ctex"
+path.bptc="res://.godot/imported/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg-64e059810f3e1d7b16b83c2dcbcd6e85.bptc.ctex"
+path.astc="res://.godot/imported/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg-64e059810f3e1d7b16b83c2dcbcd6e85.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg"
-dest_files=["res://.godot/imported/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg-64e059810f3e1d7b16b83c2dcbcd6e85.s3tc.ctex", "res://.godot/imported/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg-64e059810f3e1d7b16b83c2dcbcd6e85.etc2.ctex"]
+dest_files=["res://.godot/imported/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg-64e059810f3e1d7b16b83c2dcbcd6e85.bptc.ctex", "res://.godot/imported/gravewarden_ORM_f8a3ec84-eece-4fb3-b369-a827dbc12f8f.jpg-64e059810f3e1d7b16b83c2dcbcd6e85.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

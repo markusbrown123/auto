@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cqrx1ushsjflw"
-path.s3tc="res://.godot/imported/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg-13243d729afb8ea67c3b3e56fa449a4e.s3tc.ctex"
-path.etc2="res://.godot/imported/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg-13243d729afb8ea67c3b3e56fa449a4e.etc2.ctex"
+path.bptc="res://.godot/imported/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg-13243d729afb8ea67c3b3e56fa449a4e.bptc.ctex"
+path.astc="res://.godot/imported/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg-13243d729afb8ea67c3b3e56fa449a4e.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg"
-dest_files=["res://.godot/imported/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg-13243d729afb8ea67c3b3e56fa449a4e.s3tc.ctex", "res://.godot/imported/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg-13243d729afb8ea67c3b3e56fa449a4e.etc2.ctex"]
+dest_files=["res://.godot/imported/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg-13243d729afb8ea67c3b3e56fa449a4e.bptc.ctex", "res://.godot/imported/devourer_ORM_0aedf20e-a94a-49da-b336-8e5f281faa4e.jpg-13243d729afb8ea67c3b3e56fa449a4e.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

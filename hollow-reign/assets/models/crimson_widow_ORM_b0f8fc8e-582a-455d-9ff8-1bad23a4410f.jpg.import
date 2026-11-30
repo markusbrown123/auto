@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://caka1oppaajig"
-path.s3tc="res://.godot/imported/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg-6966dcf80534909787153ed1bdff3d03.s3tc.ctex"
-path.etc2="res://.godot/imported/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg-6966dcf80534909787153ed1bdff3d03.etc2.ctex"
+path.bptc="res://.godot/imported/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg-6966dcf80534909787153ed1bdff3d03.bptc.ctex"
+path.astc="res://.godot/imported/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg-6966dcf80534909787153ed1bdff3d03.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg"
-dest_files=["res://.godot/imported/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg-6966dcf80534909787153ed1bdff3d03.s3tc.ctex", "res://.godot/imported/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg-6966dcf80534909787153ed1bdff3d03.etc2.ctex"]
+dest_files=["res://.godot/imported/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg-6966dcf80534909787153ed1bdff3d03.bptc.ctex", "res://.godot/imported/crimson_widow_ORM_b0f8fc8e-582a-455d-9ff8-1bad23a4410f.jpg-6966dcf80534909787153ed1bdff3d03.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

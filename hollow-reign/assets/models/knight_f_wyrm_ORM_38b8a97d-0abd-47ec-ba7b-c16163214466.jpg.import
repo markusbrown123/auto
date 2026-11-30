@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8rkyorfpx7pc"
-path.s3tc="res://.godot/imported/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg-1fffb2a96152fc401137b1011d178468.s3tc.ctex"
-path.etc2="res://.godot/imported/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg-1fffb2a96152fc401137b1011d178468.etc2.ctex"
+path.bptc="res://.godot/imported/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg-1fffb2a96152fc401137b1011d178468.bptc.ctex"
+path.astc="res://.godot/imported/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg-1fffb2a96152fc401137b1011d178468.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg"
-dest_files=["res://.godot/imported/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg-1fffb2a96152fc401137b1011d178468.s3tc.ctex", "res://.godot/imported/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg-1fffb2a96152fc401137b1011d178468.etc2.ctex"]
+dest_files=["res://.godot/imported/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg-1fffb2a96152fc401137b1011d178468.bptc.ctex", "res://.godot/imported/knight_f_wyrm_ORM_38b8a97d-0abd-47ec-ba7b-c16163214466.jpg-1fffb2a96152fc401137b1011d178468.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

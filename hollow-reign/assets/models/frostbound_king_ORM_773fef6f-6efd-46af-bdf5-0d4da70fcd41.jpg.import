@@ -3,8 +3,8 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgbpk75kgtxqq"
-path.s3tc="res://.godot/imported/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg-7fb02fdc5e5e2065d585297b8d5d6b64.s3tc.ctex"
-path.etc2="res://.godot/imported/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg-7fb02fdc5e5e2065d585297b8d5d6b64.etc2.ctex"
+path.bptc="res://.godot/imported/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg-7fb02fdc5e5e2065d585297b8d5d6b64.bptc.ctex"
+path.astc="res://.godot/imported/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg-7fb02fdc5e5e2065d585297b8d5d6b64.astc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -16,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg"
-dest_files=["res://.godot/imported/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg-7fb02fdc5e5e2065d585297b8d5d6b64.s3tc.ctex", "res://.godot/imported/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg-7fb02fdc5e5e2065d585297b8d5d6b64.etc2.ctex"]
+dest_files=["res://.godot/imported/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg-7fb02fdc5e5e2065d585297b8d5d6b64.bptc.ctex", "res://.godot/imported/frostbound_king_ORM_773fef6f-6efd-46af-bdf5-0d4da70fcd41.jpg-7fb02fdc5e5e2065d585297b8d5d6b64.astc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

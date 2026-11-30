@@ -70,8 +70,8 @@ func _texdump() -> void:
 		for sub: String in DirAccess.get_directories_at(d):
 			dirs.append(d + "/" + sub)
 		for f: String in DirAccess.get_files_at(d):
-			var path := d + "/" + f.trim_suffix(".import").trim_suffix(".remap")
-			if not (path.ends_with(".png") or path.ends_with(".jpg")) or not ResourceLoader.has_cached(path):
+			var path := d + "/" + f.trim_suffix(".import")
+			if not (f.ends_with(".png.import") or f.ends_with(".jpg.import")) or not ResourceLoader.has_cached(path):
 				continue
 			var t := load(path) as Texture2D
 			if t == null:

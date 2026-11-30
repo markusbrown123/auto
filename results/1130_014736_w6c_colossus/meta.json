@@ -1,0 +1,15 @@
+{
+ "id": "1130_014736_w6c_colossus",
+ "name": "w6c_colossus",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "2043332fa9c8045c0edd3e7601cb2260f9ac339a",
+ "import_s": 80.5,
+ "render_s": 13.2,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 94.9
+}

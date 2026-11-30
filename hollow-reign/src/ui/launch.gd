@@ -1,56 +1,50 @@
 class_name Launch
 extends Node
-## What the player sees first: a studio card, then the game's mark, then the menu.
-## Under four seconds, any tap skips it, and after the first launch only the mark is shown, briefly.
+## What the player sees first: black, the game's mark (the broken crown and the name), the menu.
+## The owner (2026-11-30): a clean black start, the approved emblem and wordmark, a subtle original cue, a seamless
+## move into the menu, no forced delays, no engine branding. The iPhone's own launch screen and the engine's boot
+## screen show the same mark, centred, on the same black (export_presets.cfg storyboard/*, project.godot
+## boot_splash/*, image assets/ui/launch_mark@3x.png made by tools/launch_mark.py), so nothing jumps between them.
+## The cue is the theme's own opening swell: the menu carries the same track on without a restart. Any tap skips.
 
 signal finished
 
-const STUDIO := "Cairnlight Workshop"      # a text mark only; no real company is meant. Change it here.
-const STUDIO_LINE := "an independent work"
 const SEEN_FILE := "user://launched"
+const BLACK := Color(0, 0, 0)
 
 var layer: CanvasLayer
 var _done := false
-var _card: Control
 var _mark: Control
 
 static func seen_before() -> bool:
 	return FileAccess.file_exists(Game._p(SEEN_FILE))
 
-## Total length in seconds, so the router and the tests can check the promise.
-static func length(first: bool) -> float:
-	return 3.6 if first else 1.7
+## Total length in seconds, so the router and the tests can check the promise. The owner: no forced delay; the
+## swell must not hold the game up. The music runs on its own; the mark gives way as soon as it has registered.
+static func length(_first: bool) -> float:
+	return 0.85
 
 func _ready() -> void:
 	UI.apply(self)
-	var first := not seen_before()
 	layer = CanvasLayer.new()
 	add_child(layer)
 	var bg: ColorRect = UI.full(ColorRect.new())
-	bg.color = Color(0.012, 0.012, 0.016)
+	bg.color = BLACK
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	bg.gui_input.connect(func(e: InputEvent):
 		if (e is InputEventScreenTouch or e is InputEventMouseButton or e is InputEventKey) and e.is_pressed():
 			_finish())
 	layer.add_child(bg)
-	_card = _center([UI.label(STUDIO.to_upper(), 30, UI.SILVER, "head"), UI.ornament(220, UI.GOLD_DIM), UI.label(STUDIO_LINE, 18, UI.DIM)])
 	# the game's mark as the menu sets it: the broken crown, the name, the rule
 	var name_l := UI.label("HOLLOW REIGN", 56, UI.BONE, "title")
 	name_l.add_theme_constant_override("outline_size", 0)
 	_mark = _center([Emblem.new(210, UI.GOLD, false, true), name_l, UI.ornament(420, UI.GOLD_DIM.lightened(0.15))])
-	_card.modulate.a = 0.0
-	_mark.modulate.a = 0.0
+	Sfx.music("theme", 0.0)       # its first bars rise out of silence: the cue, carried on by the menu
 	var tw := create_tween()
-	if first:
-		tw.tween_property(_card, "modulate:a", 1.0, 0.35)
-		tw.tween_interval(0.85)
-		tw.tween_property(_card, "modulate:a", 0.0, 0.3)
-		tw.tween_property(_mark, "modulate:a", 1.0, 0.5)
-		tw.tween_interval(1.2)
-	else:
-		tw.tween_property(_mark, "modulate:a", 1.0, 0.4)
-		tw.tween_interval(0.9)
-	tw.tween_property(_mark, "modulate:a", 0.0, 0.4)
+	# (the launch and boot screens before this already show the mark, in the same place: it is there from the first
+	# frame, holds while the cue rises, and gives way to the menu)
+	tw.tween_interval(0.5)
+	tw.tween_property(_mark, "modulate:a", 0.0, 0.35)
 	tw.tween_callback(_finish)
 	var f := FileAccess.open(Game._p(SEEN_FILE), FileAccess.WRITE)
 	if f:

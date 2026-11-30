@@ -1,0 +1,15 @@
+{
+ "name": "fin_heir_m",
+ "kind": "film",
+ "frames": 1500,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "9f5bb12bd8fc76438de72a59acbc5f2002811da0",
+ "wav": false,
+ "args": [
+  "--screen=heirreturn",
+  "--auto",
+  "--body=m"
+ ]
+}

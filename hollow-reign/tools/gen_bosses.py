@@ -729,5 +729,25 @@ for v in V:
     assert v["base"] in [f["id"] for f in B], v["id"]
     assert v["id"] not in [f["id"] for f in B], v["id"]
     assert v.get("immortal") or v.get("mortal"), v["id"]
+# Clip-led warnings (docs/ANIMATION_AUDIT.md, section 9). A foe's attack now plays its clip's own wind-up at the clip's
+# pace and only then waits; where a warning was far longer than the wind-up of the longest clip owned for that cut, it
+# is brought nearer to it here. The value before stays in "windup0", which `--oldtiming` plays (Db restores it).
+# Measured with: pose_review --foe=<id> --timing. (foe, string, index) -> seconds.
+LED = {
+    ("gate_colossus", "fell_l", 0): 1.15,      # th_cut_r2: 0.62 s of wind-up at a giant's pace; was 1.4 (0.68 s held)
+    ("gate_colossus", "fell_fell", 0): 1.15,   # the same cut opening the pair; was 1.35
+    ("rampart_brute", "haul_r", 0): 1.0,       # ss_cut_l: 0.65 s of wind-up; was 1.2 (the left haul's clip fills its 1.2)
+}
+_led_done = set()
+for f in B:
+    for ph in f["phases"]:
+        for c in ph["combos"]:
+            for i, a in enumerate(c["attacks"]):
+                k = (f["id"], c["id"], i)
+                if k in LED:
+                    a["windup0"] = a["windup"]
+                    a["windup"] = LED[k]
+                    _led_done.add(k)
+assert _led_done == set(LED), set(LED) - _led_done
 json.dump({"bosses": B, "variants": V}, open("data/bosses.json","w"), indent=1)
 print(len(B), "foes,", len(V), "generational variants")

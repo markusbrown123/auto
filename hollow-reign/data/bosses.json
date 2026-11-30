@@ -519,7 +519,7 @@
        "attacks": [
         {
          "dir": "R",
-         "windup": 1.2,
+         "windup": 1.0,
          "dmg": 20,
          "swing": 0.3,
          "guard": 26,
@@ -527,7 +527,8 @@
          "unblockable": false,
          "element": null,
          "kind": "slash",
-         "dodge": "R"
+         "dodge": "R",
+         "windup0": 1.2
         }
        ],
        "recover": 1.6,
@@ -5055,7 +5056,7 @@
        "attacks": [
         {
          "dir": "L",
-         "windup": 1.4,
+         "windup": 1.15,
          "dmg": 23,
          "swing": 0.36,
          "guard": 30,
@@ -5063,7 +5064,8 @@
          "unblockable": false,
          "element": null,
          "kind": "sweep",
-         "dodge": "L"
+         "dodge": "L",
+         "windup0": 1.4
         }
        ],
        "recover": 1.9,
@@ -5207,7 +5209,7 @@
        "attacks": [
         {
          "dir": "L",
-         "windup": 1.35,
+         "windup": 1.15,
          "dmg": 23,
          "swing": 0.36,
          "guard": 30,
@@ -5215,7 +5217,8 @@
          "unblockable": false,
          "element": null,
          "kind": "sweep",
-         "dodge": "L"
+         "dodge": "L",
+         "windup0": 1.35
         },
         {
          "dir": "R",

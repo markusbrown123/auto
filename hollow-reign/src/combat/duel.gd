@@ -774,7 +774,13 @@ func _footwork(dt: float) -> void:
 		p_back_t = lerpf(p_back_t, 0.0, 1.0 - exp(-dt * 1.6))
 		f_back_t = minf(f_back_t, 2.2)
 	f_back = lerpf(f_back, f_back_t, 1.0 - exp(-dt * (5.0 if f_back_t < f_back else 3.0)))
-	p_back = lerpf(p_back, p_back_t, 1.0 - exp(-dt * 6.0))
+	var stumble: float = player_rig.react_frac() if not _p_react.is_empty() else -1.0
+	if stumble >= 0.0:
+		# struck: the knight is carried back by the reaction's own steps (its root motion decides when, the duel how far)
+		p_back = maxf(p_back, lerpf(float(_p_react[0]), float(_p_react[1]), stumble))
+	else:
+		_p_react = []
+		p_back = lerpf(p_back, p_back_t, 1.0 - exp(-dt * 6.0))
 	# sidestep: the knight leaves the line quickly, then the line swings round to where they now stand,
 	# so the foe has to turn to find them and the camera follows the new angle
 	var step := p_side_owed * (1.0 - exp(-dt * 14.0))
@@ -894,6 +900,8 @@ func _set_foe_blade_warning(on: bool) -> void:
 	if not on:
 		_warn_ring_at = -1.0
 
+var _last_cut := Vector2.ZERO  # the way the knight's last cut that landed was travelling
+var _p_react: Array = []       # [p_back when struck, where the blow shoves the knight to] while a paired reaction carries them
 var _warn_ring_at := -1.0     # sim time of the second red ring of an unblockable's warning
 
 ## Where the knight's guard takes a blow: the shield if one is carried, else the blade.
@@ -939,6 +947,8 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			foe_rig.telegraph(DuelSim.dir_vec(a.dir), d.windup, a.swing, a.kind)
 			hud.show_cue(a, d.windup)
 			_whoosh_at = sim.time + float(d.windup) - float(a.swing) * 0.6
+			if FighterRig.led and foe_rig is FighterRig and not (foe_rig as FighterRig).cut_now().is_empty():
+				_whoosh_at = sim.time + float(d.windup) - 0.14      # (a clip-led blow travels in its own time, a few frames)
 			_whoosh_heavy = float(foe.rig.scale) > 1.3 or a.kind == "slam"
 			_set_foe_blade_warning(a.unblockable)
 			if a.unblockable:
@@ -1153,6 +1163,7 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 				Sfx.play("clash", -5.0, 1.5)
 				hud.rift.burst()
 			var cut: Vector2 = DuelSim.dir_vec(str(d.dir))
+			_last_cut = cut
 			sparks(at, cam.global_basis.x * cut.x - cam.global_basis.y * cut.y * 0.6 + Vector3(0, 0.35, 0) + cam.global_basis.z * 0.3, Fx.BUDGET.hit if crit else 10, Color(1.0, 0.8, 0.5) if not d.get("weak", false) else Color(0.6, 0.85, 1.0), 5.0)
 			if d.get("rift", false):
 				fx.element("rift", at)
@@ -1161,7 +1172,7 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 				fx.element(str(p_elem), at, Vector3.UP)
 			foe_rig.flash(1.0 if crit else 0.6)
 			if foe_rig is FighterRig:
-				(foe_rig as FighterRig).flinch(cut, 0.75 if crit else 0.55)      # the body gives to the cut (the packs' hit reactions)
+				(foe_rig as FighterRig).flinch(cut, 0.75 if crit else 0.55, player_rig.cut_now())      # the body gives to the cut (the packs' hit reactions)
 			Sfx.play("hit_armor", -2.0 if crit else -5.0, 1.0 + 0.04 * int(d.get("combo", 1)))
 			if crit:
 				Sfx.play("hit_flesh", -6.0)
@@ -1204,7 +1215,10 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"boss_stagger":
 			f_back_t = 1.0                 # reels away; the player follows in
 			p_back_t = -0.55
-			foe_rig.stagger()
+			if foe_rig is FighterRig:
+				(foe_rig as FighterRig).stagger(_last_cut, player_rig.cut_now())      # (the reaction paired to the cut that broke it)
+			else:
+				foe_rig.stagger()
 			fx.dust(_feet(foe_rig), 7)
 			hud.cue.clear()
 			_set_foe_blade_warning(false)
@@ -1377,7 +1391,8 @@ func _on_strike(d: Dictionary) -> void:
 			if heavy:
 				Sfx.play("stagger", -4.0)      # knocked back by it
 			_knight_voice("pain")
-			player_rig.hurt(DuelSim.dir_vec(str(a.get("dir", "D"))))
+			player_rig.hurt(DuelSim.dir_vec(str(a.get("dir", "D"))), (foe_rig as FighterRig).cut_now() if foe_rig is FighterRig else {}, heavy)
+			_p_react = [p_back, p_back_t]
 			hud.hurt_flash(0.55 if heavy else 0.4)
 			shake(0.75 if heavy else 0.5)
 			hitstop(0.07)

@@ -69,11 +69,17 @@ func _ready() -> void:
 		_relic_sheet()
 		return
 	_make_look()
+	if _args.has("timing"):
+		_timing()
+		return
 	if _args.has("drone"):
 		_drone_sheet()
 		return
 	if _args.has("dronecheck"):
 		_drone_check()
+		return
+	if _args.has("exchange"):
+		_exchange()
 		return
 	if _args.has("versus"):
 		_versus()
@@ -1196,3 +1202,165 @@ func _report(pose: String, stat: Dictionary) -> void:
 		if bad:
 			flags += k + " "
 	print(out)
+
+
+## --timing [--foe=<id>] [--swing=0.26]: prints, per attack, what of its clip is shown with `--oldtiming` and without
+## (headless is fine). A foe: every attack of every string of every phase as the duel calls it. The knight: the eight
+## swipes at the weapon's swing time. Columns: clip, clip length, the stretch of clip shown before the hit and after,
+## its share of the clip, the warning, the seconds of real time the wind-up moves, the held part, the blow, the roll.
+func _timing() -> void:
+	_fresh()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var r := rig as FighterRig
+	var rows: Array = []
+	if _args.has("yaw"):
+		# --timing --yaw=<clip,clip>: where the chest of each clip points (degrees from the opponent) through the clip
+		for cn: String in str(_args.yaw).split(","):
+			var line := "%-18s" % cn
+			var tt := 0.0
+			while tt <= SkinDriver.clip_length(cn):
+				var c: Vector3 = r.skin.clip_hand(cn, tt).get("chest", Vector3(0, 0, -1))
+				line += " %4d" % int(round(rad_to_deg(atan2(c.x, -c.z))))
+				tt += 0.2
+			printerr(line)
+		get_tree().quit()
+		return
+	if _as_foe:
+		var foe: Dictionary = Db.foes[str(_args.foe)]
+		for pi in foe.phases.size():
+			var ph: Dictionary = foe.phases[pi]
+			var sp := float(ph.get("speed", 1.0))
+			for c: Dictionary in ph.combos:
+				for i in c.attacks.size():
+					var a: Dictionary = c.attacks[i]
+					var a0: Dictionary = a.duplicate()
+					a0.windup = a.get("windup0", a.windup)
+					rows.append(["p%d %s[%d] %s %s" % [pi, c.id, i, a.dir, a.kind], a, a0, sp, float(c.get("gap", 0.15)) if i > 0 else 0.0])
+	else:
+		for d: String in DIRS:
+			rows.append(["cut " + d, {"dir": d}, {}, 1.0, 0.0])
+	printerr("== timing: %s  pace %.2f" % [_tag, r.led_pace()])
+	for row: Array in rows:
+		var line := "%-34s" % str(row[0])
+		for new_on: bool in [false, true]:
+			FighterRig.led = new_on
+			r.guard()
+			var w := 0.0
+			if _as_foe:
+				var a: Dictionary = row[1] if new_on else row[2]
+				w = float(a.windup) / float(row[3]) + float(row[4])
+				r.telegraph(DuelSim.dir_vec(str(a.dir)), w, float(a.swing), str(a.kind))
+			else:
+				var st := float(_args.get("swing", "0.26"))
+				w = st * 0.6
+				r.swing(DIRS[str(row[1].dir)], st)
+			var au: Dictionary = r.get("_au")
+			if au.is_empty():
+				line += " | %s (no clip) warn %.2f" % ["new" if new_on else "old", w]
+				continue
+			var cl := SkinDriver.clip_length(str(au.clip))
+			var t0: float = r.call("_au_time", 0.0)
+			var from := float(au.from)
+			var moving: float = float(au.get("wu", 0.0)) if au.get("led", false) else (r.call("_au_gather", from) if _as_foe else 0.0)
+			line += " | %s %-14s %.2fs shown %.2f-%.2f-%.2f (%2d%%) warn %.2f move %.2f hold %.2f blow %.2f (clip %.2f) roll %+3d pace %.2f/%.2f" % ["new" if new_on else "old",
+				au.clip, cl, t0, float(au.tc), float(au.t_out), int(round(100.0 * (float(au.t_out) - t0) / cl)), w, moving,
+				maxf(from - moving - (float(au.get("settle", 0.0)) / float(au.get("rate", 1.0))), 0.0), float(au.hit) - from, float(au.tc) - float(au.ts), int(round(rad_to_deg(float(au.roll)))), float(au.get("wrate", 1.0)), float(au.get("rate", 1.0))]
+		printerr(line)
+	get_tree().quit()
+
+
+## --exchange=<foe id> [--combo=<string id>] [--cuts=R,L,D] [--view=side|three]: one scripted exchange for filming with
+## --write-movie, the same every run (no bot, no rules): the foe throws one string from its data as the duel calls it and
+## it lands on the knight (hurt, with the paired reaction); the foe is spent; the knight cuts (each lands: flinch); the
+## last cut breaks it (stagger); then it dies. Run with and without --oldtiming for a like-for-like before and after.
+func _exchange() -> void:
+	var foe_id := str(_args.exchange)
+	var foe: Dictionary = Db.foes[foe_id]
+	var look2: Dictionary = foe.rig.duplicate()
+	for candidate in ["res://assets/models/%s.glb" % foe_id, "res://assets/models/cls_%s.glb" % str(foe.get("cls", "")).to_lower().replace("-", "_")]:
+		if ResourceLoader.exists(candidate):
+			look2["skin"] = candidate
+			break
+	var carried: String = Duel.BOSS_WEAPON.get(foe_id, Duel.FOE_WEAPON.get(str(foe.rig.get("weapon", "")), ""))
+	if carried != "":
+		look2.merge(Duel.weapon_model(carried))
+	var a := FighterRig.new()
+	add_child(a)
+	a.build(_look, false)
+	a.walking = true
+	a.combat_steps = true
+	var b := FighterRig.new()
+	add_child(b)
+	b.build(look2, true)
+	b.rotation.y = PI
+	b.walking = true
+	b.combat_steps = true
+	rig = a
+	var sc := float(foe.rig.scale)
+	var gap_f: float = b.reach() + 0.22
+	var gap_p: float = a.reach() + 0.18 * sc
+	var gap := gap_f
+	a.position.z = gap * 0.5
+	b.position.z = -gap * 0.5
+	cam.size = (3.6 + gap * 0.5) * maxf(1.0, sc * 0.75) / _zoom
+	var centre := Vector3(0, cam.size * 0.36, 0)
+	cam.position = centre + (Vector3(1, 0.12, 0.25) if str(_args.get("view", "side")) == "side" else Vector3(0.6, 0.4, 0.65)).normalized() * 30.0
+	cam.look_at(centre)
+	_floor.position = Vector3(0, 0, 0)
+	var ph: Dictionary = foe.phases[0]
+	var sp := float(ph.get("speed", 1.0))
+	var combo: Dictionary = ph.combos[0]
+	for c: Dictionary in ph.combos:
+		if str(c.id) == str(_args.get("combo", "")):
+			combo = c
+	var plan: Array = []        # [time, callable]
+	var t := 0.6
+	var back := 0.0
+	for i in combo.attacks.size():
+		var at: Dictionary = combo.attacks[i]
+		var w := float(at.windup) / sp + (float(combo.get("gap", 0.15)) if i > 0 else 0.0)
+		var dv := DuelSim.dir_vec(str(at.dir))
+		plan.append([t, func(): b.telegraph(dv, w, float(at.swing), str(at.kind)); print("x telegraph %s %s warn %.2f" % [combo.id, at.dir, w])])
+		t += w
+		var last: bool = i == combo.attacks.size() - 1
+		plan.append([t, func():
+			a.hurt(dv, b.cut_now(), float(at.dmg) >= 30.0)
+			if last:
+				b.recover()])
+	t += 1.3
+	var cuts: PackedStringArray = str(_args.get("cuts", "R,L,D")).split(",")
+	for i in cuts.size():
+		var dv2: Vector2 = DIRS[cuts[i]]
+		var fin: bool = i == cuts.size() - 1
+		plan.append([t, func(): a.swing(dv2, 0.26)])
+		plan.append([t + 0.156, func():
+			if fin:
+				b.stagger(dv2, a.cut_now())
+			else:
+				b.flinch(dv2, 0.55, a.cut_now())])
+		t += 0.26 * 0.86 + (0.0 if not fin else 1.6)
+	plan.append([t, func(): a.swing(DIRS["DL"], 0.5)])
+	plan.append([t + 0.3, func(): b.die(-1.0)])
+	t += 3.0
+	var hurt_at := -1.0
+	var now := 0.0
+	var close := 0.0
+	while now < t:
+		await get_tree().process_frame
+		now += 1.0 / 30.0
+		while not plan.is_empty() and now >= float(plan[0][0]) - 0.001:
+			(plan.pop_front()[1] as Callable).call()
+		# the duel's own part: the struck knight is carried back by its reaction, then the knight steps in to cut
+		var fr: float = a.react_frac()
+		if fr >= 0.0:
+			back = maxf(back, 0.55 * fr)
+			hurt_at = now
+		elif hurt_at >= 0.0 and now > hurt_at + 0.3:
+			back = lerpf(back, 0.0, 1.0 - exp(-1.6 / 30.0))
+			close = lerpf(close, gap_f - gap_p, 1.0 - exp(-3.0 / 30.0))
+		elif a.mode == FighterRig.Mode.HURT:
+			back = lerpf(back, 0.55, 1.0 - exp(-6.0 / 30.0))      # (the even push, as the duel gives it with no paired reaction)
+			hurt_at = now
+		a.position.z = gap * 0.5 + back - close
+	get_tree().quit()

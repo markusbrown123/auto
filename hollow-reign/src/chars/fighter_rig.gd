@@ -671,17 +671,19 @@ func recover() -> void:
 		_go(Mode.RECOVER)
 		_root_target = Vector3(0, 0, -0.1)
 
-func stagger() -> void:
+func stagger(blow: Vector2 = Vector2.ZERO, by: Dictionary = {}) -> void:
 	exert(0.15)
 	_pin_t = 0.0
 	if mode != Mode.DEAD:
 		_go(Mode.STAGGER)
 		_root_target = Vector3(0, 0, 0.45)
-		_hit_begin(Vector2.ZERO, 1.0)
+		_hit_begin(blow if led else Vector2.ZERO, 1.0, by, true)
 
 ## `blow`: the way the blow that landed was travelling, as the duel names directions (x to the screen's right, y up);
 ## zero when it is not known (the reaction to a blow from the front is played).
-func hurt(blow: Vector2 = Vector2.ZERO) -> void:
+## `by`: the attacker's `cut_now()` (the clip it struck with and where in it), for the reaction paired to that attack.
+## `heavy`: a big blow, taken slower and longer.
+func hurt(blow: Vector2 = Vector2.ZERO, by: Dictionary = {}, heavy: bool = false) -> void:
 	exert(0.15)
 	_pin_t = 0.0
 	_brace_t = 0.0
@@ -689,13 +691,38 @@ func hurt(blow: Vector2 = Vector2.ZERO) -> void:
 		_go(Mode.HURT, 0.4)
 		_root_target = Vector3(0, 0, 0.3)
 		_flash = 1.0
-		_hit_begin(blow, 1.0)
+		_hit_begin(blow, 1.0, by, heavy)
 
 ## Struck, but not put off what it is doing (a foe taking the knight's cuts while spent or on guard): the body gives to
 ## the blow and comes back, the state does not change. A blow that is being wound up or thrown is not disturbed.
-func flinch(blow: Vector2 = Vector2.ZERO, amount: float = 0.6) -> void:
+func flinch(blow: Vector2 = Vector2.ZERO, amount: float = 0.6, by: Dictionary = {}) -> void:
 	if mode in [Mode.GUARD, Mode.RECOVER, Mode.STAGGER] and _au.is_empty():
-		_hit_begin(blow, amount)
+		if mode == Mode.STAGGER and led and _hit_n != "" and _hit_heavy:
+			return      # (reeling from the blow that broke it: a further cut does not restart the reel)
+		_hit_begin(blow, amount, by)
+
+## The authored cut this fighter is throwing: its clip and the clip time now ({} when none), for the struck party's
+## paired reaction (`hurt`, `flinch`, `stagger`).
+func cut_now() -> Dictionary:
+	if _au.is_empty():
+		return {}
+	var out := {"clip": str(_au.clip), "t": float(_au.freeze) if float(_au.freeze) >= 0.0 else _au_time(_au_t), "tc": float(_au.tc), "next": float(_au.next)}
+	if AU_RE.has(out.clip):
+		# (a clip made of a longer chain: the reaction is the one paired to the stage its cut belongs to)
+		var re: Array = AU_RE[out.clip]
+		out = {"clip": str(re[0]), "t": float(re[1]), "tc": float(re[1]), "next": 99.0}
+	return out
+
+## How far through its own steps back the reaction being played is (0 struck .. 1 come to rest), or -1 when none is
+## playing: the duel moves the struck body back by this instead of by an even push.
+func react_frac() -> float:
+	if _hit_n == "" or not _hit_pair:
+		return -1.0
+	var f0 := SkinDriver.clip_travel_frac(_hit_n, _hit_from)
+	var f1 := SkinDriver.clip_travel_frac(_hit_n, _hit_end)
+	if f1 - f0 < 0.05:
+		return -1.0
+	return clampf((SkinDriver.clip_travel_frac(_hit_n, _hit_t) - f0) / (f1 - f0), 0.0, 1.0)
 
 func flash(v: float = 1.0) -> void:
 	_flash = v
@@ -2092,6 +2119,18 @@ func _update_cape(dt: float) -> void:
 static var authored: bool = not OS.get_cmdline_user_args().has("--noauthored")
 static var _au_meta := {}
 
+## Combat timing pass (docs/ANIMATION_AUDIT.md, section 9): `--oldtiming` (or `FighterRig.led = false`) restores the
+## timing as it was: a foe's warning held on four frames of clip and its blow stretched over the rules' swing, the
+## knight's cut entered at the blow. With it on (the default) a foe's attack is led by its clip: the authored wind-up
+## from its start at the clip's pace, the authored blow, landing on the rules' hit; the knight's cut enters the clip
+## late in its wind-up at the clip's pace and keeps the authored recovery.
+static var led: bool = not OS.get_cmdline_user_args().has("--oldtiming")
+const LED_FAST := 1.25        # the most a clip is hurried to fit a warning shorter than its own wind-up
+const LED_SLOW := 0.8         # and the least a wind-up is slowed to fill a longer one
+const LED_COIL := 2.2         # radians a foe's chest may coil away from the opponent inside a wind-up that is played whole
+const LED_SETTLE := 0.1       # seconds of clip at the top of a wind-up that a longer warning is spent settling through
+const LED_IN := 0.2           # seconds of clip before contact that the knight's cut is entered at (its late wind-up)
+
 const AU_STEP := 0.2          # metres the player's step into a cut has carried the body forward by the hit
 const AU_STEP_FOE := 0.05
 const AU_ROLL_MAX := 1.0     # radians the sword arm may be rolled to put a clip's cut on the swiped line
@@ -2112,6 +2151,20 @@ const AU_CUTS := {
 	"dw": {
 		"R": ["dw_cut_r", 0], "L": ["dw_double", 0], "D": ["dw_cut_dr", 0], "DL": ["dw_cut_dl", 0], "DR": ["dw_cross", 2],
 		"U": ["th_cut_u", 0], "UL": ["th_cut_u", 0], "UR": ["dw_cut_r", 0], "thrust": ["dw_flurry", 0]},
+}
+
+## More clips a foe may throw for a swipe (clip-led timing only): of these and the one in `AU_CUTS`, the one whose own
+## wind-up is nearest the warning the rules give is played, so a long warning gets a long wind-up instead of a held pose.
+## More clips the knight may cut with for a swipe (clip-led timing only): of these and the one in `AU_CUTS`, the one
+## that needs the least roll at the shoulder to lie on the swiped line is played.
+const AU_NEAR := {
+	# (tried and no nearer, or with no usable entry: `th_cut_ur` for UR, `ss_cut_dr` for DR, `ss_c8_3` and `ss_fin_cleave` for DL)
+	"ss": {"D": [["th_cut_d", 0, {"arm_l": 0.0}]]},
+}
+const AU_RE := {"th_wind_l": ["th_cut_l", 0.44]}      # clip -> [the clip whose `_re` reaction pairs with its cut, that clip's contact time]
+const AU_FOE := {
+	"ss": {"R": [["ss_cut_r2", 0]]},
+	"th": {"L": [["th_wind_l", 0]]},
 }
 
 static func clip_meta(n: String) -> Dictionary:
@@ -2176,16 +2229,38 @@ func _au_begin(label: String, strike_from: float, hit_at: float, finish: String)
 		return
 	# (several clips may be offered for one swipe: the one whose blade ends nearest the swiped line is played)
 	var best := {}
-	for cand: Array in (pick if pick[0] is Array else [pick]):
+	var cands: Array = pick if pick[0] is Array else [pick]
+	var foe_led := led and mirror < 0.0 and strike_from > 0.05 and polish
+	# (a combo's own cut, written for its place in the combo, is not second-guessed)
+	var near: bool = led and polish and mirror > 0.0 and finish == "" and pick == (AU_CUTS.get(au_set(), {}) as Dictionary).get(label, [])
+	if foe_led:
+		cands = cands + (AU_FOE.get(au_set(), {}).get(label, []) as Array)
+	elif near:
+		cands = cands + (AU_NEAR.get(au_set(), {}).get(label, []) as Array)
+	for cand: Array in cands:
 		_au_build(cand, label, strike_from, hit_at)
-		if not _au.is_empty() and (best.is_empty() or float(_au.err) < float(best.err) - 0.12):
+		if _au.is_empty():
+			continue
+		if foe_led:
+			# (the warning left over after the clip's own wind-up, or twice what the clip had to be cut short by)
+			var spare: float = hit_at - float(_au.full) / led_pace()
+			_au.fit = spare if spare >= 0.0 else -2.5 * spare
+			if best.is_empty() or float(_au.fit) < float(best.fit) - 0.05:
+				best = _au
+		elif near:
+			_au.fit = float(_au.err) + absf(float(_au.roll))
+			if best.is_empty() or float(_au.fit) < float(best.fit) - 0.1:
+				best = _au
+		elif best.is_empty() or float(_au.err) < float(best.err) - 0.12:
 			best = _au
 	_au = best
 	if _au.is_empty():
 		return
 	_au_t = 0.0
 	_au_state = "cut"
-	if mirror < 0.0 and strike_from > 0.05 and polish:
+	if _au.get("led", false):
+		_xfade(clampf(float(_au.wu) * 0.6, 0.12, 0.3))      # (into a clip that is already moving through its wind-up)
+	elif mirror < 0.0 and strike_from > 0.05 and polish:
 		_xfade(_au_gather(strike_from))      # (the whole gather is the change of pose: nothing is snapped into)
 	else:
 		_xfade(minf(AU_IN, float(_au.hit) * 0.45) if strike_from <= 0.05 else minf(AU_IN_FOE, strike_from * 0.5))
@@ -2216,7 +2291,7 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 	var t_out := float(m.get("length", te))
 	if int(spec[1]) + 1 < hits.size():
 		t_out = minf(t_out, float(hits[int(spec[1]) + 1].start) - 0.05)
-	t_out = clampf(te + 0.5, te, maxf(t_out, te))
+	t_out = clampf(te + (0.9 if (led and polish and mirror > 0.0) else 0.5), te, maxf(t_out, te))
 	var n := str(spec[0])
 	# the packs are showy: what follows a cut is played only until the fighter would turn side-on to the opponent,
 	# and a foe's warning pose reaches back into the clip's own wind-up only as far as the chest still faces forward
@@ -2260,14 +2335,35 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 		ts = apex
 		# (a foe comes into its wound-up pose by an eased change of pose from wherever it stood, not by racing through the
 		# clip's own wind-up, which on the packs' chain stages whips the blade round behind the head first)
-		while pre > maxf(0.0, apex - (AU_PRE_FOE if mirror < 0.0 else 0.3)) and absf(_au_yaw(n, pre - 0.033)) < AU_YAW_MAX:
+		var foe_led := led and mirror < 0.0 and polish
+		while pre > maxf(0.0, apex - (9.0 if foe_led else (AU_PRE_FOE if mirror < 0.0 else 0.3))) and absf(_au_yaw(n, pre - 0.033)) < AU_YAW_MAX:
 			pre -= 0.033
 		pre = maxf(pre, 0.0)
+		if foe_led and pre > 0.0 and absf(_au_yaw(n, 0.0)) < AU_YAW_MAX:
+			# a wind-up that coils the chest well away and comes back is the animator's anticipation, and is kept whole
+			# when it starts facing the opponent and never shows its back
+			var worst := 0.0
+			var tq3 := 0.0
+			while tq3 < apex:
+				worst = maxf(worst, absf(_au_yaw(n, tq3)))
+				tq3 += 0.033
+			if worst < LED_COIL:
+				pre = 0.0
+	elif led and polish:
+		# the knight's cut: entered late in the clip's own wind-up, and run to contact at one pace (the clip's own, or as
+		# near it as the swipe's time allows), instead of two frames of clip slowed to fill the time
+		ts = maxf(clampf(tc - LED_IN, apex - 0.1, apex), 0.0)
+		while ts < apex and absf(_au_yaw(n, ts)) > AU_YAW_MAX:
+			ts += 0.033
+		pre = ts
 	else:
 		ts = clampf(apex - 0.1, minf(ts, apex), apex)
-	_au = {"clip": n, "ts": ts, "tc": tc, "te": te, "t_out": t_out, "pre": pre,
+	_au = {"clip": n, "ts": ts, "tc": tc, "te": te, "t_out": t_out, "pre": pre, "led": false, "full": tc - pre,
+		"next": float(hits[int(spec[1]) + 1].start) if int(spec[1]) + 1 < hits.size() else 99.0,
 		"from": strike_from, "hit": maxf(hit_at, strike_from + 0.02), "roll": 0.0, "freeze": -1.0, "arm_l": float(opt.get("arm_l", 1.0)),
 		"reach": 1.0, "travel": 1.0 if float(m.get("hip_travel", 0.0)) < 0.8 else 0.0, "label": label, "linger": float(opt.get("linger", 0.0)), "err": 0.0}
+	if led and mirror < 0.0 and strike_from > 0.05 and polish:
+		_au_lead(hit_at)
 	if label != "thrust" and opt.get("roll", true):
 		# the line the blade tip travels across the hit, as it will be seen: over the last frames before the hit instant
 		# (the trunk's own turn carries the blade too, so the roll is found in a few steps, not in one)
@@ -2294,6 +2390,56 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 var _spent_side := 1.0        # which side a spent foe's long blade is let down to: the side its blow finished on
 const AU_PRE_FOE := 0.12      # seconds of a clip's own wind-up a foe plays before its wound-up pose
 const AU_OUT_FOE := 0.34      # seconds a foe takes from the end of its follow-through back into guard (more for a giant)
+
+## The pace a foe's clips are played at: a man's for a man, slower for a giant by the square root of its size (the
+## time a longer limb takes to swing), never below 0.72.
+func led_pace() -> float:
+	return clampf(1.0 / sqrt(maxf(scale.x, 1.0)), 0.72, 1.0)
+
+## Clip-led timing of a foe's attack that must land `w` seconds from now. The clip's own wind-up is played from its
+## first usable frame (`pre`) at the foe's pace and its blow (`ts` to `tc`) at the same pace, ending on the hit. A
+## warning longer than that slows the clip to no less than `LED_SLOW` of the pace and spends the rest at the top of the
+## wind-up (the last `LED_SETTLE` of it, slowly); a shorter one hurries the clip by up to `LED_FAST` and, past that,
+## joins the wind-up later.
+func _au_lead(w: float) -> void:
+	var pace := led_pace()
+	var pre := float(_au.pre)
+	var ts := float(_au.ts)
+	var tc := float(_au.tc)
+	# one speed for the wind-up and the blow: the foe's pace, eased or hurried a little toward the warning's length
+	var rate := clampf((tc - pre) / maxf(w, 0.05), pace * LED_SLOW, pace * LED_FAST)
+	if (tc - pre) / rate > w + 0.001:
+		pre = tc - w * rate          # (still too long: the wind-up is joined part-way)
+		ts = maxf(ts, pre)
+	var settle := minf(LED_SETTLE, (ts - pre) * 0.4)
+	_au.pre = pre
+	_au.ts = ts
+	_au.led = true
+	_au.rate = rate
+	_au.wrate = rate
+	_au.settle = settle
+	_au.wu = (ts - settle - pre) / rate                    # seconds the wind-up proper takes
+	_au.from = maxf(w - (tc - ts) / rate, float(_au.wu))   # when the blow starts
+	_au.hit = maxf(w, float(_au.from) + 0.02)
+
+func _au_time_led(tau: float) -> float:
+	var rate := float(_au.rate)
+	var pre := float(_au.pre)
+	var ts := float(_au.ts)
+	var tc := float(_au.tc)
+	var from := float(_au.from)
+	var hit := float(_au.hit)
+	var wu := float(_au.wu)
+	if tau < wu:
+		return pre + tau * float(_au.wrate)
+	if tau < from:
+		return lerpf(ts - float(_au.settle), ts, smoothstep(0.0, 1.0, (tau - wu) / maxf(from - wu, 0.001)))
+	if tau < hit:
+		return lerpf(ts, tc, (tau - from) / maxf(hit - from, 0.001))
+	# the follow-through leaves contact at the clip's pace and slows to rest at the end of what is played
+	var span := maxf(float(_au.t_out) - tc, 0.0)
+	var v := clampf((tau - hit) / _au_follow(), 0.0, 1.0)
+	return tc + span * (1.0 - (1.0 - v) * (1.0 - v))
 
 func _au_gather(from: float) -> float:
 	return clampf(from * 0.5, 0.22, 0.42 + 0.18 * _mass())
@@ -2330,6 +2476,8 @@ func _au_time_foe(tau: float) -> float:
 
 ## Seconds a foe's follow-through takes from the hit to rest (as `_au_time_foe` plays it).
 func _au_follow() -> float:
+	if _au.get("led", false):
+		return clampf(2.0 * maxf(float(_au.t_out) - float(_au.tc), 0.0) / float(_au.rate), 0.25, 1.1)
 	var k := 1.5 + 0.6 * _mass()
 	var pace := k * (float(_au.tc) - float(_au.ts)) / maxf(float(_au.hit) - float(_au.from), 0.001)
 	return clampf(2.0 * maxf(float(_au.t_out) - float(_au.tc), 0.0) / maxf(pace, 0.01), 0.25, 0.45 + 0.25 * _mass())
@@ -2340,6 +2488,8 @@ func _au_follow() -> float:
 func _au_time(tau: float) -> float:
 	var from := float(_au.from)
 	var hit := float(_au.hit)
+	if _au.get("led", false):
+		return _au_time_led(tau)
 	if mirror < 0.0 and from > 0.05 and polish:
 		return _au_time_foe(tau)
 	if tau < from:
@@ -2347,8 +2497,8 @@ func _au_time(tau: float) -> float:
 		return lerpf(float(_au.pre), float(_au.ts), 1.0 - pow(1.0 - u, 3.0))
 	if tau < hit:
 		var u2 := (tau - from) / (hit - from)
-		return lerpf(float(_au.ts), float(_au.tc), pow(u2, 1.5))
-	return minf(float(_au.tc) + (tau - hit) * 1.2, float(_au.t_out))
+		return lerpf(float(_au.ts), float(_au.tc), u2 if (led and polish) else pow(u2, 1.5))
+	return minf(float(_au.tc) + (tau - hit) * (1.0 if (led and polish) else 1.2), float(_au.t_out))
 
 ## The moment of a cut at which the blade is where the opponent stands: when the far part of the blade reaches
 ## furthest ahead of the fighter. (The bake's own `contact` is when the tip is fastest, which for a level cut on
@@ -2410,7 +2560,7 @@ func _au_update(dt: float) -> void:
 			return
 	elif not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST]):
 		# a combo's last cut that met nothing is followed through to its own recovery before the guard comes back
-		if mode != Mode.GUARD or blocking or float(_au.freeze) >= 0.0 or _au_t > float(_au.hit) + _swing * 0.5 + 0.3 + float(_au.linger) \
+		if mode != Mode.GUARD or blocking or float(_au.freeze) >= 0.0 or _au_t > float(_au.hit) + _swing * 0.5 + (1.2 if (led and polish and mirror > 0.0) else 0.3) + float(_au.linger) \
 				or _au_time(_au_t) >= float(_au.t_out) - 0.001:
 			_au_stop()
 			return
@@ -2568,7 +2718,9 @@ func _au_other() -> void:
 			if _hit_w < 1.0:
 				# struck but not put off: the trunk, hips and legs give; the weapon and shield arms keep their guard (on IK)
 				skin.clip_full = false
-			_hit_t += dtt * HIT_RATE / (1.0 + 0.5 * _mass())
+			if _hit_body:
+				skin.clip_full = false      # (a reaction made for another weapon set: the body's, not its arms)
+			_hit_t += dtt * HIT_RATE / (1.0 + 0.5 * _mass()) * (HIT_HEAVY if (_hit_heavy and led) else 1.0)
 			if _hit_t >= _hit_end:
 				_hit_n = ""
 		"walk":
@@ -2596,6 +2748,13 @@ var _hit_end := 0.0
 var _hit_w := 1.0
 var _hit_new := false
 var _death_n := ""
+var _hit_pair := false        # the reaction is the one paired to the attacker's clip (`<clip>_re`)
+var _hit_body := false        # play it on the body only (the arms keep their own hold)
+var _hit_heavy := false
+var _hit_from := 0.0
+const HIT_HEAVY := 0.8        # pace of the reaction to a big blow
+const REACT_LEAD := 0.04      # seconds before the attacker's contact that the paired reaction is joined
+const REACT_LEN := 0.95       # and the most of it that is played after
 
 func _owned_on() -> bool:
 	return owned and authored and use_clips and skin != null and skin.ok and test_clip == "" and au_set() != "" and not cfg.get("wraith", false)
@@ -2606,11 +2765,28 @@ func _death_rate() -> float:
 
 ## The reaction to a blow travelling `blow` (screen: x right, y up): struck from the fighter's own left, the body goes
 ## to its right (`_l`), and so on; a falling cut or a thrust drives it straight back (`_f`).
-func _hit_begin(blow: Vector2, amount: float) -> void:
+func _hit_begin(blow: Vector2, amount: float, by: Dictionary = {}, heavy: bool = false) -> void:
 	_hit_n = ""
 	if not _owned_on():
+	_hit_pair = false
+	_hit_body = false
+	_hit_heavy = heavy
+	_hit_from = 0.0
 		return
 	var x := blow.x * mirror      # toward the fighter's own right
+	var re := str(by.get("clip", "")) + "_re"
+	if led and not by.is_empty() and SkinDriver.has_clip(re):
+		# the victim's reaction authored against this very attack, joined at the attack's own contact frame
+		_hit_n = re
+		_hit_pair = true
+		_hit_from = clampf(maxf(float(by.get("t", 0.0)), float(by.get("tc", 0.0))) - REACT_LEAD, 0.0, SkinDriver.clip_length(re) - 0.2)
+		_hit_t = _hit_from
+		_hit_w = clampf(amount, 0.0, 1.0)
+		_hit_end = minf(SkinDriver.clip_length(re), _hit_from + (REACT_LEN if amount >= 1.0 else 0.5))
+		_hit_end = maxf(minf(_hit_end, float(by.get("next", 99.0)) - 0.05), _hit_from + 0.25)      # (not on into the reaction to a chain's next cut)
+		_hit_body = two_handed and not re.begins_with("th_")
+		_hit_new = true
+		return
 	var side := "f"
 	if absf(x) > 0.5 and absf(x) >= absf(blow.y):
 		side = "l" if x > 0.0 else "r"

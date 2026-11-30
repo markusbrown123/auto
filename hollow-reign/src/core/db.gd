@@ -51,8 +51,16 @@ func _ready() -> void:
 	for it in item_list:
 		items[it.id] = it
 	_load_equipment()
+	var old_timing := OS.get_cmdline_user_args().has("--oldtiming")
 	for f in _load("res://data/bosses.json").bosses:
 		foes[f.id] = f
+		if old_timing:
+			# (combat timing pass: the warnings as they were before a foe's attacks were led by their clips)
+			for ph: Dictionary in f.get("phases", []):
+				for c: Dictionary in ph.get("combos", []):
+					for a: Dictionary in c.get("attacks", []):
+						if a.has("windup0"):
+							a.windup = a.windup0
 	combos = _load("res://data/combos.json").combos
 	for c in combos:
 		combo_by_id[c.id] = c

@@ -1,0 +1,17 @@
+{
+ "name": "mp2_yard_new",
+ "kind": "shots",
+ "at": "9,10,11,12",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "d783ad8bcd3ad3900bc19faaae0b51c92c748303",
+ "args": [
+  "--savedir=_mp_yard_new",
+  "--screen=explore",
+  "--stage=3",
+  "--body=m",
+  "--camat=2.5,7.3,-137.5;-2.5,7.0,-146;-1,5,-93;4,6.5,-96",
+  "--camlook=0,6.5,-143;0,6.5,-141;-6,5.2,-99;-4,5,-104",
+  "--camfov=50"
+ ]
+}

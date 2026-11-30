@@ -1,0 +1,14 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+render t=4.0 draw_calls=118 primitives=387043 objects=308 video_mem=370.6MB nodes=274
+render t=9.0 draw_calls=117 primitives=374157 objects=177 video_mem=370.6MB nodes=274
+render t=14.0 draw_calls=77 primitives=395185 objects=372 video_mem=370.6MB nodes=274
+
+---stderr---
+WARNING: 7 RIDs of type "Texture" were leaked.
+   at: finalize (servers/rendering/rendering_device.cpp:7505)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)

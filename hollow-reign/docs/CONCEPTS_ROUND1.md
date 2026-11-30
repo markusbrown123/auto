@@ -6,6 +6,9 @@ the exact text sent; every price below was read from `higgsfield generate cost` 
 before anything ran (the 2026-11-29 lesson). Job ids and the charge per job: `marketing/concepts_r1/jobs.json`.
 Review page: `marketing/concepts_r1/index.html`. Spend log: `SPENDING_LOG.md`, 2026-11-30.
 
+**Result (2026-11-30):** all 30 generated, **55.50 credits** charged (balance 610.30 -> 554.80), no failure, no
+refusal, nothing regenerated; the 24.5-credit reserve was not used. Images and notes: `marketing/concepts_r1/`.
+
 ## What changed from the plan, and why
 
 - **Fewer images, same decisions.** The plan's 40 images at 70 credits become **30 images at 55.5 credits**: each

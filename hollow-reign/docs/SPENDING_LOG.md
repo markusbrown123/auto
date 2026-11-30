@@ -310,3 +310,14 @@ voices on our lines: 1,501 characters, about $0.30 at the plan's rate. Details: 
 - Cast roles recorded for the game (owner's round-2 verdicts): 194 lines of the Witness, Monarch, narrator and Lyra,
   15,976 characters, one take each, none failed or repeated; three retakes at a natural pace (306 characters).
 - Plan usage now 21,534 of 51,710 characters this month, no overage.
+
+## 2026-11-30: concept round 1 (owner approved: ART_DIRECTION_PLAN section 6, hard ceiling 80 credits, about $3.30)
+`tools/concepts_r1.py`: 30 GPT Image 2.6 images at 2k, 16:9 (12 character sheets at quality high, 2.00 credits each;
+18 sheets and environments at medium, 1.75 each), every exact prompt priced with `higgsfield generate cost` before
+running: **55.50 credits** (about $2.28), inside the ceiling. Higgsfield balance **610.30 -> 554.80** (`higgsfield
+account status` before and after; the account's transaction list shows the 30 charges and nothing else in the window).
+No failures, no refusals, nothing regenerated (the first job's full-resolution file was fetched again from its job id
+at no cost after a preview was downloaded by mistake). Job ids: `marketing/concepts_r1/jobs.json`; prompts:
+`docs/CONCEPTS_ROUND1.md`; review page: `marketing/concepts_r1/index.html`. The fortress assessment
+(`docs/FORTRESS_ASSESSMENT.md`) recommends no purchase. Nothing else bought; no model generated.
+Running total of Higgsfield since the owner's 1,000-credit top-up: 1,472.68 - 554.80 = 917.88 credits.

@@ -1,5 +1,18 @@
 {
- "_note": "Second takes (one each, 197 characters): the first take followed a 'slow' direction too literally (11.5 s and 12.2 s against 7.4 and 6.5 s before). The first takes are kept as <file>_take1_slow.mp3.",
- "courtyard_2_01": {"prompt": "[precise, unsettled] It salutes before it strikes. Somebody drilled it. The drill is all that is left.", "session_id": "tbUywJ29UPe3CQGkoT3j", "generation_id": "qSoTgos4Uq90kKWvvgD2"},
- "witness_call_01": {"prompt": "[puzzled, then wary] The door won't open. That device beside it... it isn't on any of my plans.", "session_id": "kpRZZRX6HdPcvPzjtlHf", "generation_id": "aC9EFxaWWGVmmgGU7dt2"}
+ "_note": "Second takes (one each, 306 characters in all): the first take followed a 'slow' direction too literally (11.5 s and 12.2 s against 7.4 and 6.5 s before). The first takes are kept as <file>_take1_slow.mp3.",
+ "courtyard_2_01": {
+  "prompt": "[precise, unsettled] It salutes before it strikes. Somebody drilled it. The drill is all that is left.",
+  "session_id": "tbUywJ29UPe3CQGkoT3j",
+  "generation_id": "qSoTgos4Uq90kKWvvgD2"
+ },
+ "witness_call_01": {
+  "prompt": "[puzzled, then wary] The door won't open. That device beside it... it isn't on any of my plans.",
+  "session_id": "kpRZZRX6HdPcvPzjtlHf",
+  "generation_id": "aC9EFxaWWGVmmgGU7dt2"
+ },
+ "w_courtyard_chest_01": {
+  "prompt": "[dry, a little rueful] Garrison issue. Somebody counted every piece out. I have a terrible feeling it was me.",
+  "session_id": "dICz6dce8IaZikpLGXjw",
+  "generation_id": "HaE596YN79oW1N8YxLW8"
+ }
 }

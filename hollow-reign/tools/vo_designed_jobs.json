@@ -1118,5 +1118,437 @@
   "generation_id": "eRwIrm2cwg8Hgob21b0J",
   "status": "ok",
   "credits": 97.0
+ },
+ "w_roost_chain_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "FnYTtqj5REIUgiTiC4sW",
+  "generation_id": "FSHrN7cjrSAlp9agn8s1",
+  "status": "ok",
+  "credits": 55.0
+ },
+ "w_roost_shells_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "wlYaEWn2gjNq6OBm0vzL",
+  "generation_id": "oWFlFNJd0GaXhtPAk9Hu",
+  "status": "ok",
+  "credits": 99.0
+ },
+ "w_wyrm_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "cR6tIaDm72gkwiYSaOcb",
+  "generation_id": "GYhCyIEbUlhfH6sNmgJI",
+  "status": "ok",
+  "credits": 92.0
+ },
+ "w_wyrm_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "LrX8CoGcZsz0HYzQ38WJ",
+  "generation_id": "6DCj2nS9QAShqnJM0rb1",
+  "status": "ok",
+  "credits": 76.0
+ },
+ "w_wyrm_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "BBuUeXMZl4nXBhWurhvT",
+  "generation_id": "VLYESSgv3KY4c0tEcgQ9",
+  "status": "ok",
+  "credits": 78.0
+ },
+ "w_citadel_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "25s359ieJkLcyEz6rqbC",
+  "generation_id": "sRNi2oPwBZXCVRoQQnZ6",
+  "status": "ok",
+  "credits": 109.0
+ },
+ "w_citadel_wall_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "30fHKTMxjSClSYr0kktD",
+  "generation_id": "Dz4PWQ4BQpXYzSkMcDOn",
+  "status": "ok",
+  "credits": 72.0
+ },
+ "w_rimewyrm_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "u4jlixsxOgpO796RsgnY",
+  "generation_id": "ckJWZw0hPWWmRBvSiurQ",
+  "status": "ok",
+  "credits": 90.0
+ },
+ "w_rimewyrm_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "7QcMK0kPV2kKWrr9eiqT",
+  "generation_id": "pT91lpodlPtvnTciQOS8",
+  "status": "ok",
+  "credits": 52.0
+ },
+ "w_rimewyrm_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "zsmEcVAZ5SPebcHdC94z",
+  "generation_id": "VFBAzPRtImjB6tInlOib",
+  "status": "ok",
+  "credits": 60.0
+ },
+ "w_citadel_lift_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "XTAqtQpfu5UYKJQ1uXZT",
+  "generation_id": "3HeAzECSe7Bo5hat5DPX",
+  "status": "ok",
+  "credits": 119.0
+ },
+ "w_citadel_solar_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "iQvc9bvc0d4RBTeqhFSD",
+  "generation_id": "ZGObEFdxUH3jIS5v7LkF",
+  "status": "ok",
+  "credits": 158.0
+ },
+ "w_frostking_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "IqcXF0vbA0NrDixJO9uY",
+  "generation_id": "zC4kqnTwKilycn1nxvSI",
+  "status": "ok",
+  "credits": 70.0
+ },
+ "w_frostking_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "eVCU2y6GB44NZlfbSwsm",
+  "generation_id": "Q1jtW5cpEJb3qZX9WLnT",
+  "status": "ok",
+  "credits": 46.0
+ },
+ "w_frostking_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "mvPbbCxfe2cQ4SRdqKuI",
+  "generation_id": "IGnQAjqjS3NiyfgqFT6G",
+  "status": "ok",
+  "credits": 96.0
+ },
+ "w_deep_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "FjKswgDWo1uJDKlXOpmr",
+  "generation_id": "qzmQv6uCwde3lg7oN7qX",
+  "status": "ok",
+  "credits": 131.0
+ },
+ "w_deep_names_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "2ZNJOcFKzvOxECmjqxPB",
+  "generation_id": "b8eruGuGlrLNPK33AkAw",
+  "status": "ok",
+  "credits": 131.0
+ },
+ "w_deep_stair_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "WofCdxeccu7A9eEzLq0N",
+  "generation_id": "vZEojfehQG6M3HwKSb9g",
+  "status": "ok",
+  "credits": 122.0
+ },
+ "w_deep_stair_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "NjHoVoEq4Cccay86NMxB",
+  "generation_id": "8QU4FqfZVirvIKB8RnxZ",
+  "status": "ok",
+  "credits": 53.0
+ },
+ "w_deep_oaths_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "b2wNs8VlWcpajtrMVzVN",
+  "generation_id": "scP0SwOnqLwyIHsJ01Tr",
+  "status": "ok",
+  "credits": 128.0
+ },
+ "w_devourer_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "91iTjvDsMYvBeqf6Dpvc",
+  "generation_id": "DytUDkgoqnne7KR2020q",
+  "status": "ok",
+  "credits": 100.0
+ },
+ "w_devourer_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "tB5u6yWg4Z1kp7pE8dpi",
+  "generation_id": "UKOxZzdC22j2HEoO3FtS",
+  "status": "ok",
+  "credits": 71.0
+ },
+ "w_devourer_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "JEAR6NAm5ZZRwWzsRXwR",
+  "generation_id": "ZmH8I5ei7a64VHJkxa9z",
+  "status": "ok",
+  "credits": 79.0
+ },
+ "w_throne_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "SRKtrzdRyz68P6eiXnLs",
+  "generation_id": "gR3I3N5oiWQPaR6bc0vD",
+  "status": "ok",
+  "credits": 96.0
+ },
+ "w_throne_hooks_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "izLEvZwD7KiPFHksq04t",
+  "generation_id": "rBUww4eBkTL7XhPLwp1L",
+  "status": "ok",
+  "credits": 80.0
+ },
+ "w_throne_crown_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "ie4jXn4AZ70VdWXjkep1",
+  "generation_id": "397soGWZFL8ElD4ZrvMX",
+  "status": "ok",
+  "credits": 132.0
+ },
+ "w_throne_guard_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "Wf3kz9vhOhTLyMMAJkaq",
+  "generation_id": "vH4QcCOz6VUHmTviz13b",
+  "status": "ok",
+  "credits": 109.0
+ },
+ "w_azhurion_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "CybUX588Q4mk2rmuNscu",
+  "generation_id": "gbjJDEJpxFBrBqlCqmEl",
+  "status": "ok",
+  "credits": 94.0
+ },
+ "w_azhurion_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "6b4dnPogb34PXUPtb1Hb",
+  "generation_id": "o7gndcroz7egYjlw1dHw",
+  "status": "ok",
+  "credits": 108.0
+ },
+ "w_monarch_approach_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "OXwfCPynIuQQE5UmM4eD",
+  "generation_id": "0qM6RVLxNBz8MHQ0Mldr",
+  "status": "ok",
+  "credits": 94.0
+ },
+ "w_monarch_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "pv9osh8YkQHUJ4HWRpU5",
+  "generation_id": "YQ1Dg6bZEWnOrvPT8l23",
+  "status": "ok",
+  "credits": 112.0
+ },
+ "w_monarch_victory_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "Y9G0u4glipSun72xGK4Q",
+  "generation_id": "fbpXL6BaLm9bUsnHlPXd",
+  "status": "ok",
+  "credits": 97.0
+ },
+ "w_talk_sword_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "WNd747PM3sEYYlYOiW16",
+  "generation_id": "1h8r1pBykRvWhFpJIogb",
+  "status": "ok",
+  "credits": 90.0
+ },
+ "w_talk_sword_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "VIQiBNjW6aDBYSJBvLRs",
+  "generation_id": "RZk6c0l8lBqKl4BrNXEA",
+  "status": "ok",
+  "credits": 62.0
+ },
+ "w_talk_lyra_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "kIh2Eq4vwVNPoTihWGE4",
+  "generation_id": "3tzqlFFITIHOstX7zC33",
+  "status": "ok",
+  "credits": 90.0
+ },
+ "w_talk_lyra_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "0pQCc3Lk9CBk3aD9Owqj",
+  "generation_id": "I2CHsAAJmCqsaF0qbfDs",
+  "status": "ok",
+  "credits": 57.0
+ },
+ "w_talk_return_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "uxDlD3SdHpAWBmn28f0x",
+  "generation_id": "B6gzxPwz55jEWtFhK54P",
+  "status": "ok",
+  "credits": 63.0
+ },
+ "w_talk_return_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "6JDDrjgX2tv3RbsYFjp3",
+  "generation_id": "7riDdT9uf6cZvKVWrEdt",
+  "status": "ok",
+  "credits": 105.0
+ },
+ "w_talk_smith_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "oMMJHHIfRiFzJsZVGcEf",
+  "generation_id": "r3wXxWWN7uBuomCQl5EW",
+  "status": "ok",
+  "credits": 85.0
+ },
+ "w_azhurion_approach_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "mXchY9JTvXzfC3b4ioWW",
+  "generation_id": "60jVe46kOb8eErhjF1xX",
+  "status": "ok",
+  "credits": 56.0
+ },
+ "w_talk_smith_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "q5LhCstrgB6Qa0djM7lj",
+  "generation_id": "uEisUs1nMygZHXmHAT3x",
+  "status": "ok",
+  "credits": 63.0
+ },
+ "w_talk_kings_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "tB2OmcnEoNSH6C1ET8OU",
+  "generation_id": "N9gqYNn3zR5bNEokt7bV",
+  "status": "ok",
+  "credits": 82.0
+ },
+ "w_talk_kings_04": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "RsfkJoj5u2PmWNeTPTy5",
+  "generation_id": "EXUIFoL99OMO8gpeC2fC",
+  "status": "ok",
+  "credits": 63.0
+ },
+ "w_talk_people_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "7TU9qGZPe3KpTplJfsXj",
+  "generation_id": "TiA8tHUXxK6c1CPsLlCB",
+  "status": "ok",
+  "credits": 61.0
+ },
+ "w_talk_people_04": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "9cPa60Mz6LpjAcJHYqGM",
+  "generation_id": "gjq89LG11uS5QvZIF0v3",
+  "status": "ok",
+  "credits": 93.0
+ },
+ "w_talk_silence_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "BZuR7ecluZeOzHEXi9Q2",
+  "generation_id": "hsfKuQnWOZYrA5YXnlUk",
+  "status": "ok",
+  "credits": 115.0
+ },
+ "w_talk_silence_04": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "AhSERiuTUDQHZstN424v",
+  "generation_id": "lSMQVtHOO9N8sqknIJh4",
+  "status": "ok",
+  "credits": 48.0
+ },
+ "w_talk_prayer_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "lRXReYwqPIyolzNjtmhD",
+  "generation_id": "P6I9PGbiuAs0CM4ndMeb",
+  "status": "ok",
+  "credits": 94.0
+ },
+ "w_talk_stored_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "ZIJGpEvHa8au0mbQ4YZQ",
+  "generation_id": "F9iWphlZK83tp8gBu8qJ",
+  "status": "ok",
+  "credits": 110.0
+ },
+ "w_talk_stored_04": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "hkDAtQjJfnJrelvua0CM",
+  "generation_id": "m8cG9hnndTHcAE2CoMZo",
+  "status": "ok",
+  "credits": 40.0
+ },
+ "w_talk_refusal_01": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "oFO3nVKadcQdP4dWKIhF",
+  "generation_id": "6F0O6ZMJO6fnananwCrT",
+  "status": "ok",
+  "credits": 87.0
+ },
+ "w_talk_refusal_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "20JSClZaG1p2Fxz1Mi1S",
+  "generation_id": "E5hbbLBQJo66pUdTNFAI",
+  "status": "ok",
+  "credits": 93.0
+ },
+ "w_talk_choice_02": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "Rbv8yJT8QRWZ7swfWZFK",
+  "generation_id": "QwbBaEUSHxgK4sOykwcc",
+  "status": "ok",
+  "credits": 105.0
+ },
+ "w_talk_choice_03": {
+  "role": "witness",
+  "voice": "Pz1IXpz14GiDa71kYNKC",
+  "session_id": "CxKlZ9HIFvNyt1K1DGpW",
+  "generation_id": "HpwwbWKCpYLrD5U4RdqV",
+  "status": "ok",
+  "credits": 84.0
  }
 }

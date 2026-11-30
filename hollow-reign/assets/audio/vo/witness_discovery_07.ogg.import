@@ -3,12 +3,11 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://4xhy3l78svbc"
-path="res://.godot/imported/witness_discovery_07.ogg-bdd3832df073f127dfcf5ea0489dc554.oggvorbisstr"
+valid=false
 
 [deps]
 
 source_file="res://assets/audio/vo/witness_discovery_07.ogg"
-dest_files=["res://.godot/imported/witness_discovery_07.ogg-bdd3832df073f127dfcf5ea0489dc554.oggvorbisstr"]
 
 [params]
 

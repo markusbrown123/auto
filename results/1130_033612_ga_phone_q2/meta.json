@@ -1,0 +1,15 @@
+{
+ "id": "1130_033612_ga_phone_q2",
+ "name": "ga_phone_q2",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "2868x1320",
+ "fps": 30,
+ "kind": "shots",
+ "commit": "28b59cf6ff6159d244008c22160900887b9a2d7c",
+ "import_s": 87.4,
+ "render_s": 30.2,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 118.8
+}

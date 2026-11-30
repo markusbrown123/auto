@@ -1,0 +1,26 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+render t=6.4 draw_calls=136 primitives=230221 objects=658 video_mem=134.6MB nodes=311
+render t=6.5 draw_calls=136 primitives=230245 objects=658 video_mem=134.6MB nodes=311
+render t=6.5 draw_calls=136 primitives=229619 objects=676 video_mem=134.6MB nodes=310
+render t=6.6 draw_calls=134 primitives=234351 objects=656 video_mem=134.6MB nodes=310
+render t=6.7 draw_calls=134 primitives=234343 objects=656 video_mem=134.6MB nodes=310
+render t=6.7 draw_calls=136 primitives=241211 objects=676 video_mem=134.6MB nodes=310
+render t=6.8 draw_calls=136 primitives=240163 objects=676 video_mem=134.6MB nodes=310
+render t=6.9 draw_calls=136 primitives=240219 objects=676 video_mem=134.6MB nodes=310
+render t=6.9 draw_calls=136 primitives=240125 objects=658 video_mem=134.6MB nodes=310
+render t=7.0 draw_calls=136 primitives=230221 objects=658 video_mem=134.6MB nodes=310
+render t=7.1 draw_calls=137 primitives=242331 objects=659 video_mem=134.6MB nodes=310
+render t=7.1 draw_calls=142 primitives=240471 objects=694 video_mem=134.9MB nodes=310
+render t=10.3 draw_calls=139 primitives=240141 objects=679 video_mem=135.1MB nodes=312
+render t=10.4 draw_calls=139 primitives=240111 objects=661 video_mem=135.1MB nodes=312
+render t=10.4 draw_calls=139 primitives=234415 objects=688 video_mem=135.1MB nodes=312
+render t=10.5 draw_calls=139 primitives=234415 objects=688 video_mem=135.1MB nodes=312
+render t=10.6 draw_calls=139 primitives=234415 objects=688 video_mem=135.1MB nodes=312
+render t=10.6 draw_calls=141 primitives=240247 objects=708 video_mem=135.1MB nodes=312
+render t=10.7 draw_calls=141 primitives=241283 objects=708 video_mem=135.1MB nodes=312
+render t=10.8 draw_calls=142 primitives=241283 objects=709 video_mem=135.1MB nodes=312
+render t=10.8 draw_calls=142 primitives=239521 objects=691 video_mem=135.1MB nodes=312
+
+---stderr---

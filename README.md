@@ -21,10 +21,19 @@ to time.
   is stuck and is ended. Godot staying open after its last frame or still is closed after 45 s and the output is
   kept (`warning` in `meta.json`).
 - **Ending a stage ends everything it started** (`taskkill /T /F` on Windows).
-- **Three attempts per job**, counted in the claim file so restarts and other machines continue the count. Then the
-  job is failed: `stage`, `reason` (`timeout`, `stall`, `crash`, `exit_code`, `error`, `poisoned`), `error`,
+- **Three attempts per job**, counted in the claim file so other machines continue the count. A worker that is
+  restarted or updated under its job runs the same attempt again (up to five restarts per job). Then the
+  job is failed: `stage`, `reason` (`timeout`, `stall`, `crash`, `exit_code`, `resolution`, `error`, `poisoned`), `error`,
   `attempts` and `failures` in `meta.json`, the end of the failing stage's output in `log.txt`. A failed job is
   never taken again until `hr_jobs.py retry <id>`.
+- **Complete output is success.** A film whose scene ends the run before `--quit-after` ("Done recording movie"
+  in the log) is complete: `frames` is the number recorded, `frames_asked` the request, `ended_early` with its
+  reason. An exit code after the movie was closed or every still was saved (the access violation at exit on
+  Windows) is a `warning`, not a failure. A crash is a run that ended without finishing its output.
+- **Resolution.** The size asked for is written to `override.cfg` in the worker's own checkout for the run and
+  removed afterwards (Godot records a movie at the project's 1280x720 otherwise). `res_actual` in `meta.json` is
+  what was really rendered; a job whose `res_actual` differs from `res` is failed with reason `resolution` and its
+  output kept. Stills cannot be larger than the machine's screen.
 - **Stale claims.** A claim whose worker has not been heard from for 15 minutes can be taken by any worker. A
   restarted worker takes its own unfinished job back at once. `hr_jobs.py status` shows such a claim as `STALE`.
 - **Priorities.** Workers take the highest `priority` first, then the oldest.

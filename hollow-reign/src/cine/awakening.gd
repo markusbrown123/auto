@@ -215,7 +215,7 @@ var _select_key: SpotLight3D
 ## changes, [6]: the middle of the blade).
 func _select_frames(which: String) -> Array:
 	if which == "body":
-		return [Vector3(-2.4, 2.25, 2.35), Vector3(0.25, 0.2, -0.3), 40.0]
+		return [Vector3(-1.7, 2.6, 1.5), Vector3(0.3, 0.2, -0.2), 42.0]      # (high enough that the machine at the foot of the bed is under the frame)
 	var face := Basis(Vector3.UP, deg_to_rad(Chamber.HOLDER_YAW))
 	var front := face * Vector3(0, 0, 1)
 	var side := face * Vector3(1, 0, 0)

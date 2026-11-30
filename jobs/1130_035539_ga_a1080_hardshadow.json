@@ -1,0 +1,18 @@
+{
+ "name": "ga_a1080_hardshadow",
+ "kind": "shots",
+ "at": "6,42,56,62,70",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "28b59cf6ff6159d244008c22160900887b9a2d7c",
+ "args": [
+  "--screen=routewalk",
+  "--from=3",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--body=m",
+  "--want=4:gate_colossus",
+  "--gfx=soft:0"
+ ]
+}

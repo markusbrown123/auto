@@ -10,5 +10,6 @@
   "--body=m",
   "--cam=upper",
   "--quality=2"
- ]
+ ],
+ "priority": 5
 }

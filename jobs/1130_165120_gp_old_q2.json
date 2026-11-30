@@ -16,5 +16,6 @@
   "--gfx=perf",
   "--quality=2",
   "--oldgfx"
- ]
+ ],
+ "priority": 5
 }

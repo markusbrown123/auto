@@ -16,5 +16,6 @@
   "--gfx=perf,texdump:900",
   "--quality=1",
   "--oldgfx"
- ]
+ ],
+ "priority": 5
 }

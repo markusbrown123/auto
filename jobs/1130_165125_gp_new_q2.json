@@ -15,5 +15,6 @@
   "--want=4:gate_colossus",
   "--gfx=perf",
   "--quality=2"
- ]
+ ],
+ "priority": 5
 }

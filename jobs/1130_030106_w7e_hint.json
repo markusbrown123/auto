@@ -1,0 +1,13 @@
+{
+ "name": "w7e_hint",
+ "kind": "shots",
+ "at": "9.0,10.0,11.0,12.0,13.0",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "891eafaad2546355181d2f843d29b151428e635b",
+ "args": [
+  "--screen=routewalk",
+  "--from=1",
+  "--until=2"
+ ]
+}

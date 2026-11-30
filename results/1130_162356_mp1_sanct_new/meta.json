@@ -1,0 +1,16 @@
+{
+ "id": "1130_162356_mp1_sanct_new",
+ "name": "mp1_sanct_new",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "commit": "cbd3e482a4ebb439c48f8c578a440d4b58fb07f8",
+ "import_s": 78.8,
+ "render_s": 6.1,
+ "godot_rc": 0,
+ "ok": true,
+ "total_s": 85.6
+}

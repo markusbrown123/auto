@@ -1,0 +1,19 @@
+{
+ "id": "1130_022851_fin_road45_m",
+ "name": "fin_road45_m",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "960x540",
+ "fps": 30,
+ "kind": "film",
+ "commit": "9f5bb12bd8fc76438de72a59acbc5f2002811da0",
+ "import_s": 74.2,
+ "render_s": 134.2,
+ "godot_rc": 0,
+ "frames": 4500,
+ "s_per_frame": 0.0298,
+ "realtime_factor": 0.895,
+ "ok": false,
+ "error": "ffmpeg -y -loglevel error failed (1): [aac @ 05875ca0] The encoder 'aac' is experimental but experimental codecs are not enabled, add '-strict -2' if you want to use it.\n[aac @ 05875ca0] Alternatively use the non experimental encoder 'libvo_aacenc'.\n",
+ "total_s": 209.4
+}

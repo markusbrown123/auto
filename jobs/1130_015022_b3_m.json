@@ -1,0 +1,18 @@
+{
+ "name": "b3_m",
+ "kind": "film",
+ "frames": 1500,
+ "res": "640x360",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "2043332fa9c8045c0edd3e7601cb2260f9ac339a",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--from=2",
+  "--until=3",
+  "--fight",
+  "--bot=3",
+  "--body=m"
+ ]
+}

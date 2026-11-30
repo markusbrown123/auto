@@ -1,0 +1,20 @@
+{
+ "id": "1130_162855_rig_road_old_f",
+ "name": "rig_road_old_f",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "commit": "b6a2975f6b64d8062223b52f85611e896bd63e13",
+ "import_s": 74.1,
+ "render_s": 19.7,
+ "godot_rc": 0,
+ "frames": 2100,
+ "s_per_frame": 0.0094,
+ "realtime_factor": 0.281,
+ "encode_s": 4.9,
+ "ok": true,
+ "total_s": 99.5
+}

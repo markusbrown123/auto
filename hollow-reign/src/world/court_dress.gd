@@ -1240,8 +1240,8 @@ static func _weeds(route: CourtRoute, d: Node3D, pts: Array) -> void:
 		var lean := Basis(Vector3(cos(yaw2 * 3.0), 0, sin(yaw2 * 3.0)), float(sp.lean) * (float(e[3]) * 2.0 - 1.0))
 		# the patch it is in: lush, dry or dead (by 5 m, so neighbours agree), and its own shade
 		var patch := fposmod(sin(floorf(at.x / 5.0) * 12.99 + floorf(at.z / 5.0) * 78.23) * 43758.5, 1.0)
-		var col := Color(0.8, 1.0, 0.7) if patch < 0.45 else (Color(1.0, 0.96, 0.7) if patch < 0.8 else Color(0.95, 0.78, 0.55))
-		col = col * (0.7 + 0.3 * float(e[4]))
+		var col := Color(0.8, 1.0, 0.7) if patch < 0.45 else (Color(1.2, 1.08, 0.72) if patch < 0.8 else Color(0.95, 0.78, 0.55))
+		col = col * (0.75 + 0.4 * float(e[4]))
 		for j2 in 2:
 			xf.append(Transform3D(lean * Basis(Vector3.UP, yaw2 + j2 * PI * 0.5) * Basis.from_scale(Vector3(w, h, w)), at))
 			cols.append(col)
@@ -1442,8 +1442,8 @@ static func _camp(B: Bins, g: RandomNumberGenerator, p: Vector3, yaw: float, wee
 static func _remains(B: Bins, g: RandomNumberGenerator, base: Vector3, f: Vector3, weeds: Array) -> void:
 	f = f.normalized()
 	var side := Vector3(-f.z, 0, f.x)
-	# (the tree stands on a mound of its own roots and stones, a metre and a half across: he sits at its edge)
-	var p := base + f * 1.55
+	# (the tree stands on a mound of its own roots and stones, some two metres out: he sits at its toe)
+	var p := base + f * 2.3
 	p.y = _gy(p.x, p.z)
 	_corpse(B, g, p, atan2(f.x, f.z), "sit")
 	# the creeper has come down off the roots and over his lap; his head and his shins are clear of it

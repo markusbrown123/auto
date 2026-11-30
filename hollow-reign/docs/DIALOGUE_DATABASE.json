@@ -425,8 +425,7 @@
    "speaker": "player",
    "text": "Three of us came to this door. I will not ask a fourth.",
    "dir": "low",
-   "cast": "heir",
-   "recorded": false
+   "cast": "heir"
   },
   "ending_silence_03": {
    "speaker": "lyra",
@@ -456,8 +455,7 @@
    "speaker": "player",
    "text": "Then it answers to me. And I answer to them.",
    "dir": "steady",
-   "cast": "heir",
-   "recorded": false
+   "cast": "heir"
   },
   "ending_steward_02": {
    "speaker": "lyra",
@@ -487,8 +485,7 @@
    "speaker": "player",
    "text": "No one rules it. Not him. Not me.",
    "dir": "steady",
-   "cast": "heir",
-   "recorded": false
+   "cast": "heir"
   },
   "ending_cities_02": {
    "speaker": "lyra",

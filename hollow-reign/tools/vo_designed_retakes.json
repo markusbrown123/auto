@@ -20,5 +20,23 @@
   "session_id": "NAue2VsoUl4z8zqmd52A",
   "generation_id": "Z7f8x3XDmQ5ZUjim3TMP",
   "why": "new words: the Sentinel no longer speaks (owner, 2026-11-30)"
+ },
+ "awakening_06_m": {
+  "prompt": "[low, unsettled] I remember dying here. But it wasn't me.",
+  "session_id": "HAlV3cYgIVSZjgTnKwGM",
+  "generation_id": "aqmGy7U8XVuE6Q7yxPBC",
+  "why": "male knight first take too slow (pauses or doubled slowing)"
+ },
+ "kept_intro_01_m": {
+  "prompt": "[distant, half remembering] State your... no. That was his question.",
+  "session_id": "mDs7zWj0QogiZ6ZfXEkw",
+  "generation_id": "SlxoVB60Y23qVoTbEsqh",
+  "why": "male knight first take too slow (pauses or doubled slowing)"
+ },
+ "awakening_02_m": {
+  "prompt": "[hoarse] Who are you?",
+  "session_id": "5frvovQLyOTMzFvPLRBz",
+  "generation_id": "Xaa4SmuufT3uBSMPGh1f",
+  "why": "male knight first take too slow (pauses or doubled slowing)"
  }
 }

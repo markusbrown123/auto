@@ -18,7 +18,7 @@ OUT = HERE / "marketing" / "graphics_audit"
 ORDER = ["a720", "a1080", "phone_q0", "phone_q2", "b1440", "c_max1440", "c_plain1080", "c_taa1440", "b4k", "a1080_hardshadow"]
 LABEL = {"a720": "A  Mobile as shipped (Balanced) 1280x720", "a1080": "A  Mobile as shipped (Balanced) 1920x1080",
          "a1080_hardshadow": "A  Mobile 1080p with the phone's hard shadow filter", "phone_q0": "Phone first launch  Performance at 2868x1320",
-         "phone_q2": "Phone High preset at 2868x1320", "b4k": "B  Mobile maxed, MSAA 8x, largest window", "b1440": "B  Mobile maxed 2560x1440 MSAA 4x",
+         "phone_q2": "Phone High preset at 2868x1320", "b4k": "B  Mobile maxed MSAA 8x at the largest window", "b1440": "B  Mobile maxed 2560x1440 MSAA 4x",
          "c_plain1080": "C  Forward+ with the shipped settings 1920x1080", "c_max1440": "C  Forward+ maxed 2560x1440 (SSAO SSIL SSR SDFGI fog)",
          "c_taa1440": "C  Forward+ maxed 2560x1440 with TAA", "cost": "cost"}
 
@@ -53,7 +53,7 @@ def main():
             t = png.stem.rsplit("_", 1)[-1]
             (OUT / name).mkdir(exist_ok=True)
             jpg = OUT / name / ("%s_%s.jpg" % (name, t))
-            ff("-i", str(png), "-q:v", "2", str(jpg))
+            ff("-i", str(png), "-q:v", "3", str(jpg))
             by_t.setdefault(t, {})[name] = png
         if (d / "log.txt").exists():
             (OUT / name).mkdir(exist_ok=True)
@@ -68,14 +68,14 @@ def main():
         tmp = Path(tempfile.mkdtemp(prefix="ga_s_"))
         whole, crops = [], []
         for n in names:
-            lab = LABEL.get(n, n).replace(":", " ").replace("'", "")
+            lab = LABEL.get(n, n).replace(":", " ").replace("'", "").replace(",", " ")
             draw = "drawbox=0:0:iw:34:color=black@0.6:t=fill,drawtext=text='%s':x=10:y=8:fontsize=20:fontcolor=white" % lab
             w = tmp / ("w_%s.png" % n)
-            ff("-i", str(sets[n]), "-vf", "scale=1280:-2:flags=lanczos,pad=1280:720:0:(oh-ih)/2," + draw, str(w))
+            ff("-i", str(sets[n]), "-vf", "scale=1280:720:force_original_aspect_ratio=decrease:flags=lanczos,pad=1280:720:(ow-iw)/2:(oh-ih)/2," + draw, str(w))
             whole.append(w)
             c = tmp / ("c_%s.png" % n)
             # the same quarter-width region of the scene from each, shown at one size: a 4K source keeps its own pixels
-            ff("-i", str(sets[n]), "-vf", "crop=iw*0.3:ih*0.45:iw*0.3:ih*0.42,scale=960:-2:flags=neighbor,pad=960:816:0:(oh-ih)/2:black," + draw, str(c))
+            ff("-i", str(sets[n]), "-vf", "crop=iw*0.3:ih*0.45:iw*0.3:ih*0.42,scale=960:816:force_original_aspect_ratio=decrease:flags=neighbor,pad=960:816:(ow-iw)/2:(oh-ih)/2," + draw, str(c))
             crops.append(c)
         for kind, files in (("sheet", whole), ("crop", crops)):
             cols = 2 if len(files) > 1 else 1

@@ -1,0 +1,14 @@
+GFXDEV { "msaa": 8.0, "sun": 8192.0, "splits": 4.0, "sdist": 120.0, "atlas": 8192.0, "aniso": 16.0, "soft": 5.0, "lod": 0.0 } on mobile
+render t=6.0 draw_calls=255 primitives=850402 objects=777 video_mem=858.4MB nodes=728
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+render t=20.0 draw_calls=165 primitives=632075 objects=165 video_mem=858.4MB nodes=728
+ROUTEWALK press PULL frame=751
+render t=30.0 draw_calls=185 primitives=812615 objects=185 video_mem=858.4MB nodes=729
+ROUTEWALK press ONWARD frame=1059
+render t=42.0 draw_calls=186 primitives=843543 objects=186 video_mem=860.4MB nodes=729
+render t=50.0 draw_calls=216 primitives=837303 objects=942 video_mem=860.5MB nodes=738
+render t=56.0 draw_calls=213 primitives=845065 objects=755 video_mem=860.5MB nodes=738
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+render t=62.0 draw_calls=191 primitives=848741 objects=191 video_mem=860.5MB nodes=737
+render t=70.0 draw_calls=182 primitives=818989 objects=182 video_mem=860.5MB nodes=737
+render t=80.0 draw_calls=238 primitives=683864 objects=766 video_mem=876.3MB nodes=956

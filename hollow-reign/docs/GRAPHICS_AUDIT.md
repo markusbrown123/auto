@@ -13,7 +13,27 @@ sequence on the phone.
 
 ## The short answer
 
-@@SHORT@@
+In order of how much each costs the picture:
+
+1. **OURS (assets): the art is generated, and it shows.** Characters, props and their textures are AI-generated
+   meshes and paintings with no authored fine detail, no occlusion and patchwork material maps; the Courtyard is flat
+   planes with a drawn stone pattern. No renderer setting adds detail that is not in the assets: the maxed desktop
+   renders in section 10 are sharper and better lit, and still show clay-like plate and printed walls. This is where
+   "AI-generated video" and "unfinished prototype" come from.
+2. **OURS: there is no indirect light, occlusion or real reflection.** One sun, one flat ambient colour, metal that
+   mirrors a sky gradient. Godot's Mobile renderer has no screen-space or real-time versions of these, but it does
+   have the baked ones (occlusion in textures, reflection probes, lightmaps) and we use none of them.
+3. **OURS: the phone is set softer than it needs to be.** A first launch runs at three-quarter resolution with a
+   bilinear stretch, no anti-aliasing and hard-edged shadows; textures are halved on import and stored in the lowest
+   quality format (ETC2 4-bit); 28 normal maps are stored as colour.
+4. **GODOT (Mobile renderer):** no TAA, no FSR 2 / MetalFX Temporal, no SSAO, SSR, SDFGI or volumetric fog. This
+   matters, but less than 1 to 3: it is the difference between sets B and C in section 10.
+5. **PHONE:** not the limit today. The game uses about 0.8 GiB and held 60 fps in the one device sample
+   (`docs/DEVICE_PERF.md`); scenes are 280k to 550k primitives and under 270 draw calls. The phone can afford native
+   resolution, MSAA, larger hero textures in ASTC and several times the geometry. It cannot afford real-time global
+   illumination at its resolution in any engine.
+
+The top ten fixes are in section 14 and the bottom line in section 15.
 
 ## 1. Rendering resolution and upscaling
 
@@ -42,7 +62,7 @@ size times the preset's 3D scale. So the phone gets:
 - **GODOT.** On the Mobile renderer the only upscalers are bilinear, FSR 1 and MetalFX Spatial. FSR 2 and MetalFX
   Temporal (the ones that add real detail) need Forward+.
 - **PHONE.** 3.8 megapixels with 2x MSAA at 60 fps is a normal load for an A19 Pro in a scene of this size
-  (about 240k to 550k primitives, under 200 draw calls). It has to be measured (section 11) before it is promised.
+  (about 280k to 550k primitives, under 270 draw calls). It has to be measured (section 11) before it is promised.
 - UI: text is drawn at the phone's resolution (crisp). Full-screen UI pictures are 1280x720 sources imported at
   1024x576 (the 1024 size limit) and stretched to 2868 wide, a 2.8x magnification: soft.
 
@@ -90,6 +110,7 @@ Findings:
   kneeling colossus among them), `knight_m_v4`, `forgotten_monarch`, `merchant_v1`, the Witness's relic bone and the
   12 gear detail normals. They are stored as three-channel ETC2/DXT1 colour, the worst format for a normal map
   (blocky lighting on smooth curves): `knight_m_v4` normal 34.9 dB against 46 to 53 dB for the flagged ones.
+  `knight_m_v4` is the male knight on screen in the section 10 sequence.
 - **OURS (assets).** Every generated ORM map has **no ambient occlusion**: the R channel is 0.99 to 1.00 everywhere
   (knights, Sentinel, classes, kit). The shaders do not read it as occlusion either (`pbr_clamp.gdshader` and
   `armor_part.gdshader` never write `AO`). Creases, armpits, the gaps between plates and the undersides of ledges get
@@ -119,7 +140,7 @@ Findings:
   4x4 pixel blocks and blotches in the highlights: one reason the metal looks patchy or "plasticky" up close.
 - **OURS.** Colour at ETC2 4 bpp is acceptable (38 dB); ASTC 4x4 would be cleaner on gradients at twice the memory.
 - **PHONE.** Memory is not the constraint it was assumed to be: all 561 phone textures total 446 MB on disk at 1024;
-  the Courtyard sequence uses @@VMEM@@. An iPhone 17 Pro Max has 12 GB. Hero textures at 2048 and ASTC are affordable;
+  the Courtyard sequence uses 194 MB of video memory at 1280 x 720, of which only 48 MB is the 88 textures the scene refers to. The one device sample (`docs/DEVICE_PERF.md`) measured an app footprint of about 800 MiB. Hero textures at 2048 and ASTC are affordable;
   2048 for every kit piece at once is not needed.
 - **GODOT.** No limit here: ASTC (4x4 to 8x8), mip streaming aside, is all supported. Godot has no texture streaming,
   so everything a scene references is fully in memory; that caps how many 2048 sets one scene can hold, not whether
@@ -194,11 +215,12 @@ continuous Courtyard, the presets for shadow sizes. Documented in `docs/GRAPHICS
 - **OURS (engine default on phones).** `soft_shadow_filter_quality.mobile=0` for both sun and positional shadows:
   on the phone shadows are drawn with the **hard** filter (one sample), on the desktop captures with Soft Low. The
   `shadow_blur = 1.5` the scenes set does nothing with the hard filter. Phone shadows have a stair-stepped edge that
-  the captures do not show. @@HARD@@
+  the captures do not show. Measured on the RTX at 1080p with `--gfx=soft:0`: 2.3% of the frame changes visibly; shadow edges are stair-stepped and surfaces at a shallow angle to the sun (the shield's face) show shadow noise. Picture: `marketing/graphics_audit/shadow_filter_soft_vs_hard.jpg`.
 - **OURS.** On Performance `shadow_atlas` is 0: spot and omni lights cast no shadows at all on a phone's first launch.
-- **OURS.** No indirect light of any kind: no lightmaps, no probes; ambient is one flat colour, and the Courtyard's is
-  bright (0.95 against a sun of 2.1). Shadows are filled to nearly half the lit level with a single blue-grey, so
-  the picture has low contrast and no bounce colour: sunlit stone does not warm the shade next to it. This is the
+- **OURS.** No indirect light of any kind: no lightmaps, no probes; ambient is one flat colour (the Courtyard's is
+  `#7e8ea6` at 0.95, about 15% of the sunlit level). Everything in shade gets exactly that blue-grey from every
+  direction, so shade has no shape and no bounce colour: sunlit stone does not warm the wall next to it, a passage
+  is as bright inside as at its mouth. Set C in section 10 shows the same frames with indirect light. This is the
   largest single lighting difference from a shipped Souls-style game, where every scene has baked or probe-based
   indirect light.
 - **OURS.** No contact shadows and no occlusion. Feet, props and plinths meet the ground with only the sun's shadow;
@@ -227,7 +249,7 @@ continuous Courtyard, the presets for shadow sizes. Documented in `docs/GRAPHICS
   detail textures have no mipmaps at all.
 - **OURS.** Alpha-cut ivy and grass alias at every preset; alpha-to-coverage (which lets MSAA smooth cut-outs) is not
   used.
-- @@AA@@
+- TAA was tried on Forward+ (section 10, set C): in stills it is slightly softer than MSAA 4x and otherwise the same; what it buys is stability in motion, which needs the films that are still to come.
 
 ## 7. Character model quality
 
@@ -244,9 +266,10 @@ continuous Courtyard, the presets for shadow sizes. Documented in `docs/GRAPHICS
   count is not the problem.
 - **OURS (assets).** Where the triangles are is the problem. Generated meshes spread triangles evenly, with no edge
   loops at joints and no topology following the plates. Silhouettes are soft (rounded, melted edges where a
-  modelled suit has hard creases), elbows, knees and shoulders collapse or stretch when bent because the automatic
-  rig's four weights have no geometry to bend, and fingers are fused. This is what "looks AI-generated" is in a
-  still.
+  modelled suit has hard creases), the automatic rig bends limbs that have no edge loops to bend along, and the
+  hands are closed mitten shapes (`marketing/knight_v4/pelvis_closeup_front_side_back.jpg` shows all three). This is
+  what "looks AI-generated" is in a still. The Gate Colossus in section 10 is the plainest case: a 31k triangle
+  figure that reads as unpainted clay in every set.
 - **OURS (assets).** One texture set for a whole body gives 360 px/m (section 2). Head and helm, which the camera
   favours, get the same density as a shin.
 - **OURS.** No per-character ambient occlusion, no cavity detail, no detail normal layer (a small tiling texture of
@@ -264,14 +287,15 @@ continuous Courtyard, the presets for shadow sizes. Documented in `docs/GRAPHICS
 - **OURS.** Walls are flat planes with a drawn block pattern. The joints have no depth: no geometry, no parallax, no
   displaced silhouette. A wall's edge against the sky is a ruled line, and a corner shows the courses as a printed
   pattern. Up close and at glancing angles this reads as a prototype ("greybox with a brick shader"), however good
-  the pattern is. Picture: @@ENV@@
-- **OURS.** Procedural patterns are too regular: equal block sizes and a visible repeat in the stains, and the ivy
-  is flat cards that read as a pattern beyond about 15 m (already in the phone build notes).
+  the pattern is. Picture: `marketing/graphics_audit/a1080/a1080_30.0.jpg` (the winch yard as shipped) and `c_max1440/c_max1440_30.0.jpg` (the same view with every desktop effect on: better lit, the same flat walls).
+- **OURS.** The pattern is regular (one running bond of similar blocks on every wall), battlements and broken
+  edges are stepped cubes, the hillside is a smooth untextured slope, and the ivy is flat cards that read as a
+  pattern beyond about 15 m (already in the phone build notes).
 - **OURS (assets).** Kit props (statue, tower, wall, gate, tree, rubble) are generated meshes of 9k to 9.6k triangles
   each with the same soft surfaces as the characters and 42 to 65 px/m of texture. Scaled up to building size they
   are the blurriest things in a frame.
-- Counts in the sequence: @@COST@@
-- **PHONE.** 240k to 550k primitives a frame is modest. There is room for several times the geometry: real stone
+- Counts in the sequence: 269 visible meshes, 509k triangles at full detail, 337k to 396k primitives drawn a frame (shadow pass included), 182 to 264 draw calls. The heaviest single meshes are the Gate Colossus (`cls_giant`, 31k), the knight's undersuit (22.7k), six rubble piles (9.6k each) and three statues (9.1k each): the generated props, not the castle.
+- **PHONE.** 280k to 550k primitives a frame is modest. There is room for several times the geometry: real stone
   blocks at the edges, sculpted trims, broken silhouettes.
 - **GODOT.** No Nanite-style virtual geometry and no built-in tessellation or parallax occlusion on Mobile beyond the
   standard material's height mapping. Authored modular kits (meshes with baked normal maps, as every shipped
@@ -295,10 +319,259 @@ Code: `src/combat/cam_director.gd` (duels), `src/ui/explore.gd` (the road), `doc
   shows the hero's texture at its largest magnification, every frame of every fight.
 - **GODOT.** Nothing here is an engine limit except motion blur.
 
-@@FOOTAGE@@
+## 10. Hardware footage: the same sequence on the shipped settings, Mobile maxed and Forward+ maxed
 
-@@IPHONE@@
+Sequence: `--screen=routewalk --from=3 --until=5 --fight --bot=3 --body=m --want=4:gate_colossus` (the winch yard,
+the winch, the walk through the gate passage, the Gate Colossus met and fought there). Rendered on the owner's RTX
+laptop by the worker at commit `28b59cf`, 30 fps fixed, stills at 6, 20, 30, 42, 50, 56, 62, 70 and 80 s.
+Everything is in `marketing/graphics_audit/`.
 
-@@TOOLS@@
+| Set | Renderer and settings | Output | Wall s per game s | Video memory | Primitives a frame | Folder |
+|---|---|---|---|---|---|---|
+| A | Mobile, as shipped (Balanced: MSAA 2x, sun map 2048, one cascade) | 1280 x 720 | 0.30 | 193 MB | 337k | `a720/` |
+| A | the same | 1920 x 1080 | 0.32 | 293 MB | 384k | `a1080/` |
+| phone | Mobile, Performance (the phone's first launch: 0.75 scale, no MSAA, 16 m shadows) | 2564 x 1320 (asked 2868) | 0.39 | 266 MB | 278k | `phone_q0/` |
+| phone | Mobile, High (1.15 scale, MSAA 4x) | 2564 x 1320 | 0.38 | 509 MB | 436k | `phone_q2/` |
+| B | Mobile maxed: High, MSAA 4x, sun map 8192, 4 cascades to 120 m, soft filter Ultra, 16x anisotropic, full model detail | 2560 x 1440 | 0.94 | 629 MB | 821k | `b1440/` |
+| B | the same with MSAA 8x | 2564 x 1570 (asked 3840 x 2160) | 0.92 | 858 MB | 813k | `b4k/` |
+| C | Forward+ with the shipped settings (the renderer alone) | 1920 x 1080 | 0.37 | 347 MB | 384k | `c_plain1080/` |
+| C | Forward+ maxed: B plus SSAO, SSIL, SSR, SDFGI, volumetric fog, debanding | 2560 x 1440 | 1.11 | 1548 MB | 821k | `c_max1440/` |
+| C | the same with TAA instead of MSAA | 2560 x 1440 | 1.10 | 1347 MB | 821k | `c_taa1440/` |
+| A | Mobile 1080p with the phone's hard shadow filter | 1920 x 1080 | n/a | 293 MB | n/a | `a1080_hardshadow/` |
 
-@@CLASS@@
+"Wall s per game s" is the whole job (start-up and loading included) over 80 s of game time; the cheap sets run at
+about 100 frames a second and are limited by the game's own work, not the graphics card, so the table does not show
+how much faster the card could go. Counters are the engine's at t = 30 s. `jobs.txt` has the raw job list.
+
+Pictures:
+- `sheet_<t>.jpg`: all sets, whole frame, one sheet per moment. `sheet_30.0.jpg` (the winch yard) and
+  `sheet_62.0.jpg` (the gate passage, the Colossus ahead) line up best between sets; from the fight on (70, 80) the
+  runs differ, because the fight is not frame-identical between runs.
+- `crop_<t>.jpg`: the same part of the frame from each set at that set's own pixels, enlarged without smoothing.
+- `shadow_filter_soft_vs_hard.jpg`: the desktop's shadow filter against the phone's (section 5).
+- `tex_source_vs_1024_vs_etc2.png`: section 2.
+- Short films, **software renderer, not the RTX** (see below): `duel_sw_a_shipped.mp4`, `duel_sw_b_mobile_max.mp4`,
+  `duel_sw_c_fplus_max.mp4` and `duel_sw_abc_side_by_side.mp4`: seven seconds of the Gate Colossus duel
+  (`--demo=gate_colossus --skip_intro --bot=3 --body=m`) at 1280 x 720 on A, B and C. The three runs are
+  frame-identical in content, so the side-by-side is a true comparison. Cost on the cloud's software renderer:
+  13.4, 35.7 and 54.9 wall seconds per game second (361, 1102 and 1718 ms a frame); video memory 124, 184 and 682 MB.
+
+What the pictures show:
+
+1. **A against B (settings alone): small.** At the same output size B has cleaner edges, sharper distant shadows
+   and shadows on the far walls. The stone, the plate and the Colossus look the same. Mobile "maxed" costs three times
+   the frame time and three times the video memory for a picture most people would not tell from A on a phone.
+2. **A at 720p against A at 1080p and the phone presets: resolution is most of "crisp".** The 720p frame that nearly
+   every review has used holds a quarter of the phone's pixels. The Performance crop is visibly softer than High, and
+   it loses the shade beyond 16 m: in `crop_30.0.jpg` the paving through the gate is sunlit on Performance and
+   shaded on every other set.
+3. **Forward+ with the shipped settings against A: no visible difference.** The renderer is not the gain; its extra
+   passes are.
+4. **B against C: this is what Godot's Mobile renderer cannot do.** With SSAO, SSIL and SDFGI the passage is dark
+   where it should be, the shaded side of a wall is darker at its foot and in its corners, sunlit paving throws warm
+   light onto the stone beside it, and the fog has depth. The frame reads as a place with light in it; A and B read
+   as evenly lit models. It costs 2.5 times B's video memory at 1440p (1.5 GB) and is the heaviest set.
+5. **What no set fixes.** In C at 1440p the walls are still flat faces with drawn blocks and cube-stepped crenels,
+   the Gate Colossus is still an even grey figure with no surface detail, the knight's plate still has soft, melted
+   edges, and the ivy is still flat cards. Better light makes these clearer, not better. That is the asset limit.
+6. TAA against MSAA in stills: slightly softer, no other difference. Its gain is in motion (shimmer), which needs
+   the films.
+
+Not done, and why:
+- **RTX films of the road sequence.** The worker on the laptop is running a copy of `hr_worker.py` from before its
+  self-restart existed, so it does not pick up new options, and its FFmpeg cannot encode AAC: every film since
+  02:50 UTC has failed at the encode, this audit's 720p film included (it rendered in 66 s, 0.57 wall s per game s,
+  and was then lost). The Forward+ stills were made through the worker's plain "godot" job kind, which the running
+  copy does support. The fix is committed (a film is now kept without sound). **The owner needs to stop the worker
+  and start it again once** (`docs/REMOTE_RENDER_SETUP.md`, step 6); then:
+  ```sh
+  S="--screen=routewalk --from=3 --until=5 --fight --bot=3 --body=m --want=4:gate_colossus"
+  M="sun:8192,splits:4,sdist:120,atlas:8192,aniso:16,soft:5,lod:0"
+  python3 tools/hr_jobs.py submit ga_a1080_film --frames 3500 --res 1920x1080 --crf 23 --tag rtx -- $S
+  python3 tools/hr_jobs.py submit ga_b1080ss_film --frames 3500 --res 1920x1080 --crf 23 --tag rtx -- $S --quality=2 --gfx=scale:2.0,msaa:4,$M
+  python3 tools/hr_jobs.py submit ga_c1080ss_film --frames 3500 --res 1920x1080 --crf 23 --tag rtx --method forward_plus -- $S --quality=2 --gfx=scale:2.0,msaa:4,$M,ssao,ssil,ssr,sdfgi,volfog,deband
+  python3 tools/gfx_audit_collect.py        # when they are done: copies films and stills into marketing/graphics_audit/
+  ```
+  (B and C at 1080p with a 3D scale of 2.0 are rendered at 3840 x 2160 inside and shown at 1080p.)
+- **True 4K and 2868 x 1320 stills.** The laptop's screen is 2560 x 1600 and Windows clamps the game window to it:
+  the 3840 x 2160 job came back at 2564 x 1570 and the phone-sized ones at 2564 x 1320. The phone presets were
+  therefore rendered 11% narrower than the phone; the scale and anti-aliasing are the phone's.
+- **The iPhone itself:** section 11.
+
+## 11. The iPhone side: steps for the owner's Mac session (not run)
+
+Goal: the same sequence, on the iPhone 17 Pro Max, on each preset, as a screen recording plus frame times.
+`docs/DEVICE_PERF.md` (2026-11-29) is the first look this builds on: it measured 59.7 fps and about 800 MiB in
+ordinary play, and found that arguments given to `devicectl ... launch` after `--` did not reach the game.
+
+Two things were added for this (both do nothing in a normal launch):
+- **A one-shot argument file** (debug builds only, `src/main.gd`): if `Documents/dev_args.txt` exists in the app's
+  container, the game reads its dev arguments from it and deletes it. The next launch is an ordinary one. The dev
+  screens use their own save folder (`hollow_reign_dev...` in the cache), so the owner's save is not touched.
+- **`--gfx=perf`** (`src/dev/gfx_dev.gd`): prints one `GFXPERF` line every two seconds with the real frame interval
+  (average, worst, frames over 20 ms), the 3D resolution and scale, MSAA, draw calls, primitives and video memory.
+
+Steps. Run them only when the owner says the phone is free: each launch closes the game if it is open.
+
+1. Update and build as in `docs/IPHONE_BUILD_3.md` sections 1 to 3, keeping the existing signing values, with a
+   **debug** export (the argument file is ignored by release builds). From a terminal, as on 2026-11-29:
+   ```sh
+   cd ~/Developer/auto && git pull --ff-only origin claude/hollow-reign-game-dev-srhrwr
+   cd hollow-reign && tools/mac_import.sh
+   /Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-debug "iOS" ~/hr-build/HollowReign.ipa
+   xcrun devicectl list devices                      # note the iPhone's identifier
+   xcrun devicectl device install app --device <ID> ~/hr-build/HollowReign.ipa
+   ```
+   Do not commit `export_presets.cfg` or `project.godot`. Check free disk space first (the last trace filled the disk).
+2. For each preset `Q` in 0 (Performance, the phone's default), 1 (Balanced), 2 (High):
+   ```sh
+   echo "--screen=routewalk --from=3 --until=5 --fight --bot=3 --body=m --want=4:gate_colossus --quality=Q --gfx=perf" > /tmp/dev_args.txt
+   xcrun devicectl device copy to --device <ID> --domain-type appDataContainer \
+     --domain-identifier com.hollowreign.game --source /tmp/dev_args.txt --destination Documents/dev_args.txt
+   xcrun devicectl device process launch --device <ID> --terminate-existing --console com.hollowreign.game 2>&1 | tee ~/hr-build/phone_qQ.log
+   ```
+   The sequence plays by itself for about two minutes (the winch, the walk to the gate, the Gate Colossus fight)
+   and the game quits at the next stop. The log should contain `GFXDEV`, `ROUTEWALK` and `GFXPERF` lines. If it has
+   none, the file was not read: check with `xcrun devicectl device info files --device <ID> --domain-type
+   appDataContainer --domain-identifier com.hollowreign.game` that `Documents/dev_args.txt` arrived (Godot's
+   `user://` is the container's `Documents` folder), and that the build is a debug build.
+   First try without the file, in case arguments do arrive when Godot's `++` separator is used instead of `--`
+   (`devicectl` may have swallowed the `--`): `... launch --console com.hollowreign.game ++ --screen=routewalk ...`.
+3. Recording, while step 2 plays: QuickTime Player > File > New Movie Recording > the arrow beside the record button
+   > Camera: the iPhone, Quality: Maximum. That records the phone's screen at its own resolution over the cable, on
+   the Mac, with no encoder running on the phone. (The phone's own Control Centre recording works too but costs frame
+   time; say which was used.) Save as `~/hr-build/phone_qQ.mov`.
+4. Frame time and heat, attached and without launching, for the same two minutes (no GPU instrument: small trace):
+   ```sh
+   xcrun xctrace record --device <ID> --template "Activity Monitor" --instrument "Thermal State" \
+     --instrument "Display" --attach HollowReign --time-limit 130s --output ~/hr-build/phone_qQ.trace
+   ```
+   `GFXPERF` gives the game's own frame interval; the Display instrument gives presented frames and hitches, as in
+   `DEVICE_PERF.md`. The frame interval cannot go below the display's refresh (8.3 ms at 120 Hz, 16.7 ms at the
+   game's 60 fps cap), so for head-room also record once with Settings > Developer > Graphics HUD on, which shows
+   GPU time per frame.
+5. Bring back: the three logs, three recordings (or 20 s cut from each: `ffmpeg -ss 60 -t 20 -i phone_q1.mov -c copy
+   phone_q1_fight.mov`), one still from each at the same moment of the fight, and the trace summaries. Put stills and
+   short clips in `hollow-reign/marketing/graphics_audit/phone/` and the numbers in this file's section 10 table.
+6. What to look at, against the RTX stills in section 10: the knight's plate in the fight (blotches, pale sheen),
+   shadow edges under the fighters (hard filter), the masonry at a glancing angle, the ivy and grass in motion
+   (shimmer), and whether Performance (0.75 scale, no MSAA) is visibly softer than Balanced on the phone's own screen.
+
+## 12. Tools added for this audit
+
+- `tools/hr_worker.py`, `tools/hr_jobs.py`: a job may carry `"method": "forward_plus"` (`--method forward_plus`) and
+  `"engine_args"` (`--engine "..."`); `--crf` sets a film's quality. Default unchanged (Mobile). A film is now kept
+  without sound when the machine's FFmpeg cannot encode AAC (five films had failed on that).
+- `src/dev/gfx_dev.gd`, hooked from `src/main.gd` only when `--gfx=` is given:
+  `--gfx=scale:1.5,msaa:8,sun:8192,splits:4,sdist:120,atlas:8192,aniso:16,lod:0,soft:5,fxaa,taa,deband,ssao,ssil,ssr,sdfgi,volfog,perf`.
+  Each key overrides one image setting for that run; nothing is saved; without the flag nothing runs.
+- `user://dev_args.txt` (debug builds, read once and removed): dev arguments for a phone launch (section 11).
+- Scratch scripts used for the tables (not committed; they are short and can be rewritten from the descriptions):
+  `texscan.py` reads every texture's `.import` and the header of its imported `.ctex` (source size, imported size,
+  format, mipmaps, flags); `texloss.gd` compares a source image with its 1024 copy and with the ETC2 and S3TC copies
+  (PSNR, and the crops in the picture); `glbscan.py` counts triangles, joints and maps per GLB and measures texel
+  density from the UVs.
+- Worker limits found: the RTX worker ran one job at a time behind 31 queued jobs from other passes; a job pinned to
+  an older commit brings that commit's `hr_worker.py` with it, so a worker option exists only from the commit that
+  added it.
+- `tools/gfx_audit_collect.py`: fetches the audit's results from the queue and builds `marketing/graphics_audit/`
+  (stills as JPEG per set, films, the sheets and crops, `jobs.txt`).
+- Forward+ on a worker that predates `"method"`: a job of kind `godot` with
+  `"godot_args": ["--rendering-method", "forward_plus"]` (the later option wins) and the game arguments
+  `--shots=../../tmp/<job id>/shots --at=... --name=...` (the worker sends back any PNG in that folder).
+
+## 13. Every finding, classified
+
+Gain is the expected visual gain on the phone (large, medium, small). Cost is our work plus what it costs the phone.
+"Carries over" says whether the work survives a move to Unreal (the engine-direction rule in `CLAUDE.md`).
+
+| # | Finding | Class | Fix | Gain | Cost | Carries over |
+|---|---|---|---|---|---|---|
+| 1 | Phone starts on Performance: 0.75 scale, bilinear, no MSAA, no positional shadows, 16 m sun shadows | OURS | Start the 17 Pro Max class on Balanced (native, 2x MSAA); keep Performance for older phones | large | one line, after one device measurement; phone: 1.8x the pixels plus MSAA | no (setting) |
+| 2 | Hard shadow filter on phones (`soft_shadow_filter_quality.mobile=0`) | OURS (engine default) | Set the `.mobile` values to Soft Low | medium | one project setting; phone: a few shadow samples a pixel | no |
+| 3 | Sky reflection 128 px, 16 samples on phones | OURS (engine default) | `reflection_size.mobile=256`, `ggx_samples.mobile=32` | small alone | one setting; phone: small | no |
+| 4 | No reflection probes: metal mirrors a sky gradient everywhere | OURS | One box `ReflectionProbe` per arena and per Courtyard section (update once) | large for armour | a day; phone: one cube map a probe, one extra lookup | idea yes, nodes no |
+| 5 | No ambient occlusion anywhere (maps are white, shaders ignore AO, no SSAO on Mobile) | OURS (assets) + GODOT | Bake AO into the ORM red channel offline (Blender, per model) and write `AO` in the two shaders | large | tool script and a re-export of about 40 models; phone: free | **yes** |
+| 6 | No indirect light: flat ambient colour | OURS + GODOT (no real-time GI on Mobile) | Per-scene ambient from the sky (`AMBIENT_SOURCE_SKY`) now; baked `LightmapGI` for arenas later | large | sky ambient: minutes, needs a look pass. Lightmaps: days, Godot-only, needs UV2 on code-built meshes | no |
+| 7 | Plate is a 72% metal with one flat colour | OURS | Metal 1.0 on plate with a steel base colour (about 0.55 linear), dielectric trims; needs 4 and 5 to look right | large | a material pass with the owner's eye; phone: free | values yes |
+| 8 | Generated colour, roughness and metal maps are soft patchwork with no fine detail | OURS (assets) | Tiling detail layer (steel, leather, cloth: albedo variation and normal) blended by material mask; or authored textures | large | detail layer: two days, one extra texture read; authored: artist time or paid assets | **yes** |
+| 9 | 2048 sources imported at 1024 | OURS | Raise the limit to 2048 for the two knights, the equipped suit, the Sentinel and the current boss | medium (small until 8 is done) | import settings; phone: about +16 MB a model in ASTC | **yes** |
+| 10 | ETC2 4 bpp, ORM at 28 dB | OURS | `high_quality` (ASTC 4x4) on hero textures; split or ASTC the ORM | medium on plate | import settings, re-import; phone: 2x the memory of those textures | idea yes |
+| 11 | 28 normal maps stored as colour | OURS | Flag them (`compress/normal_map=1`) | medium on those models (colossus, `knight_m_v4`, Monarch) | import settings | n/a |
+| 12 | Mip bias -0.6 with no temporal AA: shimmer | OURS | Bias 0 (or -0.25) | medium in motion, slightly softer stills | one setting | no |
+| 13 | High-frequency procedural roughness and weave on the plate | OURS | Fade them with distance (`fwidth`), mipmaps on gear detail textures | medium in motion | an afternoon in one shader | no (shader) |
+| 14 | Ivy and grass cut-outs alias | OURS | Alpha-to-coverage with MSAA, or alpha hash | small to medium | a material flag; needs MSAA on | no |
+| 15 | No TAA, FSR 2 or MetalFX Temporal | GODOT (Mobile) | None on Mobile. Forward+ has them | medium | Forward+ on a phone: unmeasured, heavy | Unreal has TAA/TSR on mobile |
+| 16 | No SSAO, SSIL, SSR, SDFGI, VoxelGI, volumetric fog | GODOT (Mobile) | None on Mobile; bake instead (5, 6) and use probes (4) | large in total | see 4 to 6 | Unreal mobile has SSAO and SSR-lite |
+| 17 | One shadow cascade, 30 m (16 m on Performance) | OURS | Two cascades to 80 m on Balanced and up | medium in wide Courtyard views | settings; phone: the shadow pass again for the far split | no |
+| 18 | No contact shadows under feet and props in shade | OURS + GODOT | A soft blob decal under each fighter and large prop; AO bake (5) | medium | half a day; phone: a decal each | idea yes |
+| 19 | Generated character meshes: soft silhouettes, even triangles, no edge loops at joints, mitten hands | OURS (assets) | Authored or cleaned-up meshes for the two knights and the Sentinel first | large | artist time or purchased base meshes; no phone cost | **yes** |
+| 20 | One texture set a body, 360 px/m | OURS (assets) | Separate head/helm set, or 2048 (9) | medium in close-ups | asset work | **yes** |
+| 21 | Courtyard masonry is flat planes with a drawn pattern; stepped-cube crenels | OURS | A small authored modular stone kit (blocks, trims, broken edges, arches) with baked normals, placed by the same layout code | large | the biggest item: days of modelling or a bought kit; phone has room (4x geometry) | **yes** |
+| 22 | Kit props at 33 to 65 px/m | OURS (assets) | Detail layer (8), or do not scale generated props to building size | medium | with 8 | **yes** |
+| 23 | No depth of field in close shots and dialogue | OURS | `CameraAttributesPractical` far blur in cinematic and dialogue shots only | medium, cheap | hours; phone: one blur pass in those shots | idea yes |
+| 24 | Bright pale fog over the far keep | OURS | Lower fog light energy, add height falloff, aerial tint | small to medium | a look pass (another agent owns the Courtyard look) | values yes |
+| 25 | Review clips at 540p, CRF 28 | OURS (process) | Material review on 1080p or phone-resolution stills from the RTX worker (now possible with `--res`) | changes what is judged, not the game | none | n/a |
+| 26 | UI art imported at 1024 x 576 and stretched 2.8x | OURS | No size limit on full-screen UI art; 2x sources | small | import settings | yes |
+| 27 | Texture memory on the phone | PHONE | Not a limit at this content size (446 MB for everything at 1024; about 800 MiB app footprint measured in play) | n/a | watch after 9 and 10 | n/a |
+| 28 | 3.8 megapixels at 60 fps with MSAA | PHONE | Likely fine for this scene size on an A19 Pro; measure (section 11) | n/a | n/a | n/a |
+| 29 | Real-time global illumination at phone resolution | PHONE | Not at 60 fps on any engine today; bake | n/a | n/a | n/a |
+
+## 14. Top ten fixes, by visual gain for the cost
+
+Numbers in brackets are rows of the table in section 13. None of these has been applied: shipped visual settings
+need the coordinator's approval, and several touch files other passes own.
+
+| Rank | Fix | Gain | Cost | Where |
+|---|---|---|---|---|
+| 1 | Phone starts on Balanced: native 2868 x 1320, 2x MSAA, positional shadows, 30 m sun shadows [1] | large | one line, after the device run in section 11 confirms the frame time | `Game.default_quality` |
+| 2 | Soft shadow filter and 256 px reflections on phones [2, 3]; flag the 28 normal maps [11] | medium | three project settings and 28 import files; minutes plus a re-import | `project.godot`, `.import` |
+| 3 | Bake ambient occlusion into every character and prop's ORM red channel and use it in the two shaders [5] | large | one offline tool script (Blender), re-export of about 40 models; free on the phone | assets, `pbr_clamp.gdshader`, `armor_part.gdshader` |
+| 4 | Reflection probes per arena and per Courtyard section, and ambient light from the sky instead of one colour [4, 6] | large for armour and for shade | a day, then a look pass | `Arena._environment`, the Courtyard (owned by the art pass) |
+| 5 | Make the plate a real metal: metal 1.0 with a steel base colour, non-metal trims; after 3 and 4, or it will read as chrome again [7] | large | a material pass with the owner | `ArmorParts.FINISH_COAT` |
+| 6 | Tiling detail layer on characters and kit props: brushed steel, leather, cloth, stone at 5 to 10 cm repeat, masked by the material map [8, 22] | large in fights and close-ups | two days; one extra texture read | the two character shaders, `court_prop.gdshader` |
+| 7 | 2048 and ASTC for what the camera is close to: both knights, the equipped suit, the current foe [9, 10] | medium | import settings; about +30 MB a figure | `.import` |
+| 8 | Stop the shimmer: mip bias 0, distance fade on the plate's fine noise, mipmaps on gear detail, alpha-to-coverage on ivy and grass [12, 13, 14] | medium in motion | an afternoon | `project.godot`, shaders |
+| 9 | Depth of field in close-ups and dialogue; two shadow cascades to 80 m; blob shadows under figures in shade [23, 17, 18] | medium | a day | cameras, `Arena`, presets |
+| 10 | An authored modular stone kit for the Courtyard, and authored (or cleaned-up) meshes for the two knights and the Sentinel [21, 19] | the largest of all | the most expensive: artist time or bought assets, which needs the owner (budget) | assets |
+
+Ranks 1, 2, 7 and 8 are settings. Ranks 3, 5, 6 and 10 live in assets and data and carry over to Unreal. Rank 4 and
+the lightmap route are Godot-specific work.
+
+## 15. Bottom line
+
+What makes a Souls-style game look professionally made, and where each can come from:
+
+| Ingredient | Godot Mobile on the phone | Needs Forward+ on the phone | Needs Unreal | Needs better assets |
+|---|---|---|---|---|
+| Sharp, stable image (native resolution, edges and shimmer under control) | native + MSAA: yes. Temporal AA: no | TAA, FSR 2, MetalFX Temporal | temporal AA on its mobile renderer | |
+| Believable materials (metal that is metal, leather, cloth, stone with fine detail) | yes, fully | | | **yes: this is authored, in any engine** |
+| Grounding: occlusion and contact shadow | baked into textures and lightmaps: yes. Screen-space: no | SSAO, SSIL | mobile SSAO | baked AO is an asset step |
+| Indirect light and bounce colour | baked lightmaps and probes: yes. Real-time: no | SDFGI or VoxelGI (too heavy for 60 fps at phone resolution) | baked lighting on mobile as well; Lumen is not a phone feature | |
+| Reflections that show the place | reflection probes: yes. SSR: no | SSR | probes; screen-space options on high-end devices (to check in the prototype) | |
+| Atmosphere (depth haze, light shafts) | depth and height fog, cards for shafts: yes. Volumetric fog: no | volumetric fog | mobile has height fog, not full volumetrics | |
+| Geometry with real silhouettes | yes; the phone has room for several times today's triangle count | | Nanite is not something to count on on an iPhone | **yes: authored kit and characters** |
+| Characters that hold up close | yes | | | **yes: modelled topology, hand-made or cleaned textures, 2K+ sets** |
+| Cinematic camera (depth of field, grain, exposure) | depth of field, glow, grade: yes. Motion blur: no | motion blur by custom effect | built in | |
+| Animation quality | not covered here (another pass) | | | |
+
+Honest reading:
+
+- **Most of the gap is ours, and most of that is assets.** If the game were moved to Unreal tomorrow with the same
+  generated meshes and textures, it would still look generated. If the assets were authored to a professional
+  standard, Godot's Mobile renderer with baked occlusion, probes and lightmaps would show them well: that is how
+  shipped mobile games in every engine are lit.
+- **What Godot's Mobile renderer cannot give at all** is temporal anti-aliasing and the screen-space and real-time
+  lighting passes. Section 10's set C shows how much those add to the same assets: contact darkening and bounce
+  light, which baking gives too; a steadier image, which it does not.
+- **Forward+ on the phone** is technically possible in Godot 4.6 on Metal and would bring TAA, SSAO and SSR. Nothing
+  about its frame time on an iPhone is known; on the RTX laptop it costs 1.11 wall seconds per game second against 0.94 for Mobile maxed at 2560 x 1440, and 1.5 GB of video memory against 0.6 GB. It is a measurement to make
+  (one build with the renderer switched, the section 11 steps), not something to plan on.
+- **Unreal** would bring a mobile renderer with temporal upscaling, mobile SSAO, a mature baked-lighting pipeline
+  and material tooling. It would not bring Lumen or Nanite to an iPhone, and it would not fix generated assets. The
+  comparison prototype in `docs/UNREAL_MIGRATION.md` should use the same assets in both engines, otherwise it
+  measures the assets and not the engine.
+- **The cheapest large step** is ranks 1 to 5: settings, baked occlusion, probes, and an honest metal. They cost days,
+  not weeks, most of it carries over, and they address the two things the owner named: crispness (1, 2) and the
+  plastic, pale plate (3, 4, 5). The step that changes "prototype" into "game" is rank 10, and it needs artist-made
+  geometry.

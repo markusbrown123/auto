@@ -1,0 +1,12 @@
+a720                   ok    ?            1280x720   render   24.1 s  frames       x- realtime  
+a1080                  ok    ?            1920x1080  render   25.5 s  frames       x- realtime  
+phone_q0               ok    ?            2868x1320  render   30.9 s  frames       x- realtime  
+phone_q2               ok    ?            2868x1320  render   30.2 s  frames       x- realtime  
+b4k                    ok    ?            3840x2160  render   73.4 s  frames       x- realtime  
+a720_film              FAIL  ?            1280x720   render   66.2 s  frames 3500  x0.567 realtime  ffmpeg -y -loglevel error failed (1): [aac @ 057fbc80] The encoder 'aac' is expe
+cost                   FAIL  ?            1280x720   render   18.4 s  frames       x- realtime  
+a1080_hardshadow       ok    ?            1920x1080  render   20.4 s  frames       x- realtime  
+c_plain1080            ok    ?            1920x1080  render   29.7 s  frames       x- realtime  
+c_max1440              ok    ?            2560x1440  render   89.0 s  frames       x- realtime  
+c_taa1440              ok    ?            2560x1440  render   88.4 s  frames       x- realtime  
+b1440                  ok    ?            2560x1440  render   75.0 s  frames       x- realtime  

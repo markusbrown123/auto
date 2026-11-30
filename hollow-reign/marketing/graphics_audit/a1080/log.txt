@@ -1,0 +1,13 @@
+render t=6.0 draw_calls=255 primitives=417318 objects=777 video_mem=292.6MB nodes=727
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+render t=20.0 draw_calls=204 primitives=385471 objects=204 video_mem=292.6MB nodes=727
+ROUTEWALK press PULL frame=751
+render t=30.0 draw_calls=197 primitives=383866 objects=197 video_mem=292.6MB nodes=728
+ROUTEWALK press ONWARD frame=1059
+render t=42.0 draw_calls=182 primitives=386308 objects=182 video_mem=294.6MB nodes=728
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+render t=50.0 draw_calls=186 primitives=385930 objects=186 video_mem=294.6MB nodes=737
+render t=56.0 draw_calls=186 primitives=385844 objects=186 video_mem=294.6MB nodes=736
+render t=62.0 draw_calls=190 primitives=395736 objects=190 video_mem=294.6MB nodes=736
+render t=70.0 draw_calls=267 primitives=385498 objects=828 video_mem=302.5MB nodes=956
+render t=80.0 draw_calls=256 primitives=399552 objects=784 video_mem=302.5MB nodes=957

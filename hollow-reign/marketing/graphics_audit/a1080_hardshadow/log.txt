@@ -1,0 +1,10 @@
+GFXDEV { "soft": 0.0 } on mobile
+render t=6.0 draw_calls=255 primitives=417318 objects=777 video_mem=286.8MB nodes=728
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+ROUTEWALK press PULL frame=751
+ROUTEWALK press ONWARD frame=1059
+render t=42.0 draw_calls=182 primitives=386308 objects=182 video_mem=288.8MB nodes=729
+ROUTEWALK stop 5: taking The Gate Passage (fight)
+render t=56.0 draw_calls=186 primitives=385930 objects=186 video_mem=288.8MB nodes=737
+render t=62.0 draw_calls=190 primitives=395814 objects=190 video_mem=288.8MB nodes=737
+render t=70.0 draw_calls=251 primitives=392612 objects=530 video_mem=296.6MB nodes=957

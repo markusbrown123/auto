@@ -1,0 +1,13 @@
+{
+ "worker": "rtx",
+ "host": "rtx (Windows AMD64)",
+ "version": "6f446da510",
+ "updated_utc": "2026-11-30T23:05:05Z",
+ "state": "working",
+ "job": "1130_000010_seq_old",
+ "attempt": 2,
+ "claimed": true,
+ "priority": 0,
+ "stage": "checkout",
+ "stage_started_utc": "2026-11-30T23:05:04Z"
+}

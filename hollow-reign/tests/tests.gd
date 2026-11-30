@@ -58,7 +58,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(Game.save_dir_override)
 	for f in ["save.json", "save.bak", "save.tmp"]:
 		DirAccess.remove_absolute(Game.save_dir_override + "/" + f)
-	for t in ["t_data", "t_parry", "t_dodge", "t_block", "t_attack", "t_punish", "t_phases", "t_adaptive", "t_elements", "t_meters_combos", "t_seams", "t_drain", "t_revive", "t_bots", "t_progression", "t_endings", "t_save", "t_runs", "t_lore_quests", "t_companion", "t_inventory_settings", "t_save_slots", "t_poise", "t_struggle", "t_story_beat", "t_story_options", "t_lesson", "t_corridor", "t_court_route", "t_sfx", "t_free_combat", "t_block_rules"]:
+	for t in ["t_data", "t_parry", "t_dodge", "t_block", "t_attack", "t_punish", "t_phases", "t_adaptive", "t_elements", "t_meters_combos", "t_seams", "t_drain", "t_revive", "t_bots", "t_progression", "t_endings", "t_save", "t_runs", "t_lore_quests", "t_companion", "t_inventory_settings", "t_save_slots", "t_poise", "t_struggle", "t_story_beat", "t_story_options", "t_lesson", "t_corridor", "t_court_route", "t_sfx", "t_free_combat", "t_block_rules", "t_clip_led_timing"]:
 		print("• ", t)
 		call(t)
 	print("\n%d passed, %d failed" % [passed, failed])
@@ -2177,3 +2177,50 @@ func t_block_rules() -> void:
 	k.input_block(true)
 	run_for(k, 0.07)
 	ok(k.p_state == DuelSim.P.FREE and k.time < float(k.pl.swing_time) and k.cuts_landed == 1, "raising the shield cuts a cut's recovery short once it has landed")
+
+## Combat timing pass (docs/ANIMATION_AUDIT.md, section 9): a foe's attack is led by its clip.
+func t_clip_led_timing() -> void:
+	# the data: a warning brought nearer its clip keeps the old value beside it, is never longer, and stays readable
+	var changed := 0
+	for id: String in Db.foes:
+		for ph: Dictionary in Db.foes[id].get("phases", []):
+			for c: Dictionary in ph.combos:
+				for a: Dictionary in c.attacks:
+					if a.has("windup0"):
+						changed += 1
+						ok(float(a.windup) < float(a.windup0) and float(a.windup) >= 0.75 * float(a.windup0) and float(a.windup) / float(ph.get("speed", 1.0)) >= 0.8,
+							"%s %s: a clip-led warning is shorter than it was, by no more than a quarter, and not under 0.8 s" % [id, c.id])
+	ok(changed == 3 and float(Db.foes.gate_colossus.phases[0].combos[0].attacks[0].windup) == 1.15, "three warnings were brought nearer their clips (the Colossus's left sweep: 1.15 s for 1.4)")
+	# the rules: the blow lands when the warning says, whatever the clip
+	var s := mk("gate_colossus", 11)
+	until_windup(s)
+	var w := s.b_windup_total
+	var t0 := s.time
+	var hit_at := [-1.0]
+	s.ev.connect(func(n: StringName, _d: Dictionary) -> void:
+		if n == &"boss_strike" and float(hit_at[0]) < 0.0:
+			hit_at[0] = s.time)
+	run_for(s, w + 0.2)
+	ok(absf(float(hit_at[0]) - t0 - w) < 0.03, "the blow lands at the end of the warning the telegraph gave (%.2f s)" % w)
+	# the rig's mapping of game time onto the clip
+	var r := FighterRig.new()
+	for sc: float in [1.0, 1.75]:
+		r.scale = Vector3.ONE * sc
+		var pace := r.led_pace()
+		ok(pace <= 1.0 and pace >= 0.72 and (sc == 1.0) == (pace == 1.0), "a man's clips at their own pace, a giant's slower (%.2f)" % pace)
+		for warn: float in [0.45, 0.8, 1.2, 2.4]:
+			r.set("_au", {"pre": 0.0, "ts": 0.55, "tc": 0.65, "t_out": 0.9})
+			r.call("_au_lead", warn)
+			var au: Dictionary = r.get("_au")
+			var rate := float(au.rate)
+			ok(rate >= pace * FighterRig.LED_SLOW - 0.001 and rate <= pace * FighterRig.LED_FAST + 0.001, "the clip is played within 0.8 to 1.25 of the pace (warning %.2f: %.2f)" % [warn, rate])
+			ok(absf(float(au.hit) - warn) < 0.001 and absf(float(r.call("_au_time_led", warn)) - 0.65) < 0.001, "and its contact frame is on the hit")
+			ok(absf((0.65 - float(au.ts)) / rate - (float(au.hit) - float(au.from))) < 0.001, "the blow takes the clip's own time at that speed")
+			var prev := -1.0
+			var mono := true
+			for i in 60:
+				var ct: float = r.call("_au_time_led", warn * i / 59.0)
+				mono = mono and ct >= prev - 0.0001
+				prev = ct
+			ok(mono and float(r.call("_au_time_led", 0.0)) >= 0.0, "the clip never runs backward through a warning")
+	r.free()

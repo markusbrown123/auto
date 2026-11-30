@@ -267,6 +267,7 @@ var _struggle_u := 0.0        # share of the taps made, eased
 var _struggle_shove := 0.0    # the last tap's shove, dying away
 var _struggle_since := 9.0    # seconds since the last tap
 var _struggle_on := false
+var _struggle_fitted := false # the foe's blade has been fitted to the bind at least once
 
 ## The bind, every frame it lasts: the crossing of the two blades is one point in the world that both fighters hold
 ## their steel on (FighterRig.bind), in front of the knight at the height of the face. Each tap shoves it toward the
@@ -282,6 +283,7 @@ func _struggle_tick(dt: float) -> void:
 		return
 	if not _struggle_on:
 		_struggle_on = true
+		_struggle_fitted = dt <= 0.0      # (taken on the frame the lock begins, the foe's blade is already laid on it)
 		_struggle_u = 0.0
 		_struggle_shove = 0.0
 		_struggle_since = 0.0
@@ -291,8 +293,14 @@ func _struggle_tick(dt: float) -> void:
 	var sag := smoothstep(0.12, 0.7, _struggle_since) * (1.0 - 0.5 * _struggle_u)
 	var push := clampf(-0.3 + 1.2 * _struggle_u + 0.3 * _struggle_shove - 0.5 * sag, -0.8, 1.0)
 	_struggle_pt = _bind_point(push, sag)
-	player_rig.bind(_struggle_pt, push, 0.2, dt <= 0.0)
 	foe_rig.bind(_struggle_pt, -push, 0.2, dt <= 0.0)
+	# the knight's blade is laid on the foe's steel where that really is (a giant's arm does not always bring its
+	# blade down to the knight's eye: the crossing is then as high as its blade is)
+	var on_foe: Vector3 = _struggle_pt
+	if _struggle_fitted:
+		on_foe = Geometry3D.get_closest_point_to_segment(_struggle_pt, foe_rig.weapon_r.global_position.lerp(foe_rig.blade_tip(), 0.25), foe_rig.blade_tip())
+	_struggle_fitted = true
+	player_rig.bind(on_foe, push, 0.2, dt <= 0.0)
 
 ## The knight's own voice (the owner's pack takes, one pool per body): "effort", "pain" or "breath". Sfx lets one be
 ## heard at a time and none within 0.45 s of the last, so a flurry is not a grunt on every blow.

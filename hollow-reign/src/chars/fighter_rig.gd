@@ -766,7 +766,7 @@ func bind(world_point: Vector3, push: float, hold: float = 0.2, snap: bool = fal
 		# (the weapon sits in the palm, off the wrist the pin moves: last frame's miss is taken out of this one)
 		var near: Vector3 = Geometry3D.get_closest_point_to_segment(_bind_at, weapon_r.global_position, blade_tip())
 		# (a leaky sum: what cannot be closed, a crossing out of the blade's reach, does not wind it up)
-		_bind_fix = (_bind_fix * 0.9 + body.global_transform.basis.inverse() * (_bind_at - near) * 0.6).limit_length(0.25)
+		_bind_fix = (_bind_fix * 0.9 + body.global_transform.basis.inverse() * (_bind_at - near) * 0.3).limit_length(0.15)
 	_bind_at = world_point
 	_bind_t = hold
 	_bind_push = clampf(push, -1.0, 1.0)

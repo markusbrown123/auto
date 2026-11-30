@@ -1332,9 +1332,7 @@ func _route_ready() -> void:
 		leg = CourtRoute.leg_points(-1, "intro")
 	elif how.has("shortcut"):
 		start = CourtRoute.SHORTCUT_IN
-		# (along the winch-house's end wall and round its corner into the yard: CourtRoute's straight line to the stop
-		# goes through that wall and past the drum inside it, where no camera could follow her: PT03 winch gate)
-		leg = [Vector3(-5.6, 0, -138.7), Vector3(-1.2, 0, -146.0), Vector3(0, 0, -152.0)]
+		leg = CourtRoute.leg_points(-1, "shortcut")      # (along the winch-house's end wall and round its corner)
 	elif how.has("from") and int(how.from) == stage - 1:
 		start = how.at
 		leg = CourtRoute.leg_points(stage - 1, str(how.label))
@@ -1644,6 +1642,7 @@ func _gate_cam_tick() -> void:
 var _occl: Array = []
 var _occl_n := 0
 func _occluder_guard() -> void:
+	if OS.has_environment("HR_NOGUARD"): return  # TEMPTRACE
 	_occl_n -= 1
 	if _occl_n <= 0:
 		_occl_n = 30

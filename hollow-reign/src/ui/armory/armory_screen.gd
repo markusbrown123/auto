@@ -87,6 +87,7 @@ var _more: Button
 var _drawer: PanelContainer
 var _full_btn: Button
 var _wash: Array = []             # the dark the left half and the bottom row are read against
+var _rows: Array = []             # the stat block as last worked out: [label, value, colour, better, delta]
 var _pulse := 0.0                 # seconds left of the camera's look at the blade that has just changed
 var _hold := -1.0                 # seconds a finger has rested on the card (a long press opens More)
 var _title: Label
@@ -591,9 +592,17 @@ func _enter_slot(s: String, want_item: String = "") -> void:
 	var changed := s != slot
 	slot = s
 	_show_grid(false)
+	if changed:
+		_show_more(false)
+		view = "portrait"
 	entries = _build_entries()
 	carousel.keep = 7
-	carousel.zoom = 1.2 if slot == "weapon" else 1.08       # the middle piece is shown large
+	# the middle piece is shown large: a blade is laid over to lie across the whole of the left half; the others
+	# stand upright with their neighbours further off
+	carousel.zoom = 1.12 if slot == "weapon" else 0.92
+	carousel.side_scale = 0.46 if slot == "weapon" else 0.4
+	carousel.step = 0.37 if slot == "weapon" else 0.44
+	carousel.lay = PI * 0.385
 	carousel.drop = 0.0
 	ItemModel.keep = 10
 	var at := 0
@@ -609,7 +618,7 @@ func _enter_slot(s: String, want_item: String = "") -> void:
 			held += 1
 	_count.text = "%d of %d held" % [held, entries.size()] if not entries.is_empty() else ""
 	_sort.text = "SORT: " + str(Game.SORT_NAME[str(Game.profile.get("inv_sort", "equipped"))]).to_upper()
-	_act.visible = slot in ["weapon", "shield"]
+	_act.disabled = slot not in ["weapon", "shield"]
 	_act.text = "BLOCK" if slot == "shield" else "ATTACK"
 	_act.tooltip_text = "Preview a block" if slot == "shield" else "Preview a cut"
 	_paint_rail()
@@ -619,6 +628,7 @@ func _enter_slot(s: String, want_item: String = "") -> void:
 		stage_view.yaw_user = 0.0
 	if changed or _first_frame:
 		focused = false
+		_pulse = 0.0
 	_preview_now(_centre_id(), false)
 	_apply_stance()
 	_set_focus(focused)
@@ -627,21 +637,23 @@ func _paint_rail() -> void:
 	for s: String in _rail:
 		var b: Button = _rail[s]
 		var id = Game.profile.equipped.get(s)
-		var edge: Color = Db.rarity_color(Db.item(str(id))) if id != null else Color(0.24, 0.23, 0.21)
-		# the worn piece's rank colours the edge that faces the knight; the open slot is ringed in gold
-		var toward := "border_width_right" if bool(b.get_meta("left")) else "border_width_left"
+		# no boxes: the open slot is gold over a gold line; under the others a thin line in the worn piece's rank
+		var edge: Color = Color(Db.rarity_color(Db.item(str(id))), 0.55) if id != null else Color(0.24, 0.23, 0.21, 0.5)
 		for state in ["normal", "hover", "pressed", "disabled"]:
-			var sb := UI.box(Color(0.04, 0.04, 0.05, 0.88) if s != slot else Color(0.12, 0.1, 0.07, 0.96), UI.GOLD if s == slot else Color(0.2, 0.19, 0.17), 2 if s == slot else 1, 3, 2)
-			sb.set(toward, 5)
-			if s != slot:
-				sb.border_color = edge
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.5, 0.42, 0.26, 0.1) if s == slot else (Color(1, 1, 1, 0.04) if state == "pressed" else Color(0, 0, 0, 0))
+			sb.border_color = UI.GOLD if s == slot else edge
+			sb.border_width_bottom = 3 if s == slot else 1
+			sb.set_content_margin_all(2)
 			b.add_theme_stylebox_override(state, sb)
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		var g: InvGlyph = b.get_node("Glyph")
-		g.color = UI.GOLD if s == slot else (UI.BONE if id != null else Color(0.4, 0.38, 0.35))
+		g.color = UI.GOLD if s == slot else (Color(UI.BONE, 0.8) if id != null else Color(0.4, 0.38, 0.35))
 		g.queue_redraw()
 		var lv: Label = b.get_node("Level")
 		var n := Game.upgrade_level(str(id)) if id != null else 0
-		lv.text = ("+%d" % n) if n > 0 else ("—" if id == null and s != "offhand" else "")
+		lv.text = ("+%d" % n) if n > 0 else ""
+		lv.add_theme_color_override("font_color", UI.GOLD if s == slot else UI.DIM)
 		b.tooltip_text = str(TITLE[s]) + (": " + str(Db.item(str(id)).name) if id != null else ": nothing worn")
 
 # ---------------------------------------------------------------- grid
@@ -656,9 +668,10 @@ func _show_grid(on: bool) -> void:
 	var p := UI.panel(Color(0.03, 0.03, 0.036, 0.97), UI.GOLD_DIM)
 	p.get_theme_stylebox("panel").set_content_margin_all(8)
 	UI.full(p)
-	p.get_theme_stylebox("panel").content_margin_top = 8
-	carousel.get_parent().add_child(p)
-	carousel.get_parent().move_child(p, carousel.get_index() + 1)
+	p.offset_top = 34.0
+	p.offset_right = -24.0
+	_show_more(false)
+	_case.add_child(p)
 	_grid = p
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -671,7 +684,7 @@ func _show_grid(on: bool) -> void:
 	for i in entries.size():
 		var e: Dictionary = entries[i]
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(maxf(140.0, (carousel.size.x - 34.0) / 2.0 - 6.0), 60)
+		b.custom_minimum_size = Vector2(maxf(140.0, (carousel.size.x - 58.0) / 2.0 - 6.0), TAP)
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.focus_mode = Control.FOCUS_NONE
 		b.text = str(e.name)
@@ -728,18 +741,31 @@ func _fill_light() -> void:
 		_name.text = str(TITLE[slot]).to_upper()
 		_name.add_theme_color_override("font_color", UI.DIM)
 		_note.text = empty_note(slot)
+		_hint.text = _note.text
+		_hint.add_theme_color_override("font_color", UI.DIM)
+		_hint.visible = true
 		_extra.text = ""
-		_state.text = ""
+		_extra.visible = false
+		_state.text = "NOTHING HERE"
+		_state.add_theme_color_override("font_color", UI.DIM)
+		_seal.state = "owned"
+		_seal.color = Color(0.3, 0.3, 0.32)
+		_seal.queue_redraw()
+		_meta.visible = false
 		GearUI.clear(_mastery)
+		_mastery.visible = false
 		return
 	var e: Dictionary = entries[carousel.index]
 	var it: Dictionary = Db.item(str(e.id))
 	var lvl := Game.upgrade_level(str(e.id))
-	_name.text = str(e.name).to_upper() + ("  +%d" % lvl if lvl > 0 else "")
+	_name.text = str(e.name).to_upper()
 	_name.add_theme_color_override("font_color", e.color)
+	_meta.visible = true
 	_meta.add_child(InvGlyph.new("pips", e.color, Game.rarity_pips(it), 15.0))
 	var kind: String = "%s · %s" % [Game.rarity_name(it), Db.classes[it.cls].name if it.slot == "weapon" else Db.SLOT_NAME[it.slot]]
-	if it.has("weight") and Db.equipment.weights.has(it.weight) and not e.dark:
+	if lvl > 0:
+		kind += " · +%d" % lvl
+	elif it.has("weight") and Db.equipment.weights.has(it.weight) and not e.dark:
 		kind += " · " + str(Db.equipment.weights[it.weight].name)
 	var kl := _clipped(kind if not e.dark else "Not yet found", 20, e.color)
 	_meta.add_child(kl)
@@ -747,11 +773,20 @@ func _fill_light() -> void:
 	var st := state_of(str(e.id))
 	_state.text = str(st[0])
 	_state.add_theme_color_override("font_color", st[1])
+	_seal.state = "equipped" if str(st[3]) == "equipped" else ("owned" if str(st[3]) == "owned" else "locked")
+	_seal.color = st[1] if _seal.state == "locked" else UI.GOLD_DIM.lightened(0.2)
+	_seal.queue_redraw()
 	_note.text = note_for(it)
 	_note.add_theme_color_override("font_color", UI.GOLD_DIM.lightened(0.2) if e.locked else UI.DIM)
 	var ex := extra_for(it)
 	_extra.text = str(ex[0])
+	_extra.visible = _extra.text != ""
 	_extra.add_theme_color_override("font_color", ex[1])
+	# the card's one line: how a piece not held is come by; for one that is, only a requirement it asks and is not given
+	var ask: bool = not e.locked and ex[1] == BAD
+	_hint.text = _note.text.trim_prefix("Locked · ").trim_prefix("Unknown · ") if e.locked else (_extra.text if ask else "")
+	_hint.add_theme_color_override("font_color", BAD if ask else UI.GOLD_DIM.lightened(0.25))
+	_hint.visible = _hint.text != ""
 
 ## One honest line about the item: how to come by it when it is not held, otherwise what putting it on really changes.
 const PART_WORD := {"helm": "helm", "chest": "cuirass", "shoulders": "pauldrons", "arms": "gauntlets", "legs": "leg armour", "boots": "boots"}
@@ -824,23 +859,26 @@ func extra_for(it: Dictionary) -> Array:
 	return ["", UI.DIM]
 
 func _stat_row(k: String, v: String, col: Color = UI.BONE, better: int = 0, delta: String = "") -> void:
+	_rows.append([k, v, col, better, delta])
+
+func _put_row(into: Control, r: Array, size: int) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var kl := UI.label(k, 22, UI.DIM)
+	var kl := UI.label(str(r[0]), size, UI.DIM)
 	kl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	kl.clip_text = true
 	kl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(kl)
-	row.add_child(UI.label(v, 22, col, "bold"))
-	if better != 0:
-		row.add_child(InvGlyph.new("up" if better > 0 else "down", col, 0, 13.0))
-	if delta != "":
-		var dl := UI.label(delta, 20, col, "bold")
-		dl.custom_minimum_size.x = 64
+	row.add_child(UI.label(str(r[1]), size, r[2], "bold"))
+	if int(r[3]) != 0:
+		row.add_child(InvGlyph.new("up" if int(r[3]) > 0 else "down", r[2], 0, 13.0))
+	if str(r[4]) != "":
+		var dl := UI.label(str(r[4]), size - 2, r[2], "bold")
+		dl.custom_minimum_size.x = 58
 		dl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		row.add_child(dl)
-	_stats.add_child(row)
+	into.add_child(row)
 
 func _delta_text(r: Dictionary) -> String:
 	var mag := absf(float(r.delta))
@@ -858,15 +896,19 @@ func _delta_text(r: Dictionary) -> String:
 ## The stat block: always against what is equipped. A green up-arrow is better and a red down-arrow worse
 ## whichever way the figure itself moved (a quicker swing is an up-arrow with a minus).
 func _fill_detail() -> void:
-	for c in _stats.get_children():
-		_stats.remove_child(c)
-		c.queue_free()
+	for holder: Control in [_stats, _keys]:
+		for c in holder.get_children():
+			holder.remove_child(c)
+			c.queue_free()
+	_rows = []
 	_compare.add_theme_color_override("font_color", UI.GOLD if compare_on else UI.BONE)
 	if entries.is_empty():
 		_stats_head.text = ""
 		_tag.text = ""
 		for b: Button in [_equip, _upgrade, _compare, _inspect_btn, _fav]:
 			b.disabled = true
+		_equip.text = "EQUIP"
+		_upgrade.text = "UPGRADE"
 		return
 	var e: Dictionary = entries[carousel.index]
 	var id := str(e.id)
@@ -895,6 +937,16 @@ func _fill_detail() -> void:
 				_stat_row(str(r.label), str(r.then_text), col, int(r.better), _delta_text(r) if int(r.better) != 0 else "")
 		if not any and not compare_on:
 			_stat_row("No change to your numbers", "")
+	# every figure in the panel behind More; the first three on the card (never the equipped → this pairs: too wide)
+	for r: Array in _rows:
+		_put_row(_stats, r, 22)
+	if compare_on and not worn:
+		for r2 in Game.compare(id):
+			if _keys.get_child_count() < 3 and int(r2.better) != 0:
+				_put_row(_keys, [str(r2.label), str(r2.then_text), GOOD if int(r2.better) > 0 else BAD, int(r2.better), _delta_text(r2)], 20)
+	else:
+		for r: Array in _rows.slice(0, 3):
+			_put_row(_keys, r, 20)
 	# --- what can be done with it
 	_equip.disabled = not own or (worn and slot == "weapon")
 	_equip.text = "LOCKED" if not own else (("EQUIPPED" if slot == "weapon" else "REMOVE") if worn else "EQUIP")
@@ -1015,6 +1067,10 @@ func _finish_preview() -> void:
 	_preview_paths = []
 	var before_cls := _weapon_class()
 	var changed := apply_preview(slot, id)
+	if _preview_animate and changed in ["weapon", "shield", "hands"] and slot in ["weapon", "shield"] and not Game.settings.reduce_motion:
+		# what is in the hand has changed: the camera goes in on it for a moment (and stays in while more are tried)
+		_pulse = PULSE
+		_zoom_now()
 	if not _preview_animate or changed == "" or changed == "body" or Game.settings.reduce_motion or _rapid:
 		return
 	# a deliberate change of what is in the hands: Recall for the advanced pieces, otherwise a short lower-and-raise
@@ -1095,19 +1151,23 @@ func _after_act() -> void:
 		r.act_finished.connect(_apply_stance)
 
 ## Mastery of the piece in the middle, in the right-hand panel: the marks, how far, and its forge level.
-func _fill_mastery(e: Dictionary, it: Dictionary, lvl: int) -> void:
+func _fill_mastery(e: Dictionary, it: Dictionary, _lvl: int) -> void:
 	GearUI.clear(_mastery)
-	if e.locked or it.is_empty():
+	_mastery.visible = not (e.locked or it.is_empty())
+	if not _mastery.visible:
 		return
 	var tier := Game.mastery_tier(str(e.id))
-	var marks := InvGlyph.new("marks", UI.GOLD, tier if it.slot == "weapon" else (1 if tier == 3 else 0), 16.0)
-	marks.total = 3 if it.slot == "weapon" else 1
-	marks.custom_minimum_size.x = 16.0 * (2.9 if it.slot == "weapon" else 1.0)
-	_mastery.add_child(UI.label("Mastery", 20, UI.DIM))
-	_mastery.add_child(marks)
-	_mastery.add_child(UI.label("%d/%d" % [Game.mastery_points(str(e.id)), Stats.mastery_needed(it)], 20, UI.GOLD if tier == 3 else UI.BONE))
-	if slot in UPGRADABLE:
-		_mastery.add_child(UI.label("· Forged +%d/%d" % [lvl, Stats.MAX_UPGRADE], 20, UI.DIM))
+	var need := maxi(Stats.mastery_needed(it), 1)
+	var have := Game.mastery_points(str(e.id))
+	var done: bool = tier == 3 or have >= need
+	_mastery.add_child(UI.label("MASTERED" if done else "MASTERY", 18, UI.GOLD if done else UI.DIM, "head"))
+	var bar := UI.bar(UI.GOLD if done else UI.GOLD_DIM.lightened(0.25), 8.0)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bar.max_value = need
+	bar.value = mini(have, need)
+	_mastery.add_child(bar)
+	_mastery.add_child(UI.label("%d/%d" % [have, need], 18, UI.GOLD if done else UI.BONE, "bold"))
 
 ## What an empty slot says (only the off hand is empty for every knight: nothing is made for it yet).
 static func empty_note(s: String) -> String:
@@ -1119,29 +1179,59 @@ static func empty_note(s: String) -> String:
 	return "Nothing of this kind yet. The road provides."
 
 # ---------------------------------------------------------------- camera
-## Close up on the slot's part (true) or the whole knight (false). The knight is turned to show the part either way.
+## Close up on the slot's part (true) or back to the portrait / the whole knight (false). The knight is turned to
+## show the part either way.
 func _set_focus(on: bool) -> void:
 	focused = on and str(FOCUS[slot][0]) != ""
-	if stage_view:
-		stage_view.zoom = float(FOCUS[slot][3]) if focused else 1.0
-	_focus_btn.text = "FULL BODY" if focused else "CLOSE UP"
+	_zoom_now()
+	_focus_btn.text = "STEP BACK" if focused else "CLOSE UP"
 	_focus_btn.disabled = str(FOCUS[slot][0]) == ""
+	_full_btn.text = "PORTRAIT" if view == "full" else "FULL BODY"
 	backdrop.knight_yaw = wrapf(PI + float(FOCUS[slot][1]) + (stage_view.yaw_user if stage_view else 0.0), -PI, PI)
 	backdrop.turn_knight(0.0)
 
-## The rectangle the knight must fill: the middle of the screen between the two columns of tiles, above its buttons.
+## "portrait" (the slot's own framing: crown to knee, or the legs) or "full" (the whole knight).
+func _set_view(v: String) -> void:
+	view = v
+	_set_focus(false)
+
+func _close_zoom() -> float:
+	return float(CLOSE.get(slot, FOCUS[slot][3]))
+
+func _zoom_now() -> void:
+	if stage_view:
+		stage_view.zoom = _close_zoom() if (focused or _pulse > 0.0) and str(FOCUS[slot][0]) != "" else 1.0
+
+## The window the knight is seen in: the right of the screen, beside the card, from the top edge to the bottom.
 func stage_rect() -> Rect2:
-	var r := _pad.get_global_rect()
-	var foot_h := _foot.size.y + 10.0 if _foot else 70.0
-	r.size.y -= foot_h
-	r.position.y += 4.0
-	r.size.y -= 4.0
-	return r
+	var vs := get_viewport().get_visible_rect().size
+	var x0: float = _card.get_global_rect().end.x if _card else vs.x * 0.7
+	return Rect2(x0, 0.0, maxf(vs.x - x0, 16.0), vs.y)
 
 func _aim(snap: bool) -> void:
 	if stage_view == null:
 		return
-	stage_view.aim(stage_rect(), get_viewport().get_visible_rect().size, str(FOCUS[slot][0]), snap)
+	var vs := get_viewport().get_visible_rect().size
+	var win := stage_rect()
+	var cx := win.get_center().x
+	var head_y := 58.0                       # the crown comes no higher than the foot of the hub's top row
+	var r: Rect2
+	if view == "full" or focused or _pulse > 0.0:
+		# the whole knight, standing between the top row and the bottom edge (a close-up closes in from there)
+		var h := vs.y - head_y - 10.0
+		r = Rect2(cx - h * 0.5, head_y, h, h)
+	else:
+		# the portrait: KnightStage fits the whole figure into the rectangle it is given, so it is given one that runs
+		# off the bottom of the screen by as much as is not to be seen
+		var top := stage_view.knight_top()
+		var span: Array = FRAME.get(slot, PORTRAIT)
+		var lo := float(span[0])
+		var hi := float(span[1]) if float(span[1]) > 0.0 else top + 0.08 + float(span[1])
+		var ppm := (vs.y - head_y) / maxf(hi - lo, 0.2)
+		var h2 := ppm * (top + 0.16)
+		var floor_y := vs.y + ppm * (lo + 0.06)
+		r = Rect2(cx - h2 * 0.5, floor_y - h2, h2, h2)
+	stage_view.aim(r, vs, str(FOCUS[slot][0]), snap)
 
 func _pad_input(e: InputEvent) -> void:
 	if stage_view == null:
@@ -1149,8 +1239,9 @@ func _pad_input(e: InputEvent) -> void:
 	if stage_view.handle(e) == "double":
 		_set_focus(not focused)
 		return
-	focused = stage_view.zoom < 0.99
-	_focus_btn.text = "FULL BODY" if focused else "CLOSE UP"
+	if _pulse <= 0.0:
+		focused = stage_view.zoom < 0.99
+		_focus_btn.text = "STEP BACK" if focused else "CLOSE UP"
 
 # ---------------------------------------------------------------- inspect
 func _open_inspect() -> void:
@@ -1173,6 +1264,23 @@ func _process(delta: float) -> void:
 			_preview_now(_preview_want, true)
 	if _preview_waiting and ItemModel.ready(_preview_paths):
 		_finish_preview()
+	if _pulse > 0.0:
+		_pulse -= delta
+		if _pulse <= 0.0:
+			_zoom_now()
+	if _hold >= 0.0:
+		_hold += delta
+		if _hold > 0.5:
+			_hold = -1.0
+			Sfx.play("ui_tap", -6.0)
+			_show_more(true)
+	var vs := get_viewport().get_visible_rect().size
+	if not _wash.is_empty() and (_wash[0] as Control).size != Vector2(vs.x * 0.66, vs.y):
+		(_wash[0] as Control).position = Vector2.ZERO
+		(_wash[0] as Control).size = Vector2(vs.x * 0.66, vs.y)
+		(_wash[1] as Control).position = Vector2(0, vs.y - 170.0)
+		(_wash[1] as Control).size = Vector2(vs.x, 170.0)
+		_size_tiles()
 	_aim(_first_frame)
 	_first_frame = false
 	_run_demo(delta)
@@ -1180,7 +1288,8 @@ func _process(delta: float) -> void:
 # ================================================================ scripted input for captures
 ## --armory_demo=<t>:<action>[:<a>[:<b>]],...   e.g. 2:slot:chest,4:drag:-320:0.5,7:attack
 ##   slot:<slot>  item:<id>  goto:<index>  drag:<pixels>:<seconds> (a whole swipe)  hold:<pixels>:<seconds> (finger stays down)
-##   release  compare  inspect  close  attack  block  grid  equip  fav  sort  focus  full  zoom:<factor>  turn:<radians>  upgrade
+##   release  compare  inspect  close  attack  block  grid  equip  fav  sort  focus  full  portrait  more  less
+##   zoom:<factor>  turn:<radians>  upgrade        (drags run down the column: negative pixels bring the next piece up)
 func _run_demo(delta: float) -> void:
 	if not _demo_drag.is_empty():
 		var g: Dictionary = _demo_drag
@@ -1202,7 +1311,7 @@ func _run_demo(delta: float) -> void:
 						carousel.go_to(i)
 			"goto": carousel.go_to(int(a))
 			"drag", "hold":
-				var x0 := carousel.size.x * 0.5
+				var x0 := carousel.size.y * 0.5
 				carousel.drag_begin(x0)
 				_demo_drag = {"x0": x0, "px": float(a), "dur": float(st[3]) if str(st[3]) != "" else 0.4, "t": 0.0, "release": str(st[1]) == "drag"}
 			"release": carousel.drag_end(carousel._last_x)
@@ -1218,7 +1327,10 @@ func _run_demo(delta: float) -> void:
 			"fav": _fav.pressed.emit()
 			"sort": _sort.pressed.emit()
 			"focus": _set_focus(true)
-			"full": _set_focus(false)
+			"full": _set_view("full")
+			"portrait": _set_view("portrait")
+			"more": _show_more(true)
+			"less": _show_more(false)
 			"zoom":
 				stage_view.zoom = clampf(float(a), KnightStage.ZOOM_MIN, KnightStage.ZOOM_MAX)
 				focused = stage_view.zoom < 0.99

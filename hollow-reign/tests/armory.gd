@@ -19,6 +19,11 @@ func settle(a: ArmoryScreen) -> void:
 	ok(false, "the row came to rest")
 
 ## The profile without the two fields the clock changes by itself.
+func _press(down: bool) -> InputEventScreenTouch:
+	var e := InputEventScreenTouch.new()
+	e.pressed = down
+	return e
+
 func snap() -> String:
 	var p: Dictionary = Game.profile.duplicate(true)
 	p.erase("playtime")
@@ -99,12 +104,13 @@ func _ready() -> void:
 	await settle(a)
 	var c := a.carousel
 	var start := c.index
-	var x0 := c.size.x * 0.5
+	var x0 := c.size.y * 0.5         # (the armoury's collection is a column: the finger goes up and down)
+	ok(c.vertical, "the collection is a column: the piece before and the piece after sit above and below")
 	c.drag_begin(x0)
 	c.drag_move(x0 - 20.0)
 	var p0 := c.pos
 	c.drag_move(x0 - 20.0 - c.spacing())
-	ok(absf((c.pos - p0) - 1.0) < 0.001, "a drag of one item's width moves the row exactly one item")
+	ok(absf((c.pos - p0) - 1.0) < 0.001, "a drag of one item's height moves the column exactly one item")
 	ok(c.moving, "the row is moving under the finger")
 	for i in 6:
 		await get_tree().process_frame
@@ -186,22 +192,60 @@ func _ready() -> void:
 	a._upgrade.pressed.emit()
 	await get_tree().process_frame
 	ok(s.tab == "Blacksmith" and s._smith_focus == "w_knight_sword" and s.armory == null, "Upgrade opens the forge on that item")
-	# --- the layout: a tile for every slot, nothing drawn over the knight, a piece for sale leads to the shop
+	# --- the layout: the piece on the left, the knight on the right, one card between, one row of slots along the bottom
 	s.show_tab("Armory")
 	await get_tree().process_frame
 	a = s.armory
 	await settle(a)
 	await get_tree().process_frame
 	ok(Db.EQUIP_SLOTS.all(func(sl): return a._rail.has(sl)), "every equipment slot has a tile (%d)" % a._rail.size())
+	var vs: Vector2 = s.get_viewport().get_visible_rect().size
 	var sr: Rect2 = a.stage_rect()
-	var over: Array = []
-	var panels: Array = [a.carousel, a._stats_head, a._equip, a._upgrade, a._compare, a._inspect_btn, a._name, a._note, a._tag]
-	panels.append_array(a._rail.values())
-	for pc: Control in panels:
-		if pc.is_visible_in_tree() and pc.get_global_rect().intersects(sr):
-			over.append(pc.name)
-	var mid_x := sr.get_center().x / s.get_viewport().get_visible_rect().size.x
-	ok(over.is_empty() and sr.size.y > 300.0 and absf(mid_x - 0.5) < 0.04, "the knight's stage is in the middle and clear of every panel and tile (%s, %s)" % [str(sr), str(over)])
+	var col: Rect2 = a.carousel.get_global_rect()
+	var card: Rect2 = a._card.get_global_rect()
+	ok(col.get_center().x < vs.x * 0.36 and col.size.x > vs.x * 0.38 and col.size.y > 360.0, "the piece on show has the left half of the screen to itself (%s)" % str(col))
+	ok(sr.position.x > vs.x * 0.6 and sr.size.x > 240.0 and sr.end.x >= vs.x - 1.0 and not sr.intersects(col), "the knight's window is the right of the screen, clear of the column (%s)" % str(sr))
+	ok(card.position.x > col.get_center().x and card.end.x <= sr.position.x + 1.0 and card.size.x < 400.0 and card.size.y < 440.0, "one compact card sits between them (%s)" % str(card))
+	var row_y := -1.0
+	var one_row := true
+	var tall := true
+	for t: Control in a._rail.values():
+		var tr := t.get_global_rect()
+		one_row = one_row and (row_y < 0.0 or is_equal_approx(tr.position.y, row_y)) and tr.position.y > card.end.y - 1.0 and not tr.intersects(col)
+		tall = tall and tr.size.y >= 80.0 and tr.size.x >= UI.TAP
+		row_y = tr.position.y
+	ok(one_row, "the slots are one row along the bottom, under the column and the card")
+	ok(tall and a._equip.size.y >= 80.0 and a._more.size.y >= 80.0, "the tiles and the card's buttons are a finger high (44 points on the smallest phone)")
+	ok(a._seal.state == "equipped" and a._state.text == "EQUIPPED" and a._keys.get_child_count() in [1, 2, 3] and a._mastery.get_child_count() == 3,
+		"the card says the piece is worn (the tick), its mastery and at most three figures (%d)" % a._keys.get_child_count())
+	ok(not a._drawer.visible and not a._compare.is_visible_in_tree() and not a._sort.is_visible_in_tree(), "the rest is put away until More is asked for")
+	a._more.pressed.emit()
+	await get_tree().process_frame
+	ok(a.more_open and a._compare.is_visible_in_tree() and a._inspect_btn.is_visible_in_tree() and a._fav.is_visible_in_tree() and a._sort.is_visible_in_tree()
+		and a._grid_btn.is_visible_in_tree() and a._act.is_visible_in_tree() and a._full_btn.is_visible_in_tree() and a._note.is_visible_in_tree(),
+		"More brings up the description, compare, inspect, favourite, sort, grid, the cut and the full body")
+	a._full_btn.pressed.emit()
+	ok(a.view == "full" and not a.more_open, "Full Body steps back to the whole knight and puts the panel away")
+	a._set_view("portrait")
+	a._card_input(_press(true))
+	for i in 60:
+		await get_tree().process_frame
+		if a.more_open:
+			break
+	ok(a.more_open, "a long press on the card opens it too")
+	a._card_input(_press(false))
+	a._show_more(false)
+	# --- the camera goes in on a blade that has just changed, and comes back
+	for i in a.entries.size():
+		if str(a.entries[i].id) == "w_ashen_great":
+			a.carousel.go_to(i)
+	await settle(a)
+	ok(a.previewing == "w_ashen_great" and a._pulse > 0.0 and a.stage_view.zoom < 0.9 and not a.focused, "a change of blade brings the camera in on it (zoom %.2f)" % a.stage_view.zoom)
+	for i in 900:
+		await get_tree().process_frame
+		if a._pulse <= 0.0:
+			break
+	ok(a._pulse <= 0.0 and is_equal_approx(a.stage_view.zoom, 1.0), "and it eases back to the portrait")
 	var sale := ""
 	for e2: Dictionary in Game.shop_catalog():
 		if sale == "" and e2.available and str(e2.slot) in ArmoryScreen.RAIL:

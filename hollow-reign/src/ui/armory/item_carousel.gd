@@ -39,6 +39,7 @@ var vertical := false:
 		if _view and _view.material:
 			(_view.material as ShaderMaterial).set_shader_parameter("vert", 1.0 if v else 0.0)
 			(_view.material as ShaderMaterial).set_shader_parameter("edge", 0.42 if v else 0.5)
+var step := 0.37                  # column only: how far apart the pieces are, as a part of the control's height
 var side_scale := 0.6             # size of a neighbour (the middle piece is `zoom`)
 var lay := 0.0                    # column only: a single blade is laid this far over from upright (radians; 0 keeps the rack's tilt)
 
@@ -150,7 +151,7 @@ func go_to(i: int) -> void:
 
 func spacing() -> float:
 	if vertical:
-		return clampf(size.y * 0.37, 120.0, 300.0)
+		return clampf(size.y * step, 120.0, 300.0)
 	return clampf(size.x * 0.34, 150.0, 300.0)
 
 ## The length of the control along the way the items run, and where the item `o` places from the middle is drawn.
@@ -324,7 +325,7 @@ func _layout() -> void:
 		if vertical:
 			node.position = Vector3(0.0, -o * spacing() / ppu - 0.02 - drop, -0.6 * minf(absf(o), 2.0))
 			var tilt: Node3D = node.get_node("Tilt")
-			if lay != 0.0 and str(e.slot) == "weapon" and tilt.rotation.z != 0.0:
+			if lay != 0.0 and str(e.slot) == "weapon":
 				tilt.rotation.z = -lay
 		# the push back in depth is undone in size, so the 2D marks and the 3D pieces agree on where things are
 		var depth: float = (WORLD_H / (2.0 * tan(deg_to_rad(FOV * 0.5))) + 0.6 * minf(absf(o), 2.0)) / (WORLD_H / (2.0 * tan(deg_to_rad(FOV * 0.5))))

@@ -73,8 +73,11 @@ func _ready() -> void:
 	var nav := HBoxContainer.new()
 	nav.add_theme_constant_override("separation", 8)
 	v.add_child(nav)
+	nav.add_theme_constant_override("separation", 2)
 	for t in TABS:
-		var b := UI.button(str(TAB_LABEL.get(t, t)), 18, 96)
+		# quiet tabs: words on the dark, no plates; the open one is gold over a gold line (_mark_tabs)
+		var b := UI.button(str(TAB_LABEL.get(t, t)), 18, 92)
+		b.add_theme_color_override("font_hover_color", UI.BONE)
 		b.pressed.connect(func(): show_tab(t))
 		nav.add_child(b)
 		tab_buttons[t] = b
@@ -175,7 +178,7 @@ func _purse() -> void:
 
 func _purse_text(gold: float) -> void:
 	_gold_shown = gold
-	purse.text = "%d GOLD\n%d SHARDS" % [int(roundf(gold)), int(Game.profile.shards)]
+	purse.text = "LV %d  ·  %d GOLD\n%d SHARDS" % [int(Game.profile.get("level", 1)), int(roundf(gold)), int(Game.profile.shards)]
 
 ## From the armoury's Upgrade: the forge, with that item at the head of the list.
 func open_forge(id: String) -> void:
@@ -216,8 +219,7 @@ func _dev_state() -> void:
 
 func show_tab(t: String) -> void:
 	tab = t
-	for k in tab_buttons:
-		tab_buttons[k].add_theme_color_override("font_color", UI.GOLD if k == t else UI.BONE)
+	_mark_tabs(t)
 	if armory:
 		armory.leave()
 		armory = null
@@ -238,6 +240,19 @@ func show_tab(t: String) -> void:
 		backdrop.move_camera(CAM_POS, CAM_LOOK, bool(Game.settings.reduce_motion))
 	_purse()
 	call("_tab_" + t.to_lower())
+
+func _mark_tabs(t: String) -> void:
+	for k in tab_buttons:
+		var b: Button = tab_buttons[k]
+		b.add_theme_color_override("font_color", UI.GOLD if k == t else Color(UI.BONE, 0.62))
+		for state: String in ["normal", "hover", "pressed"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(1, 1, 1, 0.05 if state == "pressed" else 0.0)
+			sb.border_color = UI.GOLD if k == t else Color(UI.GOLD_DIM, 0.0)
+			sb.border_width_bottom = 2
+			sb.content_margin_left = 10
+			sb.content_margin_right = 10
+			b.add_theme_stylebox_override(state, sb)
 
 func _scroll() -> VBoxContainer:
 	var sc := ScrollContainer.new()

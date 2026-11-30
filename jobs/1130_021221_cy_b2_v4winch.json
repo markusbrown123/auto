@@ -1,0 +1,19 @@
+{
+ "name": "cy_b2_v4winch",
+ "kind": "shots",
+ "at": "9,10.5",
+ "res": "1280x720",
+ "tag": "rtx",
+ "sha": "c3500e0",
+ "args": [
+  "--savedir=_cy_b2_v4winch",
+  "--name=cy_b2_v4winch",
+  "--screen=explore",
+  "--stage=3",
+  "--body=f",
+  "--camat=5,7.8,-139.5;0,7.5,-146",
+  "--camlook=-5,7.5,-157;0,8.5,-157",
+  "--camfov=50",
+  "--nogrow"
+ ]
+}

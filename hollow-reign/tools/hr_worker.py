@@ -81,6 +81,7 @@ T = {
     "checkout": 900,            # the job's commit (fetches the files it needs)
     "push": 600,                # one push of a result (films are up to ~35 MB)
     "upload_tries": 3,          # refused pushes of one result before it is sent without its large files
+    "max_file_mb": 90,          # GitHub refuses a file over 100 MB: a larger film is sent in parts (no re-encoding)
     "import": 600, "import_first": 2400,            # 4x the slowest measured; a new copy imports every asset once
     "texture_import": 900, "texture_import_first": 2400,
     "film_base": 120, "film_per_frame": 0.25, "film_floor": 300, "film_cap": 3600,   # 4x the worst measured s/frame
@@ -418,6 +419,10 @@ class Worker:
                 if r.returncode == 0:
                     return True
                 self.push_error = scrub((r.stderr or r.stdout).strip())[-600:]
+                # only a push that lost a race (the queue moved on) is worth repeating: one the server refuses
+                # (a file over its size limit) would be uploaded in full and refused again every time
+                if any(x in self.push_error for x in ("remote rejected", "hook declined", "exceeds", "File size limit", "too large")):
+                    break
                 if git("pull", "-q", "--rebase", "origin", QUEUE, cwd=self.queue, check=False).returncode != 0:
                     break
         except RuntimeError as e:
@@ -780,6 +785,31 @@ class Worker:
                                                    "flac", str(flac)], lim["encode"], logs)
                 if rc != 0:
                     raise StageError("encode", "exit_code", "ffmpeg (sound) ended with exit code %d" % rc, tail_of(se, 3000))
+            # GitHub refuses any file over 100 MB: a larger film is cut into parts at keyframes, without re-encoding
+            # (join them again with ffmpeg's concat, or play them in order)
+            size = fsize(mp4)
+            if size > T["max_file_mb"] * 1048576:
+                secs = max(1.0, meta.get("frames", frames) / float(spec.get("fps", 30)))
+                want = int(size // (T["max_file_mb"] * 1048576 * 0.8)) + 1
+                for _ in range(3):
+                    for q in out.glob("%s_part*.mp4" % meta["name"]):
+                        q.unlink()
+                    rc, so, se = self.stage("encode", ["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp4), "-c", "copy", "-f", "segment",
+                                                       "-segment_time", "%.2f" % (secs / want), "-reset_timestamps", "1",
+                                                       str(out / ("%s_part%%02d.mp4" % meta["name"]))], lim["encode"], logs)
+                    parts = sorted(out.glob("%s_part*.mp4" % meta["name"]))
+                    if rc != 0 or not parts:
+                        raise StageError("encode", "exit_code", "ffmpeg could not cut the %.0f MB film into parts (exit code %d)" % (
+                            size / 1048576.0, rc), tail_of(se, 3000))
+                    if max(fsize(q) for q in parts) <= 99 * 1048576:
+                        break
+                    want *= 2
+                else:
+                    raise StageError("encode", "error", "the film (%.0f MB) could not be cut into parts under 100 MB" % (size / 1048576.0), retry=False)
+                mp4.unlink()
+                meta["parts"] = [q.name for q in parts]
+                meta["note"] = "the film is %.0f MB, over GitHub's file limit: sent as %d parts cut at keyframes, not re-encoded" % (
+                    size / 1048576.0, len(parts))
             meta["encode_s"] = round(time.time() - te, 1)
 
         override = game / "override.cfg"
@@ -889,6 +919,10 @@ class Worker:
                 shutil.rmtree(d, ignore_errors=True)
                 continue
             meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+            try:
+                self.beat(force=bool(self.hb.get("job")), stage="upload" if self.hb.get("job") else None)
+            except Abort:
+                pass
             shutil.rmtree(dst, ignore_errors=True)
             shutil.copytree(str(d), str(dst), ignore=shutil.ignore_patterns(".tries"))
             t = time.time()
@@ -899,6 +933,8 @@ class Worker:
                 continue
             tries = d / ".tries"
             n = (int(tries.read_text()) if tries.exists() else 0) + 1
+            if any(fsize(p) > 100 * 1048576 for p in d.glob("*")):
+                n = T["upload_tries"]       # a file over GitHub's limit will never be accepted
             tries.write_text(str(n))
             why_not = getattr(self, "push_error", "")
             say("%s: the result could not be pushed (try %d); it stays in the outbox. git said: %s" % (jid, n, why_not[-300:]))

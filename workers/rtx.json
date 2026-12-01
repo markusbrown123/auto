@@ -2,15 +2,12 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "a08841d568",
- "updated_utc": "2026-12-01T00:04:16Z",
+ "updated_utc": "2026-12-01T00:06:19Z",
  "state": "working",
- "job": "1130_000103_mp3_col_old",
+ "job": "1130_000105_mp3_sanct_old",
  "attempt": 1,
  "claimed": true,
  "priority": 10,
- "stage": "render",
- "stage_started_utc": "2026-12-01T00:04:15Z",
- "total": 3,
- "unit": "stills",
- "phase": "scene_init"
+ "stage": "checkout",
+ "stage_started_utc": "2026-12-01T00:06:19Z"
 }

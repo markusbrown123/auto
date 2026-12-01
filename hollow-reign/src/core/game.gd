@@ -17,7 +17,7 @@ var settings: Dictionary = {
 	"quality": 1, "fps": 60, "master": 1.0, "music": 0.8, "dialogue": 1.0, "combat": 1.0, "ambience": 1.0, "haptics": true,
 	"haptic_strength": 1.0, "swipe_sens": 1.0, "sub_size": 1, "sub_bg": true, "reduce_motion": false, "chatter": true,
 	"shake": 1.0, "assist": false, "hints": true, "reduce_flash": false, "cine": false, "cine_road": false, "pad_opacity": 0.2,
-	"revised_timing": false, "rpg2": false,
+	"revised_timing": false, "rpg2": false, "story_v2": false,
 }
 var rng := RandomNumberGenerator.new()
 var just_died := false         # set on death, consumed by the sanctuary
@@ -1341,7 +1341,9 @@ func apply_settings() -> void:
 ## forces it off. Off, Phone Test 03's rules and saves are exactly as they were.
 func rpg2() -> bool:
 	var argv := OS.get_cmdline_user_args()
-	return bool(settings.get("rpg2", false)) and not argv.has("--oldrpg") or argv.has("--rpg2")
+	# the revised Chapter I (story_v2) uses the new progression: its starter blades are rpg2's (owner authority, 2026-12-01)
+	var asked := bool(settings.get("rpg2", false)) or bool(settings.get("story_v2", false)) or argv.has("--story_v2")
+	return asked and not argv.has("--oldrpg") or argv.has("--rpg2")
 
 ## Turns the switch on or off for this session (tests, tools); a settings screen sets `settings.rpg2` and calls
 ## apply_settings instead. Nothing is saved by this.

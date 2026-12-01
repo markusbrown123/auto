@@ -402,7 +402,10 @@ static func fall(p: Dictionary, generation: int, cause: String, context: Diction
 		return false
 	# the blade in hand: it stays in the family's keeping whatever happens next
 	var w := Db.canon(str(context.get("weapon", p.equipped.weapon if p.equipped.get("weapon") != null else "")))
-	if w != "" and Db.items.has(w) and not p.inventory.has(w):
+	var in_block := generation == 1 and Game.rpg2()
+	if in_block:
+		w = str(Db.progression.wardens_blade)     # RPG v2: Taren's sword stays in the Engine's block, never in an heir's hand
+	if w != "" and Db.items.has(w) and not p.inventory.has(w) and not in_block:
 		p.inventory.append(w)
 		p.discovered[w] = true
 	rec.loadout = loadout(p)
@@ -427,6 +430,8 @@ static func fall(p: Dictionary, generation: int, cause: String, context: Diction
 	rec.context = context.duplicate(true)
 	c.left_weapon = {"id": w, "generation": generation, "taken": false, "left_where_it_fell": true,
 		"where": str(context.get("where", "engine_block" if generation == 1 else "throne_seal")), "record": _weapon_record(w, p)}
+	if in_block:
+		c.left_weapon["in_block"] = true
 	_credit(p)
 	c.transition = {"state": "fallen", "from": generation, "to": generation + 1, "cause": cause}
 	_gather(p)

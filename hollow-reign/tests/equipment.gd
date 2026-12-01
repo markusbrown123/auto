@@ -16,7 +16,8 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(Game.save_dir_override)
 	wipe()
 	for t: String in ["t_data", "t_sources", "t_totals", "t_migration", "t_preview", "t_equip", "t_compare", "t_stats_reach_the_duel", "t_items_reach_the_duel",
-			"t_weight_sets_requirements", "t_basic_swords", "t_shields", "t_mods", "t_shop", "t_rewards", "t_guards", "t_discovery", "t_cosmetics", "t_mastery", "t_loop", "t_persistence"]:
+			"t_weight_sets_requirements", "t_basic_swords", "t_shields", "t_mods", "t_shop", "t_rewards", "t_guards", "t_discovery", "t_cosmetics", "t_mastery", "t_loop", "t_persistence",
+			"t_rpg2_off", "t_rpg2_data", "t_rpg2_migration", "t_rpg2_economy", "t_rpg2_mastery_cores", "t_rpg2_orren"]:
 		print("• ", t)
 		call(t)
 	wipe()
@@ -1375,3 +1376,405 @@ func t_persistence() -> void:
 	Game.profile = {}
 	ok(Game.load_slot(1) and (Game.profile.inventory as Array).has(bought[0]) and str(Game.profile.equipped.get(Db.item(bought[0]).slot)) == bought[0],
 		"with the save damaged, the backup still holds the purchases and what was worn")
+
+# ------------------------------------------------------------------ RPG progression v2 (the `rpg2` switch, docs/PROGRESSION_DESIGN.md)
+## Every save these tests can make or hold: the fixtures of every version, a Phone Test 03 save with shards and Wyrm
+## Scale in the purse, and one written just now by today's rules with the switch off.
+func pt03_saves() -> Dictionary:
+	var out := {}
+	for name: String in ["save_v0", "save_v1_early", "save_v1", "save_v2", "save_v3", "save_v4", "save_v5"]:
+		out[name] = fixture(name)
+	var rich := fixture("save_v5")
+	rich.shards = 23
+	rich.materials["m_scale"] = 5
+	rich.materials["m_rime"] = 3
+	out["save_v5_purse"] = rich
+	Game.set_rpg2(false)
+	fresh(77)
+	for foe: String in ["hollow_soldier", "banneret", "ashen_sentinel", "scalebound", "cinder_wyrm"]:
+		Game.on_victory(foe, 60.0)
+	Game.profile.materials["m_scale"] = int(Game.profile.materials.get("m_scale", 0)) + 2
+	Game.use_combo("double_slash")
+	Game.save()
+	out["pt03_written_now"] = JSON.parse_string(FileAccess.get_file_as_string(Game.slot_file(1)))
+	return out
+
+## Stats.compute rows as text: what the duel would read.
+func duel_numbers(p: Dictionary) -> String:
+	var st := Stats.compute(p, Db.items, Db.classes)
+	var keep := {}
+	for k: String in st:
+		if not ["sets", "weights", "unmet"].has(k):
+			keep[k] = st[k]
+	return JSON.stringify(keep)
+
+func db_print() -> String:
+	return JSON.stringify([Db.items, Db.item_list.size(), Db.materials, Db.equipment.region_material, Db.equipment.basic_swords])
+
+## Off is Phone Test 03: no block in a save, no change to the data, and turning it on and off again leaves no trace.
+func t_rpg2_off() -> void:
+	Game.set_rpg2(false)
+	ok(not Game.rpg2() and not Db.rpg2_on, "the switch is off by default")
+	var before := db_print()
+	ok(Db.item("w_rusted_sword").name == "Wayfarer's Blade" and not Db.items.has("w_wardens_blade"), "off: the four basic swords are as they were, nothing added")
+	for name: String in ["save_v0", "save_v1", "save_v5"]:
+		var m := Game._migrate(fixture(name))
+		ok(not m.has("rpg2") and int(m.shards) == int(fixture(name).get("shards", 0)), "%s, switch off: no v2 block, shards as they were" % name)
+	fresh()
+	Game.on_victory("ashen_sentinel", 50.0)
+	ok(not Game.profile.has("rpg2") and int(Game.profile.shards) > 0, "off: a victory pays shards and writes no v2 block")
+	ok(not (JSON.parse_string(FileAccess.get_file_as_string(Game.slot_file(1))) as Dictionary).has("rpg2"), "off: the file has no v2 block")
+	Game.set_rpg2(true)
+	ok(Game.rpg2() and Db.rpg2_on and Db.item("w_rusted_sword").name == "Hearthsteel" and Db.items.has("w_wardens_blade"), "on: the overlay is applied")
+	Game.set_rpg2(false)
+	ok(db_print() == before, "on and off again: the data is exactly as it was")
+	fresh()
+
+func t_rpg2_data() -> void:
+	Game.set_rpg2(true)
+	var cats: Array = Game.categories()
+	ok(cats.map(func(c): return c.id) == ["sword", "shield", "helmet", "chest", "gauntlets", "legs", "relic", "core"], "the owner's eight categories, in order")
+	var seen: Array = []
+	for c: Dictionary in cats:
+		ok(str(c.purpose) != "" and str(c.name) != "", "%s says what it is for" % c.id)
+		for s: String in c.slots:
+			ok(not seen.has(s), "slot %s is in one category only" % s)
+			seen.append(s)
+	seen.sort()
+	var all: Array = Db.EQUIP_SLOTS.duplicate()
+	all.sort()
+	ok(seen == all, "every one of the eleven slots folds into a category")
+	ok(Progression.category_of_slot("shoulders") == "chest" and Progression.category_of_slot("boots") == "legs" and Progression.category_of_slot("ring") == "relic"
+		and Progression.category_of_slot("offhand") == "sword", "shoulders into chest, boots into legs, rings into relics, the off hand into the sword")
+	for it: Dictionary in Db.item_list:
+		ok(Game.category_of(str(it.id)) != "", "%s has a category" % it.id)
+	# one currency, four materials and the guardian cores
+	var mats: Dictionary = Db.progression.materials
+	ok(mats.kept.size() <= 4 and mats.cores == "m_core" and mats.merge == {"m_scale": "m_rime"}, "at most four materials plus guardian cores (%s)" % str(mats.kept))
+	ok(Db.progression.currency.id == "gold" and Progression.shard_gold() == int(Db.equipment.shard_price), "gold is the only currency; a retired shard is worth its old price")
+	var txt := JSON.stringify(Db.progression).to_lower()
+	for word: String in ["premium", "gem", "energy", "timer", "advert", "purchase"]:
+		ok(not txt.contains(word), "no monetisation in the data (%s)" % word)
+	# the four starter blades
+	var names: Array = []
+	var roles: Array = []
+	var reach: Array = []
+	var finish: Array = []
+	var speed: Array = []
+	for id: String in Db.equipment.basic_swords:
+		var it: Dictionary = Db.item(id)
+		names.append(it.name)
+		roles.append(it.role)
+		reach.append(Game.weapon_reach(id))
+		finish.append(it.finish.id)
+		speed.append("%s|%s|%s" % [it.get("swing", 1.0), it.get("cost", 1.0), it.damage])
+		ok(str(it.finish.text) != "" and str(it.line) != "" and str(it.pommel) != "" and it.hint.contains("blank core"), "%s has its finish, Orren's line and its pommel housing" % it.name)
+		ok(Db.progression.histories.has(id) and Progression.weapon_def(id).technique != "" and Progression.weapon_def(id).ability != "", "%s has its own history, technique and ability" % it.name)
+	ok(names == ["Hearthsteel", "Tidewater", "Forge-Black", "Long Watch"], "the four starters (%s)" % str(names))
+	ok(roles == ["balanced", "light", "heavy", "precision"], "balanced, light, heavy, precision")
+	for arr: Array in [finish, speed]:
+		var u := {}
+		for x in arr:
+			u[x] = true
+		ok(u.size() == 4, "four different (%s)" % str(arr))
+	ok(reach.max() == Game.weapon_reach("w_starfall") and Game.weapon_reach("w_starfall") > Game.weapon_reach("w_rusted_sword") and Game.weapon_reach("w_dawnline") < Game.weapon_reach("w_rusted_sword"),
+		"Long Watch reaches furthest, Tidewater least (%s)" % str(reach))
+	var techs := {}
+	var abs := {}
+	for id: String in Db.equipment.basic_swords:
+		techs[Progression.weapon_def(id).technique] = true
+		abs[Progression.weapon_def(id).ability] = true
+		ok(Db.combo_by_id.has(Progression.weapon_def(id).technique), "%s teaches a technique that exists" % id)
+	ok(techs.size() == 4 and abs.size() == 4, "each starter teaches its own technique and ability")
+	ok(Game.weapon_reach("w_ashen_great") > 1.0 and Game.weapon_reach("w_twin_fangs") < 1.0, "every other weapon reaches as its class does")
+	# Orren, cores, recipes, inheritance
+	ok(Db.progression.services.map(func(s): return s.id) == ["upgrade", "reinforce", "socket", "sell", "recipes"], "Orren's five services")
+	for a: String in Db.progression.abilities:
+		var d: Dictionary = Db.progression.abilities[a]
+		ok(d.has("charge") and d.has("effect") and str(d.text) != "", "ability %s has a charge, an effect and words" % a)
+	ok(Progression.ability(str(Db.progression.cores.house_ability)).size() > 0, "the house core's ability exists")
+	for r: Dictionary in Db.progression.recipes:
+		ok(Db.items.has(str(r.item)) and not (r.learn as Dictionary).is_empty(), "recipe %s makes a real item and can be learned" % r.id)
+	ok(Db.progression.recipes.any(func(r): return r.learn.get("orren", "") == "courtyard"), "Orren teaches one recipe after Chapter I")
+	ok(Game.inheritance_rules().size() >= 10 and Game.inheritance_rules().any(func(r): return r.rule == "stays"), "the inheritance table")
+	ok(Db.item("w_wardens_blade").get("in_block", false) and Db.item("w_wardens_blade").get("unsellable", false), "the Warden's Blade stays in the block")
+	Game.set_rpg2(false)
+
+## Every Phone Test 03 save loads with the switch on, and nothing in it is lost.
+func t_rpg2_migration() -> void:
+	var saves := pt03_saves()
+	var rate := Progression.shard_gold()
+	for name: String in saves:
+		Game.set_rpg2(false)
+		var pt3 := Game._migrate((saves[name] as Dictionary).duplicate(true))
+		var off_crafts: Array = []
+		Game.profile = pt3.duplicate(true)
+		for it: Dictionary in Game.craft_stock():
+			off_crafts.append(str(it.id))
+		var off_numbers := duel_numbers(pt3)
+		Game.set_rpg2(true)
+		var m := Game._migrate((saves[name] as Dictionary).duplicate(true))
+		ok(m.has("rpg2") and int(m.rpg2.version) == 1 and int(m.version) == Game.SAVE_VERSION, "%s: loads with the switch on, at the same save version" % name)
+		# nothing else in the save is touched
+		for k: String in pt3:
+			if ["gold", "shards", "materials", "combos"].has(k):
+				continue
+			ok(JSON.stringify(m[k]) == JSON.stringify(pt3[k]), "%s: %s is as Phone Test 03 left it" % [name, k])
+		ok(m.combos.slice(0, pt3.combos.size()) == pt3.combos, "%s: every combination still known, in order (techniques are only added)" % name)
+		# the purse: shards into gold at their price, Wyrm Scale into Rimesteel, both recorded
+		ok(int(m.shards) == 0 and int(m.gold) == int(pt3.gold) + rate * int(pt3.shards), "%s: %d shards became %d gold" % [name, int(pt3.shards), rate * int(pt3.shards)])
+		ok(int(m.rpg2.migrated.shards) == int(pt3.shards) and int(m.rpg2.migrated.gold) == rate * int(pt3.shards), "%s: the conversion is recorded" % name)
+		var total_old := 0
+		var total_new := 0
+		for k: String in pt3.materials:
+			total_old += int(pt3.materials[k])
+			if k != "m_scale" and k != "m_rime":
+				ok(int(m.materials.get(k, 0)) == int(pt3.materials[k]), "%s: %s kept" % [name, k])
+		for k: String in m.materials:
+			total_new += int(m.materials[k])
+		ok(total_new == total_old and not m.materials.has("m_scale")
+			and int(m.materials.get("m_rime", 0)) == int(pt3.materials.get("m_rime", 0)) + int(pt3.materials.get("m_scale", 0)), "%s: Wyrm Scale is Rimesteel now, none lost" % name)
+		ok(int(m.rpg2.migrated.materials.get("m_scale", 0)) == int(pt3.materials.get("m_scale", 0)), "%s: the merged scale is recorded" % name)
+		# combat numbers: the duel reads exactly what it read
+		ok(duel_numbers(m) == off_numbers, "%s: the knight fights with the same numbers" % name)
+		# mastery: every blade at least as far along as it was
+		for id: String in m.inventory:
+			var it: Dictionary = Db.item(id)
+			if it.get("slot", "") == "weapon":
+				ok(Progression.mastery_tier(m, id) >= Stats.mastery_mark(pt3, it), "%s: %s's track is at least at the tier it had reached" % [name, id])
+		# what Orren could make, he still can
+		Game.profile = m.duplicate(true)
+		var on_crafts: Array = []
+		for it: Dictionary in Game.craft_stock():
+			on_crafts.append(str(it.id))
+		ok(off_crafts.all(func(id): return on_crafts.has(id)), "%s: every pattern Orren could work is still known (%s)" % [name, str(off_crafts)])
+		# a worn ring keeps its socket; the heir's blade has the keyed core
+		ok(Progression.socket_open(m, "ring") == (pt3.equipped.get("ring") != null), "%s: the second relic socket is open exactly when a ring was worn" % name)
+		if pt3.equipped.get("weapon") != null and Generations.gen(m) >= 2:
+			var c := Progression.core_in(m, str(m.equipped.weapon))
+			ok(not c.is_empty() and c.kind == "keyed" and c.records.has("key") and c.abilities.has("singing_edge"), "%s: the heir's blade holds the keyed core" % name)
+			ok(c.generations.has(Generations.gen(m)), "%s: it is this generation's copy" % name)
+		# stable: again, and through the file
+		var once := JSON.stringify(m)
+		ok(JSON.stringify(Game._migrate(m.duplicate(true))) == once, "%s: migrating again changes nothing" % name)
+		ok(JSON.stringify(Game._migrate(JSON.parse_string(JSON.stringify(Game._pack(m))))) == once, "%s: written and read back, it is identical" % name)
+		# and from disk, the way the game reads it
+		wipe()
+		var f := FileAccess.open(Game.slot_file(1), FileAccess.WRITE)
+		f.store_string(JSON.stringify(saves[name]))
+		f.close()
+		ok(Game.load_game() and Game.profile.has("rpg2"), "%s: loads from disk with the switch on" % name)
+		ok(JSON.stringify(Game.profile.road) == JSON.stringify(m.road), "%s: the road in progress is there for Continue" % name)
+		var mem := snap()
+		ok(Game.save() and relaunch(), "%s: saved and opened again" % name)
+		var a: Dictionary = JSON.parse_string(mem)
+		var b: Dictionary = JSON.parse_string(snap())
+		for x: Dictionary in [a, b]:
+			x.erase("last_played")
+			x.erase("playtime")
+			x.erase("road")              # a save made off the road writes no road (Game.save), with the switch or without
+		var differ: Array = a.keys().filter(func(k): return JSON.stringify(a.get(k)) != JSON.stringify(b.get(k)))
+		ok(JSON.stringify(a) == JSON.stringify(b), "%s: identical after a save and a load (%s)" % [name, str(differ)])
+		# a save written with the switch on still opens with it off
+		Game.set_rpg2(false)
+		ok(relaunch() and int(Game.profile.gold) == int(b.gold) and Game.stats().max_hp > 0.0, "%s: written with the switch on, it still opens with it off" % name)
+	Game.set_rpg2(false)
+	fresh()
+
+## One currency: no cost asks for shards, nothing pays them, and the conversion neither makes nor loses value.
+func t_rpg2_economy() -> void:
+	Game.set_rpg2(true)
+	fresh()
+	var rate := Progression.shard_gold()
+	Game.profile.gold = 99999
+	for m: String in ["m_iron", "m_silver", "m_rime", "m_glass", "m_core"]:
+		Game.profile.materials[m] = 50
+	for it: Dictionary in Db.item_list:
+		Game.grant_item(str(it.id))
+	var asked := 0
+	for id: String in Game.profile.inventory:
+		var it: Dictionary = Db.item(id)
+		if it.has("upgrade"):
+			var c := Game.upgrade_cost(id)
+			asked += int(c.shards)
+			ok(not c.materials.has("m_scale"), "%s: no merged material is asked for" % id)
+			var raw: Dictionary = Stats.upgrade_cost(it, 0)
+			if it.slot != "weapon":
+				ok(int(c.gold) == int(raw.gold) + rate * int(raw.shards), "%s: the shards of a cost are their price in gold, no more, no less" % id)
+		if it.get("slot", "") == "weapon" and it.has("mods"):
+			for track: String in ["blade", "grip", "ore", "sharpen"]:
+				asked += int(Game.mod_cost(id, track, "m_scale").shards)
+				ok(not Game.mod_cost(id, track, "m_scale").materials.has("m_scale"), "%s %s: a fire temper asks for Rimesteel" % [id, track])
+	ok(asked == 0, "no upgrade, mod or reinforcement asks for a shard")
+	for r: Dictionary in Game.recipes():
+		ok(int(r.cost.shards) == 0, "recipe %s costs gold and materials only" % r.id)
+	ok(Game.materials_list().size() <= 5 and not Game.materials_list().any(func(e): return e.id == "shards" or e.id == "m_scale"), "the materials shown: four and the guardian cores")
+	ok(Game.material_price("shards") == 0 and not Game.buy_material("shards", 1), "shards cannot be bought")
+	# income
+	fresh(99)
+	for foe: String in ["hollow_soldier", "ashen_sentinel", "scalebound", "cinder_wyrm", "rimewyrm"]:
+		var g0 := int(Game.profile.gold)
+		var r := Game.on_victory(foe, 50.0)
+		ok(int(r.shards) == 0 and not r.materials.has("m_scale") and int(Game.profile.shards) == 0, "%s: pays no shards and no Wyrm Scale" % foe)
+		ok(int(Game.profile.gold) - g0 == int(r.gold), "%s: what the screen says is what the purse gets" % foe)
+	Game.set_rpg2(false)
+	fresh(99)
+	var off_value := 0
+	for foe: String in ["hollow_soldier", "ashen_sentinel", "scalebound", "cinder_wyrm", "rimewyrm"]:
+		var r := Game.on_victory(foe, 50.0)
+		off_value += int(r.gold) + rate * int(r.shards)
+	Game.set_rpg2(true)
+	fresh(99)
+	var on_value := 0
+	for foe: String in ["hollow_soldier", "ashen_sentinel", "scalebound", "cinder_wyrm", "rimewyrm"]:
+		on_value += int(Game.on_victory(foe, 50.0).gold)
+	ok(on_value == off_value, "the same victories are worth the same with the switch on (%d gold against %d)" % [on_value, off_value])
+	Game.start_run("courtyard")
+	var g1 := int(Game.profile.gold)
+	var o := Game.open_treasure({"label": "test chest", "items": [], "gold": 10, "shards": 2})
+	ok(int(o.shards) == 0 and int(o.gold) == 10 + 2 * rate and int(Game.profile.gold) - g1 == int(o.gold), "a chest's shards are paid as gold")
+	Game.profile.shards += 3                     # paid by anything else (a secret, a task)
+	Game.profile.materials["m_scale"] = 2
+	var g2 := int(Game.profile.gold)
+	var r2 := int(Game.profile.materials.get("m_rime", 0))
+	Game.save()
+	ok(int(Game.profile.shards) == 0 and int(Game.profile.gold) == g2 + 3 * rate and int(Game.profile.materials.m_rime) == r2 + 2 and not Game.profile.materials.has("m_scale"),
+		"whatever paid shards or scale, the save folds them into gold and Rimesteel")
+	for id: String in ["w_rusted_sword", "a_garrison_chest", "s_tower", "x_candle", "w_frost_great"]:
+		var on := Game.sell_price(id)
+		Game.set_rpg2(false)
+		ok(Game.sell_price(id) == on, "%s sells for the same either way" % id)
+		Game.set_rpg2(true)
+	ok(Game.sell_price("w_wardens_blade") == 0 and Game.sell_block("w_wardens_blade") != "", "the Warden's Blade is never for sale")
+	Game.set_rpg2(false)
+	fresh()
+
+## Mastery tracks, and the core that keeps what they teach.
+func t_rpg2_mastery_cores() -> void:
+	Game.set_rpg2(true)
+	wipe()
+	Game.new_game("#123456", "m", "w_dawnline")
+	var w := "w_dawnline"
+	ok(Db.item(w).name == "Tidewater" and Game.profile.equipped.weapon == w, "the heir starts with Tidewater")
+	var c := Game.core_in(w)
+	ok(c.kind == "keyed" and c.records.has("key") and c.records.has("taren_deposit") and c.active == ["singing_edge"], "the Engine's keyed copy is in its pommel, Singing Edge ready")
+	ok(Game.core_abilities().size() == 1 and Game.core_abilities()[0].id == "singing_edge" and Game.core_abilities()[0].charge.need == 3, "the duel can read what the core holds ready")
+	var need: Array = Progression.mastery_need(Db.item(w))
+	var kinds: Array = []
+	var fights := 0
+	while Game.weapon_mastery(w).tier < 3 and fights < 60:
+		var r := Game.on_victory("hollow_soldier" if fights % 6 else "ashen_sentinel", 40.0)
+		fights += 1
+		for u: Dictionary in r.unlocks:
+			if u.item == w:
+				kinds.append(u.type)
+	ok(kinds == ["knowledge", "technique", "ability"], "the track opens knowledge, then a technique, then an ability (%s)" % str(kinds))
+	ok(Game.profile.combos.has("mirror_step") and Game.profile.rpg2.taught[w] == "mirror_step", "Tidewater teaches its own technique")
+	ok(Game.item_history(w).size() == 3 and Game.mastery_tier(w) == 3, "knowledge: its history and what it is for")
+	ok(c.abilities.has("undertow") and c.active == ["singing_edge"], "its ability is written into the core, waiting for a free slot")
+	ok(not Game.profile.mastery_taught.has(w), "no generic class technique on top")
+	ok(Stats.mastery_mark(Game.profile, Db.item(w)) == 3 and Game.profile.mastered.has(w), "the old mastery still fills (the duel reads it)")
+	ok(not Game.set_core_abilities(str(c.id), ["singing_edge", "undertow"]), "a core of level 0 holds one ability ready")
+	# the core's own upgrade track: guardian cores and gold
+	Game.profile.gold = 0
+	ok(Game.core_upgrade_block(str(c.id)) != "", "a core cannot be tuned without the gold and the guardian core")
+	Game.profile.gold = 5000
+	Game.profile.materials["m_core"] = 3
+	Game.profile.materials["m_silver"] = 4
+	ok(Game.core_upgrade(str(c.id)) and Game.core_upgrade(str(c.id)) and int(c.level) == 2, "tuned twice")
+	ok(c.active == ["singing_edge", "undertow"] and Game.core_abilities().size() == 2, "a Bright core holds two abilities ready")
+	ok(int(Game.profile.materials.m_core) == 0 and int(Game.profile.gold) == 5000 - 250 - 800, "it cost what the data says")
+	ok(Game.set_core_abilities(str(c.id), ["undertow"]) and Game.core_abilities().size() == 1, "the abilities held ready can be chosen")
+	# the grip record
+	Game.use_combo("double_slash")
+	Game.use_combo("double_slash")
+	ok(int(c.grip.double_slash) == 2, "the core keeps the grip record")
+	# a second blade, and moving the core
+	Game.grant_item("w_knight_sword")
+	var g0 := int(Game.profile.gold)
+	ok(Game.set_core(str(c.id), "w_knight_sword") and Game.core_in("w_knight_sword") == c and Game.core_in(w).is_empty(), "Orren moves the core to another blade")
+	ok(int(Game.profile.gold) == g0 - int(Db.progression.cores.move.gold), "for his fee")
+	Game.equip("w_knight_sword")
+	ok(Game.core_abilities().size() == 1, "the core's abilities go with it")
+	# the knight sword's own track reaches III with no core in it: the ability waits
+	Game.set_core(str(c.id), w)
+	for i: int in 40:
+		Game.on_victory("ashen_sentinel", 40.0)
+	ok(Game.profile.rpg2.pending.has("w_knight_sword") and Game.profile.rpg2.pending.w_knight_sword == "riposte_edge", "an ability with no core to go into waits for one")
+	Game.profile.materials["m_core"] = 1
+	Game.profile.gold += 500
+	var blank := Game.make_blank_core()
+	ok(blank != "" and Game.cores()[blank].kind == "blank", "Orren clears a guardian core into a blank one")
+	ok(Game.set_core(blank, "w_knight_sword") and Game.cores()[blank].abilities.has("riposte_edge") and not Game.profile.rpg2.pending.has("w_knight_sword"),
+		"set in the blade, the blank core takes the waiting ability")
+	# selling a cored blade keeps the core
+	Game.equip(w)
+	ok(Game.sell("w_knight_sword") and Game.cores().has(blank) and Game.cores()[blank].set_in == "", "a blade sold gives its core back first")
+	# choose_blade at the awakening moves the keyed copy into the chosen blade
+	wipe()
+	Game.new_game("#123456", "m", "w_rusted_sword")
+	Game.profile.flags["heir_pending"] = true
+	Game.choose_blade("w_starfall")
+	ok(Game.core_in("w_starfall").get("kind", "") == "keyed" and Game.cores().size() == 1, "the blade chosen in the Engine's clamps takes the keyed copy")
+	ok(Db.item("w_starfall").name == "Long Watch", "Long Watch")
+	# the switch changes no combat number: the same victories give the same knight
+	var prints: Array = []
+	for on: bool in [false, true]:
+		Game.set_rpg2(on)
+		fresh(321)
+		for foe: String in ["hollow_soldier", "banneret", "ashen_sentinel", "rampart_brute", "pale_huntsman", "hollow_executioner"]:
+			Game.on_victory(foe, 40.0)
+		prints.append([duel_numbers(Game.profile), int(Game.profile.level), int(Game.profile.attr_points), int(Game.profile.xp)])
+	ok(prints[0] == prints[1], "the same victories make the same knight with the switch on and off")
+	Game.set_rpg2(false)
+	fresh()
+
+## Orren's services: upgrade, reinforce, socket, sell, recipes.
+func t_rpg2_orren() -> void:
+	Game.set_rpg2(true)
+	fresh()
+	Game.profile.gold = 20000
+	Game.profile.materials["m_iron"] = 20
+	# reinforce
+	var lvl := Game.upgrade_level("a_worn_chest")
+	ok(Game.reinforce("a_worn_chest") and Game.upgrade_level("a_worn_chest") == lvl + 1, "Orren reinforces armour")
+	ok(Game.reinforce_block("w_rusted_sword") != "", "a sword is upgraded, not reinforced")
+	ok(Game.upgrade("w_rusted_sword") and Game.mod("w_rusted_sword", "grip"), "and upgrades a sword (blade and grip) for gold alone")
+	# sockets
+	Game.grant_item("r_iron")
+	Game.grant_item("x_candle")
+	ok(not Game.relic_socket_open("ring") and Game.relic_socket_open("relic"), "one relic socket to begin with")
+	ok(Game.equip("r_iron") and Game.profile.equipped.relic == "r_iron" and Game.is_equipped("r_iron"), "a ring is a relic: it goes in the open socket")
+	var hp0: float = Game.stats().max_hp
+	ok(Game.equip("x_candle") and Game.profile.equipped.relic == "x_candle" and not Game.is_equipped("r_iron"), "with one socket, a second relic takes its place")
+	ok(not Game.socket_relic("r_iron", "ring"), "the second socket is shut until Orren opens it")
+	var g0 := int(Game.profile.gold)
+	ok(Game.open_relic_socket() and Game.relic_socket_open("ring") and int(Game.profile.gold) == g0 - int(Progression.socket_cost().gold), "Orren opens the second socket")
+	ok(Game.socket_relic("r_iron", "ring") and Game.is_equipped("r_iron") and Game.is_equipped("x_candle"), "two relics set at once")
+	ok(Game.stats().max_hp > hp0, "both count in the duel")
+	ok(Game.socket_relic("x_candle", "ring") and Game.profile.equipped.ring == "x_candle" and Game.profile.equipped.relic == null,
+		"a relic set in the other socket moves there")
+	# recipes
+	ok(Game.craft_block("a_garrison_chest") == "Unknown work", "before the Courtyard Orren has no pattern for the cuirass")
+	ok(Game.craft_block("a_wyrm_boots") == "Unknown work", "nor for the Roost's boots")
+	Game.start_run("courtyard")
+	Game.run.stage = Db.region_by_id.courtyard.stages.size() - 1
+	Game.complete_region()
+	ok(Progression.recipe_known(Game.profile, "p_garrison_chest") and Game.craft_block("a_garrison_chest") == "", "after the Courtyard he teaches the garrison cuirass")
+	var g1 := int(Game.profile.gold)
+	var i1 := int(Game.profile.materials.m_iron)
+	ok(Game.craft("a_garrison_chest") and Game.owns("a_garrison_chest") and int(Game.profile.gold) == g1 - 220 and int(Game.profile.materials.m_iron) == i1 - 4, "and makes it, for gold and Old Iron")
+	ok(Game.learn_recipe("p_wyrm_boots") and not Game.learn_recipe("p_wyrm_boots") and Game.craft_stock().any(func(it): return it.id == "a_wyrm_boots"), "a pattern found on the road is learned once")
+	Game.on_victory("frostbound_king", 50.0)
+	Game.save()
+	ok(Progression.recipe_known(Game.profile, "p_cold_resolve"), "a guardian's fall gives its pattern")
+	# sell
+	Game.grant_item("w_knight_sword")
+	var g2 := int(Game.profile.gold)
+	ok(Game.sell("w_knight_sword") and int(Game.profile.gold) == g2 + Game.sell_price("w_knight_sword"), "and buys what is not wanted")
+	var row: Array = Game.items_for_category("chest", true)
+	ok(Game.recipes().size() == Db.progression.recipes.size(), "the recipes, for a screen")
+	ok(row.any(func(e): return Db.item(e.id).slot == "shoulders") and row.any(func(e): return Db.item(e.id).slot == "chest"), "a category's row lists its parts too (%d)" % row.size())
+	Game.set_rpg2(false)
+	fresh()
+

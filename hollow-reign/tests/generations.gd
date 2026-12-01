@@ -23,7 +23,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(Game.save_dir_override)
 	wipe()
 	for t: String in ["t_data", "t_migration", "t_new_journey", "t_falls_and_defeats", "t_bodies", "t_director", "t_monarch", "t_echo", "t_endings",
-			"t_companion", "t_campaign", "t_checkpoints"]:
+			"t_companion", "t_campaign", "t_checkpoints", "t_rpg2_inheritance"]:
 		print("• ", t)
 		call(t)
 	wipe()
@@ -926,3 +926,70 @@ func t_campaign() -> void:
 	ok(JSON.stringify(after) == JSON.stringify(before) and Game.lineage().ending == "steward", "after: a legacy journey leaves the three generations and their ending as they were")
 	round_trips("on a legacy journey")
 	econ.free()
+
+# ------------------------------------------------------------------ RPG progression v2: what passes to the next heir (docs/PROGRESSION_DESIGN.md)
+## The v2 block's carried layers: everything of it but the cores, which the Engine copies.
+func rpg2_family(p: Dictionary = Game.profile) -> String:
+	var b: Dictionary = p.get("rpg2", {})
+	return JSON.stringify([b.get("mastery"), b.get("taught"), b.get("recipes"), b.get("sockets"), b.get("migrated")])
+
+func t_rpg2_inheritance() -> void:
+	# off: the first fall leaves the blade in hand as it always did, and nothing of v2 is written
+	Game.set_rpg2(false)
+	fresh(1)
+	Game.fall(1, "sealed_hall", {"clash": "ahead"})
+	ok(Game.fallen_weapon().id == "w_rusted_sword" and not Game.fallen_weapon().has("in_block") and not Game.profile.has("rpg2"), "off: as Phone Test 03")
+	Game.inherit()
+	ok(not Game.profile.has("rpg2"), "off: no v2 block after the inheritance either")
+	# on: the first generation fights with the Warden's Blade, and it stays in the block
+	Game.set_rpg2(true)
+	fresh(1)
+	ok(Game.fighter_profile(1).equipped.weapon == "w_wardens_blade" and Game.fighter_stats(1).attack > 0.0, "the first of the house fights with the Warden's Blade")
+	ok(Game.cores().is_empty(), "nobody has been through the Engine yet")
+	Game.profile.gold = 5000
+	Game.profile.materials["m_core"] = 2
+	var fam := family()
+	Game.fall(1, "sealed_hall", {"clash": "ahead"})
+	ok(Game.fallen_weapon().id == "w_wardens_blade" and Game.fallen_weapon().get("in_block", false) and not Game.owns("w_wardens_blade"), "the Warden's Blade stays in the Engine's block, never in the inventory")
+	ok(Game.inherit() and Game.generation() == 2, "the second inherits")
+	ok(Game.profile.equipped.weapon != "w_wardens_blade" and not Game.owns("w_wardens_blade"), "and does not take it up")
+	ok(family() == fam, "everything of the family's is as it was")
+	var k2 := Game.core_in()
+	ok(k2.get("kind", "") == "keyed" and k2.generations == [2] and k2.records.has("key") and k2.records.has("taren_deposit") and k2.active == ["singing_edge"],
+		"the Engine wrote the keyed copy into the heir's blade")
+	# the second heir's journey: the core tuned, a blade mastered, a pattern learned, a socket opened
+	var w := str(Game.profile.equipped.weapon)
+	for i: int in 12:
+		Game.on_victory("ashen_sentinel", 40.0)
+	Game.use_combo("double_slash")
+	ok(Game.core_upgrade(str(k2.id)) and int(k2.level) == 1, "the core is tuned")
+	Game.profile.materials["m_core"] = 2
+	Game.profile.materials["m_silver"] = 4
+	Game.core_upgrade(str(k2.id))
+	Game.learn_recipe("p_frost_boots")
+	Game.profile.materials["m_iron"] = 4
+	Game.open_relic_socket()
+	ok(int(k2.level) == 2 and Game.weapon_mastery(w).tier == 3 and k2.abilities.size() >= 2, "level %d, the blade's track complete, %s" % [int(k2.level), str(k2.abilities)])
+	Game.save()
+	var fam2 := family()
+	var carried := rpg2_family()
+	var k2_print := JSON.stringify([k2.level, k2.abilities, k2.active, k2.grip, k2.log])
+	ok(Game.fall(2, "saved_the_records", {"choice": "records"}) and Game.inherit({"name": "Third"}) and Game.generation() == 3, "the second falls, the last heir inherits")
+	ok(family() == fam2 and rpg2_family() == carried, "gold, gear, materials, mastery tracks, techniques, recipes and sockets all carry")
+	var k3 := Game.core_in()
+	var old: Dictionary = Game.cores()[str(k2.id)]
+	ok(k3.get("kind", "") == "keyed" and k3.id != k2.id and k3.copied_from == k2.id and k3.generations == [3], "the last heir's blade holds a new keyed copy, made from the second heir's core")
+	ok(JSON.stringify([k3.level, k3.abilities, k3.active, k3.grip, k3.log]) == k2_print,
+		"with its level, abilities, grip record and log: nothing the second heir put into it is lost")
+	ok(k3.records.has("key") and k3.records.has("taren_deposit") and k3.records.has("second_heir_log"), "and both generations' records")
+	ok(old.retired and old.set_in == "" and Game.set_core_block(str(old.id), str(Game.profile.equipped.weapon)) != "", "the second heir's own core is kept, set aside, and cannot be used")
+	ok(Game.core_abilities().size() == Progression.slots(k3), "the heir has the abilities ready at once")
+	round_trips("the last heir, with the v2 block")
+	# a Phone Test 03 journey in its last generation, switched on: one keyed copy, carrying both generations
+	Game.set_rpg2(true)
+	var m := Game._migrate(fixture("save_v5"))
+	var mc := Progression.core_in(m, str(m.equipped.weapon))
+	ok(Generations.gen(m) == 3 and mc.generations == [2, 3] and mc.records.has("second_heir_log"), "a Phone Test 03 last heir's core holds both generations")
+	Game.set_rpg2(false)
+	wipe()
+

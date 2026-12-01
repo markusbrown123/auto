@@ -17,7 +17,7 @@ var settings: Dictionary = {
 	"quality": 1, "fps": 60, "master": 1.0, "music": 0.8, "dialogue": 1.0, "combat": 1.0, "ambience": 1.0, "haptics": true,
 	"haptic_strength": 1.0, "swipe_sens": 1.0, "sub_size": 1, "sub_bg": true, "reduce_motion": false, "chatter": true,
 	"shake": 1.0, "assist": false, "hints": true, "reduce_flash": false, "cine": false, "cine_road": false, "pad_opacity": 0.2,
-	"revised_timing": false,
+	"revised_timing": false, "rpg2": false,
 }
 var rng := RandomNumberGenerator.new()
 var just_died := false         # set on death, consumed by the sanctuary
@@ -177,6 +177,8 @@ func new_game(heraldry: String = "#3d0f0f", body: String = "m", weapon: String =
 	for id: String in profile.inventory:
 		profile.discovered[id] = true
 		profile.seen[id] = true
+	if rpg2():
+		Progression.begin(profile)
 	run = {}
 	save()
 	profile_changed.emit()
@@ -203,6 +205,8 @@ func choose_blade(weapon: String) -> void:
 		profile.equipped.weapon = weapon
 		profile.discovered[weapon] = true
 		profile.seen[weapon] = true
+		if rpg2():
+			Progression.engine_write(profile, weapon)      # the blade in the Engine's clamps takes the keyed copy
 	profile.flags.erase("heir_pending")
 	save()
 	profile_changed.emit()
@@ -214,6 +218,8 @@ func save() -> bool:
 	profile["road"] = run.duplicate(true) if _road_ok(run) else {}
 	Secrets.sync(profile)          # a completion milestone reached since the last save is paid here, once
 	Generations.sync(profile)      # deeds, world facts and inheritance records are credited here
+	if rpg2():
+		Progression.sync(profile)  # one currency: anything paid in shards since the last save is gold now
 	var f := FileAccess.open(slot_file(slot, "tmp"), FileAccess.WRITE)
 	if f == null:
 		push_warning("save failed: %s" % FileAccess.get_open_error())
@@ -447,6 +453,8 @@ func _migrate(v: Dictionary) -> Dictionary:
 	for foe_id in v.defeated:
 		if not Db.foes.has(foe_id) and Secrets.challenger(str(foe_id)).is_empty():      # a hidden challenger this journey has beaten: known again
 			Encounters.foe(str(foe_id), v)       # or one of another generation's cast
+	if rpg2():
+		Progression.migrate(v, from)     # RPG progression v2: an additive block; nothing above is changed by it
 	v.version = SAVE_VERSION
 	return v
 
@@ -478,6 +486,8 @@ func use_combo(id: String) -> bool:
 	if not Db.combo_by_id.has(id):
 		return false
 	profile.combo_uses[id] = int(profile.combo_uses.get(id, 0)) + 1
+	if rpg2():
+		Progression.note_combo(profile, id)
 	if profile.combos.has(id):
 		return false
 	profile.combos.append(id)
@@ -503,6 +513,8 @@ func equip(id: String) -> bool:
 	var it: Dictionary = Db.item(id)
 	if not owns(id) or it.is_empty() or not profile.equipped.has(it.slot):
 		return false
+	if rpg2() and Progression.category_of(id) == "relic":
+		return socket_relic(id)          # v2: rings are relics, and Orren's sockets hold either
 	profile.equipped[it.slot] = id
 	profile.seen[id] = true
 	# two-handed weapons leave no hand for a shield
@@ -550,11 +562,11 @@ func upgrade_block(id: String) -> String:
 func upgrade_cost(id: String) -> Dictionary:
 	var it: Dictionary = Db.item(id)
 	if it.get("slot", "") != "weapon" or not it.has("mods"):
-		return Stats.upgrade_cost(it, upgrade_level(id))
+		return Progression.fold_cost(Stats.upgrade_cost(it, upgrade_level(id))) if rpg2() else Stats.upgrade_cost(it, upgrade_level(id))
 	var c := mod_cost(id, "blade")
 	if upgrade_level(id) >= int(weapon_mods(id).caps.blade):
 		c = _sum_cost(c, mod_cost(id, "ore", str(it.get("mat", "m_iron"))))
-	return c
+	return Progression.fold_cost(c) if rpg2() else c
 
 func _sum_cost(a: Dictionary, b: Dictionary) -> Dictionary:
 	var out := {"gold": int(a.get("gold", 0)) + int(b.get("gold", 0)), "shards": int(a.get("shards", 0)) + int(b.get("shards", 0)), "materials": a.get("materials", {}).duplicate()}
@@ -563,6 +575,8 @@ func _sum_cost(a: Dictionary, b: Dictionary) -> Dictionary:
 	return out
 
 func _cost_block(c: Dictionary) -> String:
+	if rpg2():
+		c = Progression.fold_cost(c)
 	if profile.gold < int(c.get("gold", 0)):
 		return "Not enough gold"
 	if profile.shards < int(c.get("shards", 0)):
@@ -573,6 +587,8 @@ func _cost_block(c: Dictionary) -> String:
 	return ""
 
 func _pay(c: Dictionary) -> void:
+	if rpg2():
+		c = Progression.fold_cost(c)
 	profile.gold -= int(c.get("gold", 0))
 	profile.shards -= int(c.get("shards", 0))
 	for m: String in c.get("materials", {}):
@@ -639,7 +655,7 @@ func mod_cost(id: String, track: String, ore_id: String = "") -> Dictionary:
 	out.shards = int(c.get("shards", 0))
 	for m: String in c.get("materials", {}):
 		out.materials[ore_id if m == "ore" else m] = int(c.materials[m])
-	return out
+	return Progression.fold_cost(out) if rpg2() else out
 
 ## Why the next step on a track cannot be taken, or "" when it can.
 func mod_block(id: String, track: String, ore_id: String = "") -> String:
@@ -918,6 +934,8 @@ func open_treasure(o: Dictionary) -> Dictionary:
 			if grant_item(id):
 				out.items.append(id)
 		profile.flags[flag] = true
+	if rpg2():
+		Progression.fold_reward(out)
 	profile.gold += out.gold
 	profile.shards += out.shards
 	run.found.append_array(out.items)
@@ -966,6 +984,8 @@ func rest_at_shrine() -> float:
 func on_victory(foe_id: String, hp_left: float) -> Dictionary:
 	var foe: Dictionary = Db.foes[foe_id]
 	var out := Rewards.roll(profile, foe_id)
+	if rpg2():
+		Progression.fold_reward(out)     # one currency: shards are paid as gold, Wyrm Scale as Rimesteel
 	var st: Dictionary = profile.rewards
 	profile.defeated[foe_id] = int(profile.defeated.get(foe_id, 0)) + 1
 	Generations.note_victory(profile, foe_id)       # a meeting with the Monarch that the player won is recorded as won
@@ -988,6 +1008,14 @@ func on_victory(foe_id: String, hp_left: float) -> Dictionary:
 		if id == null or profile.mastered.has(id) or Db.item(id).is_empty():
 			continue
 		var it: Dictionary = Db.item(id)
+		if slot == "weapon" and rpg2():
+			# the blade's marks are its v2 track's (below); its old count still fills, as Stats reads it
+			profile.mastery[id] = int(profile.mastery.get(id, 0)) + (2 if foe.boss else 1)
+			if profile.mastery[id] >= Stats.mastery_needed(it):
+				profile.mastered.append(id)
+				profile.attr_points += 1
+				out.mastered.append(id)
+			continue
 		var before := mastery_tier(id)
 		profile.mastery[id] = int(profile.mastery.get(id, 0)) + (2 if foe.boss else 1)
 		var taught := mastery_unlocks(str(id))
@@ -1017,6 +1045,8 @@ func on_victory(foe_id: String, hp_left: float) -> Dictionary:
 					out.unlocks.append({"type": kind, "id": id, "item": id})
 	if not taught_all.is_empty():
 		out["taught"] = taught_all
+	if rpg2():
+		Progression.on_victory(profile, foe_id, out)
 	profile.gold += out.gold
 	profile.shards += out.shards
 	out.levels = grant_xp(out.xp)
@@ -1268,6 +1298,10 @@ func apply_settings() -> void:
 	var revised := bool(settings.revised_timing) and not argv.has("--oldtiming") or argv.has("--newtiming")
 	FighterRig.led = revised
 	Db.set_timing(revised)
+	# RPG progression v2: a switch in testing, like the timing (docs/PROGRESSION_DESIGN.md)
+	Db.set_rpg2(rpg2())
+	if rpg2() and not profile.is_empty():
+		Progression.migrate(profile)
 	var g := graphics()
 	var vp := get_viewport()
 	if vp:
@@ -1302,6 +1336,20 @@ func apply_settings() -> void:
 			AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(vol, 0.0001)) + float(Sfx.BUS_TRIM[bus_name]))
 			AudioServer.set_bus_mute(idx, vol <= 0.001)
 	apply_subtitles()
+
+## RPG progression v2 (docs/PROGRESSION_DESIGN.md): on through Settings > In testing (`rpg2`) or `--rpg2`; `--oldrpg`
+## forces it off. Off, Phone Test 03's rules and saves are exactly as they were.
+func rpg2() -> bool:
+	var argv := OS.get_cmdline_user_args()
+	return bool(settings.get("rpg2", false)) and not argv.has("--oldrpg") or argv.has("--rpg2")
+
+## Turns the switch on or off for this session (tests, tools); a settings screen sets `settings.rpg2` and calls
+## apply_settings instead. Nothing is saved by this.
+func set_rpg2(on: bool) -> void:
+	settings.rpg2 = on
+	Db.set_rpg2(rpg2())
+	if rpg2() and not profile.is_empty():
+		Progression.migrate(profile)
 
 ## A bus's own slider value, 0-1 (the master is applied separately, on the Master bus).
 func bus_level(bus_name: String) -> float:
@@ -1375,6 +1423,8 @@ func rarity_pips(it: Dictionary) -> int:
 
 func is_equipped(id: String) -> bool:
 	var it: Dictionary = Db.item(id)
+	if rpg2() and not it.is_empty() and Progression.category_of(id) == "relic":
+		return profile.equipped.get("relic") == Db.canon(id) or profile.equipped.get("ring") == Db.canon(id)
 	return not it.is_empty() and profile.equipped.get(it.slot) == Db.canon(id)
 
 func is_favourite(id: String) -> bool:
@@ -1468,6 +1518,8 @@ func sell(id: String) -> bool:
 	if sell_block(id) != "":
 		return false
 	profile.gold += sell_price(id)
+	if rpg2():
+		Progression.on_sold(profile, id)
 	profile.inventory.erase(id)
 	profile.upgrades.erase(id)
 	profile.mods.erase(id)
@@ -1541,14 +1593,20 @@ func compare(slot_or_id: String, item_id: String = "") -> Array:
 var _histories: Dictionary = {}
 
 func mastery_points(id: String) -> int:
+	if rpg2() and Db.item(id).get("slot", "") == "weapon":
+		return Progression.mastery_points(profile, id)
 	var need := Stats.mastery_needed(Db.item(id))
 	return need if profile.mastered.has(id) else mini(int(profile.mastery.get(id, 0)), need)
 
 func mastery_threshold(it: Dictionary, tier: int) -> int:
+	if rpg2() and it.get("slot", "") == "weapon":
+		return 0 if tier <= 0 else int(Progression.mastery_need(it)[clampi(tier, 1, 3) - 1])
 	var need := Stats.mastery_needed(it)
 	return [0, ceili(need / 3.0), ceili(need * 2.0 / 3.0), need][clampi(tier, 0, 3)]
 
 func mastery_tier(id: String) -> int:
+	if rpg2() and Db.item(id).get("slot", "") == "weapon":
+		return Progression.mastery_tier(profile, id)
 	var it: Dictionary = Db.item(id)
 	var have := mastery_points(id)
 	var tier := 0
@@ -1568,6 +1626,8 @@ func mastery_technique(it: Dictionary) -> Dictionary:
 	return {}
 
 func mastery_tier_text(it: Dictionary, tier: int) -> String:
+	if rpg2() and it.get("slot", "") == "weapon":
+		return Progression.tier_text(str(it.id), tier)
 	if it.get("slot", "") != "weapon":
 		var at := mastery_threshold(it, tier)
 		for m: Dictionary in it.get("mastery", {}).get("marks", []):
@@ -1588,8 +1648,8 @@ func mastery_tier_text(it: Dictionary, tier: int) -> String:
 ## technique taught just now, or "". Safe to call at any time.
 func mastery_unlocks(id: String) -> String:
 	var it: Dictionary = Db.item(id)
-	if it.get("slot", "") != "weapon" or mastery_tier(id) < 2:
-		return ""
+	if it.get("slot", "") != "weapon" or mastery_tier(id) < 2 or rpg2():
+		return ""                      # with the v2 switch a blade's technique is its own (Progression)
 	if not profile.has("mastery_taught"):
 		profile["mastery_taught"] = {}
 	if profile.mastery_taught.has(id):
@@ -1624,6 +1684,11 @@ func item_history(id: String) -> Array:
 	if _histories.is_empty():
 		var v = _parse(FileAccess.get_file_as_string("res://data/weapon_history.json"))
 		_histories = v if v is Dictionary else {"_": ""}
+	if rpg2() and Db.progression.get("histories", {}).has(id):
+		if mastery_tier(id) >= 1:
+			out.append(str(Db.progression.histories[id]))
+			out.append(str(Progression.weapon_def(id).knowledge))
+		return out
 	if _histories.has(id) and mastery_tier(id) >= 1:
 		out.append(str(_histories[id]))
 	return out
@@ -1646,6 +1711,11 @@ func add_material(id: String, n: int) -> bool:
 
 ## Every material with what is held: [{id, name, desc, count}], shards first.
 func materials_list() -> Array:
+	if rpg2():
+		var kept: Array = []
+		for id: String in Db.progression.materials.kept + [Db.progression.materials.cores]:
+			kept.append({"id": id, "name": str(Db.materials[id].name), "desc": str(Db.materials[id].desc), "count": material_count(id)})
+		return kept
 	var out: Array = [{"id": "shards", "name": "Shards", "desc": "Splinters of the Crown. Orren works them into anything.", "count": int(profile.shards)}]
 	for id: String in Db.materials:
 		out.append({"id": id, "name": str(Db.materials[id].name), "desc": str(Db.materials[id].desc), "count": material_count(id)})
@@ -1655,7 +1725,7 @@ func materials_list() -> Array:
 ## regions has been cleared, guardian cores never. Materials cannot be sold back, so nothing is gained by trading.
 func material_price(id: String) -> int:
 	if id == "shards":
-		return int(Db.equipment.shard_price)
+		return 0 if rpg2() else int(Db.equipment.shard_price)
 	var m: Dictionary = Db.materials.get(id, {})
 	if int(m.get("price", 0)) <= 0:
 		return 0
@@ -1677,6 +1747,8 @@ func buy_material(id: String, n: int = 1) -> bool:
 ## Gold needed to buy what an upgrade or a pattern still lacks in shards and materials, or -1 when some of it
 ## cannot be bought. `cost` is {gold, shards, materials}; the gold of the cost itself is not included.
 func shortfall_price(cost: Dictionary) -> int:
+	if rpg2():
+		cost = Progression.fold_cost(cost)
 	var total := 0
 	var need: Dictionary = cost.get("materials", {}).duplicate()
 	need["shards"] = int(cost.get("shards", 0))
@@ -1730,6 +1802,16 @@ func _rows(now: Dictionary, then: Dictionary) -> Array:
 ## Why this cannot be made now, or "" when it can.
 func craft_block(id: String) -> String:
 	var it: Dictionary = Db.item(id)
+	if rpg2():
+		# v2: Orren makes what he has a pattern for (Progression recipes: taught, found or taken from a guardian's work)
+		var r := Progression.recipe_for_item(Db.canon(id))
+		if it.is_empty() or r.is_empty():
+			return "No pattern"
+		if owns(id):
+			return "Already yours"
+		if not Progression.recipe_known(profile, str(r.id)):
+			return "Unknown work"
+		return _cost_block(r.cost)
 	if it.is_empty() or not it.has("craft"):
 		return "No pattern"
 	if owns(id):
@@ -1754,6 +1836,12 @@ func craft(id: String) -> bool:
 	id = Db.canon(id)
 	if not can_craft(id):
 		return false
+	if rpg2():
+		_pay(Progression.recipe_for_item(id).cost)
+		grant_item(id)
+		save()
+		profile_changed.emit()
+		return true
 	var c: Dictionary = Db.item(id).craft
 	profile.gold -= int(c.get("gold", 0))
 	profile.shards -= int(c.get("shards", 0))
@@ -1767,6 +1855,11 @@ func craft(id: String) -> bool:
 ## Patterns Orren can work from now (the family's region has been reached and the piece is not held).
 func craft_stock() -> Array:
 	var out: Array = []
+	if rpg2():
+		for r: Dictionary in Db.progression.recipes:
+			if not owns(str(r.item)) and craft_block(str(r.item)) != "Unknown work":
+				out.append(Db.item(str(r.item)))
+		return out
 	for it in Db.item_list:
 		if it.has("craft") and not owns(it.id) and craft_block(it.id) != "Unknown work":
 			out.append(it)
@@ -1992,6 +2085,8 @@ func fall(gen: int, cause: String, context: Dictionary = {}) -> bool:
 func inherit(who: Dictionary = {}) -> bool:
 	if not Generations.inherit(profile, who):
 		return false
+	if rpg2():
+		Progression.on_inherit(profile, generation())     # the Engine writes the heir's keyed copy
 	run = {}
 	just_died = false
 	save()
@@ -2031,6 +2126,8 @@ func fighter_profile(gen: int = 0) -> Dictionary:
 			p.equipped[slot_name] = fb.equipped.get(slot_name)
 	if p.equipped.weapon == null or Db.item(str(p.equipped.weapon)).get("cls", "") != "sword":
 		p.equipped.weapon = str(fb.weapon)
+	if rpg2():
+		p.equipped.weapon = str(Db.progression.wardens_blade)     # Taren's own sword, with the house core
 	return p
 
 func fighter_stats(gen: int = 0) -> Dictionary:
@@ -2081,3 +2178,170 @@ func on_legacy_journey() -> bool:
 
 func start_legacy_journey() -> bool:
 	return start_ng_plus()
+
+# ================================================================ RPG progression v2 (rules in Progression; only with rpg2())
+## The eight categories: [{id, name, slots, parts, purpose, services}] (data/progression.json).
+func categories() -> Array:
+	return Progression.categories()
+
+## The category an item belongs to ("" for an unknown id).
+func category_of(id: String) -> String:
+	return Progression.category_of(Db.canon(id))
+
+## A category's row, as items_for_slot gives a slot's: every slot of the category in turn (a chest row lists the
+## cuirasses, then the pauldrons). Relics: both sockets' items in one list.
+func items_for_category(cat: String, include_locked: bool = false) -> Array:
+	var out: Array = []
+	for slot_name: String in Progression.category(cat).get("slots", []):
+		out.append_array(items_for_slot(slot_name, include_locked))
+	return out
+
+## A weapon's reach as a multiple of its class's hit band (WS1 reads this for the hit band).
+func weapon_reach(id: String = "") -> float:
+	return Progression.reach(Db.canon(id) if id != "" else str(profile.equipped.weapon))
+
+## The blade's v2 mastery: {points, tier, need, next, taught, ability, tiers}.
+func weapon_mastery(id: String) -> Dictionary:
+	return Progression.mastery(profile, Db.canon(id))
+
+## Armour and shields: Orren's "reinforce" is the upgrade track of before.
+func reinforce_block(id: String) -> String:
+	return "Not armour" if Db.item(id).get("slot", "") == "weapon" else upgrade_block(id)
+
+func reinforce(id: String) -> bool:
+	return reinforce_block(id) == "" and upgrade(id)
+
+# ---------------------------------------------------------------- cores
+## Every core the house holds: {id: core} (see Progression for the fields).
+func cores() -> Dictionary:
+	return profile.get("rpg2", {}).get("cores", {})
+
+func core_in(weapon: String = "") -> Dictionary:
+	return Progression.core_in(profile, Db.canon(weapon) if weapon != "" else str(profile.equipped.weapon))
+
+## What the equipped blade's core holds ready, for the duel: [{id, name, charge {on, need}, effect, charge_pct, core}].
+func core_abilities() -> Array:
+	return Progression.ready_abilities(profile)
+
+## Setting a core in another blade: free the first time it is seated, Orren's fee when it is moved from one blade to another.
+func set_core_cost(core_id: String) -> Dictionary:
+	var c: Dictionary = cores().get(core_id, {})
+	return Db.progression.cores.move.duplicate() if str(c.get("set_in", "")) != "" else {"gold": 0}
+
+func set_core_block(core_id: String, weapon: String) -> String:
+	var b := Progression.set_block(profile, core_id, Db.canon(weapon))
+	return b if b != "" else _cost_block(set_core_cost(core_id))
+
+func set_core(core_id: String, weapon: String) -> bool:
+	weapon = Db.canon(weapon)
+	if set_core_block(core_id, weapon) != "":
+		return false
+	_pay(set_core_cost(core_id))
+	Progression.set_core(profile, core_id, weapon)
+	save()
+	profile_changed.emit()
+	return true
+
+func set_core_abilities(core_id: String, abilities: Array) -> bool:
+	if not Progression.set_active(profile, core_id, abilities):
+		return false
+	save()
+	profile_changed.emit()
+	return true
+
+## The next level of a core: {level, name, cost, slots, charge_pct, text}, {} at the top.
+func core_upgrade_next(core_id: String) -> Dictionary:
+	return Progression.next_level(cores().get(core_id, {}))
+
+func core_upgrade_block(core_id: String) -> String:
+	var c: Dictionary = cores().get(core_id, {})
+	if c.is_empty() or bool(c.get("retired", false)):
+		return "No such core"
+	var nxt := core_upgrade_next(core_id)
+	return "Perfected" if nxt.is_empty() else _cost_block(nxt.cost)
+
+func core_upgrade(core_id: String) -> bool:
+	if core_upgrade_block(core_id) != "":
+		return false
+	var c: Dictionary = cores()[core_id]
+	_pay(core_upgrade_next(core_id).cost)
+	c.level = int(c.level) + 1
+	while c.active.size() < Progression.slots(c) and c.active.size() < c.abilities.size():
+		for a: String in c.abilities:
+			if not c.active.has(a):
+				c.active.append(a)
+				break
+	save()
+	profile_changed.emit()
+	return true
+
+## Orren clears a guardian core into a blank one for another blade. Returns the new core's id, or "".
+func make_blank_core() -> String:
+	var cost: Dictionary = Db.progression.cores.blank
+	if _cost_block(cost) != "":
+		return ""
+	_pay(cost)
+	var c := Progression._new_core(profile, "blank")
+	save()
+	profile_changed.emit()
+	return str(c.id)
+
+# ---------------------------------------------------------------- relic sockets
+func relic_socket_open(slot_name: String) -> bool:
+	return Progression.socket_open(profile, slot_name)
+
+func open_relic_socket_block() -> String:
+	return "Already open" if relic_socket_open("ring") else _cost_block(Progression.socket_cost())
+
+func open_relic_socket() -> bool:
+	if open_relic_socket_block() != "":
+		return false
+	_pay(Progression.socket_cost())
+	Progression.block(profile).sockets.ring = true
+	save()
+	profile_changed.emit()
+	return true
+
+## Sets an owned relic (or ring) in a socket: "relic" (the first, always open), "ring" (the second, once Orren has
+## opened it) or "" for the first free open one, else the first. A relic already set in the other socket moves.
+func socket_relic(id: String, socket: String = "") -> bool:
+	id = Db.canon(id)
+	if not owns(id) or Progression.category_of(id) != "relic":
+		return false
+	if socket == "":
+		socket = "relic"
+		for s: String in ["relic", "ring"]:
+			if relic_socket_open(s) and profile.equipped.get(s) == null:
+				socket = s
+				break
+	if not relic_socket_open(socket) or not ["relic", "ring"].has(socket):
+		return false
+	for s: String in ["relic", "ring"]:
+		if profile.equipped.get(s) == id:
+			profile.equipped[s] = null
+	profile.equipped[socket] = id
+	profile.seen[id] = true
+	save()
+	profile_changed.emit()
+	return true
+
+# ---------------------------------------------------------------- recipes
+## Every pattern with whether it is known: [{id, item, known, cost, learn, block}].
+func recipes() -> Array:
+	var out: Array = []
+	for r: Dictionary in Db.progression.get("recipes", []):
+		out.append({"id": str(r.id), "item": str(r.item), "known": Progression.recipe_known(profile, str(r.id)),
+			"cost": Progression.fold_cost(r.cost), "learn": r.learn, "block": craft_block(str(r.item))})
+	return out
+
+## A pattern is learned (found on the road, taught in a scene). True when it was news. Saved at once.
+func learn_recipe(id: String) -> bool:
+	if not Progression.learn(profile, id):
+		return false
+	save()
+	profile_changed.emit()
+	return true
+
+## What carries to the next heir, as the design note's table: [{what, rule, text}].
+func inheritance_rules() -> Array:
+	return Db.progression.get("inheritance", [])

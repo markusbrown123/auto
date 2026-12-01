@@ -616,3 +616,210 @@ with open(os.path.join(ROOT, "data", "equipment.json"), "w") as f:
     json.dump(doc, f, indent=1, ensure_ascii=False)
     f.write("\n")
 print("equipment.json: %d items (%d new), %d families, %d materials" % (len(OUT), len(NEW), len(FAMILIES), len(MATERIALS)))
+
+# ================================================================== RPG progression v2 (behind the `rpg2` switch)
+# data/progression.json: read by Db.set_rpg2 and src/core/progression.gd only while the switch is on (Settings key
+# `rpg2`, or `--rpg2` / `--oldrpg` on the command line, like `revised_timing` / `--newtiming` / `--oldtiming`). With it
+# off nothing here is read, and equipment.json above is unchanged. Design note: docs/PROGRESSION_DESIGN.md.
+SHARD_GOLD = 60                   # what one retired shard is worth in gold, both ways (Orren's shard price)
+CATEGORIES = [
+    {"id": "sword", "name": "Swords", "slots": ["weapon", "offhand"], "parts": {"offhand": "Paired blade"},
+     "purpose": "Damage, speed, reach and abilities. Every sword has a core housing in the pommel.", "services": ["upgrade", "socket", "sell"]},
+    {"id": "shield", "name": "Shields", "slots": ["shield"], "parts": {},
+     "purpose": "Protection, durability (the blows it stops before it is spent) and its parry character.", "services": ["reinforce", "sell"]},
+    {"id": "helmet", "name": "Helmets", "slots": ["helm"], "parts": {}, "purpose": "Defence and appearance.", "services": ["reinforce", "sell"]},
+    {"id": "chest", "name": "Chest armour", "slots": ["chest", "shoulders"], "parts": {"shoulders": "Pauldrons"},
+     "purpose": "The main defence. The pauldrons are part of it.", "services": ["reinforce", "sell"]},
+    {"id": "gauntlets", "name": "Gauntlets", "slots": ["gauntlets"], "parts": {}, "purpose": "Stamina and combat bonuses.", "services": ["reinforce", "sell"]},
+    {"id": "legs", "name": "Leg armour", "slots": ["legs", "boots"], "parts": {"boots": "Boots"},
+     "purpose": "Mobility and defence. The boots are part of it.", "services": ["reinforce", "sell"]},
+    {"id": "relic", "name": "Relics", "slots": ["relic", "ring"], "parts": {},
+     "purpose": "Special passives, set by Orren in the harness's two relic sockets (rings are relics now).", "services": ["socket", "sell"]},
+    {"id": "core", "name": "Weapon cores", "slots": [], "parts": {},
+     "purpose": "Technological upgrades. Set in a sword's pommel; keeps its records and abilities, and the Engine copies it to the next heir.",
+     "services": ["socket", "upgrade"]},
+]
+for _c in CATEGORIES:
+    for _s in _c["slots"]:
+        assert _s in SLOTS, _s
+assert sorted(s for c in CATEGORIES for s in c["slots"]) == sorted(SLOTS), "every old slot belongs to exactly one category"
+
+# The four starter blades (STORY_BIBLE 3.3, owner decision 27). They keep the ids, numbers and models of the four
+# basic swords, so every save, scene and test that names them keeps working; the switch gives them their story identity.
+CLASS_REACH = {"sword": 1.0, "greatsword": 1.2, "axe": 0.95, "dual": 0.8}     # × the class's hit band (WS1 sets the band)
+STARTERS = {
+    "w_rusted_sword": {"name": "Hearthsteel", "model_name": "the Wayfarer model", "role": "balanced", "reach": 1.0, "pommel": "round",
+        "desc": "A straight arming sword of the road-watch pattern, plain cross, round pommel housing. Orren made it on the shop's oldest model.",
+        "finish": {"id": "hearthsteel", "text": "Satin grey steel, the temper colours (straw to blue) left at the shoulders; oxblood leather grip, the house colour.",
+                   "metal": "#9fa3a8", "grip": "#4a1414", "accent": "#b98a3e"},
+        "line": "The one I'd carry myself.", "speed_text": "Even: nothing given up, nothing gained.",
+        "history": "Orren ground the temper colours off three times and put them back the fourth. He says a blade should show where it was hottest."},
+    "w_dawnline": {"name": "Tidewater", "model_name": "the Silver Vow model", "role": "light", "reach": 0.95, "pommel": "teardrop",
+        "desc": "Slimmer than the others and a hand longer in the grip, hollow-ground, a teardrop pommel housing.",
+        "finish": {"id": "tidewater", "text": "A watered pattern in the steel like tide-lines on sand, polished bright; brass fittings gone faintly green with sea air.",
+                   "metal": "#c9cfd4", "grip": "#2c3a40", "accent": "#7f9a6a"},
+        "line": "Quick in the hand. Don't trust it to stop a big man.", "speed_text": "Quick: cheaper to swing, each cut lands softer.",
+        "history": "The steel came off a wreck at Cairnmouth. Orren folded it with the salt still in it, and the tide-lines came up on their own."},
+    "w_censer_sword": {"name": "Forge-Black", "model_name": "the Ashbrand model", "role": "heavy", "reach": 1.05, "pommel": "squared",
+        "desc": "Broad and heavy, hand-and-a-half, a ring guard and a squared pommel housing.",
+        "finish": {"id": "forge_black", "text": "Left black from the fire with only the edges ground bright; iron fittings.",
+                   "metal": "#2b2a29", "grip": "#3a2a1c", "accent": "#d8d6d0"},
+        "line": "It'll break a guard. It'll break your back too, if you swing it all day.", "speed_text": "Slow: hits hardest and breaks guards, tiring to swing.",
+        "history": "Orren never finished the faces. He says the black keeps the water out, and that anyone who wants it pretty can buy another sword."},
+    "w_starfall": {"name": "Long Watch", "model_name": "the Veilcutter model", "role": "precision", "reach": 1.15, "pommel": "faceted",
+        "desc": "Long, narrow and stiff: a diamond section and a hard point for the gaps in plate, a ricasso for a half-sword grip, a faceted pommel housing.",
+        "finish": {"id": "long_watch", "text": "Matt grey; a line of small etched marks down the fuller, like a night watch's tally.",
+                   "metal": "#8c9196", "grip": "#2a2a2e", "accent": "#5f6670"},
+        "line": "For someone patient. Wait for the gap, then go through it.", "speed_text": "Patient: modest cuts that punish a staggered foe, light on stamina.",
+        "history": "There are three hundred and sixty-five marks down the fuller. Orren made one each night he sat up with it, and stopped when the year did."},
+}
+for _id in STARTERS:
+    assert _id in BASIC, _id
+STARTER_HINT = "One of the four blades Orren made for the heir, each with a blank core in a pommel built as a housing."
+
+# The Warden's Blade and the father's shield (stream A2). The blade is Taren's and holds the house core: it stays in the
+# Engine's block through all three generations (decision 33) and is never in a living heir's hands.
+def _full(src_id):
+    d = dict(BY_ID[src_id]); d.update(OUT[src_id]); d.pop("base", None); d.pop("unlock", None); d.pop("unlock_text", None)
+    return json.loads(json.dumps(d))
+WARDEN = _full("w_knight_sword")
+WARDEN.update({"id": "w_wardens_blade", "name": "The Warden's Blade", "price": 0, "sell": 0, "unsellable": True, "quest_item": True, "rarity": "rare", "tier": "rare",
+    "desc": "A plain road-watch sword, two centuries old, twenty-two years at Taren's hip. The house core is in its pommel.",
+    "sources": [{"type": "story", "id": "engine_block"}], "hint": "It stays in the Engine's block.", "in_block": True, "reach": 1.0, "role": "balanced"})
+WARDEN["source"] = WARDEN["sources"][0]
+FATHER_SHIELD = _full("s_garrison")
+FATHER_SHIELD.update({"id": "s_wardens_shield", "name": "The Warden's Shield", "price": 0, "sell": 0, "unsellable": True, "quest_item": True,
+    "desc": "Taren's kite shield. The house colour is worn through to the wood at the rim, where his hand rode.",
+    "sources": [{"type": "story", "id": "courtyard"}], "hint": "Where the father fell.", "parry": {"window_pct": 10}})
+FATHER_SHIELD["source"] = FATHER_SHIELD["sources"][0]
+
+# Weapon cores. Guardian cores (m_core) are what Orren tunes them with.
+CORES = {
+    "kinds": {
+        "blank": {"name": "Blank core", "desc": "A sound old core from the Calders' stock, cleared of its log. No key."},
+        "keyed": {"name": "Keyed core", "desc": "The Engine's copy of the house core: the key, the family's log and the deposit, and the heir's own record."},
+        "master": {"name": "The house core", "desc": "The master record and the only original key. It stays in the Warden's Blade, in the block."},
+    },
+    "base_slots": 1,             # abilities a core can hold ready at once
+    "levels": [
+        {"level": 1, "name": "Tuned",   "cost": {"gold": 250,  "materials": {"m_core": 1}},                "slots": 1, "charge_pct": 15,
+         "text": "Orren seats it truer: its ability charges 15% sooner."},
+        {"level": 2, "name": "Bright",  "cost": {"gold": 800,  "materials": {"m_core": 2, "m_silver": 4}}, "slots": 2, "charge_pct": 15,
+         "text": "A second ability can be held ready."},
+        {"level": 3, "name": "Singing", "cost": {"gold": 2200, "materials": {"m_core": 3, "m_glass": 4}},  "slots": 3, "charge_pct": 35,
+         "text": "A third ability, and every ability charges 35% sooner."},
+    ],
+    "move": {"gold": 40, "text": "Orren unseats a core and sets it in another blade's housing."},
+    "blank": {"gold": 150, "materials": {"m_core": 1}, "text": "Orren clears a guardian core into a blank one for another blade."},
+    "house_ability": "singing_edge",
+}
+# Abilities a core carries. The rules are WS1's (src/combat); these are the numbers and the words. `charge.on` is what
+# fills it, `charge.need` how many; `effect` what a release does.
+ABILITIES = {
+    "singing_edge":    {"name": "Singing Edge", "from": "the house core", "charge": {"on": "perfect_parry", "need": 3},
+                        "effect": {"ignore_guard": True, "ward_cut": True, "damage_pct": 40},
+                        "text": "The keyed core rings on a parry timed to the blow. On the third ring the next cut goes through a raised guard and a guardian's ward."},
+    "hold_the_line":   {"name": "Hold the Line", "from": "Hearthsteel", "charge": {"on": "perfect_block", "need": 2}, "effect": {"stamina_refund": 30},
+                        "text": "Two blocks timed to the blow, and the next gives back a breath of stamina."},
+    "undertow":        {"name": "Undertow", "from": "Tidewater", "charge": {"on": "dodge", "need": 1}, "effect": {"free_cut_window_s": 0.5},
+                        "text": "A cut straight out of a dodge costs no stamina."},
+    "breaker":         {"name": "Breaker", "from": "Forge-Black", "charge": {"on": "hit", "need": 4}, "effect": {"guard_break": True},
+                        "text": "Every fourth cut that lands breaks a raised guard outright."},
+    "through_the_gap": {"name": "Through the Gap", "from": "Long Watch", "charge": {"on": "stagger", "need": 1}, "effect": {"crit_mult_add": 0.5},
+                        "text": "A cut into a staggered foe finds the gap in the plate: half again as hard."},
+    "riposte_edge":    {"name": "Answer", "from": "swords", "charge": {"on": "perfect_parry", "need": 2}, "effect": {"riposte_damage_pct": 25},
+                        "text": "After two timed parries the riposte lands a quarter harder."},
+    "cleave":          {"name": "Cleave", "from": "greatswords", "charge": {"on": "hit", "need": 3}, "effect": {"poise_damage_pct": 50},
+                        "text": "Every third cut that lands staggers half again as much."},
+    "hook":            {"name": "Hook", "from": "axes", "charge": {"on": "hit", "need": 3}, "effect": {"shield_pull": True},
+                        "text": "Every third cut that lands drags a shield aside."},
+    "flurry":          {"name": "Flurry", "from": "twin blades", "charge": {"on": "hit", "need": 5}, "effect": {"extra_cut": True},
+                        "text": "Every fifth cut that lands is followed by one more."},
+}
+# Mastery v2: a track per weapon. Points: one a win, three a guardian. Tier I knowledge (its history and what it is
+# for), tier II its own technique, tier III its ability, written into the core set in it.
+MASTERY2 = {
+    "points": {"win": 1, "guardian": 3},
+    "need": {"common": [4, 10, 18], "uncommon": [4, 10, 18], "rare": [5, 12, 22], "epic": [6, 14, 26], "legendary": [6, 16, 30]},
+    "tiers": [{"tier": 1, "kind": "knowledge", "text": "Knowledge: its history, and what it was made for"},
+              {"tier": 2, "kind": "technique", "text": "Its own technique, written into the journal"},
+              {"tier": 3, "kind": "ability", "text": "Its ability, written into the core set in it"}],
+    "class": {"sword": {"ability": "riposte_edge"}, "greatsword": {"ability": "cleave"}, "axe": {"ability": "hook"}, "dual": {"ability": "flurry"}},
+    "weapons": {
+        "w_rusted_sword": {"technique": "riposte", "ability": "hold_the_line", "knowledge": "Balanced blades forgive. Parry, answer, and keep your feet."},
+        "w_dawnline": {"technique": "mirror_step", "ability": "undertow", "knowledge": "A light blade wins by being somewhere else. Step, then cut."},
+        "w_censer_sword": {"technique": "armor_splitter", "ability": "breaker", "knowledge": "A heavy blade is a door-breaker. Make them raise the guard, then break it."},
+        "w_starfall": {"technique": "crossbreaker", "ability": "through_the_gap", "knowledge": "Long Watch waits. Cut light until the foe staggers, then go through."},
+    },
+}
+# Orren's services: what he does, to what, and where the rules are.
+SERVICES = [
+    {"id": "upgrade", "name": "Upgrade", "applies": ["sword", "core"], "text": "Reforge a sword (blade, grip, ore) or tune its core.",
+     "rules": "Game.mod / Game.upgrade (swords), Game.core_upgrade (cores)"},
+    {"id": "reinforce", "name": "Reinforce", "applies": ["shield", "helmet", "chest", "gauntlets", "legs"], "text": "Five levels of defence for armour and shields.",
+     "rules": "Game.reinforce"},
+    {"id": "socket", "name": "Socket", "applies": ["relic", "core"], "text": "Open the second relic socket, set relics, and set or move a weapon core.",
+     "rules": "Game.open_relic_socket, Game.socket_relic, Game.set_core"},
+    {"id": "sell", "name": "Sell", "applies": ["sword", "shield", "helmet", "chest", "gauntlets", "legs", "relic"],
+     "text": "He pays %d%% of an item's value; a one-of-a-kind piece can be bought back." % int(SELL_RATE * 100), "rules": "Game.sell"},
+    {"id": "recipes", "name": "Recipes", "applies": ["shield", "helmet", "chest", "gauntlets", "legs", "sword"],
+     "text": "He makes what he has a pattern for: taught, found on the road, or taken from a guardian's work.", "rules": "Game.craft, Game.learn_recipe"},
+]
+RELIC_SOCKETS = [{"slot": "relic", "name": "First relic socket", "open": True},
+                 {"slot": "ring", "name": "Second relic socket", "open": False, "cost": {"gold": 400, "materials": {"m_iron": 4}}}]
+# Recipes: the five patterns of before plus the one Orren teaches in Chapter I. `learn`: orren (a region the house has
+# cleared), guardian (its first defeat), found (the world gives it: Game.learn_recipe).
+RECIPES = [
+    {"id": "p_garrison_chest", "item": "a_garrison_chest", "cost": {"gold": 220, "materials": {"m_iron": 4}}, "learn": {"orren": "courtyard"},
+     "text": "Orren's first lesson after the Courtyard: the garrison's cuirass, made from what the garrison left."},
+] + [{"id": "p_" + iid[2:], "item": iid, "cost": c, "learn": l} for iid, c, l in [
+    ("a_wyrm_boots", CRAFT["a_wyrm_boots"], {"guardian": "cinder_wyrm"}),
+    ("a_frost_boots", CRAFT["a_frost_boots"], {"guardian": "rimewyrm"}),
+    ("a_hollow_boots", CRAFT["a_hollow_boots"], {"guardian": "devourer"}),
+    ("a_regal_boots", CRAFT["a_regal_boots"], {"guardian": "forgotten_monarch"}),
+    ("w_cold_resolve", CRAFT["w_cold_resolve"], {"guardian": "frostbound_king"}),
+]]
+for _r in RECIPES:
+    assert _r["item"] in BY_ID, _r["item"]
+INHERITANCE = [
+    {"what": "Gold, materials and guardian cores", "rule": "carry", "text": "The family's purse, kept at the Lamphouse."},
+    {"what": "Equipment owned, with its levels, mods, sockets and finishes", "rule": "carry", "text": "The family's armoury."},
+    {"what": "Each weapon's mastery track", "rule": "carry", "text": "The grip record: how the house has used each blade."},
+    {"what": "Techniques and combinations known", "rule": "carry", "text": "Written into the heir through the cradle."},
+    {"what": "The keyed core: level, abilities, grip record, records read", "rule": "copy",
+     "text": "The Engine writes a keyed copy into the heir's blank core; the Last Heir's carries both generations (decision 27)."},
+    {"what": "The key (authorisation)", "rule": "copy", "text": "Opens Marrek seals in a living Marrek hand."},
+    {"what": "Level and attributes", "rule": "carry", "text": "The father's skill, translated to the heir's body."},
+    {"what": "Recipes Orren knows; relic sockets he opened", "rule": "carry", "text": "Orren, and later his notes, outlive each heir."},
+    {"what": "Records, lore, secrets and ways opened", "rule": "carry", "text": "What the family found stays found."},
+    {"what": "The Warden's Blade and the house core", "rule": "stays", "text": "In the Engine's block through all three generations (decision 33)."},
+    {"what": "The blade in hand at a fall", "rule": "left", "text": "Left where it fell, in the family's keeping; the second heir's is handed back later."},
+    {"what": "Regions cleared", "rule": "reset", "text": "The road is walked again by someone new."},
+]
+PROG = {
+    "version": 1,
+    "switch": {"setting": "rpg2", "on": "--rpg2", "off": "--oldrpg"},
+    "categories": CATEGORIES,
+    "currency": {"id": "gold", "shard_gold": SHARD_GOLD, "text": "Gold is the only currency. A shard in a cost or a reward is %d gold." % SHARD_GOLD},
+    "materials": {"kept": ["m_iron", "m_silver", "m_rime", "m_glass"], "cores": "m_core", "merge": {"m_scale": "m_rime"},
+        "override": {"m_rime": {"price": 150, "name": "Rimesteel", "regions": ["roost", "citadel"],
+                     "desc": "Steel that wintered in the Citadel, and the scale the Roost's wyrms shed: Orren works the two as one."}},
+        "region_material": {"roost": "m_rime"}},
+    "starters": BASIC,
+    "class_reach": CLASS_REACH,
+    "item_overrides": {iid: dict({k: v for k, v in s.items() if k != "history"}, hint=STARTER_HINT, role_text=s["speed_text"]) for iid, s in STARTERS.items()},
+    "histories": {iid: s["history"] for iid, s in STARTERS.items()},
+    "new_items": {"w_wardens_blade": WARDEN, "s_wardens_shield": FATHER_SHIELD},
+    "wardens_blade": "w_wardens_blade",
+    "cores": CORES, "abilities": ABILITIES, "mastery": MASTERY2,
+    "services": SERVICES, "relic_sockets": RELIC_SOCKETS, "recipes": RECIPES, "inheritance": INHERITANCE,
+}
+for _w in MASTERY2["weapons"].values():
+    assert _w["ability"] in ABILITIES
+for _c in MASTERY2["class"].values():
+    assert _c["ability"] in ABILITIES
+assert len(PROG["materials"]["kept"]) <= 4
+with open(os.path.join(ROOT, "data", "progression.json"), "w") as f:
+    json.dump(PROG, f, indent=1, ensure_ascii=False)
+    f.write("\n")
+print("progression.json: %d categories, %d starters, %d abilities, %d recipes" % (len(CATEGORIES), len(STARTERS), len(ABILITIES), len(RECIPES)))

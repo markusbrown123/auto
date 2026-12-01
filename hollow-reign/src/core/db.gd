@@ -129,6 +129,51 @@ func rarity_rank(it: Dictionary) -> int:
 	return rarity_order.find(it.get("rarity", "common"))
 
 
+## RPG progression v2 (docs/PROGRESSION_DESIGN.md): data/progression.json laid over the equipment layer while the
+## switch is on (Game.rpg2()), and taken off again when it goes off. Off, nothing of it is loaded or changed.
+var progression: Dictionary = {}
+var rpg2_on := false
+var _rpg2_undo: Array = []         # [dictionary, key, value before (or the marker _NONE)] in the order they were changed
+var _rpg2_added: Array = []        # ids of items the switch added
+const _NONE := "<rpg2: no value>"
+
+func set_rpg2(on: bool) -> void:
+	if on == rpg2_on:
+		return
+	rpg2_on = on
+	if not on:
+		for i: int in range(_rpg2_undo.size() - 1, -1, -1):
+			var u: Array = _rpg2_undo[i]
+			if u[2] is String and u[2] == _NONE:
+				(u[0] as Dictionary).erase(u[1])
+			else:
+				u[0][u[1]] = u[2]
+		_rpg2_undo = []
+		for id: String in _rpg2_added:
+			items.erase(id)
+			item_list.erase(item_list.filter(func(it): return it.id == id)[0])
+		_rpg2_added = []
+		return
+	if progression.is_empty():
+		progression = _load("res://data/progression.json")
+	for id: String in progression.new_items:
+		if not items.has(id):
+			var it: Dictionary = progression.new_items[id].duplicate(true)
+			items[id] = it
+			item_list.append(it)
+			_rpg2_added.append(id)
+	for id: String in progression.item_overrides:
+		for k: String in progression.item_overrides[id]:
+			_rpg2_put(items[id], k, progression.item_overrides[id][k])
+	for m: String in progression.materials.override:
+		_rpg2_put(materials, m, progression.materials.override[m].duplicate(true))
+	for r: String in progression.materials.region_material:
+		_rpg2_put(equipment.region_material, r, progression.materials.region_material[r])
+
+func _rpg2_put(d: Dictionary, k: String, v: Variant) -> void:
+	_rpg2_undo.append([d, k, d[k] if d.has(k) else _NONE])
+	d[k] = v
+
 ## The foes' warnings for the revised combat timing (`revised`) or as they were before it (FighterRig.led).
 func set_timing(revised: bool) -> void:
 	for f: Dictionary in foes.values():

@@ -3,6 +3,9 @@ extends Node
 ## Plays the whole campaign through the real rules: every fight is a real DuelSim fight driven by a DuelBot with the
 ## knight's actual statistics, every victory goes through Game.on_victory, every purchase through Game.buy / upgrade /
 ## craft. Nothing here has its own copy of a number. It writes to a throwaway save directory.
+## With `--rpg2` the same play runs under RPG progression v2 (docs/PROGRESSION_DESIGN.md): gold only, four materials
+## and the guardian cores, the keyed core and its tuning, the second relic socket and Orren's patterns, and a fight-by-fight
+## curve through Chapter I and the first roads is printed after the table.
 ## Prints: what each region pays, what a full upgrade of the worn weapon and armour costs at that point, when the first
 ## Legendary and Relic pieces arrive, and flags for any stretch where nothing meaningful was affordable for more than
 ## three wins or where everything was affordable at once. Then the set-against-mixed balance band.
@@ -25,6 +28,9 @@ var track := false                # the generational run: combinations used and 
 var generations_mode := false
 var clock := {}                   # the generational run: {key: {fights, wins, deaths, fight_s, stops, rests, gold}}
 var clock_key := ""
+var keep_blade := false          # --keep_blade: the player stays with the starting blade (never buys or wears another)
+var curve: Array = []             # --rpg2: one row a victory on the first roads
+const CURVE_REGIONS := ["courtyard", "blackwood", "cathedral"]
 
 func _ready() -> void:
 	for a: String in OS.get_cmdline_user_args():
@@ -38,6 +44,8 @@ func _ready() -> void:
 			start_weapon = a.trim_prefix("--start=")
 		if a == "--generations":
 			generations_mode = true
+		if a == "--keep_blade":
+			keep_blade = true
 	Game.save_dir_override = OS.get_cache_dir() + "/hollow_reign_econ"
 	DirAccess.make_dir_recursive_absolute(Game.save_dir_override)
 	for f: String in ["save.json", "save.bak", "save.tmp"]:
@@ -49,7 +57,7 @@ func _ready() -> void:
 		return
 	begin(start_weapon)
 	print("ECONOMY SIMULATION  starting blade: %s" % Db.item(start_weapon).name)
-	print("ECONOMY SIMULATION  (player: %s, seed %d)" % ["struggling: sloppy bot, loses about one fight in three" if struggling else ("skilled bot" if style == DuelBot.Style.SKILLED else "sloppy bot, which wins every fight"), seed_base])
+	print("ECONOMY SIMULATION  (player: %s%s, seed %d)" % ["keeps the starting blade; " if keep_blade else "", "struggling: sloppy bot, loses about one fight in three" if struggling else ("skilled bot" if style == DuelBot.Style.SKILLED else "sloppy bot, which wins every fight"), seed_base])
 	print("%-10s %5s %5s %5s %7s %6s %-34s %7s %5s %9s %9s %4s %3s  %s" % ["region", "fight", "wins", "died", "gold", "shard", "materials", "spent", "level", "full-cost", "remaining", "dry", "", "worn"])
 	for r: String in ORDER:
 		play_region(r)
@@ -60,6 +68,8 @@ func _ready() -> void:
 		else:
 			print("first %-9s never" % t)
 	print("held at the end: %d gold, %d shards, %s" % [Game.profile.gold, Game.profile.shards, str(Game.profile.materials)])
+	if Game.rpg2():
+		rpg2_report()
 	print("owned %d of %d items; discovered %d" % [Game.profile.inventory.size(), Db.item_list.size(), Game.profile.discovered.size()])
 	# one region of the next cycle, to show that New Game Plus still pays and still costs
 	Game.start_ng_plus(true)
@@ -297,6 +307,12 @@ func duel(foe: String, attempt: int) -> bool:
 	row.wins += 1
 	tick_clock("wins", 1)
 	var r := Game.on_victory(foe, s.pl.hp)
+	if Game.rpg2() and not quiet and CURVE_REGIONS.has(str(Game.run.region)) and int(Game.profile.ng) == 0:
+		var w := str(Game.profile.equipped.weapon)
+		var c := Game.core_in()
+		curve.append([fights, str(Game.run.region), foe, int(r.gold), int(Game.profile.gold), Game.weapon_mastery(w).points, Game.weapon_mastery(w).tier,
+			int(c.get("level", 0)), (c.get("abilities", []) as Array).size(), int(Game.profile.materials.get("m_core", 0)),
+			", ".join(r.unlocks.filter(func(u): return ["knowledge", "technique", "ability"].has(u.type)).map(func(u): return "%s %s" % [u.type, u.id]))])
 	for id: String in r.items:
 		var t := Db.tier(Db.item(id))
 		if not first_tier.has(t):
@@ -320,9 +336,15 @@ func affordable() -> bool:
 		if Game.profile.gold >= int(it.price) and better(it):
 			return true
 	for it: Dictionary in Game.craft_stock():
-		if cover(it.craft, false):
+		if cover(craft_cost(it), false):
 			return true
+	if Game.rpg2() and not Game.core_in().is_empty() and Game.core_upgrade_block(str(Game.core_in().id)) == "":
+		return true
 	return false
+
+## What making it costs: the pattern's own cost with v2 (Orren's recipes), else the item's.
+func craft_cost(it: Dictionary) -> Dictionary:
+	return Progression.fold_cost(Progression.recipe_for_item(str(it.id)).cost) if Game.rpg2() else it.craft
 
 ## Buys whatever shards and materials the cost still lacks, if the whole thing can be paid for. True when it now can be.
 func cover(cost: Dictionary, really: bool) -> bool:
@@ -346,6 +368,8 @@ func upgradable(id: String, really: bool) -> bool:
 
 func better(it: Dictionary) -> bool:
 	var cur = Game.profile.equipped.get(it.slot)
+	if it.slot == "weapon" and keep_blade:
+		return false
 	if it.slot == "weapon":
 		return dps(Game.preview_stats("weapon", str(it.id))) > dps(Game.stats()) * 1.02 and Game.meets_requirements(str(it.id))
 	if cur == null:
@@ -385,9 +409,26 @@ func sanctuary() -> int:
 			bought = Game.buy(str(pick.id))
 			wear_best()
 	for it: Dictionary in Game.craft_stock():
-		if better(it) and cover(it.craft, true) and Game.can_craft(str(it.id)):
-			note_cost(it.craft)
+		if better(it) and cover(craft_cost(it), true) and Game.can_craft(str(it.id)):
+			note_cost(craft_cost(it))
 			Game.craft(str(it.id))
+			wear_best()
+	# v2, before the forge's other work: tune the keyed core when the guardian cores and the gold are there; open the
+	# second relic socket once there is a second relic to put in it
+	if Game.rpg2():
+		# the keyed core goes where the heir's hand is: Orren moves it to a new blade
+		var keyed := Progression.keyed_core(Game.profile)
+		if Game.core_in().is_empty() and not keyed.is_empty() and Game.set_core_block(str(keyed.id), str(Game.profile.equipped.weapon)) == "":
+			note_cost(Game.set_core_cost(str(keyed.id)))
+			Game.set_core(str(keyed.id), str(Game.profile.equipped.weapon))
+		var c := Game.core_in()
+		while not c.is_empty() and Game.core_upgrade_block(str(c.id)) == "":
+			note_cost(Game.core_upgrade_next(str(c.id)).cost)
+			Game.core_upgrade(str(c.id))
+		var relics: int = Game.profile.inventory.filter(func(id): return Game.category_of(str(id)) == "relic").size()
+		if relics >= 2 and Game.open_relic_socket_block() == "":
+			note_cost(Progression.socket_cost())
+			Game.open_relic_socket()
 			wear_best()
 	var worked := true
 	while worked:
@@ -670,3 +711,16 @@ func gen_line(i: int, keys: Array, notes: Array) -> void:
 		print("  optional    %3d fights, %2d defeats, %5.1f min of fighting; about %3.0f min more" % [int(opt.fights), int(opt.deaths), float(opt.fight_s) / 60.0, clock_minutes(keys[1])])
 	for n: String in notes:
 		print("  " + n)
+
+# ------------------------------------------------------------------ --rpg2: the curve through Chapter I and the first roads
+func rpg2_report() -> void:
+	print("\nRPG PROGRESSION v2  (one currency: a shard is %d gold; materials %s plus guardian cores)" % [Progression.shard_gold(), str(Db.progression.materials.kept)])
+	print("  %5s %-10s %-20s %5s %6s  %-8s %4s %5s %4s  %s" % ["fight", "region", "foe", "paid", "held", "mastery", "core", "abil", "gcore", "opened"])
+	for r: Array in curve:
+		print("  %5d %-10s %-20s %5d %6d  %3d / %d  %4d %5d %4d  %s" % r)
+	var w := str(Game.profile.equipped.weapon)
+	var c := Game.core_in()
+	print("  at the end: %s, mastery tier %d; core level %d, abilities %s (ready %s); recipes %s; second relic socket %s" % [Db.item(w).name,
+		Game.weapon_mastery(w).tier, int(c.get("level", 0)), str(c.get("abilities", [])), str(c.get("active", [])), str(Game.profile.rpg2.recipes),
+		"open" if Game.relic_socket_open("ring") else "shut"])
+

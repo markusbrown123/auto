@@ -1,0 +1,4155 @@
+{
+ "about": "Chapter I, script v3 (docs/CHAPTER1_SCRIPT.md), behind the story_v2 switch. Laid over data/dialogue.json by src/core/story.gd for a profile with the flag story_v2. Written by tools/gen_dialogue.py; do not edit by hand.",
+ "lines": {
+  "opening_01": {
+   "speaker": "narrator",
+   "text": "Once, men begged the gods to spare them from death.",
+   "dir": "slow, grave",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 51,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/opening_01.ogg",
+    "f": "res://assets/audio/vo/opening_01.ogg"
+   },
+   "recorded": true
+  },
+  "opening_02": {
+   "speaker": "narrator",
+   "text": "Then men became gods.",
+   "dir": "quiet awe",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 21,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/opening_02.ogg",
+    "f": "res://assets/audio/vo/opening_02.ogg"
+   },
+   "recorded": true
+  },
+  "opening_03": {
+   "speaker": "narrator",
+   "text": "They built bodies that could not grow old. Thrones that could not be inherited. Kingdoms that could not escape them.",
+   "dir": "measured",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 116,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/opening_03.ogg",
+    "f": "res://assets/audio/vo/opening_03.ogg"
+   },
+   "recorded": true
+  },
+  "opening_04": {
+   "speaker": "narrator",
+   "text": "Eternity did not save them from the people they ruled.",
+   "dir": "harder, level; no rise at the end",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 54,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/opening_04.ogg",
+    "f": "res://assets/audio/vo/opening_04.ogg"
+   },
+   "recorded": true
+  },
+  "opening_05": {
+   "speaker": "narrator",
+   "text": "Their crowns fell. For three hundred years, we believed ourselves free.",
+   "dir": "elegiac; a breath after 'fell', almost warm on 'free'",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 71,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/opening_05.ogg",
+    "f": "res://assets/audio/vo/opening_05.ogg"
+   },
+   "recorded": true
+  },
+  "opening_06": {
+   "speaker": "narrator",
+   "text": "We were wrong.",
+   "dir": "near whisper",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 14,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/opening_06.ogg",
+    "f": "res://assets/audio/vo/opening_06.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_open_01": {
+   "speaker": "narrator",
+   "text": "A steward was left to keep their machines running.",
+   "dir": "slow, grave",
+   "voice": "narrator",
+   "optional": false,
+   "status": "CHANGED",
+   "chars": 50,
+   "record": [
+    "narrator"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_open_02": {
+   "speaker": "narrator",
+   "text": "Harvests failed and were mended. Villages fell silent and were forgotten. Upon the throne, nothing changed.",
+   "dir": "measured",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 107,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_open_02.ogg",
+    "f": "res://assets/audio/vo/gen1_open_02.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_open_03": {
+   "speaker": "narrator",
+   "text": "One warden of the low road dared to ask what such permanence had cost.",
+   "dir": "quieter",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 70,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_open_03.ogg",
+    "f": "res://assets/audio/vo/gen1_open_03.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_letter_01": {
+   "speaker": "text",
+   "text": "Taren.\nThey aren't moving the villages. They're taking them.\nDon't come here. Kiss the little one for me.\nL.",
+   "dir": "a woman's quick, slanted hand; unvoiced (owner decision 29)",
+   "hold": 7.0,
+   "optional": false,
+   "status": "TEXT",
+   "record": [],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false,
+   "chars": 108
+  },
+  "gen1_monarch_01": {
+   "speaker": "monarch",
+   "text": "Warden of the low road. Your father stood where you are standing, once, about a bridge. I had it built.",
+   "dir": "courteous, unhurried; he remembers, and wants Taren to know that he remembers",
+   "voice": "monarch",
+   "optional": false,
+   "status": "NEW",
+   "chars": 103,
+   "record": [
+    "monarch"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_throne_01": {
+   "speaker": "taren",
+   "text": "Three villages have fallen silent. Their names are struck from your records.",
+   "dir": "level, not afraid",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 76,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_throne_01_m.ogg",
+    "f": "res://assets/audio/vo/gen1_throne_01_m.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_throne_02": {
+   "speaker": "monarch",
+   "text": "Their silence has bought another winter for thousands.",
+   "dir": "regal, unhurried",
+   "voice": "monarch",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 54,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_throne_02.ogg",
+    "f": "res://assets/audio/vo/gen1_throne_02.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_throne_03": {
+   "speaker": "taren",
+   "text": "You speak of people as though they were coin.",
+   "dir": "hard",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 45,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_throne_03_m.ogg",
+    "f": "res://assets/audio/vo/gen1_throne_03_m.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_throne_04": {
+   "speaker": "monarch",
+   "text": "A ruler must count what others refuse to count.",
+   "dir": "patient",
+   "voice": "monarch",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 47,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_throne_04.ogg",
+    "f": "res://assets/audio/vo/gen1_throne_04.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_sister_01": {
+   "speaker": "taren",
+   "text": "And Lyra. One of your engineers. Your record says she died in your lower works.",
+   "dir": "lower; this is why he came; her name costs him something",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "NEW",
+   "chars": 79,
+   "record": [
+    "taren_d"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_sister_02": {
+   "speaker": "monarch",
+   "text": "She was clever. Clever people find the edges of things.",
+   "dir": "almost regret; then nothing",
+   "voice": "monarch",
+   "optional": false,
+   "status": "NEW",
+   "chars": 55,
+   "record": [
+    "monarch"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_sister_03": {
+   "speaker": "taren",
+   "text": "Where is she?",
+   "dir": "quiet, very hard",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "NEW",
+   "chars": 13,
+   "record": [
+    "taren_d"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_guard_01": {
+   "speaker": "monarch",
+   "text": "Show the warden to the gate.",
+   "dir": "bored, final",
+   "voice": "monarch",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 28,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_guard_01.ogg",
+    "f": "res://assets/audio/vo/gen1_guard_01.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_records_01": {
+   "speaker": "taren",
+   "text": "The count is behind that seal. I did not climb this far to be told the sum.",
+   "dir": "moving already",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 75,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_records_01_m.ogg",
+    "f": "res://assets/audio/vo/gen1_records_01_m.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_records_02": {
+   "speaker": "monarch",
+   "text": "Then you climbed for nothing.",
+   "dir": "rising",
+   "voice": "monarch",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 29,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_records_02.ogg",
+    "f": "res://assets/audio/vo/gen1_records_02.ogg"
+   },
+   "recorded": true
+  },
+  "monarch_restored_01": {
+   "speaker": "monarch",
+   "text": "You see the difficulty. I am not the thing that is keeping me.",
+   "dir": "rising, almost apologetic",
+   "voice": "monarch",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 62,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/monarch_restored_01.ogg",
+    "f": "res://assets/audio/vo/monarch_restored_01.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_panel_01": {
+   "speaker": "text",
+   "text": "WENMERE \u00b7 CALLOW \u00b7 STAYNE \u2014 CONSIGNED\nLYRA, CROWNWRIGHT 3RD GRADE \u2014 INTEGRATED",
+   "dir": "the records panel, cracked open; legible for three seconds",
+   "hold": 3.2,
+   "optional": false,
+   "status": "TEXT",
+   "record": [],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false,
+   "chars": 78
+  },
+  "gen1_seal_01": {
+   "speaker": "monarch",
+   "text": "Enough. Seal the hall.",
+   "dir": "cold; to someone unseen",
+   "voice": "monarch",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 22,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_seal_01.ogg",
+    "f": "res://assets/audio/vo/gen1_seal_01.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_seal_02": {
+   "speaker": "monarch",
+   "text": "You have done nothing but leave this burden to another.",
+   "dir": "through the door; almost pity",
+   "voice": "monarch",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 55,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_seal_02.ogg",
+    "f": "res://assets/audio/vo/gen1_seal_02.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_seal_03": {
+   "speaker": "taren",
+   "text": "Then another will come better prepared.",
+   "dir": "failing, certain",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 39,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_seal_03_m.ogg",
+    "f": "res://assets/audio/vo/gen1_seal_03_m.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_engine_01": {
+   "speaker": "lyra",
+   "text": "Warden. Here.",
+   "dir": "the machine edge heavy and broken, as if through water; barely a voice; afraid of being overheard",
+   "voice": "lyra_g1",
+   "optional": false,
+   "status": "NEW",
+   "chars": 13,
+   "record": [
+    "lyra_g1"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_engine_02": {
+   "speaker": "taren",
+   "text": "Who's there?",
+   "dir": "weak; wary even now",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "NEW",
+   "chars": 12,
+   "record": [
+    "taren_d"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_engine_03": {
+   "speaker": "lyra",
+   "text": "Quietly. He's at the door. Put your sword in the block.",
+   "dir": "urgent, low; holding herself together",
+   "voice": "lyra_g1",
+   "optional": false,
+   "status": "NEW",
+   "chars": 55,
+   "record": [
+    "lyra_g1"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_engine_05": {
+   "speaker": "taren",
+   "text": "Why?",
+   "dir": "barely; the old stubbornness, even now",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "NEW",
+   "chars": 4,
+   "record": [
+    "taren_d"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_engine_04": {
+   "speaker": "lyra",
+   "text": "It will keep what you know. Keep your hand on it. For your child.",
+   "dir": "fast, then steady; breaking on 'child'",
+   "voice": "lyra_g1",
+   "optional": false,
+   "status": "NEW",
+   "chars": 65,
+   "record": [
+    "lyra_g1"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_kneel_01": {
+   "speaker": "narrator",
+   "text": "He could not end the Monarch. So he chose what his death would leave behind.",
+   "dir": "grave, plain; no rise",
+   "voice": "narrator",
+   "optional": false,
+   "status": "CHANGED",
+   "chars": 76,
+   "record": [
+    "narrator"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_kneel_02": {
+   "speaker": "narrator",
+   "text": "He knelt, and sealed all he had learned inside the machine, to wait for an heir.",
+   "dir": "quieter; a breath after 'knelt'",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 80,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_kneel_02.ogg",
+    "f": "res://assets/audio/vo/gen1_kneel_02.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_last_01": {
+   "speaker": "taren",
+   "text": "Tell them I'll be late home.",
+   "dir": "the last breath; gentle, to the voice and to no one",
+   "voice": "taren_d",
+   "optional": false,
+   "status": "NEW",
+   "chars": 28,
+   "record": [
+    "taren_d"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen1_close_m_01": {
+   "speaker": "narrator",
+   "text": "His name disappeared from the royal histories.",
+   "dir": "elegiac",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 46,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_close_m_01.ogg",
+    "f": "res://assets/audio/vo/gen1_close_m_01.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_close_m_02": {
+   "speaker": "narrator",
+   "text": "But not from those of his house.",
+   "dir": "near whisper",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 32,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_close_m_02.ogg",
+    "f": "res://assets/audio/vo/gen1_close_m_02.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_years_01": {
+   "speaker": "narrator",
+   "text": "He left a child. For twenty-two years that child was hidden, and trained, and told the truth.",
+   "dir": "measured; each 'and' a step",
+   "voice": "narrator",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 93,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/gen1_years_01.ogg",
+    "f": "res://assets/audio/vo/gen1_years_01.ogg"
+   },
+   "recorded": true
+  },
+  "gen1_years_02": {
+   "speaker": "narrator",
+   "text": "The machine would give what he left to no one under thirty. Now the child is thirty, and climbs the same road.",
+   "dir": "measured; a small weight on 'thirty'; near whisper on 'the same road'",
+   "voice": "narrator",
+   "optional": false,
+   "status": "CHANGED",
+   "chars": 110,
+   "record": [
+    "narrator"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "gen2_arrive_m_01": {
+   "speaker": "player",
+   "text": "I know where you died, Father. I would know why.",
+   "dir": "low, to the gate",
+   "body": "m",
+   "voice": "corran_e",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 48,
+   "record": [
+    "corran_e"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/gen2_arrive_m_01_m.ogg",
+    "f": ""
+   },
+   "recorded": true
+  },
+  "gen2_arrive_f_01": {
+   "speaker": "player",
+   "text": "I know where you died, Father. I would know why.",
+   "dir": "low, to the gate",
+   "body": "f",
+   "voice": "elin_fd",
+   "optional": false,
+   "status": "CHANGED",
+   "chars": 48,
+   "record": [
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "entry_01": {
+   "speaker": "player",
+   "text": "Orren said it would be cold.",
+   "dir": "to themself; a breath of humour against fear",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 28,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_01": {
+   "speaker": "lyra",
+   "text": "Can you hear me?",
+   "dir": "tentative, through old machinery",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 16,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/awakening_01.ogg",
+    "f": "res://assets/audio/vo/awakening_01.ogg"
+   },
+   "recorded": true
+  },
+  "awakening_02": {
+   "speaker": "player",
+   "text": "Who are you?",
+   "dir": "hoarse, just woken",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "KEEP",
+   "chars": 12,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/awakening_02_m.ogg",
+    "f": "res://assets/audio/vo/awakening_02_f.ogg"
+   },
+   "recorded": true
+  },
+  "awakening_03": {
+   "speaker": "lyra",
+   "text": "Someone who has been waiting a very long time.",
+   "dir": "relief held back",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 46,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/awakening_03.ogg",
+    "f": "res://assets/audio/vo/awakening_03.ogg"
+   },
+   "recorded": true
+  },
+  "awakening_04": {
+   "speaker": "player",
+   "text": "What happened here?",
+   "dir": "wary; looking at the block",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "KEEP",
+   "chars": 19,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/awakening_04_m.ogg",
+    "f": "res://assets/audio/vo/awakening_04_f.ogg"
+   },
+   "recorded": true
+  },
+  "awakening_05": {
+   "speaker": "lyra",
+   "text": "That depends. What do you remember?",
+   "dir": "careful",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 35,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/awakening_05.ogg",
+    "f": "res://assets/audio/vo/awakening_05.ogg"
+   },
+   "recorded": true
+  },
+  "awakening_06": {
+   "speaker": "player",
+   "text": "I remember dying here. But it wasn't me.",
+   "dir": "low, unsettled, not dramatic; a pause before 'But'",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "KEEP",
+   "chars": 40,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/awakening_06_m.ogg",
+    "f": "res://assets/audio/vo/awakening_06_f.ogg"
+   },
+   "recorded": true
+  },
+  "awakening_07": {
+   "speaker": "lyra",
+   "text": "Then it worked.",
+   "dir": "quiet wonder",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 15,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/awakening_07.ogg",
+    "f": "res://assets/audio/vo/awakening_07.ogg"
+   },
+   "recorded": true
+  },
+  "awakening_08": {
+   "speaker": "player",
+   "text": "What worked?",
+   "dir": "sharp; they do not like being worked on",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 12,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_09": {
+   "speaker": "lyra",
+   "text": "He left you what he knew, and how he fought. Pieces of what he saw. Not him.",
+   "dir": "careful, kind; she has thought about how to say this",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 76,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_10": {
+   "speaker": "player",
+   "text": "He was here. All this time.",
+   "dir": "quiet",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 27,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_11": {
+   "speaker": "lyra",
+   "text": "I laid him there. There was no one to bury him, and the cold was all I had.",
+   "dir": "plain; she is not asking to be forgiven",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 75,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_12": {
+   "speaker": "lyra",
+   "text": "He asked me to tell you something. 'Tell them I'll be late home.'",
+   "dir": "she has carried it twenty-two years; she gets through it",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 65,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_13": {
+   "speaker": "player",
+   "text": "He said a fortnight.",
+   "dir": "almost nothing; the child of eight, for one line",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 20,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_14": {
+   "speaker": "player",
+   "text": "Why are you helping me?",
+   "dir": "still wary; harder now",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 23,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_15": {
+   "speaker": "lyra",
+   "text": "Because I couldn't help him.",
+   "dir": "the truth; it costs her",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 28,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_16": {
+   "speaker": "player",
+   "text": "That isn't a name.",
+   "dir": "flat",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 18,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_17": {
+   "speaker": "lyra",
+   "text": "No. You'll have it from me face to face. Not through a grille.",
+   "dir": "firm; she has decided this long ago",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 62,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_18": {
+   "speaker": "player",
+   "text": "Twenty-two years of people deciding what I'm ready for.",
+   "dir": "the anger, finally; quiet and bitter",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 55,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "awakening_19": {
+   "speaker": "lyra",
+   "text": "What his sword kept, yours carries now.",
+   "dir": "gentle; letting the anger stand",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 39,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "witness_call_01": {
+   "speaker": "lyra",
+   "text": "The door won't open. That device beside it... it isn't on any of my plans.",
+   "dir": "puzzled, then wary; slower after the pause, eyes on the device",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 74,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_call_01.ogg",
+    "f": "res://assets/audio/vo/witness_call_01.ogg"
+   },
+   "recorded": true
+  },
+  "witness_discovery_02": {
+   "speaker": "witness",
+   "text": "Ah. At last. I had begun to suspect the dead were better company.",
+   "dir": "dry, unhurried, from the dark",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 65,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_discovery_02.ogg",
+    "f": "res://assets/audio/vo/witness_discovery_02.ogg"
+   },
+   "recorded": true
+  },
+  "witness_discovery_03": {
+   "speaker": "player",
+   "text": "What are you?",
+   "dir": "guarded",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "KEEP",
+   "chars": 13,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/witness_discovery_03_m.ogg",
+    "f": "res://assets/audio/vo/witness_discovery_03_f.ogg"
+   },
+   "recorded": true
+  },
+  "witness_discovery_04": {
+   "speaker": "witness",
+   "text": "A witness to rather more than I would care to remember.",
+   "dir": "wry",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 55,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_discovery_04.ogg",
+    "f": "res://assets/audio/vo/witness_discovery_04.ogg"
+   },
+   "recorded": true
+  },
+  "witness_discovery_05": {
+   "speaker": "witness",
+   "text": "And rather less than I ought. They cut a good deal out of me before they shut me away.",
+   "dir": "lighter than it should be; the smile goes on 'shut me away'",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 86,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_discovery_05.ogg",
+    "f": "res://assets/audio/vo/witness_discovery_05.ogg"
+   },
+   "recorded": true
+  },
+  "witness_discovery_06": {
+   "speaker": "player",
+   "text": "Who did?",
+   "dir": "direct",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "KEEP",
+   "chars": 8,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/witness_discovery_06_m.ogg",
+    "f": "res://assets/audio/vo/witness_discovery_06_f.ogg"
+   },
+   "recorded": true
+  },
+  "witness_discovery_07": {
+   "speaker": "witness",
+   "text": "If I knew, I should be a happier ornament. Lift me out. I weigh very little, and I know this road.",
+   "dir": "brisk; 'Lift me out' a request, never an order",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 98,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_discovery_07.ogg",
+    "f": "res://assets/audio/vo/witness_discovery_07.ogg"
+   },
+   "recorded": true
+  },
+  "witness_discovery_08": {
+   "speaker": "lyra",
+   "text": "I do not know what that is. I do not like not knowing.",
+   "dir": "low, to the player",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 54,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_discovery_08.ogg",
+    "f": "res://assets/audio/vo/witness_discovery_08.ogg"
+   },
+   "recorded": true
+  },
+  "witness_discovery_09": {
+   "speaker": "witness",
+   "text": "The voice in the walls disapproves of me. Good. We shall get on.",
+   "dir": "amused",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 64,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_discovery_09.ogg",
+    "f": "res://assets/audio/vo/witness_discovery_09.ogg"
+   },
+   "recorded": true
+  },
+  "witness_name_01": {
+   "speaker": "player",
+   "text": "Have you a name?",
+   "dir": "a little thrown",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 16,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "witness_name_02": {
+   "speaker": "witness",
+   "text": "Rook. That much they left me.",
+   "dir": "light, with something under it",
+   "sets": "rook_named",
+   "voice": "rook",
+   "optional": false,
+   "status": "NEW",
+   "chars": 29,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "witness_name_03": {
+   "speaker": "player",
+   "text": "At least one of you has one.",
+   "dir": "dry; a glance at the grille",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 28,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "witness_name_04": {
+   "speaker": "witness",
+   "text": "Coy, is she? I had her down as rude.",
+   "dir": "delighted",
+   "voice": "rook",
+   "optional": false,
+   "status": "NEW",
+   "chars": 36,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "witness_chamber_01": {
+   "speaker": "witness",
+   "text": "They set me here to watch that cradle. You are what it kept. Let me see you safely out.",
+   "dir": "quiet, curious; 'what it kept' plain, not ominous",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 87,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_chamber_01.ogg",
+    "f": "res://assets/audio/vo/witness_chamber_01.ogg"
+   },
+   "recorded": true
+  },
+  "witness_chamber_02": {
+   "speaker": "witness",
+   "text": "This door answers to the old seals. So, as it happens, do I.",
+   "dir": "brisk",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 60,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/witness_chamber_02.ogg",
+    "f": "res://assets/audio/vo/witness_chamber_02.ogg"
+   },
+   "recorded": true
+  },
+  "awakening_20": {
+   "speaker": "lyra",
+   "text": "That was his, too.",
+   "dir": "quiet",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 18,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "first_road_01": {
+   "speaker": "lyra",
+   "text": "The doors above you open onto what was a fortress. Walk. Your body remembers how, even if you don't.",
+   "dir": "gentle",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 100,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/first_road_01.ogg",
+    "f": "res://assets/audio/vo/first_road_01.ogg"
+   },
+   "recorded": true
+  },
+  "first_road_02": {
+   "speaker": "lyra",
+   "text": "Tap where you want to go. If something stands in the way, it has been standing there a long time.",
+   "dir": "dry",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 97,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/first_road_02.ogg",
+    "f": "res://assets/audio/vo/first_road_02.ogg"
+   },
+   "recorded": true
+  },
+  "first_road_03": {
+   "speaker": "player",
+   "text": "There's a keep out there. He saw people taken into it.",
+   "dir": "slowly; the memory surfacing as they speak",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 54,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "first_road_04": {
+   "speaker": "lyra",
+   "text": "The station under it. That's where he was going. It's the only way out, too.",
+   "dir": "plain",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 76,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "w_courtyard_sky_01": {
+   "speaker": "witness",
+   "text": "Still the same sky. I'd hoped someone would have done something about that.",
+   "dir": "dry; then he looks up a moment too long",
+   "voice": "rook",
+   "optional": true,
+   "status": "NEW",
+   "chars": 75,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "courtyard_0_01": {
+   "speaker": "lyra",
+   "text": "Those statues were kings once. People prayed to them. Some of them answered.",
+   "dir": "low",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 76,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/courtyard_0_01.ogg",
+    "f": "res://assets/audio/vo/courtyard_0_01.ogg"
+   },
+   "recorded": true
+  },
+  "w_courtyard_approach_01": {
+   "speaker": "witness",
+   "text": "So this is what became of the outer court. It had a grander name when it stood. I forget it. Mercifully.",
+   "dir": "surveying",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 104,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_courtyard_approach_01.ogg",
+    "f": "res://assets/audio/vo/w_courtyard_approach_01.ogg"
+   },
+   "recorded": true
+  },
+  "courtyard_1_01": {
+   "speaker": "lyra",
+   "text": "Look beneath the armour. There's still light. Something was keeping it alive.",
+   "dir": "uneasy, precise; slows on 'still light'",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 77,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/courtyard_1_01.ogg",
+    "f": "res://assets/audio/vo/courtyard_1_01.ogg"
+   },
+   "recorded": true
+  },
+  "sx_cy_cycle_count_01": {
+   "speaker": "lyra",
+   "text": "That mark was not there the first time. Or you could not see it. I cannot tell which is worse.",
+   "dir": "unsteady; the second sentence slower",
+   "voice": "lyra",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 94,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/sx_cy_cycle_count_01.ogg",
+    "f": "res://assets/audio/vo/sx_cy_cycle_count_01.ogg"
+   },
+   "recorded": true
+  },
+  "w_courtyard_chest_01": {
+   "speaker": "witness",
+   "text": "Garrison issue. Somebody counted every piece out. I have a terrible feeling it was me.",
+   "dir": "dry, peering in; the last clause rueful, not comic",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 86,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_courtyard_chest_01.ogg",
+    "f": "res://assets/audio/vo/w_courtyard_chest_01.ogg"
+   },
+   "recorded": true
+  },
+  "courtyard_2_01": {
+   "speaker": "lyra",
+   "text": "It salutes before it strikes. Somebody drilled it. The drill is all that is left.",
+   "dir": "precise, unsettled; flat and slow on the last sentence",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 81,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/courtyard_2_01.ogg",
+    "f": "res://assets/audio/vo/courtyard_2_01.ogg"
+   },
+   "recorded": true
+  },
+  "sx_cy_loose_stone_01": {
+   "speaker": "lyra",
+   "text": "That one has been lifted before. Often, and carefully.",
+   "dir": "quiet",
+   "voice": "lyra",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 54,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/sx_cy_loose_stone_01.ogg",
+    "f": "res://assets/audio/vo/sx_cy_loose_stone_01.ogg"
+   },
+   "recorded": true
+  },
+  "courtyard_3_01": {
+   "speaker": "lyra",
+   "text": "The winch should hold. Strange how much of their work still does.",
+   "dir": "matter of fact, then quieter; curious, uneasy",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 65,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/courtyard_3_01.ogg",
+    "f": "res://assets/audio/vo/courtyard_3_01.ogg"
+   },
+   "recorded": true
+  },
+  "w_courtyard_gate_01": {
+   "speaker": "witness",
+   "text": "That gate once bore the banners of thirteen kings. Now look at it. Eternity has a peculiar sense of humour.",
+   "dir": "dry",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 107,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_courtyard_gate_01.ogg",
+    "f": "res://assets/audio/vo/w_courtyard_gate_01.ogg"
+   },
+   "recorded": true
+  },
+  "rebirth_2_01": {
+   "speaker": "lyra",
+   "text": "You remembered something this time, didn't you?",
+   "dir": "close, intimate",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 47,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/rebirth_2_01.ogg",
+    "f": "res://assets/audio/vo/rebirth_2_01.ogg"
+   },
+   "recorded": true
+  },
+  "courtyard_3_02": {
+   "speaker": "player",
+   "text": "He hid here. They walked them past in a line. Nobody fought.",
+   "dir": "quiet, shaken",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 60,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "courtyard_4_01": {
+   "speaker": "lyra",
+   "text": "That one was built to break gates. When it swings, move aside.",
+   "dir": "quick, low; plain advice",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 62,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/courtyard_4_01.ogg",
+    "f": "res://assets/audio/vo/courtyard_4_01.ogg"
+   },
+   "recorded": true
+  },
+  "w_courtyard_passage_01": {
+   "speaker": "witness",
+   "text": "They built the passage narrow so that one man could hold it. Nobody asked which man.",
+   "dir": "flat",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 84,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_courtyard_passage_01.ogg",
+    "f": "res://assets/audio/vo/w_courtyard_passage_01.ogg"
+   },
+   "recorded": true
+  },
+  "sx_cy_charcoal_sketch_01": {
+   "speaker": "lyra",
+   "text": "Not of here. Somebody wanted that place found again. Keep it.",
+   "dir": "curious, quick; 'Keep it' firm",
+   "voice": "lyra",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 61,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/sx_cy_charcoal_sketch_01.ogg",
+    "f": "res://assets/audio/vo/sx_cy_charcoal_sketch_01.ogg"
+   },
+   "recorded": true
+  },
+  "courtyard_5_01": {
+   "speaker": "lyra",
+   "text": "Rest. That candle is not a candle, but it will not hurt you.",
+   "dir": "soft",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 60,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/courtyard_5_01.ogg",
+    "f": "res://assets/audio/vo/courtyard_5_01.ogg"
+   },
+   "recorded": true
+  },
+  "w_courtyard_candle_01": {
+   "speaker": "witness",
+   "text": "A candle three hundred years alight. In my day we called that a miracle. We were paid to.",
+   "dir": "dry",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 89,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_courtyard_candle_01.ogg",
+    "f": "res://assets/audio/vo/w_courtyard_candle_01.ogg"
+   },
+   "recorded": true
+  },
+  "sx_cy_second_candle_01": {
+   "speaker": "lyra",
+   "text": "I did not light that one. I want that understood.",
+   "dir": "uneasy",
+   "voice": "lyra",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 49,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/sx_cy_second_candle_01.ogg",
+    "f": "res://assets/audio/vo/sx_cy_second_candle_01.ogg"
+   },
+   "recorded": true
+  },
+  "courtyard_6_01": {
+   "speaker": "lyra",
+   "text": "He is still at his post. Nobody ever told him the war was over.",
+   "dir": "sad",
+   "voice": "lyra",
+   "optional": false,
+   "status": "CHANGED",
+   "chars": 63,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "courtyard_6_02": {
+   "speaker": "player",
+   "text": "The station's behind him. He was standing there then, too.",
+   "dir": "low; the father's memory",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 58,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "w_sentinel_approach_01": {
+   "speaker": "witness",
+   "text": "He does not speak any more. Whatever he guards, he guards it with the blade.",
+   "dir": "quiet",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 76,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_sentinel_approach_01.ogg",
+    "f": "res://assets/audio/vo/w_sentinel_approach_01.ogg"
+   },
+   "recorded": true
+  },
+  "sentinel_retry_01": {
+   "speaker": "witness",
+   "text": "Again, then. Take your time. Watch his blade.",
+   "dir": "low, steady; encouragement, not mockery",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 45,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/sentinel_retry_01.ogg",
+    "f": "res://assets/audio/vo/sentinel_retry_01.ogg"
+   },
+   "recorded": true
+  },
+  "sentinel_memory_01": {
+   "speaker": "archivist",
+   "text": "Record incomplete. Observer lost. Memory retained.",
+   "dir": "calm, broken cadence; equal weight on each pair",
+   "voice": "archive",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 50,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/sentinel_memory_01.ogg",
+    "f": "res://assets/audio/vo/sentinel_memory_01.ogg"
+   },
+   "recorded": true
+  },
+  "sentinel_memory_02": {
+   "speaker": "archivist",
+   "text": "Subject: gate sergeant. Forty-one years in service. Volunteered. Term promised: one winter.",
+   "dir": "even, a clerk reading; a small gap before 'one winter'",
+   "voice": "archive",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 91,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/sentinel_memory_02.ogg",
+    "f": "res://assets/audio/vo/sentinel_memory_02.ogg"
+   },
+   "recorded": true
+  },
+  "sentinel_memory_03": {
+   "speaker": "lyra",
+   "text": "They were people. All of them.",
+   "dir": "quiet, not a lecture; then silence",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 30,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/sentinel_memory_03.ogg",
+    "f": "res://assets/audio/vo/sentinel_memory_03.ogg"
+   },
+   "recorded": true
+  },
+  "w_sentinel_victory_01": {
+   "speaker": "witness",
+   "text": "One winter, they told him. I believe I wrote that order down. I hope I argued.",
+   "dir": "troubled, a memory returning",
+   "voice": "rook",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 78,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_sentinel_victory_01.ogg",
+    "f": "res://assets/audio/vo/w_sentinel_victory_01.ogg"
+   },
+   "recorded": true
+  },
+  "sentinel_relief_01": {
+   "speaker": "player",
+   "text": "Sergeant. You're relieved.",
+   "dir": "plain; no ceremony in the voice",
+   "sets": "sentinel_relieved",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "NEW",
+   "chars": 26,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_01": {
+   "speaker": "witness",
+   "text": "A waystation. People came in at that end, and went on by cart.",
+   "dir": "quiet; for once nothing clever",
+   "voice": "rook",
+   "optional": false,
+   "status": "NEW",
+   "chars": 62,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_02": {
+   "speaker": "archivist",
+   "text": "Consignment record. Wenmere, Callow, Stayne. Three hundred and twelve persons. Forwarded: Blackwood Holding.",
+   "dir": "the same clerk; no weight on anything",
+   "voice": "archive",
+   "optional": false,
+   "status": "NEW",
+   "chars": 108,
+   "record": [
+    "archive"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_03": {
+   "speaker": "player",
+   "text": "The villages he asked about.",
+   "dir": "barely aloud",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 28,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_04": {
+   "speaker": "archivist",
+   "text": "Latest consignment: Harrowby. Thirty-eight persons. Forwarded eleven days ago.",
+   "dir": "the same",
+   "voice": "archive",
+   "optional": false,
+   "status": "NEW",
+   "chars": 78,
+   "record": [
+    "archive"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_05": {
+   "speaker": "player",
+   "text": "Harrowby. I know people in Harrowby.",
+   "dir": "it lands; quiet",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 36,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_06": {
+   "speaker": "lyra",
+   "text": "Eleven days. They're still doing it.",
+   "dir": "shaken; the steadiness goes out of her",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 36,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_07": {
+   "speaker": "witness",
+   "text": "I know how this ledger is ruled. I'd rather not know why.",
+   "dir": "low; the wit gone",
+   "voice": "rook",
+   "optional": false,
+   "status": "NEW",
+   "chars": 57,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_08": {
+   "speaker": "player",
+   "text": "Then some of them could still be alive.",
+   "dir": "a decision, not a hope",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 39,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_09": {
+   "speaker": "lyra",
+   "text": "If they are, they're in the Blackwood.",
+   "dir": "recovering; precise again",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 38,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_10": {
+   "speaker": "witness",
+   "text": "The old royal forest. I know the road, and I've never liked it.",
+   "dir": "dry, low; himself again, nearly",
+   "voice": "rook",
+   "optional": false,
+   "status": "NEW",
+   "chars": 63,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_11": {
+   "speaker": "player",
+   "text": "And whoever sends them?",
+   "dir": "cold",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 23,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_12": {
+   "speaker": "lyra",
+   "text": "Every road in this kingdom ends at him. Start with the forest.",
+   "dir": "firm; she means both halves",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 62,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_13": {
+   "speaker": "lyra",
+   "text": "There's a stair at the back. Someone's been waiting at the bottom of it.",
+   "dir": "warm, a smile in it",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 72,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "station_14": {
+   "speaker": "player",
+   "text": "Orren.",
+   "dir": "relief cracking through",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 6,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_01": {
+   "speaker": "orren",
+   "text": "Look at you. Still in one piece.",
+   "dir": "gruff; the relief gets out anyway, half a laugh",
+   "voice": "orren",
+   "optional": false,
+   "status": "NEW",
+   "chars": 32,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_02": {
+   "speaker": "player",
+   "text": "Mostly.",
+   "dir": "the first easy word in the chapter",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 7,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_intro_01": {
+   "speaker": "orren",
+   "text": "Come here. Let's see what you've brought me.",
+   "dir": "a craftsman sizing up a job, to hide everything else",
+   "voice": "orren",
+   "optional": false,
+   "status": "CHANGED",
+   "chars": 44,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_03": {
+   "speaker": "orren",
+   "text": "I set that core in blank. Look at it now.",
+   "dir": "quiet; the joke gone",
+   "voice": "orren",
+   "optional": false,
+   "status": "NEW",
+   "chars": 41,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_intro_02": {
+   "speaker": "orren",
+   "text": "That core's older than my whole line. Mind you don't drop it.",
+   "dir": "dry; 'Mind you' a plain warning, not a joke",
+   "voice": "orren",
+   "optional": false,
+   "status": "CHANGED",
+   "chars": 61,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_04": {
+   "speaker": "orren",
+   "text": "Twenty-two years mending that thing for her. You'd better have come out right.",
+   "dir": "back to gruff; 'for her' slips out",
+   "voice": "orren",
+   "optional": false,
+   "status": "NEW",
+   "chars": 78,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_05": {
+   "speaker": "player",
+   "text": "Her. The voice. Who is she?",
+   "dir": "sharp",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 27,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_06": {
+   "speaker": "orren",
+   "text": "Someone who asked to tell you herself. I gave my word.",
+   "dir": "steady, not unkind; he does not like it",
+   "voice": "orren",
+   "optional": false,
+   "status": "NEW",
+   "chars": 54,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_07": {
+   "speaker": "player",
+   "text": "Then you tell me.",
+   "dir": "hard; to the lamp",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 17,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_08": {
+   "speaker": "lyra",
+   "text": "Not here. He listens on these old lines for names, and mine is one he knows.",
+   "dir": "low and quick; not an excuse, a fact",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 76,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_09": {
+   "speaker": "lyra",
+   "text": "There's a room on your road he can't hear. I'll tell you there. All of it.",
+   "dir": "a promise; she means it",
+   "voice": "lyra",
+   "optional": false,
+   "status": "NEW",
+   "chars": 74,
+   "record": [
+    "lyra"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_10": {
+   "speaker": "orren",
+   "text": "Aye. And don't you leave it too long.",
+   "dir": "to the lamp, gruff; an old argument",
+   "voice": "orren",
+   "optional": false,
+   "status": "NEW",
+   "chars": 37,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_11": {
+   "speaker": "player",
+   "text": "Harrowby's people were sent to the Blackwood.",
+   "dir": "flat, already moving on",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 45,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_meet_12": {
+   "speaker": "orren",
+   "text": "Then you'll not go in that plate. My grandad burned charcoal on the edge of that wood. Nothing in there fights fair.",
+   "dir": "practical, worried, hiding it",
+   "voice": "orren",
+   "optional": false,
+   "status": "NEW",
+   "chars": 116,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_intro_03": {
+   "speaker": "orren",
+   "text": "Bring me shards and coin. Your armour remembers its shape. I just remind it of its shape.",
+   "dir": "matter of fact",
+   "voice": "orren",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 89,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/orren_intro_03.ogg",
+    "f": "res://assets/audio/vo/orren_intro_03.ogg"
+   },
+   "recorded": true
+  },
+  "chapter1_close_01": {
+   "speaker": "player",
+   "text": "Harrowby first. Then him.",
+   "dir": "low, certain",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": false,
+   "status": "NEW",
+   "chars": 25,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "rebirth_5_01": {
+   "speaker": "lyra",
+   "text": "Those memories aren't orders. You don't owe the dead your future.",
+   "dir": "close, intimate",
+   "voice": "lyra",
+   "optional": false,
+   "status": "KEEP",
+   "chars": 65,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/rebirth_5_01.ogg",
+    "f": "res://assets/audio/vo/rebirth_5_01.ogg"
+   },
+   "recorded": true
+  },
+  "chapter1_close_02": {
+   "speaker": "witness",
+   "text": "She's right, I'm afraid. I find that very trying.",
+   "dir": "dry; on the heir's side and hers",
+   "voice": "rook",
+   "optional": false,
+   "status": "NEW",
+   "chars": 49,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_idle_01": {
+   "speaker": "orren",
+   "text": "A fine blade's no use if you don't know how to care for it.",
+   "dir": "to the work, not the knight; plain",
+   "voice": "orren",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 59,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/orren_idle_01.ogg",
+    "f": "res://assets/audio/vo/orren_idle_01.ogg"
+   },
+   "recorded": true
+  },
+  "orren_talk_warden_01": {
+   "speaker": "player",
+   "text": "What was he like? Not the stories.",
+   "dir": "quiet",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "NEW",
+   "chars": 34,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_talk_warden_02": {
+   "speaker": "orren",
+   "text": "Late for everything but a fight. He'd bring me broken things and say they'd do better with me.",
+   "dir": "fond",
+   "voice": "orren",
+   "optional": true,
+   "status": "NEW",
+   "chars": 94,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_talk_warden_03": {
+   "speaker": "player",
+   "text": "He left me with your da for a fortnight.",
+   "dir": "not a complaint; a fact they have carried",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "NEW",
+   "chars": 40,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_talk_warden_04": {
+   "speaker": "orren",
+   "text": "Aye. My ma kept your place at the table for a year.",
+   "dir": "gently; then back to the work",
+   "voice": "orren",
+   "optional": true,
+   "status": "NEW",
+   "chars": 51,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_talk_luck_01": {
+   "speaker": "player",
+   "text": "His sword. The one in the block. You knew it?",
+   "dir": "curious",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "NEW",
+   "chars": 45,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_talk_luck_02": {
+   "speaker": "orren",
+   "text": "Knew it? My da sharpened it every spring, and his da before him. Your folk called it the luck of the house.",
+   "dir": "warm; a story he likes",
+   "voice": "orren",
+   "optional": true,
+   "status": "NEW",
+   "chars": 107,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_talk_luck_03": {
+   "speaker": "player",
+   "text": "Why did yours keep it?",
+   "dir": "direct",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "NEW",
+   "chars": 22,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "orren_talk_luck_04": {
+   "speaker": "orren",
+   "text": "Nobody remembered. Calders keep Marrek steel. That's all I was ever told.",
+   "dir": "a shrug in it; he has wondered too",
+   "voice": "orren",
+   "optional": true,
+   "status": "NEW",
+   "chars": 73,
+   "record": [
+    "orren"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "w_talk_sword_01": {
+   "speaker": "player",
+   "text": "This sword. They say it is enchanted.",
+   "dir": "doubtful",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "KEEP",
+   "chars": 37,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_sword_01_m.ogg",
+    "f": "res://assets/audio/vo/w_talk_sword_01_f.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_sword_02": {
+   "speaker": "witness",
+   "text": "It is a tool nobody remembers how to make. That is all an enchantment has ever been.",
+   "dir": "dry",
+   "voice": "rook",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 84,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_sword_02.ogg",
+    "f": "res://assets/audio/vo/w_talk_sword_02.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_sword_03": {
+   "speaker": "witness",
+   "text": "Keep it clean. It will outlast us both, and it knows it.",
+   "dir": "wry",
+   "voice": "rook",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 56,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_sword_03.ogg",
+    "f": "res://assets/audio/vo/w_talk_sword_03.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_lyra_01": {
+   "speaker": "witness",
+   "text": "Our voice in the walls says she has waited a very long time. Ask her how she knows how long.",
+   "dir": "needling",
+   "voice": "rook",
+   "optional": true,
+   "status": "CHANGED",
+   "chars": 92,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "w_talk_lyra_02": {
+   "speaker": "lyra",
+   "text": "I counted.",
+   "dir": "cool",
+   "voice": "lyra",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 10,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_lyra_02.ogg",
+    "f": "res://assets/audio/vo/w_talk_lyra_02.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_lyra_03": {
+   "speaker": "witness",
+   "text": "From inside? One cannot count from inside. I tried.",
+   "dir": "dry",
+   "voice": "rook",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 51,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_lyra_03.ogg",
+    "f": "res://assets/audio/vo/w_talk_lyra_03.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_lyra_04": {
+   "speaker": "lyra",
+   "text": "Then we counted differently. I had something to wait for.",
+   "dir": "quiet, firm",
+   "voice": "lyra",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 57,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_lyra_04.ogg",
+    "f": "res://assets/audio/vo/w_talk_lyra_04.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_smith_01": {
+   "speaker": "player",
+   "text": "Orren does not trust you.",
+   "dir": "even",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "KEEP",
+   "chars": 25,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_smith_01_m.ogg",
+    "f": "res://assets/audio/vo/w_talk_smith_01_f.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_smith_02": {
+   "speaker": "witness",
+   "text": "Sensible. His line kept the old craft alive by trusting nothing they couldn't take apart.",
+   "dir": "approving",
+   "voice": "rook",
+   "optional": true,
+   "status": "CHANGED",
+   "chars": 89,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "w_talk_smith_03": {
+   "speaker": "witness",
+   "text": "I should like him, if he would stop looking at my seam.",
+   "dir": "dry",
+   "voice": "rook",
+   "optional": true,
+   "status": "CHANGED",
+   "chars": 55,
+   "record": [
+    "rook"
+   ],
+   "play": {
+    "m": "",
+    "f": ""
+   },
+   "recorded": false
+  },
+  "w_talk_kings_01": {
+   "speaker": "player",
+   "text": "Thirteen kings. Did you know them?",
+   "dir": "curious",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "KEEP",
+   "chars": 34,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_kings_01_m.ogg",
+    "f": "res://assets/audio/vo/w_talk_kings_01_f.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_kings_02": {
+   "speaker": "witness",
+   "text": "I knew eleven. One died too early to matter. One I have been made to forget.",
+   "dir": "dry",
+   "voice": "rook",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 76,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_kings_02.ogg",
+    "f": "res://assets/audio/vo/w_talk_kings_02.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_kings_03": {
+   "speaker": "player",
+   "text": "Which one?",
+   "dir": "direct",
+   "voice": {
+    "m": "corran_e",
+    "f": "elin_fd"
+   },
+   "optional": true,
+   "status": "KEEP",
+   "chars": 10,
+   "record": [
+    "corran_e",
+    "elin_fd"
+   ],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_kings_03_m.ogg",
+    "f": "res://assets/audio/vo/w_talk_kings_03_f.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_kings_04": {
+   "speaker": "witness",
+   "text": "If I could tell you that, they would have done poor work.",
+   "dir": "wry",
+   "voice": "rook",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 57,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_kings_04.ogg",
+    "f": "res://assets/audio/vo/w_talk_kings_04.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_people_01": {
+   "speaker": "lyra",
+   "text": "They were people. Every one you have cut down.",
+   "dir": "quiet",
+   "voice": "lyra",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 46,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_people_01.ogg",
+    "f": "res://assets/audio/vo/w_talk_people_01.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_people_02": {
+   "speaker": "witness",
+   "text": "They were volunteers. That is worse, and she knows it.",
+   "dir": "flat",
+   "voice": "rook",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 54,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_people_02.ogg",
+    "f": "res://assets/audio/vo/w_talk_people_02.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_people_03": {
+   "speaker": "lyra",
+   "text": "They were lied to.",
+   "dir": "sharp",
+   "voice": "lyra",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 18,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_people_03.ogg",
+    "f": "res://assets/audio/vo/w_talk_people_03.ogg"
+   },
+   "recorded": true
+  },
+  "w_talk_people_04": {
+   "speaker": "witness",
+   "text": "They were. By persons like me, in rooms like this. I merely wrote it down neatly.",
+   "dir": "unsparing",
+   "voice": "rook",
+   "optional": true,
+   "status": "KEEP",
+   "chars": 81,
+   "record": [],
+   "play": {
+    "m": "res://assets/audio/vo/w_talk_people_04.ogg",
+    "f": "res://assets/audio/vo/w_talk_people_04.ogg"
+   },
+   "recorded": true
+  }
+ },
+ "scenes": {
+  "gen1_letter": {
+   "lines": [
+    "gen1_letter_01"
+   ],
+   "once": false
+  },
+  "gen1_monarch": {
+   "lines": [
+    "gen1_monarch_01"
+   ],
+   "once": false
+  },
+  "gen1_throne": {
+   "lines": [
+    "gen1_throne_01",
+    "gen1_throne_02",
+    "gen1_throne_03",
+    "gen1_throne_04"
+   ],
+   "once": false
+  },
+  "gen1_sister": {
+   "lines": [
+    "gen1_sister_01",
+    "gen1_sister_02",
+    "gen1_sister_03"
+   ],
+   "once": false
+  },
+  "gen1_records": {
+   "lines": [
+    "gen1_records_01",
+    "gen1_records_02"
+   ],
+   "once": false
+  },
+  "gen1_restored": {
+   "lines": [
+    "monarch_restored_01"
+   ],
+   "once": false
+  },
+  "gen1_panel": {
+   "lines": [
+    "gen1_panel_01"
+   ],
+   "once": false
+  },
+  "gen1_seal": {
+   "lines": [
+    "gen1_seal_01",
+    "gen1_seal_02",
+    "gen1_seal_03"
+   ],
+   "once": false
+  },
+  "gen1_engine": {
+   "lines": [
+    "gen1_engine_01",
+    "gen1_engine_02",
+    "gen1_engine_03",
+    "gen1_engine_05",
+    "gen1_engine_04"
+   ],
+   "once": false
+  },
+  "gen1_last": {
+   "lines": [
+    "gen1_last_01"
+   ],
+   "once": false
+  },
+  "gen1_years": {
+   "lines": [
+    "gen1_years_01"
+   ],
+   "once": false
+  },
+  "gen1_years_after": {
+   "lines": [
+    "gen1_years_02"
+   ],
+   "once": false
+  },
+  "gen2_arrive_m": {
+   "lines": [
+    "gen2_arrive_m_01"
+   ],
+   "once": false
+  },
+  "gen2_arrive_f": {
+   "lines": [
+    "gen2_arrive_f_01"
+   ],
+   "once": false
+  },
+  "entry": {
+   "lines": [
+    "entry_01"
+   ],
+   "once": false
+  },
+  "awakening": {
+   "lines": [
+    "awakening_01",
+    "awakening_02",
+    "awakening_03",
+    "awakening_04",
+    "awakening_05",
+    "awakening_06",
+    "awakening_07"
+   ],
+   "once": false
+  },
+  "awakening_inherit": {
+   "lines": [
+    "awakening_08",
+    "awakening_09",
+    "awakening_10",
+    "awakening_11",
+    "awakening_12",
+    "awakening_13",
+    "awakening_14",
+    "awakening_15",
+    "awakening_16",
+    "awakening_17",
+    "awakening_18"
+   ],
+   "once": false
+  },
+  "awakening_carry": {
+   "lines": [
+    "awakening_19"
+   ],
+   "once": false
+  },
+  "witness_chamber": {
+   "lines": [
+    "witness_discovery_02",
+    "witness_discovery_03",
+    "witness_discovery_04",
+    "witness_discovery_05",
+    "witness_discovery_06",
+    "witness_discovery_07",
+    "witness_discovery_08",
+    "witness_discovery_09",
+    "witness_name_01",
+    "witness_name_02",
+    "witness_name_03",
+    "witness_name_04",
+    "witness_chamber_01",
+    "witness_chamber_02"
+   ],
+   "once": false,
+   "title": "Rook",
+   "kind": "discovery",
+   "essential": true
+  },
+  "awakening_shield": {
+   "lines": [
+    "awakening_20"
+   ],
+   "once": false
+  },
+  "first_road": {
+   "lines": [
+    "first_road_01",
+    "first_road_02",
+    "first_road_03",
+    "first_road_04"
+   ],
+   "once": false
+  },
+  "w_courtyard_sky": {
+   "lines": [
+    "w_courtyard_sky_01"
+   ],
+   "once": false,
+   "title": "Still the Same Sky",
+   "kind": "landmark"
+  },
+  "ch1_winch_memory": {
+   "lines": [
+    "rebirth_2_01",
+    "courtyard_3_02"
+   ],
+   "once": false,
+   "title": "The Winch-House",
+   "kind": "memory",
+   "essential": true
+  },
+  "courtyard_6": {
+   "lines": [
+    "courtyard_6_01",
+    "courtyard_6_02"
+   ],
+   "once": true
+  },
+  "sentinel_relief": {
+   "lines": [
+    "sentinel_relief_01"
+   ],
+   "once": false,
+   "title": "Relieved",
+   "kind": "landmark"
+  },
+  "station_arrive": {
+   "lines": [
+    "station_01"
+   ],
+   "once": false
+  },
+  "station_record": {
+   "lines": [
+    "station_02",
+    "station_03",
+    "station_04",
+    "station_05",
+    "station_06",
+    "station_07",
+    "station_08",
+    "station_09",
+    "station_10",
+    "station_11",
+    "station_12"
+   ],
+   "once": false
+  },
+  "station_stair": {
+   "lines": [
+    "station_13",
+    "station_14"
+   ],
+   "once": false
+  },
+  "orren_meet": {
+   "lines": [
+    "orren_meet_01",
+    "orren_meet_02",
+    "orren_intro_01"
+   ],
+   "once": false
+  },
+  "orren_core": {
+   "lines": [
+    "orren_meet_03",
+    "orren_intro_02",
+    "orren_meet_04",
+    "orren_meet_05",
+    "orren_meet_06"
+   ],
+   "once": false
+  },
+  "orren_lamp": {
+   "lines": [
+    "orren_meet_07",
+    "orren_meet_08",
+    "orren_meet_09",
+    "orren_meet_10"
+   ],
+   "once": false
+  },
+  "orren_road": {
+   "lines": [
+    "orren_meet_11",
+    "orren_meet_12",
+    "orren_intro_03"
+   ],
+   "once": false
+  },
+  "chapter1_close": {
+   "lines": [
+    "chapter1_close_01",
+    "rebirth_5_01",
+    "chapter1_close_02"
+   ],
+   "once": false
+  },
+  "orren_talk_warden": {
+   "lines": [
+    "orren_talk_warden_01",
+    "orren_talk_warden_02",
+    "orren_talk_warden_03",
+    "orren_talk_warden_04"
+   ],
+   "once": false,
+   "title": "The Warden",
+   "kind": "topic"
+  },
+  "orren_talk_luck": {
+   "lines": [
+    "orren_talk_luck_01",
+    "orren_talk_luck_02",
+    "orren_talk_luck_03",
+    "orren_talk_luck_04"
+   ],
+   "once": false,
+   "title": "The Luck of the House",
+   "kind": "topic"
+  }
+ },
+ "order": [
+  "opening_01",
+  "opening_02",
+  "opening_03",
+  "opening_04",
+  "opening_05",
+  "opening_06",
+  "gen1_open_01",
+  "gen1_open_02",
+  "gen1_open_03",
+  "gen1_letter_01",
+  "gen1_monarch_01",
+  "gen1_throne_01",
+  "gen1_throne_02",
+  "gen1_throne_03",
+  "gen1_throne_04",
+  "gen1_sister_01",
+  "gen1_sister_02",
+  "gen1_sister_03",
+  "gen1_guard_01",
+  "gen1_records_01",
+  "gen1_records_02",
+  "monarch_restored_01",
+  "gen1_panel_01",
+  "gen1_seal_01",
+  "gen1_seal_02",
+  "gen1_seal_03",
+  "gen1_engine_01",
+  "gen1_engine_02",
+  "gen1_engine_03",
+  "gen1_engine_05",
+  "gen1_engine_04",
+  "gen1_kneel_01",
+  "gen1_kneel_02",
+  "gen1_last_01",
+  "gen1_close_m_01",
+  "gen1_close_m_02",
+  "gen1_years_01",
+  "gen1_years_02",
+  "gen2_arrive_m_01",
+  "gen2_arrive_f_01",
+  "entry_01",
+  "awakening_01",
+  "awakening_02",
+  "awakening_03",
+  "awakening_04",
+  "awakening_05",
+  "awakening_06",
+  "awakening_07",
+  "awakening_08",
+  "awakening_09",
+  "awakening_10",
+  "awakening_11",
+  "awakening_12",
+  "awakening_13",
+  "awakening_14",
+  "awakening_15",
+  "awakening_16",
+  "awakening_17",
+  "awakening_18",
+  "awakening_19",
+  "witness_call_01",
+  "witness_discovery_02",
+  "witness_discovery_03",
+  "witness_discovery_04",
+  "witness_discovery_05",
+  "witness_discovery_06",
+  "witness_discovery_07",
+  "witness_discovery_08",
+  "witness_discovery_09",
+  "witness_name_01",
+  "witness_name_02",
+  "witness_name_03",
+  "witness_name_04",
+  "witness_chamber_01",
+  "witness_chamber_02",
+  "awakening_20",
+  "first_road_01",
+  "first_road_02",
+  "first_road_03",
+  "first_road_04",
+  "w_courtyard_sky_01",
+  "courtyard_0_01",
+  "w_courtyard_approach_01",
+  "courtyard_1_01",
+  "sx_cy_cycle_count_01",
+  "w_courtyard_chest_01",
+  "courtyard_2_01",
+  "sx_cy_loose_stone_01",
+  "courtyard_3_01",
+  "w_courtyard_gate_01",
+  "rebirth_2_01",
+  "courtyard_3_02",
+  "courtyard_4_01",
+  "w_courtyard_passage_01",
+  "sx_cy_charcoal_sketch_01",
+  "courtyard_5_01",
+  "w_courtyard_candle_01",
+  "sx_cy_second_candle_01",
+  "courtyard_6_01",
+  "courtyard_6_02",
+  "w_sentinel_approach_01",
+  "sentinel_retry_01",
+  "sentinel_memory_01",
+  "sentinel_memory_02",
+  "sentinel_memory_03",
+  "w_sentinel_victory_01",
+  "sentinel_relief_01",
+  "station_01",
+  "station_02",
+  "station_03",
+  "station_04",
+  "station_05",
+  "station_06",
+  "station_07",
+  "station_08",
+  "station_09",
+  "station_10",
+  "station_11",
+  "station_12",
+  "station_13",
+  "station_14",
+  "orren_meet_01",
+  "orren_meet_02",
+  "orren_intro_01",
+  "orren_meet_03",
+  "orren_intro_02",
+  "orren_meet_04",
+  "orren_meet_05",
+  "orren_meet_06",
+  "orren_meet_07",
+  "orren_meet_08",
+  "orren_meet_09",
+  "orren_meet_10",
+  "orren_meet_11",
+  "orren_meet_12",
+  "orren_intro_03",
+  "chapter1_close_01",
+  "rebirth_5_01",
+  "chapter1_close_02",
+  "orren_idle_01",
+  "orren_talk_warden_01",
+  "orren_talk_warden_02",
+  "orren_talk_warden_03",
+  "orren_talk_warden_04",
+  "orren_talk_luck_01",
+  "orren_talk_luck_02",
+  "orren_talk_luck_03",
+  "orren_talk_luck_04",
+  "w_talk_sword_01",
+  "w_talk_sword_02",
+  "w_talk_sword_03",
+  "w_talk_lyra_01",
+  "w_talk_lyra_02",
+  "w_talk_lyra_03",
+  "w_talk_lyra_04",
+  "w_talk_smith_01",
+  "w_talk_smith_02",
+  "w_talk_smith_03",
+  "w_talk_kings_01",
+  "w_talk_kings_02",
+  "w_talk_kings_03",
+  "w_talk_kings_04",
+  "w_talk_people_01",
+  "w_talk_people_02",
+  "w_talk_people_03",
+  "w_talk_people_04"
+ ],
+ "retired": [
+  "sanctuary_return",
+  "w_talk_return",
+  "gen1_close_f",
+  "orren_intro",
+  "rebirth_0",
+  "rebirth_1",
+  "rebirth_2",
+  "rebirth_3",
+  "rebirth_4",
+  "rebirth_5"
+ ],
+ "names": {
+  "narrator": "",
+  "lyra": "Lyra",
+  "player": "",
+  "orren": "Orren",
+  "archivist": "Archive",
+  "sentinel": "Ashen Sentinel",
+  "executioner": "Hollow Executioner",
+  "huntsman": "Pale Huntsman",
+  "widow": "Crimson Widow",
+  "gravewarden": "Gravewarden",
+  "frostking": "Frostbound King",
+  "monarch": "The Monarch",
+  "devourer": "Devourer of Names",
+  "witness": "Rook",
+  "forebear": "",
+  "kept": "The Crownless Champion",
+  "taren": "",
+  "text": ""
+ },
+ "name_rules": {
+  "lyra": {
+   "flag": "lyra_revealed",
+   "before": "Voice"
+  },
+  "witness": {
+   "flag": "rook_named",
+   "before": "Device"
+  }
+ },
+ "companion": {
+  "discovery": {
+   "scene": "witness_discovery",
+   "region": "courtyard",
+   "stage": 1
+  },
+  "stage": {
+   "courtyard": {
+    "0": [
+     "w_courtyard_approach"
+    ],
+    "3": [
+     "w_courtyard_gate",
+     "ch1_winch_memory"
+    ],
+    "4": [
+     "w_courtyard_passage"
+    ],
+    "5": [
+     "w_courtyard_candle"
+    ]
+   },
+   "blackwood": {
+    "0": [
+     "w_blackwood_approach"
+    ],
+    "2": [
+     "w_blackwood_briars"
+    ],
+    "3": [
+     "w_blackwood_bridge"
+    ],
+    "5": [
+     "w_blackwood_gibbet"
+    ]
+   },
+   "cathedral": {
+    "0": [
+     "w_cathedral_approach"
+    ],
+    "1": [
+     "w_cathedral_censer"
+    ],
+    "3": [
+     "w_cathedral_nave"
+    ],
+    "4": [
+     "w_cathedral_choir"
+    ]
+   },
+   "crypt": {
+    "0": [
+     "w_crypt_approach"
+    ],
+    "1": [
+     "w_crypt_ossuary"
+    ],
+    "3": [
+     "w_crypt_sluice"
+    ],
+    "4": [
+     "w_crypt_door"
+    ]
+   },
+   "roost": {
+    "0": [
+     "w_roost_approach"
+    ],
+    "1": [
+     "w_roost_mews"
+    ],
+    "3": [
+     "w_roost_chain"
+    ],
+    "4": [
+     "w_roost_shells"
+    ]
+   },
+   "citadel": {
+    "0": [
+     "w_citadel_approach"
+    ],
+    "1": [
+     "w_citadel_wall"
+    ],
+    "3": [
+     "w_citadel_lift"
+    ],
+    "5": [
+     "w_citadel_solar"
+    ]
+   },
+   "deep": {
+    "0": [
+     "w_deep_approach"
+    ],
+    "1": [
+     "w_deep_names"
+    ],
+    "3": [
+     "w_deep_stair"
+    ],
+    "4": [
+     "w_deep_oaths"
+    ]
+   },
+   "throne": {
+    "0": [
+     "w_throne_approach"
+    ],
+    "1": [
+     "w_throne_hooks"
+    ],
+    "2": [
+     "w_throne_crown"
+    ],
+    "4": [
+     "w_throne_guard"
+    ]
+   }
+  },
+  "boss": {
+   "ashen_sentinel": {
+    "approach": [
+     "w_sentinel_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_sentinel_victory"
+    ]
+   },
+   "pale_huntsman": {
+    "approach": [
+     "w_huntsman_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_huntsman_victory"
+    ]
+   },
+   "hollow_executioner": {
+    "approach": [
+     "w_executioner_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_executioner_victory"
+    ]
+   },
+   "crimson_widow": {
+    "approach": [
+     "w_widow_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_widow_victory"
+    ]
+   },
+   "cathedral_beast": {
+    "approach": [
+     "w_beast_approach"
+    ],
+    "fallback": [
+     "beast_intro"
+    ],
+    "victory": [
+     "beast_death",
+     "w_beast_victory"
+    ]
+   },
+   "gravewarden": {
+    "approach": [
+     "w_gravewarden_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_gravewarden_victory"
+    ]
+   },
+   "cinder_wyrm": {
+    "approach": [
+     "w_wyrm_approach"
+    ],
+    "fallback": [
+     "wyrm_intro"
+    ],
+    "victory": [
+     "w_wyrm_victory"
+    ]
+   },
+   "rimewyrm": {
+    "approach": [
+     "w_rimewyrm_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_rimewyrm_victory"
+    ]
+   },
+   "frostbound_king": {
+    "approach": [
+     "w_frostking_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_frostking_victory"
+    ]
+   },
+   "devourer": {
+    "approach": [
+     "w_devourer_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_devourer_victory"
+    ]
+   },
+   "azhurion": {
+    "approach": [
+     "w_azhurion_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_azhurion_victory"
+    ]
+   },
+   "forgotten_monarch": {
+    "approach": [
+     "w_monarch_approach"
+    ],
+    "fallback": [],
+    "victory": [
+     "w_monarch_victory"
+    ]
+   }
+  },
+  "topics": [
+   {
+    "id": "w_talk_sword"
+   },
+   {
+    "id": "w_talk_lyra"
+   },
+   {
+    "id": "w_talk_smith"
+   },
+   {
+    "id": "w_talk_kings",
+    "after": "courtyard"
+   },
+   {
+    "id": "w_talk_people",
+    "after": "courtyard"
+   },
+   {
+    "id": "w_talk_silence",
+    "after": "blackwood"
+   },
+   {
+    "id": "w_talk_prayer",
+    "after": "cathedral"
+   },
+   {
+    "id": "w_talk_stored",
+    "after": "crypt"
+   },
+   {
+    "id": "w_talk_refusal",
+    "after": "citadel"
+   },
+   {
+    "id": "w_talk_choice",
+    "after": "citadel"
+   },
+   {
+    "id": "orren_talk_warden"
+   },
+   {
+    "id": "orren_talk_luck",
+    "after_scene": "orren_talk_warden"
+   }
+  ],
+  "chest": {
+   "courtyard": "w_courtyard_chest"
+  },
+  "fallen": {
+   "courtyard": "courtyard_1"
+  },
+  "cues": {
+   "sky": {
+    "courtyard": "w_courtyard_sky"
+   },
+   "memory": {
+    "courtyard": "ch1_winch_memory"
+   },
+   "relief": {
+    "courtyard": "sentinel_relief"
+   }
+  }
+ },
+ "voices": {
+  "narrator": {
+   "who": "Narrator",
+   "voice": "designed C (narrator)",
+   "id": "wBCAfWwUsOSkOreXF8jI",
+   "chain": "narrator (tools/vo_designed.py)"
+  },
+  "monarch": {
+   "who": "The Monarch",
+   "voice": "designed B (monarch)",
+   "id": "F6tGPL5SpuKxRDMmTf3h",
+   "chain": "monarch"
+  },
+  "taren_d": {
+   "who": "Taren Marrek, the father",
+   "voice": "designed D (male)",
+   "id": "jxvOuoC4RVD9hCJPClXU",
+   "chain": "knight helmet (forebear_m)"
+  },
+  "corran_e": {
+   "who": "Corran, the heir (male)",
+   "voice": "designed E (male)",
+   "id": "zGUUde2VNAdYe3jwvhz4",
+   "chain": "knight helmet (player_m)",
+   "note": "a preview id: save the voice to the library before recording (VOICE_SELECTION.md)"
+  },
+  "elin_fd": {
+   "who": "Elin, the heir (female)",
+   "voice": "designed D (female)",
+   "id": "Cftm1EJEZIbx8fg187B3",
+   "chain": "female knight helmet (HELM_F)"
+  },
+  "lyra": {
+   "who": "Lyra, shown as \"Voice\"",
+   "voice": "designed B (Lyra)",
+   "id": "Y3o5JdaFLXXh61P8GBzw",
+   "chain": "lyra, the approved stronger machine edge"
+  },
+  "lyra_g1": {
+   "who": "Lyra in Generation I",
+   "voice": "designed B (Lyra)",
+   "id": "Y3o5JdaFLXXh61P8GBzw",
+   "chain": "a new, heavier and broken machine edge (a new preset in tools/vo_designed.py)"
+  },
+  "rook": {
+   "who": "Rook",
+   "voice": "designed C (witness)",
+   "id": "Pz1IXpz14GiDa71kYNKC",
+   "chain": "witness"
+  },
+  "archive": {
+   "who": "Archive",
+   "voice": "Knox (ElevenLabs preset)",
+   "id": "Knox",
+   "chain": "as sentinel_memory_01/_02"
+  },
+  "orren": {
+   "who": "Orren Calder",
+   "voice": "Barrett (ElevenLabs preset), brogue tag",
+   "id": "Barrett",
+   "chain": "orren; text_prefix from tools/cast_final.json; check each take by transcript for a doubled reading"
+  }
+ },
+ "units": [
+  {
+   "id": "1.0",
+   "title": "Title and New Legacy",
+   "played_by": "src/main.gd _new_journey",
+   "scenes": [],
+   "real": "the menu; New Legacy starts the revised chapter when the switch is on",
+   "placeholder": ""
+  },
+  {
+   "id": "1.1",
+   "title": "Generation I: the road",
+   "played_by": "src/cine/prologue.gd beat 1",
+   "scenes": [
+    "opening",
+    "gen1_open",
+    "gen1_letter"
+   ],
+   "purpose": "the world in six lines, and why this man is walking: a letter",
+   "real": "the six designed shots, the walker, the card, the narration",
+   "placeholder": "the letter is a plain text card (the handwritten insert, the letter prop and the hand animation do not exist yet); the court is not yet dressed as a living court"
+  },
+  {
+   "id": "1.2",
+   "title": "Generation I: before the throne",
+   "played_by": "src/cine/prologue.gd beat 2",
+   "scenes": [
+    "gen1_monarch",
+    "gen1_throne",
+    "gen1_sister",
+    "gen1_guard"
+   ],
+   "purpose": "what the Monarch was and what he is; Lyra as the reason Taren came",
+   "real": "the hall, the seated Monarch, the cutting pattern, the guardian stepping out",
+   "placeholder": "the old masked Monarch stands in for concept 02; no helm off/on; the new lines play over the hall's existing shots"
+  },
+  {
+   "id": "1.3",
+   "title": "Generation I: the Royal Gatekeeper",
+   "played_by": "src/cine/prologue.gd beat 3",
+   "scenes": [],
+   "purpose": "the first lesson in the sword",
+   "real": "the duel, the prompts, the retry",
+   "placeholder": ""
+  },
+  {
+   "id": "1.4",
+   "title": "Generation I: the records, the clash, the wound",
+   "played_by": "src/cine/prologue.gd beat 4",
+   "scenes": [
+    "gen1_records",
+    "gen1_restored",
+    "gen1_panel"
+   ],
+   "purpose": "he cannot be killed by a blade; the records say Lyra is integrated, not dead",
+   "real": "the walk to the panel, the playable clash and its cut rule",
+   "placeholder": "on the deciding cut the frozen duel carries \"I am not the thing that is keeping me\" and the panel text card; the kneel, the restoration light, the thrust and the marked door are not built"
+  },
+  {
+   "id": "1.5",
+   "title": "Generation I: the fall",
+   "played_by": "src/cine/prologue.gd beat 5",
+   "scenes": [
+    "gen1_seal",
+    "gen1_engine",
+    "gen1_kneel",
+    "gen1_last",
+    "gen1_close_m"
+   ],
+   "purpose": "the inheritance, on screen and in plain terms; a voice that knows his child; his death",
+   "meaning": "a man who cannot win chooses what his death will leave, and leaves it for a child he will not see again",
+   "real": "the chamber, the slab, the walk to the block, the strike, the kneel, the light passing to the cradle, the emblem",
+   "placeholder": "the voice at the grille and his last line play over the existing staging; no wounded walk, slump or grille light going out; three seconds of silence are held"
+  },
+  {
+   "id": "1.6",
+   "title": "The years",
+   "played_by": "src/cine/time_jump.gd",
+   "scenes": [
+    "gen1_years",
+    "gen1_years_after"
+   ],
+   "purpose": "why twenty-two years: the machine gives nothing to anyone under thirty; the family went on",
+   "meaning": "every generation leaves a child at a door",
+   "real": "the view, the card, the dissolve to the aged fortress",
+   "placeholder": "the three wordless family shots are captions (no child, youth or partner models exist)",
+   "beats": [
+    {
+     "shot": "Cairnmouth, autumn dusk. A child of eight at the forge door, looking up the headland road. Behind, a table with a place laid and nobody in it. A woman's hand on the child's shoulder.",
+     "secs": 3.2
+    },
+    {
+     "shot": "The beach below the town, ten years on. The same child at eighteen in the road watch's surcoat, at drill, square-footed: their father's stance. A big young smith watching from the slipway.",
+     "secs": 3.2
+    },
+    {
+     "shot": "The forge door at dawn, twelve years on. The heir at thirty in plain plate. Their partner holds a child of five. A hand on the child's head, a moment too long; then the road.",
+     "secs": 3.2
+    }
+   ]
+  },
+  {
+   "id": "1.7",
+   "title": "Who returns",
+   "played_by": "src/cine/cine_sequence.gd (until WS6's heir_choice.gd)",
+   "scenes": [],
+   "purpose": "the player chooses who climbs, so the arrival shows them",
+   "real": "the choice itself: Game.choose_heir and Game.choose_blade",
+   "placeholder": "plain buttons over a dark frame, not the screen over the aged fortress; the blades are the four existing models under the new names until WS2 adds them",
+   "blades": [
+    {
+     "name": "Hearthsteel",
+     "role": "Balanced",
+     "finish": "Satin grey, temper colours at the shoulders, oxblood grip.",
+     "orren": "The one I'd carry myself.",
+     "item": "w_rusted_sword"
+    },
+    {
+     "name": "Tidewater",
+     "role": "Light and quick",
+     "finish": "Watered steel like tide-lines on sand.",
+     "orren": "Quick in the hand. Don't trust it to stop a big man.",
+     "item": "w_dawnline"
+    },
+    {
+     "name": "Forge-Black",
+     "role": "Heavy; breaks guards",
+     "finish": "Black from the fire, edges ground bright.",
+     "orren": "It'll break a guard. It'll break your back too, if you swing it all day.",
+     "item": "w_censer_sword"
+    },
+    {
+     "name": "Long Watch",
+     "role": "Precise; punishes a staggered foe",
+     "finish": "Long, narrow, a tally etched down the fuller.",
+     "orren": "For someone patient. Wait for the gap, then go through it.",
+     "item": "w_starfall"
+    }
+   ],
+   "names": {
+    "m": "Corran",
+    "f": "Elin"
+   },
+   "beats": [
+    {
+     "choose": "body",
+     "title": "WHO RETURNS"
+    },
+    {
+     "choose": "name",
+     "title": "THEIR NAME"
+    },
+    {
+     "choose": "blade",
+     "title": "THE BLADE ORREN MADE YOU"
+    }
+   ]
+  },
+  {
+   "id": "1.8",
+   "title": "The arrival",
+   "played_by": "src/cine/arrival.gd",
+   "scenes": [
+    "gen2_arrive_m",
+    "gen2_arrive_f"
+   ],
+   "purpose": "who has come, and why",
+   "real": "the dusk road, the chosen knight, the chapter card THE BROKEN CROWN, the title",
+   "placeholder": "Elin's line is a subtitle (its words changed)"
+  },
+  {
+   "id": "1.9",
+   "title": "The buried door, the father, the cradle",
+   "played_by": "src/cine/cine_sequence.gd",
+   "scenes": [
+    "entry"
+   ],
+   "purpose": "the heir enters the machine of their own will; the player sees the father is dead; a night and a day pass",
+   "meaning": "the child of the man in the pod lies down in the machine that took what he knew, knowing what it cost",
+   "real": "",
+   "placeholder": "every shot is a caption over a dark frame: no door prop, pod window, block decals or time-lapse yet",
+   "beats": [
+    {
+     "shot": "Past the fallen arc, the great stones lie across the old approach like felled trees. Between two of them, under fallen stone, the turf cut back: a low door of dark metal with the family mark.",
+     "secs": 3.6,
+     "tint": "#1d2420"
+    },
+    {
+     "shot": "A gauntlet pulled off; a bare hand on the plate. A pause long enough to doubt. A lamp wakes above the door, a line of light runs round the hand, and the door draws back into the hill.",
+     "secs": 3.6,
+     "tint": "#1d2420"
+    },
+    {
+     "shot": "The chamber, dark but for the cradle's lamps coming up one by one. The father's sword stands in the block as he left it: dust, two notches, dried blood, the core in the pommel dark, the print of a bare right hand on the grip. The heir lays their own hand over it. It is a little smaller.",
+     "secs": 4.8,
+     "tint": "#101416"
+    },
+    {
+     "shot": "The first stasis pod. Frost on the window; its lamp dark. The heir wipes the frost: Taren, grey and still, hands folded, the right one bare. Their breath fogs the glass. Nothing behind it breathes. Forehead to the glass, for one breath.",
+     "secs": 5.2,
+     "tint": "#0e1418"
+    },
+    {
+     "act": "LAY DOWN YOUR BLADE"
+    },
+    {
+     "shot": "The heir's blade goes into the holder's clamps, in front of the father's; its pale, blank core faces the block. The helm comes off. A long look at the cradle; a hand not quite steady on the rail.",
+     "secs": 3.6,
+     "tint": "#101416"
+    },
+    {
+     "say": "entry"
+    },
+    {
+     "shot": "The cage swings over; the clamps close. Through the oculus: dusk, night, day, night. A band of light passes over the cradle again and again; by day, light runs from the father's pommel into the heir's blade.",
+     "secs": 5.0,
+     "tint": "#0c1220"
+    }
+   ]
+  },
+  {
+   "id": "1.10",
+   "title": "The awakening",
+   "played_by": "src/cine/awakening.gd",
+   "scenes": [
+    "awakening",
+    "awakening_inherit",
+    "awakening_carry",
+    "witness_call",
+    "witness_chamber",
+    "awakening_shield",
+    "first_road"
+   ],
+   "purpose": "what was inherited and what was not; the voice was with him at the end; a friend found in a box; the way out",
+   "meaning": "the father's last words reach the child twenty-two years late",
+   "real": "the cage, the get-up, the memory flash, TAKE UP YOUR SWORD, WAKE IT, Rook's discovery, the door, the shield, the passage",
+   "placeholder": "the new lines play over the existing staging (no look to a pod, no glowing core in the pommel, no held silences)"
+  },
+  {
+   "id": "1.11",
+   "title": "The Fallen Courtyard",
+   "played_by": "src/ui/explore.gd (WS3) with src/core/companion.gd",
+   "scenes": [
+    "courtyard_0",
+    "w_courtyard_approach",
+    "courtyard_1",
+    "w_courtyard_chest",
+    "courtyard_2",
+    "courtyard_3",
+    "w_courtyard_gate",
+    "ch1_winch_memory",
+    "courtyard_4",
+    "w_courtyard_passage",
+    "courtyard_5",
+    "w_courtyard_candle",
+    "courtyard_6",
+    "w_sentinel_approach",
+    "sentinel_memory",
+    "w_sentinel_victory"
+   ],
+   "purpose": "the guardians were people; a memory that is not the heir's own; the Sentinel and what he guards",
+   "real": "the whole route, the stops, the fights and the lesson, the Sentinel",
+   "placeholder": "the winch-house memory is heard at stop 3 without its two seconds of picture; the sky line and RELIEVE HIM wait for their triggers (requests to WS3 and WS1)"
+  },
+  {
+   "id": "1.12",
+   "title": "The waystation",
+   "played_by": "src/cine/cine_sequence.gd",
+   "scenes": [
+    "station_arrive",
+    "station_record",
+    "station_stair"
+   ],
+   "purpose": "proof that the villages are still being taken, and where they go; a name the heir knows; the first crack in Rook",
+   "meaning": "the quietest room in the chapter is the worst one",
+   "real": "",
+   "placeholder": "captions over a dark frame: the room is not built (WS3), the terminal and the shoe are not props yet",
+   "beats": [
+    {
+     "shot": "The lock-plate goes dark; the iron leaf swings in. Stairs down under the keep to a long pale hall, light in bars from a clerestory. Benches in rows. Numbered collars on hooks. Couches with straps and a ring of fine needles. A rail-cart line into a tunnel: over its mouth, BLACKWOOD HOLDING. Footprints in the dust, many, fresh.",
+     "secs": 5.0,
+     "tint": "#1c1f22"
+    },
+    {
+     "say": "station_arrive"
+    },
+    {
+     "act": "READ THE RECORD"
+    },
+    {
+     "shot": "Rook settles against a terminal of dark glass; his ring turns; the glass lights.",
+     "secs": 2.4,
+     "tint": "#141a20"
+    },
+    {
+     "say": "station_record"
+    },
+    {
+     "shot": "On the end of a bench, a child's shoe. The heir picks it up, turns it over, and sets it down again, square, as if someone will come back for it.",
+     "secs": 4.0,
+     "tint": "#1c1f22"
+    },
+    {
+     "silence": 2.0
+    },
+    {
+     "say": "station_stair"
+    },
+    {
+     "shot": "The stair down, narrow, cut in the cliff; candle smoke, and the sound of a hammer below.",
+     "secs": 3.0,
+     "tint": "#20160e"
+    }
+   ]
+  },
+  {
+   "id": "1.13",
+   "title": "The Lamphouse: Orren",
+   "played_by": "src/cine/cine_sequence.gd, then src/ui/sanctuary.gd (WS6)",
+   "scenes": [
+    "orren_meet",
+    "orren_core",
+    "orren_lamp",
+    "orren_road"
+   ],
+   "purpose": "home; the man who raised them; a promise from the voice, with a reason; the means to go on",
+   "meaning": "the first place in the game where somebody is glad to see you",
+   "real": "the hub, the forge and the shop after the reunion",
+   "placeholder": "the reunion is captions over a dark frame (Orren at 40 does not exist; the hub is not dressed as the Lamphouse)",
+   "beats": [
+    {
+     "shot": "The Lamphouse: a vaulted chamber in the cliff, the sea through a slot of window, the undying lamp in its niche, the furnace, anvils, a kettle, a cot, a small cup on the bench exactly the size of Rook. Orren at the anvil, his back to the stair. He hears the step, stops hammering, and does not turn round. Then he does. He puts the hammer down.",
+     "secs": 5.4,
+     "tint": "#2a1a10"
+    },
+    {
+     "say": "orren_meet"
+    },
+    {
+     "shot": "He takes the sword in both hands, turns it to the light, and stops at the pommel.",
+     "secs": 2.6,
+     "tint": "#2a1a10"
+    },
+    {
+     "say": "orren_core"
+    },
+    {
+     "shot": "The heir turns to the lamp in its niche.",
+     "secs": 1.8,
+     "tint": "#22180e"
+    },
+    {
+     "say": "orren_lamp"
+    },
+    {
+     "say": "orren_road"
+    }
+   ]
+  },
+  {
+   "id": "1.13b",
+   "title": "The close, at the sea door",
+   "played_by": "src/cine/cine_sequence.gd (the first set-out from the Lamphouse)",
+   "scenes": [
+    "chapter1_close"
+   ],
+   "purpose": "the objective, and the voice's caution",
+   "real": "",
+   "placeholder": "a caption over a dark frame (the sea door is not built)",
+   "beats": [
+    {
+     "shot": "At the sea door the heir stops, and looks back up the stair.",
+     "secs": 2.6,
+     "tint": "#16202a"
+    },
+    {
+     "say": "chapter1_close"
+    },
+    {
+     "objective": "THE BLACKWOOD \u00b7 FIND THE HOLDING"
+    }
+   ]
+  },
+  {
+   "id": "1.14",
+   "title": "Defeat",
+   "played_by": "src/main.gd _duel_done (Overlays.death)",
+   "scenes": [],
+   "real": "the retry screen; no line is spoken (the death greetings are retired under story_v2)",
+   "placeholder": ""
+  }
+ ],
+ "totals": {
+  "spoken_ids": 164,
+  "text_ids": 2,
+  "status": {
+   "NEW": 70,
+   "CHANGED": 10,
+   "KEEP": 84
+  },
+  "takes": 126,
+  "chars": 5234,
+  "optional_chars": 1182,
+  "playing_a_take_now": 84,
+  "by_voice": {
+   "narrator": {
+    "takes": 3,
+    "chars": 236,
+    "optional": 0
+   },
+   "monarch": {
+    "takes": 2,
+    "chars": 158,
+    "optional": 0
+   },
+   "taren_d": {
+    "takes": 5,
+    "chars": 136,
+    "optional": 0
+   },
+   "lyra_g1": {
+    "takes": 3,
+    "chars": 133,
+    "optional": 0
+   },
+   "corran_e": {
+    "takes": 37,
+    "chars": 1065,
+    "optional": 273
+   },
+   "elin_fd": {
+    "takes": 37,
+    "chars": 1065,
+    "optional": 273
+   },
+   "lyra": {
+    "takes": 15,
+    "chars": 860,
+    "optional": 0
+   },
+   "rook": {
+    "takes": 10,
+    "chars": 607,
+    "optional": 311
+   },
+   "archive": {
+    "takes": 2,
+    "chars": 186,
+    "optional": 0
+   },
+   "orren": {
+    "takes": 12,
+    "chars": 788,
+    "optional": 325
+   }
+  }
+ }
+}

@@ -230,6 +230,8 @@ func _new_journey(heraldry: String, body: String = "", knight_name: String = "")
 		if knight_name != "":
 			Game.profile.name = knight_name
 			Game.save()
+	if StoryV2.requested(_args):
+		StoryV2.begin()           # the revised Chapter I (src/cine/story_v2.gd); without the switch nothing changes
 	_fade_then(_opening)
 
 ## "Watch the opening" on the menu, once it has been seen: small, out of the way, and gone while a panel is open.
@@ -267,6 +269,9 @@ func _set_out(region: String, shortcut: bool) -> void:
 ## The start of a new journey. The opening plays the first time and is passed over after that (it can be watched
 ## again from the menu); the chamber always plays, because it is where this knight begins.
 func _opening() -> void:
+	if StoryV2.on() and Opening.seen_before():
+		_after_years()            # story_v2: who returns comes after the years, before the arrival
+		return
 	if Opening.seen_before():
 		show_awakening()
 	else:
@@ -282,8 +287,30 @@ func show_prologue(then: Callable = Callable()) -> void:
 		if then.is_valid():
 			then.call()
 		else:
-			show_time_jump(22, 1, 2, show_arrival))
+			show_time_jump(22, 1, 2, _after_years))
 	_swap(p, 0.0)
+
+## After the first years. story_v2: "Who returns" (the heir, their name, the blade), then the arrival shows them.
+func _after_years() -> void:
+	if not StoryV2.on():
+		show_arrival()
+		return
+	if Game.profile.flags.has("heir_pending"):
+		show_sequence("1.7", show_arrival)
+	else:
+		show_arrival()
+
+## story_v2: one unit of the revised chapter played from its shot list (src/cine/cine_sequence.gd).
+func show_sequence(unit_id: String, then: Callable) -> void:
+	var s := CineSequence.make(unit_id)
+	s.auto = _args.has("auto")
+	s.finished.connect(then)
+	_swap(s, 0.0)
+
+## story_v2: the objective of the unit reached, laid over whatever is on screen.
+func _objective() -> void:
+	if StoryV2.on():
+		StoryV2.banner(self, StoryV2.objective())
 
 ## Years pass on the one view of the fortress (src/cine/time_jump.gd). Needed again after the second generation.
 func show_time_jump(years: int, from_gen: int, to_gen: int, then: Callable) -> void:
@@ -302,6 +329,10 @@ func show_arrival() -> void:
 		a.show_name = false
 		a.card_text = "VAELORA   ·   THE LAST HEIR"
 		a.finished.connect(show_heir_return)
+	elif StoryV2.on():
+		StoryV2.reach("1.8")
+		a.card_text = "THE BROKEN CROWN"
+		a.finished.connect(func(): show_sequence("1.9", show_awakening))      # the buried door, the father, the cradle
 	else:
 		a.finished.connect(show_awakening)
 	_swap(a, 0.0)
@@ -340,6 +371,9 @@ func resume() -> void:
 			return
 	if Game.resume_road():
 		show_stage()                # the app was ended on the road: back at the last stop reached (Game.save keeps it)
+		return
+	if StoryV2.station_pending() or StoryV2.reunion_pending():
+		_v2_below_the_keep(show_sanctuary)      # story_v2: the Sentinel was beaten and the stair not yet gone down
 		return
 	show_sanctuary()
 
@@ -547,7 +581,10 @@ func show_awakening() -> void:
 		if a.has_meta("handed_over"):
 			return                    # (the continuous Courtyard took the knight over at the doorway)
 		Game.take_fallen_weapon()     # the blade the first of the house left in the block (a no-op when there is none)
-		show_approach())
+		StoryV2.reach("1.11")
+		show_approach()
+		_objective())
+	StoryV2.reach("1.10")
 	if Game.run.is_empty() or str(Game.run.get("region", "")) == "courtyard":
 		# Stage 1's hand-off: the chamber's passage ends at its outer doorway (Chamber.EXIT_END); the continuous Courtyard
 		# picks the knight and the Witness up there, at the hillside door (CourtRoute.ENTRY), with no white between
@@ -577,10 +614,12 @@ func _walk_out_of_chamber(a: Awakening, knight: CineActor, witness: WitnessDrone
 		arrive["knight_yaw"] = (xf.basis * knight.global_basis).get_euler().y
 	Explore.arrive = arrive
 	a.set_meta("handed_over", true)
+	StoryV2.reach("1.11")
 	_cross_then(func():
 		var e := _explore()
 		_swap(e, 0.0)
-		a.skip(), 1.0)
+		a.skip()
+		_objective(), 1.0)
 
 ## Out into the first region, in one take up to the road's first stop.
 func show_approach() -> void:
@@ -609,12 +648,28 @@ func _approach_done(ap: Approach) -> void:
 func show_sanctuary(tab: String = "") -> void:
 	Story.stop()                   # a line begun on the road is not carried into the hub (it would lie over the tabs and take the first tap)
 	var s := Sanctuary.new()
-	s.set_out.connect(_set_out)
+	s.set_out.connect(_leave_hub)
 	s.quit_to_title.connect(func(): _fade_then(show_title))
 	s.train.connect(func(): _fade_then(start_training))
 	_swap(s)
 	if tab != "" and Sanctuary.TABS.has(tab):
 		s.show_tab(tab)
+
+## Leaving the hub for a road. story_v2: the first time after the reunion, the close at the sea door comes first.
+func _leave_hub(region: String, shortcut: bool) -> void:
+	if not StoryV2.close_pending():
+		_set_out(region, shortcut)
+		return
+	_fade_then(func(): show_sequence("1.13b", func():
+		StoryV2.reach("end")
+		_set_out(region, shortcut)))
+
+## story_v2: down from the inner gate. The waystation, then the stair to the Lamphouse and Orren, then `land`.
+func _v2_below_the_keep(land: Callable) -> void:
+	if StoryV2.station_pending():
+		show_sequence("1.12", func(): show_sequence("1.13", land))
+	else:
+		show_sequence("1.13", land)
 
 ## Orren's yard: a foe that only stands open, for finding and practising combos. Nothing is won or lost.
 func start_training() -> void:
@@ -803,7 +858,7 @@ func _region_done() -> void:
 	var crown: bool = Game.generation() >= 3 and Generations.canon_open(Game.profile) and Game.has_fact("monarch_felled:3") and str(region.id) in ["deep", "throne"]
 	if Generations.canon_open(Game.profile):
 		finale = crown                 # the family's story does not end at the second generation's throne
-	_fade_then(func():
+	var land := func():
 		show_sanctuary()
 		if finale:
 			Sfx.play("bell", -3.0)
@@ -814,7 +869,11 @@ func _region_done() -> void:
 				if r.requires == region.id:
 					nxt = r.name
 			var onward: String = "The road to %s is open." % nxt if Game.generation() == 2 else "The roads beyond it are open."
-			Overlays.message(current, region.name, ["Its guardian is ended.", [onward, UI.GOLD]], "Rest", func(): pass))
+			Overlays.message(current, region.name, ["Its guardian is ended.", [onward, UI.GOLD]], "Rest", func(): pass)
+	if StoryV2.station_pending():
+		_fade_then(func(): _v2_below_the_keep(land))      # story_v2: the waystation and Orren, then the hub
+	else:
+		_fade_then(land)
 
 ## The Crown is in reach: what the last of the house does with it. Three endings (Game.endings()); the third must be
 ## earned, by what the three generations found and by the Kept having been faced. In the family's own story the choice

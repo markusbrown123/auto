@@ -526,6 +526,9 @@ func _run() -> void:
 	await _line(6)
 	if _over:
 		return
+	if StoryV2.on():
+		await _inherit_v2(grille)
+		return
 	# 6. "Then it worked": the holder lights; the whole room, the sword in its cradle beside the machine
 	Sfx.music_for("awakening", "hub", 2.5)      # (the chamber's cue carries this moment; the hub only where it is missing)
 	create_tween().tween_property(_rack_light, "light_energy", 3.0, 1.8).set_trans(Tween.TRANS_SINE)
@@ -538,6 +541,52 @@ func _run() -> void:
 		return
 	_face_to(_rack.position, 1.0)
 	_offer_sword()
+
+## story_v2 (CHAPTER1_SCRIPT.md section 10): "Then it worked" is answered. What was inherited and what was not; the
+## father in the pod; his last words, delivered; the heir's anger. Only then does the holder light, on "What his sword
+## kept, yours carries now." The lines play over this room's existing staging (no pod is in the room yet, no glowing
+## core in the pommel, the silences after awakening_12 and _18 are only the lines' own gaps): placeholders for stream D.
+func _inherit_v2(grille: Vector3) -> void:
+	await _story_end()
+	if _over:
+		return
+	Story.play("awakening_inherit", true)
+	await _line_in("awakening_inherit", 2)          # "He was here. All this time.": a look across the room (the pod's bay)
+	if _over:
+		return
+	_look = Chamber.CRADLE_AT + Vector3(2.2, 1.2, -1.2)
+	create_tween().tween_property(self, "_look_w", 1.0, 1.0)
+	await _line_in("awakening_inherit", 5)          # "He said a fortnight."
+	if _over:
+		return
+	_look = grille
+	await _story_end()
+	if _over:
+		return
+	Sfx.music_for("awakening", "hub", 2.5)
+	create_tween().tween_property(_rack_light, "light_energy", 3.0, 1.8).set_trans(Tween.TRANS_SINE)
+	_light_blade(1.8)
+	Sfx.play("swell", -14.0, 0.7)
+	_sword_insert()
+	_look = _hilt
+	Story.play("awakening_carry", true)
+	await _story_end()
+	if _over:
+		return
+	_face_to(_rack.position, 1.0)
+	_offer_sword()
+
+## Waits until line `i` of scene `id` is on screen (or the scene is over).
+func _line_in(id: String, i: int) -> void:
+	while not _over and Story.busy:
+		var lines: Array = Story.data.scenes[id].lines
+		var k := -1
+		for n in lines.size():
+			if str(Story.data.lines[lines[n]].text) == Story._text.text:
+				k = n
+		if k >= i:
+			return
+		await get_tree().process_frame
 
 ## The inherited memory (Stage 4, the owner's direction on awakening_06): the first of the house, weathered, sat
 ## down at the foot of the cradle in the alarm's red light, as the Prologue leaves them. Built hidden with the room
@@ -1273,6 +1322,8 @@ func _open_door() -> void:
 	if _over:
 		return
 	# PT03: the rest of the kit, on the stand by the door, on the way out
+	if StoryV2.on():
+		Story.play("awakening_shield", true)           # story_v2: "That was his, too."
 	await _take_shield()
 	if _over:
 		return

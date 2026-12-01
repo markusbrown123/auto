@@ -228,5 +228,100 @@
     "witness": true
    }
   }
- ]
+ ],
+ "chapter1_v2": {
+  "about": "Chapter I, script v3, under the story_v2 switch only (src/cine/story_v2.gd). Nothing in Phone Test 03 reads this block. The objective is the one for the unit the profile has reached (flag ch1_at); the words use only what the chapter has already named on screen or aloud (docs/CHAPTER1_SCRIPT.md section 15).",
+  "objectives": [
+   {
+    "unit": "1.1",
+    "text": "CLIMB TO THE GATE",
+    "why": "the letter: they are taking the villages"
+   },
+   {
+    "unit": "1.2",
+    "text": "STAND BEFORE THE THRONE",
+    "why": "ask for the villages, and for Lyra"
+   },
+   {
+    "unit": "1.3",
+    "text": "GET PAST THE GATEKEEPER",
+    "why": "he is sent to show the warden out"
+   },
+   {
+    "unit": "1.4",
+    "text": "OPEN THE SEALED RECORDS",
+    "why": "the count is behind that seal"
+   },
+   {
+    "unit": "1.5",
+    "text": "PUT YOUR SWORD IN THE BLOCK",
+    "why": "the voice at the grille: it will keep what you know"
+   },
+   {
+    "unit": "1.6",
+    "text": "",
+    "why": "the years pass; nothing to do"
+   },
+   {
+    "unit": "1.7",
+    "text": "CHOOSE WHO RETURNS",
+    "why": "the heir, their name and the blade Orren made"
+   },
+   {
+    "unit": "1.8",
+    "text": "GO WHERE HE DIED",
+    "why": "I know where you died, Father. I would know why."
+   },
+   {
+    "unit": "1.9",
+    "text": "LIE DOWN IN THE CRADLE",
+    "why": "the machine gives what he left to the heir who lies in it"
+   },
+   {
+    "unit": "1.10",
+    "text": "FIND THE WAY OUT",
+    "why": "the door will not open without the device beside it"
+   },
+   {
+    "unit": "1.11",
+    "text": "REACH THE KEEP",
+    "why": "the station under it: where he was going, and the only way out"
+   },
+   {
+    "unit": "1.12",
+    "text": "READ THE RECORD",
+    "why": "where the taken were sent"
+   },
+   {
+    "unit": "1.13",
+    "text": "GO DOWN TO ORREN",
+    "why": "someone has been waiting at the bottom of the stair"
+   },
+   {
+    "unit": "1.13b",
+    "text": "THE BLACKWOOD \u00b7 FIND THE HOLDING",
+    "why": "Harrowby's people were sent to the Blackwood eleven days ago"
+   },
+   {
+    "unit": "end",
+    "text": "THE BLACKWOOD \u00b7 FIND THE HOLDING",
+    "why": "the end of Chapter I"
+   }
+  ],
+  "quests": {
+   "relief_of_the_gate": {
+    "giver": "the Voice",
+    "text": "The Sentinel was promised one winter and kept three hundred years. Gather what the Courtyard still records of his posting, so that someone can finally say he is relieved.",
+    "done_text": "\"Sergeant. You are relieved.\" Nobody answers. The Voice is quiet for a while afterward."
+   }
+  },
+  "givers": {
+   "Lyra": "the Voice"
+  },
+  "secrets": {
+   "cy_loose_stone": {
+    "found": "An order, folded small in oilcloth, relieving Sergeant Hal Brannock of the outer gate, his term of one winter being served. Nobody carried it the last hundred paces."
+   }
+  }
+ }
 }

@@ -64,6 +64,9 @@ func _ready() -> void:
 func _run() -> void:
 	cards.fade(0.0, 1.2)
 	told = from_gen == 1 and Story.has_scene(TOLD)
+	var v2 := from_gen == 1 and StoryV2.on()      # story_v2: the family shots inside the years, the rule after them
+	if v2:
+		StoryV2.reach("1.6")
 	if not await _w(1.4 if told else 2.2):
 		return
 	if told:
@@ -73,6 +76,10 @@ func _run() -> void:
 	cards.show_card(str(WORDS.get(years, "%d YEARS" % years)), 7.4 if told else 6.2)
 	if not await _w(3.0 if told else 1.8):
 		return
+	if v2:
+		await _family_shots()
+		if _over:
+			return
 	_freeze()
 	Highland.generation(road.arena, to_gen)
 	shown_gen = to_gen
@@ -88,6 +95,11 @@ func _run() -> void:
 	# the aged view, and a slow push toward the gate the next of the house will walk to
 	var v := HighRoad.vista()
 	road.cam.move(v[0] + Vector3(0.3, 0.5, -1.6), v[1] + Vector3(0.0, 1.5, 0.0), 12.0 if told else 9.0)
+	if v2:
+		# "The machine would give what he left to no one under thirty. Now the child is thirty..." over the aged view
+		while Story.busy and not _over:
+			await get_tree().process_frame
+		Story.play("gen1_years_after", true)
 	if not await _w(3.6):
 		return
 	# the telling is heard out (it is not cut off by the road that follows), within reason
@@ -101,6 +113,36 @@ func _run() -> void:
 		await cards.fade(1.0, 0.5)
 	# (Stage 4: into the second generation's Arrival there is no dip to black: it dissolves from this last frame)
 	_end()
+
+## story_v2: the three wordless family shots (TIMELINE.md 10.4). No child, youth or partner model exists yet, so
+## each is a caption over the held view, marked PLACEHOLDER (data/dialogue_v2.json, unit 1.6).
+var family_shown := 0             # (tests)
+func _family_shots() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 71
+	add_child(layer)
+	var l := UI.label("", 20, UI.BONE)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	l.offset_left = -540
+	l.offset_right = 540
+	l.offset_top = -120
+	l.offset_bottom = 120
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(l)
+	var tag := UI.label("PLACEHOLDER  ·  1.6  the family shots", 13, UI.DIM)
+	tag.position = Vector2(40, 28)
+	layer.add_child(tag)
+	for b: Dictionary in StoryV2.unit("1.6").get("beats", []):
+		l.text = str(b.get("shot", ""))
+		l.modulate.a = 0.0
+		create_tween().tween_property(l, "modulate:a", 1.0, 0.5)
+		family_shown += 1
+		if not await _w(float(b.get("secs", 3.0))):
+			break
+	layer.queue_free()
 
 ## Keeps the frame on screen as a still, so the place can change under it and show through as the still fades.
 func _freeze() -> void:

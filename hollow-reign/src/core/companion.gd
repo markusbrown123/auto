@@ -164,7 +164,9 @@ func pick_stage(region_id: String, stage: int) -> Array:
 		var id := scene_for(raw)
 		if over_body.has(raw):
 			continue
-		if out.size() < MAX_REMARKS_PER_STOP and _wanted(id, false):
+		# (an essential remark is never crowded out by the cap: story_v2's memory at the winch-house is one; Phone
+		# Test 03's stop tables have none)
+		if (out.size() < MAX_REMARKS_PER_STOP or essential(id)) and _wanted(id, false):
 			out.append(id)
 	return out
 
@@ -224,6 +226,19 @@ func on_stage(region_id: String, stage: int) -> void:
 func on_stage_aside(region_id: String, stage: int, lift: float) -> void:
 	await _say(pick_stage(region_id, stage), true, lift)
 
+## story_v2: a moment on the road that has its own line ("companion" "cues": {cue: {region: scene}}): "sky" (the
+## causeway's high point), "memory" (behind the winch drum), "relief" (RELIEVE HIM, over the Sentinel). The road or the
+## duel calls it when the moment happens; heard once. Await it. Nothing for a cue the data does not have.
+func on_cue(cue: String, region_id: String) -> void:
+	var id := scene_for(str(_c().get("cues", {}).get(cue, {}).get(region_id, "")))
+	if id != "" and _wanted(id, true):
+		await _say([id])
+
+## Whether a cue has a line still to say here (the road can offer its interaction only then).
+func cue_pending(cue: String, region_id: String) -> bool:
+	var id := scene_for(str(_c().get("cues", {}).get(cue, {}).get(region_id, "")))
+	return id != "" and _wanted(id, true)
+
 ## Before a guardian's own first words (or instead of them, for a creature). Await it.
 func on_boss_approach(foe_id: String) -> void:
 	await _say(pick_boss_approach(foe_id))
@@ -243,6 +258,8 @@ func sanctuary_topics() -> Array:
 		var id := scene_for(str(t.id))
 		if not Story.has_scene(id) or (t.has("after") and not Game.profile.cleared.has(t.after)):
 			continue
+		if t.has("after_scene") and not heard(str(t.after_scene)):
+			continue                  # story_v2: Orren's "The Luck of the House" follows "The Warden"
 		var e := {"id": id, "title": title(id), "heard": heard(id), "speakers": speakers(id)}
 		if e.heard:
 			old.append(e)
@@ -269,6 +286,6 @@ func archive() -> Array:
 		var lines: Array = []
 		for lid: String in _scene(id).lines:
 			var l: Dictionary = Story.data.lines[lid]
-			lines.append({"speaker": l.speaker, "name": str(Story.data.names.get(l.speaker, "")), "text": l.text})
+			lines.append({"speaker": l.speaker, "name": Story.display_name(str(l.speaker)), "text": l.text})
 		out.append({"id": id, "title": title(id), "kind": str(_scene(id).get("kind", "")), "speakers": speakers(id), "lines": lines})
 	return out

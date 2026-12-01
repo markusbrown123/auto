@@ -155,3 +155,38 @@ Slice: launch → character and sword choice → Generation I opening and fall �
 ## Decisions waiting on the owner (do not block other work)
 - Paid animation library, if the free ones leave gaps (see A13).
 - Title: "Hollow Reign" in use; trademark search not done.
+
+## WS5 Narrative and cinematics: the revised Chapter I behind `story_v2` (2026-11-30)
+Roadmap step 4 (WS5 part). The switch: `--story_v2` (dev argument, also through `user://dev_args.txt`) or
+`Game.settings.story_v2` (requested from WS2, below). New Legacy writes the profile flag `story_v2`; every Phone Test 03
+save and every journey without the switch plays Phone Test 03 unchanged (`data/dialogue.json` is byte for byte the same).
+- [done] Chapter I script v3 as data: `tools/gen_dialogue.py` → `data/dialogue_v2.json` (+ `docs/DIALOGUE_DATABASE_V2.json`),
+  laid over `dialogue.json` by `src/core/story.gd` for a story_v2 profile. 164 spoken ids (70 NEW, 10 CHANGED, 84 KEEP)
+  and 2 on screen; each with speaker, voice, subtitle, status, voices still to record and the take it may play
+  (checked against `takes.json`: never a take of other words). Checked row by row against the script's table.
+- [done] Lyra "Voice" until `lyra_revealed`; the device in the chamber unnamed until `rook_named`; Archive; the letter
+  and the records panel as words on screen (`StoryV2.insert`).
+- [done] The flow (`src/main.gd`): prologue (new lines, letter, panel, grille, last words) → years (family shots as
+  captions) → Who returns (placeholder buttons) → arrival (THE BROKEN CROWN) → door, pod, cradle (placeholder) →
+  awakening (new lines, Rook's name, the shield line) → Courtyard (REACH THE KEEP; the winch-house memory at stop 3) →
+  Sentinel → waystation (placeholder) → Orren (placeholder) → hub → the close at the sea door → the Blackwood.
+- [done] Objectives per unit: `data/quests.json` "chapter1_v2"; journal wording "the Voice"; the Relief Order names
+  Hal Brannock (under the switch only).
+- [done] `tests/campaign.gd` runs the revised chapter headless from New Legacy to the road to the Blackwood.
+- [done] `docs/CHAPTER1_RECORDING_SHEET.md`: 126 takes, 5,234 characters, per voice. Waiting on the owner (listen to
+  the picks, approve the recording). Nothing recorded.
+- [open] Requests to other workstreams (each owner's call):
+  - WS2: a `story_v2` key in `Game.settings` (default false). The four starter blades arrived with `rpg2` (commit
+    a3eba1e) on the same ids unit 1.7 already uses (w_rusted_sword, w_dawnline, w_censer_sword, w_starfall); decide
+    whether `story_v2` should switch `rpg2` on with it, so the blades carry their names in the revised chapter.
+  - WS6: the Settings row (In testing > Revised Chapter I); `src/ui/heir_choice.gd` to replace the placeholder buttons
+    (unit 1.7 carries the labels, defaults and each blade's line); an objective line in the HUD and journal reading
+    `StoryV2.objective()`; Orren's two talks under Orren rather than Rook in the Lamphouse menu.
+  - WS3: call `Companion.on_cue("sky", "courtyard")` at the causeway's high point and `on_cue("memory", "courtyard")`
+    behind the winch drum (with its two seconds of picture), and offer RELIEVE HIM over the fallen Sentinel when
+    `Companion.cue_pending("relief", "courtyard")` and the Relief Order was found; the waystation and Lamphouse sets.
+  - WS1: the Sentinel's 22% phase subtitle; the RELIEVE HIM interaction after his death (`on_cue("relief", ...)`).
+  - WS7: record per the sheet once approved, to `assets/audio/vo/ch1/` with `takes.json` keys `ch1/<file>`
+    (`tools/vo_designed.py` reads `data/dialogue_v2.json` for those); a `lyra_g1` chain preset; correct the stale
+    `takes.json` hash of `orren_intro_03.ogg` (its transcript matches its words).
+  - WS4: Orren at 40, the Monarch of concept 02, the pod, the door, the child, youth and partner figures.

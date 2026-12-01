@@ -167,7 +167,8 @@ static func find(id: String) -> Dictionary:
 	p.secrets[id] = true
 	if str(s.trigger.type) == "wait":
 		add_feat("listened", 1, p)
-	var out := {"id": id, "name": str(s.name), "found": str(s.found), "lines": grant(s.reward, p)}
+	var said := StoryV2.secret_found(id, str(s.found)) if StoryV2.on() else str(s.found)      # (story_v2: the Relief Order names him)
+	var out := {"id": id, "name": str(s.name), "found": said, "lines": grant(s.reward, p)}
 	Game.save()
 	Game.profile_changed.emit()
 	return out
@@ -303,6 +304,8 @@ static func journal_quests(p: Dictionary = Game.profile) -> Array:
 	for q: Dictionary in side:
 		if mission_open(q, p) or p.get("quests_done", []).has(q.id):
 			out.append(q)
+	if StoryV2.on():
+		return out.map(func(q): return StoryV2.quest_view(q))      # the chapter's wording: the Voice, not Lyra
 	return out
 
 static func all_quests() -> Array:

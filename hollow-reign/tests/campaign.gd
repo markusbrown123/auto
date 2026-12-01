@@ -101,6 +101,7 @@ func _ready() -> void:
 	ok(looks.has("f") and looks.has("m") and looks.f != looks.m, "two different saves give two different Kept (%s / %s)" % [str(looks.get("f", "")).left(60), str(looks.get("m", "")).left(60)])
 	ok(int(seals.get("f", 0)) < int(seals.get("m", 0)), "what the house gathered shortens the seal: %d marks for the house that beat him, %d for the one that did not" % [int(seals.get("f", 0)), int(seals.get("m", 0))])
 	await migrated()
+	await chapter_one_v2("f")
 	Story.stop()
 	print("\ncampaign: %s" % ("PASS" if failed == 0 else "%d FAILED" % failed))
 	get_tree().quit(1 if failed > 0 else 0)
@@ -519,3 +520,199 @@ func restore(text: String) -> void:
 			DirAccess.remove_absolute(Game.slot_file(Game.slot, ext))
 	Game.run = {}
 	Game.load_slot(Game.slot)
+
+
+# ================================================================ story_v2: the revised Chapter I (docs/CHAPTER1_SCRIPT.md v3)
+## With the switch: New Legacy → Generation I with the new lines, the letter and the panel → the years with the family
+## shots → Who returns → the arrival (THE BROKEN CROWN) → the buried door, the pod and the cradle → the awakening with
+## the new lines and Rook → the Courtyard (REACH THE KEEP) → the Sentinel → the waystation → Orren → the close at the
+## sea door → the road to the Blackwood. Without it (every journey above) nothing of it is seen.
+var heard: Array = []
+
+func _heard(_who: String, lid: String) -> void:
+	heard.append(lid)
+
+func has_all(ids: Array) -> bool:
+	return ids.all(func(i): return heard.has(i))
+
+func missing(ids: Array) -> Array:
+	return ids.filter(func(i): return not heard.has(i))
+
+func chapter_one_v2(body: String) -> void:
+	print("• story_v2: the revised Chapter I, from New Legacy to the road to the Blackwood (%s)" % body)
+	# ---- off: a Phone Test 03 profile reads Phone Test 03's dialogue, untouched by the overlay
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue.json"))
+	ok(not StoryV2.on() and JSON.stringify(Story.data) == JSON.stringify(raw), "switch off: the dialogue in force is data/dialogue.json exactly")
+	ok(Story.has_scene("orren_intro") and Story.has_scene("rebirth_0") and not Story.has_scene("station_record") and Story.display_name("lyra") == "Lyra"
+		and str(Story.data.lines.gen1_open_01.text) == str(raw.lines.gen1_open_01.text), "switch off: Phone Test 03's scenes, names and words")
+	# ---- on: New Legacy with the dev argument
+	if FileAccess.file_exists(Game._p(Opening.SEEN_FILE)):
+		DirAccess.remove_absolute(Game._p(Opening.SEEN_FILE))
+	Game.slot = 3
+	Game.run = {}
+	heard.clear()
+	StoryV2.inserts.clear()
+	Story.line_started.connect(_heard)
+	CineSequence.pick = {"body": body, "blade": "Tidewater"}
+	m._args["story_v2"] = "1"
+	m._new_journey("#2a1c14")
+	m._args.erase("story_v2")
+	await until(func(): return m.current is Prologue, 10.0)
+	ok(m.current is Prologue and StoryV2.on() and Game.profile.flags.has("heir_pending"), "New Legacy with --story_v2: the profile carries the switch, and the heir is still to be chosen")
+	v2_data()
+	# ---- Generation I: beats 1 and 2 played, the guardian passed over, the clash taken by the story
+	await until(func(): return not m.current is Prologue or m.current.beat >= 3, 240.0)
+	ok(has_all(["opening_01", "gen1_open_01", "gen1_open_03", "gen1_monarch_01", "gen1_throne_01", "gen1_throne_04", "gen1_sister_01", "gen1_sister_03", "gen1_guard_01"])
+		and StoryV2.inserts.has("gen1_letter_01"), "1.1–1.2: the road, the letter on screen, the Monarch's greeting, the villages and Lyra (missing %s)" % str(missing(["gen1_monarch_01", "gen1_sister_03"])))
+	ok(heard.find("gen1_monarch_01") < heard.find("gen1_throne_01") and heard.find("gen1_throne_04") < heard.find("gen1_sister_01") and heard.find("gen1_sister_03") < heard.find("gen1_guard_01"),
+		"1.2: in the script's order")
+	if m.current is Prologue:
+		m.current.skip_beat()
+		await until(func(): return not m.current is Prologue or m.current.duel != null, 60.0)
+		if m.current is Prologue and m.current.duel != null:
+			await frames(10)
+			m.current._take_clash("ahead")
+	await until(func(): return not m.current is Prologue, 300.0)
+	ok(has_all(["gen1_records_01", "monarch_restored_01", "gen1_seal_01", "gen1_seal_03", "gen1_engine_01", "gen1_engine_02", "gen1_engine_03", "gen1_engine_05", "gen1_engine_04",
+			"gen1_kneel_01", "gen1_kneel_02", "gen1_last_01", "gen1_close_m_01", "gen1_close_m_02"]) and StoryV2.inserts.has("gen1_panel_01"),
+		"1.4–1.5: \"I am not the thing that is keeping me\", the panel, the voice at the grille, his last words, the emblem (missing %s)" % str(missing(["monarch_restored_01", "gen1_engine_04", "gen1_last_01"])))
+	ok(heard.find("gen1_seal_03") < heard.find("gen1_engine_01") and heard.find("gen1_kneel_02") < heard.find("gen1_last_01"), "1.5: the grille after his answer at the block, his last words after the kneel")
+	ok(Story.audio_path("gen1_throne_01").ends_with("gen1_throne_01_m.ogg") and Story.audio_path("gen1_engine_02") == "" and Story.audio_path("gen1_open_01") == "",
+		"Taren's kept line plays its male D take; his new line and the narrator's changed one are subtitles over silence")
+	# ---- the years: the family shots, then the rule
+	var tj = m.current
+	ok(tj is TimeJump and tj.years == 22, "then twenty-two years")
+	await until(func(): return not m.current is TimeJump or m.current.family_shown >= 3, 120.0)
+	var family: int = m.current.family_shown if m.current is TimeJump else 0
+	await until(func(): return not m.current is TimeJump, 120.0)
+	ok(family == 3 and has_all(["gen1_years_01", "gen1_years_02"]) and heard.find("gen1_years_01") < heard.find("gen1_years_02"), "1.6: three family shots inside the years, and the rule of thirty after them")
+	# ---- who returns
+	ok(m.current is CineSequence and m.current.uid == "1.7", "1.7: who returns comes after the years, before the arrival")
+	await until(func(): return not m.current is CineSequence, 60.0)
+	var names := {"m": "Corran", "f": "Elin"}
+	ok(not Game.profile.flags.has("heir_pending") and str(Game.profile.body) == body and str(Game.profile.name) == names[body] and str(Game.profile.equipped.weapon) == "w_dawnline",
+		"the heir chosen: %s, %s, Tidewater (on the Silver Vow model until WS2's blade exists)" % [body, str(Game.profile.name)])
+	# ---- the arrival
+	ok(m.current is Arrival and m.current.card_text == "THE BROKEN CROWN" and StoryV2.at() == "1.8" and StoryV2.objective() == "GO WHERE HE DIED", "1.8: the arrival shows the chosen knight under THE BROKEN CROWN")
+	await saved_and_loaded("story_v2, at the arrival")
+	await until(func(): return not m.current is Arrival, 120.0)
+	ok(heard.has("gen2_arrive_%s_01" % body) and str(Story.data.lines["gen2_arrive_f_01"].text).contains("Father") and Story.audio_path("gen2_arrive_f_01") == ("" if body == "f" else ""),
+		"the heir's line, \"Father\" in both bodies; Elin's changed words play no take")
+	# ---- the buried door, the pod, the cradle
+	ok(m.current is CineSequence and m.current.uid == "1.9", "1.9: the buried door, the father in the pod, the cradle")
+	var door: Array = m.current.shown if m.current is CineSequence else []
+	await until(func(): return not m.current is CineSequence, 120.0)
+	ok(door.has("act:LAY DOWN YOUR BLADE") and heard.has("entry_01") and door.size() == 7, "LAY DOWN YOUR BLADE, \"Orren said it would be cold.\", the time-lapse")
+	# ---- the awakening
+	ok(m.current is Awakening and not m.current.choosing, "1.10: the awakening, with nobody chosen in the cradle")
+	await until(func(): return not m.current is Awakening, 600.0)
+	var wake := ["awakening_07", "awakening_08", "awakening_12", "awakening_13", "awakening_18", "awakening_19", "witness_call_01", "witness_discovery_09",
+		"witness_name_01", "witness_name_02", "witness_name_04", "witness_chamber_01", "awakening_20", "first_road_03", "first_road_04"]
+	ok(has_all(wake) and heard.find("awakening_18") < heard.find("awakening_19") and heard.find("witness_discovery_09") < heard.find("witness_name_01") and heard.find("witness_name_04") < heard.find("witness_chamber_01"),
+		"the father's last words delivered, the anger, the sword; Rook gives his name; the shield; the station under the keep (missing %s)" % str(missing(wake)))
+	ok(Game.profile.flags.has("rook_named") and Story.display_name("witness") == "Rook" and Story.display_name("lyra") == "Voice", "Rook is named once he says it; Lyra is still \"Voice\"")
+	ok((m.current is Explore or m.current is Approach) and StoryV2.at() == "1.11" and StoryV2.objective() == "REACH THE KEEP", "out into the Courtyard: REACH THE KEEP")
+	await frames(3)
+	var banner := m.find_child("Objective", true, false)
+	ok(banner != null and str(banner.get_meta("text", "")) == "REACH THE KEEP", "and the objective is shown")
+	# ---- the Courtyard: the revised remarks are where the road plays them
+	ok(Story.data.scenes.courtyard_6.lines == ["courtyard_6_01", "courtyard_6_02"] and Companion.pick_stage("courtyard", 3).has("ch1_winch_memory"),
+		"1.11: \"The station's behind him\" at the inner ward; the winch-house memory at stop 3")
+	# ---- the Sentinel
+	Story.stop()
+	Game.profile.tutorial_done = true
+	Game.start_run("courtyard")
+	Game.run.stage = Game.run_region().stages.size() - 1
+	var o: Dictionary = Game.stage_options()[0]
+	ok(str(o.foe) == "ashen_sentinel", "the last stop is the Ashen Sentinel")
+	var d: Duel = await begin_duel(o, 60.0)
+	await until(func(): return button("Continue") != null or not m.current is Duel, 400.0)
+	ok(d != null and int(Game.profile.defeated.get("ashen_sentinel", 0)) == 1 and button("Continue") != null, "he is beaten")
+	press("Continue")
+	await until(func(): return m.current is CineSequence, 30.0)
+	# ---- the waystation, then Orren
+	ok(m.current is CineSequence and m.current.uid == "1.12" and Game.profile.cleared.has("courtyard"), "1.12: past the inner gate, the waystation")
+	var st: Array = m.current.shown if m.current is CineSequence else []
+	await until(func(): return not (m.current is CineSequence and m.current.uid == "1.12"), 200.0)
+	ok(st.has("act:READ THE RECORD") and has_all(["station_01", "station_02", "station_04", "station_05", "station_12", "station_13", "station_14"]),
+		"READ THE RECORD: the three villages, Harrowby eleven days ago, the Blackwood; the stair (missing %s)" % str(missing(["station_02", "station_14"])))
+	ok(m.current is CineSequence and m.current.uid == "1.13", "1.13: down the stair to the Lamphouse")
+	await until(func(): return m.current is Sanctuary, 200.0)
+	var reunion := ["orren_meet_01", "orren_intro_01", "orren_meet_03", "orren_intro_02", "orren_meet_06", "orren_meet_08", "orren_meet_09", "orren_meet_12", "orren_intro_03"]
+	ok(has_all(reunion) and heard.find("orren_meet_01") < heard.find("orren_intro_01") and heard.find("orren_meet_12") < heard.find("orren_intro_03"), "the reunion, in the script's order (missing %s)" % str(missing(reunion)))
+	ok(m.current is Sanctuary and button("Rest") != null, "then the hub, with the region's card")
+	ok(not Story.has_scene("orren_intro") and not Story.has_scene("sanctuary_return") and not Story.has_scene("rebirth_0") and not Story.has_scene("w_talk_return")
+		and not Companion.sanctuary_topics().any(func(t): return t.id == "w_talk_return") and Companion.sanctuary_topics().any(func(t): return t.id == "orren_talk_warden"),
+		"retired in the revised chapter: the death greetings, \"this time\", Coming Back, the old greeting; Orren's \"The Warden\" is offered")
+	press("Rest")
+	# Continue between the waystation and the reunion takes the story up there
+	Game.profile.flags.erase("ch1_seen_1.13")
+	m.resume()
+	await frames(3)
+	ok(m.current is CineSequence and m.current.uid == "1.13", "Continue before the reunion was seen: the reunion")
+	await skip_scene()
+	await until(func(): return m.current is Sanctuary, 30.0)
+	# ---- the close at the sea door, the objective, and the road
+	ok(StoryV2.close_pending(), "the close waits for the first leaving")
+	(m.current as Sanctuary).set_out.emit("blackwood", false)
+	await until(func(): return m.current is CineSequence, 30.0)
+	ok(m.current is CineSequence and m.current.uid == "1.13b", "leaving the Lamphouse for the first time: the sea door")
+	var close: Array = m.current.shown if m.current is CineSequence else []
+	await until(func(): return not m.current is CineSequence, 120.0)
+	ok(has_all(["chapter1_close_01", "rebirth_5_01", "chapter1_close_02"]) and close.has("objective:THE BLACKWOOD · FIND THE HOLDING") and StoryV2.at() == "end"
+		and StoryV2.objective() == "THE BLACKWOOD · FIND THE HOLDING", "\"Harrowby first. Then him.\" Objective: THE BLACKWOOD · FIND THE HOLDING. End of Chapter I")
+	await until(func(): return m.current is Explore or m.current is CineRoad, 60.0)
+	ok((m.current is Explore or m.current is CineRoad) and str(Game.run.get("region", "")) == "blackwood", "and the road to the Blackwood")
+	ok(not StoryV2.close_pending(), "the close is said once")
+	await saved_and_loaded("story_v2, at the end of Chapter I")
+	Story.line_started.disconnect(_heard)
+	CineSequence.pick = {}
+
+## The revised chapter's data, as the game holds it with the switch on.
+func v2_data() -> void:
+	var bad: Array = []
+	var takes := {}
+	var tj = JSON.parse_string(FileAccess.get_file_as_string("res://assets/audio/vo/takes.json"))
+	if tj is Dictionary:
+		takes = tj
+	var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue.json")).lines
+	for lid: String in Story.v2_raw.lines:
+		var l: Dictionary = Story.data.lines[lid]
+		if str(l.text) == "" or not l.has("status") or not l.has("record") or (str(l.speaker) != "text" and not l.has("voice")):
+			bad.append(lid + ": incomplete")
+			continue
+		if str(l.speaker) == "player" and not (l.voice is Dictionary and l.voice.m == "corran_e" and l.voice.f == "elin_fd") and not (str(l.voice) in ["corran_e", "elin_fd"]):
+			bad.append(lid + ": heir voice")
+		if str(l.speaker) == "taren" and str(l.voice) != "taren_d":
+			bad.append(lid + ": Taren's voice")
+		for b: String in ["m", "f"]:
+			var path := str(l.play.get(b, ""))
+			if path == "":
+				continue
+			var f := path.trim_prefix("res://assets/audio/vo/")
+			var same: bool = old.has(lid) and str(old[lid].text) == str(l.text)
+			# a take plays only for its own words: a Phone Test 03 take where the words are unchanged, or a take noted for them
+			if not ResourceLoader.exists(path) or (not f.begins_with("ch1/") and not same) or (f.begins_with("ch1/") and str(takes.get(f, "")) == ""):
+				bad.append(lid + ": " + f)
+		if str(l.status) != "KEEP" and str(l.speaker) != "text" and l.play.values().any(func(p): return str(p) != "" and not str(p).contains("/ch1/")):
+			bad.append(lid + ": an old take for new words")
+	ok(bad.is_empty(), "story_v2 data: every line has an id, speaker, voice, subtitle and status, and plays only a take of its own words %s" % str(bad).left(300))
+	var t: Dictionary = Story.v2_raw.totals
+	ok(int(t.takes) == 126 and int(t.chars) == 5234 and int(t.by_voice.corran_e.takes) == 37 and int(t.by_voice.elin_fd.takes) == 37 and int(t.by_voice.taren_d.takes) == 5,
+		"story_v2 data: 126 takes, 5,234 characters to record, as the script counts them")
+	var units_ok := true
+	for u: Dictionary in StoryV2.units():
+		for sid: String in u.scenes:
+			units_ok = units_ok and Story.has_scene(sid)
+		for b: Dictionary in u.get("beats", []):
+			if b.has("say"):
+				units_ok = units_ok and Story.has_scene(str(b.say))
+	ok(units_ok and StoryV2.units().size() == 16, "story_v2 data: every unit's scenes exist")
+	var objectives_ok := true
+	for u: Dictionary in StoryV2.units():
+		if not (str(u.id) in ["1.0", "1.6", "1.14"]):
+			objectives_ok = objectives_ok and StoryV2.objective(str(u.id)) != ""
+	ok(objectives_ok, "story_v2 data: every playable unit has an objective")
+	ok(Story.display_name("lyra") == "Voice" and Story.display_name("witness") == "Device" and Story.display_name("archivist") == "Archive" and Story.display_name("taren") == "",
+		"Lyra is \"Voice\", the device in the chamber has no name yet, the record system is Archive")
+	ok(Story.take_candidates("station_01").is_empty() and Story.audio_path("station_01") == "", "a line never recorded has no take at all: a subtitle over silence")

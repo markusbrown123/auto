@@ -91,6 +91,8 @@ static func forebear() -> Dictionary:
 	p["forebear_body"] = p.body
 	p.heraldry = str(Game.profile.get("heraldry", "#1f2f4a")) if not Game.profile.is_empty() else "#1f2f4a"
 	p.tutorial_done = true
+	if StoryV2.on():
+		p.flags[StoryV2.FLAG] = true      # story_v2: the borrowed sheet reads the revised chapter's lines too (the clash's end)
 	p.level = 12
 	p.attrs = {"health": 14, "strength": 16, "dex": 9, "endurance": 12, "defense": 6, "crit": 2, "resist": 0}
 	for slot: String in ["shield", "helm", "chest", "gauntlets", "legs"]:
@@ -218,6 +220,7 @@ func _begin(b: int) -> void:
 	cards.clear()
 	cards.veil.color = Color(0.01, 0.01, 0.012, 1.0)
 	_clear()
+	StoryV2.reach("1.%d" % b)          # story_v2: the unit of the chapter reached (no-op otherwise)
 	match b:
 		1: _beat_road(_token)
 		2: _beat_throne(_token)
@@ -299,6 +302,11 @@ func _beat_road(me: int) -> void:
 		return
 	if not await _spoken(me):
 		return
+	if StoryV2.on():
+		# story_v2: at the gate he takes out the letter and reads it again (unvoiced: words on screen, read twice)
+		await StoryV2.insert(self, "gen1_letter_01")
+		if me != _token or _over:
+			return
 	await cards.fade(1.0, 0.5)
 	if me == _token and not _over:
 		_begin(2)
@@ -471,6 +479,13 @@ func _beat_throne(me: int) -> void:
 	cards.fade(0.0, 1.0)
 	if not await _w(8.4, me):
 		return
+	if StoryV2.on():
+		# story_v2: the Monarch speaks first, and remembers the petitioner's father; on him, from below
+		cam.cut(Vector3(2.0, 0.7, -4.6), MONARCH_AT + Vector3(0, 1.55, 0), 40.0)
+		cam.move(Vector3(1.6, 0.8, -5.2), MONARCH_AT + Vector3(0, 1.65, 0), 6.0)
+		Story.play("gen1_monarch", true)
+		if not await _spoken(me):
+			return
 	Story.play("gen1_throne", true)
 	for i in 4:
 		if not await _until("gen1_throne", i, me):
@@ -485,6 +500,15 @@ func _beat_throne(me: int) -> void:
 			cam.move(Vector3(1.6, 0.8, -5.2), MONARCH_AT + Vector3(0, 1.65, 0), 6.0)
 	if not await _spoken(me):
 		return
+	if StoryV2.on():
+		# story_v2: "And Lyra." The question he came with; the unanswered "Where is she?" held as a two-shot
+		cam.cut(Vector3(3.2, 1.6, -1.0), Vector3(0, 1.6, -3.4), 40.0)
+		cam.move(Vector3(2.9, 1.6, -1.4), Vector3(0, 1.6, -3.6), 9.0)
+		Story.play("gen1_sister", true)
+		if not await _spoken(me):
+			return
+		if not await _w(1.6, me):
+			return
 	# "Show the warden out": the guardian leaves the wall, and turns
 	Story.play("gen1_guard", true)
 	guard.time_scale = 1.0
@@ -646,6 +670,16 @@ func _beat_records(me: int) -> void:
 
 ## The story takes the clash: the Monarch does not finish it. He seals the hall.
 func _sealed(d: Duel, me: int) -> void:
+	if StoryV2.on():
+		# story_v2: the deciding cut is a cutscene. Until it is built: the held frame of the clash, the music gone,
+		# "I am not the thing that is keeping me", and the records panel's words (CHAPTER1_IMPLEMENTATION_PLAN.md 1.4)
+		Sfx.music("", 0.4)
+		Story.play("gen1_restored", true)
+		if not await _spoken(me):
+			return
+		await StoryV2.insert(self, "gen1_panel_01")
+		if me != _token or _over:
+			return
 	Sfx.play("guard_break", -3.0, 0.6)
 	Sfx.play("bell", -6.0, 0.7)
 	await cards.fade(1.0, 0.45)
@@ -741,6 +775,12 @@ func _beat_fall(me: int) -> void:
 	cam.move(head + open * 1.5 + Vector3(0, -0.2, 0), head + Vector3(0, -0.08, 0), 4.0)
 	if not await _spoken(me):
 		return
+	if StoryV2.on():
+		# story_v2: the grille crackles, a weak light behind it; the voice tells him what to do with the sword
+		create_tween().tween_property((arena.get_node("Lyra") as OmniLight3D), "light_energy", 1.4, 1.2)
+		Story.play("gen1_engine", true)
+		if not await _spoken(me):
+			return
 	if not await _w(0.4, me):
 		return
 	# the sword leaves the hand: raised in both, and driven down into the block (the two-handed downward cut, at half
@@ -813,6 +853,15 @@ func _beat_fall(me: int) -> void:
 	create_tween().tween_property(key, "light_energy", 1.6, 4.0)        # the room goes down round the two lights
 	if not await _spoken(me):
 		return
+	if StoryV2.on():
+		# story_v2: "Tell them I'll be late home." Then the grille's light goes out; no music; three seconds held
+		Story.play("gen1_last", true)
+		if not await _spoken(me):
+			return
+		create_tween().tween_property((arena.get_node("Lyra") as OmniLight3D), "light_energy", 0.0, 0.8)
+		Sfx.music("", 0.5)
+		if not await _w(3.0, me):
+			return
 	create_tween().tween_property(key, "light_energy", 0.0, 2.2)
 	if not await _w(1.4, me):
 		return
@@ -822,7 +871,7 @@ func _beat_fall(me: int) -> void:
 	_alarm = null
 	# the family's mark, and what was written of them
 	cards.show_item(cards.emblem, 6.0, 1.6)
-	Story.play("gen1_close_" + body(), true)
+	Story.play("gen1_close_" + ("m" if StoryV2.on() else body()), true)      # (story_v2: the father is always a man)
 	if not await _spoken(me):
 		return
 	if not await _w(1.4, me):

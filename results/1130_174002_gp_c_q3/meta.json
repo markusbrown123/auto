@@ -1,0 +1,10 @@
+{
+ "id": "1130_174002_gp_c_q3",
+ "ok": false,
+ "cancelled": true,
+ "stage": "queue",
+ "reason": "cancelled",
+ "error": "cancelled by the coordinator",
+ "was": "queued",
+ "finished_utc": "2026-12-01T00:20:28Z"
+}

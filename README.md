@@ -37,6 +37,8 @@ to time.
 - **Stale claims.** A claim whose worker has not been heard from for 15 minutes can be taken by any worker. A
   restarted worker takes its own unfinished job back at once. `hr_jobs.py status` shows such a claim as `STALE`.
 - **Priorities.** Workers take the highest `priority` first, then the oldest.
+- **Films over 90 MB** (GitHub refuses a file over 100 MB) are sent as `<name>_partNN.mp4`, cut at keyframes
+  without re-encoding and listed as `parts` in `meta.json`. Join them with ffmpeg's concat demuxer and `-c copy`.
 - **Results that cannot be pushed** wait in the worker's `outbox` folder and are sent on the next loop.
 - **Self-update is checked.** A new `hr_worker.py` must pass `--selfcheck` on the machine before it replaces the
   running one; the previous version is kept beside it as `hr_worker_prev.py`.

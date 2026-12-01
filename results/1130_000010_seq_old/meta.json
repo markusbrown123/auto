@@ -1,0 +1,43 @@
+{
+ "id": "1130_000010_seq_old",
+ "name": "seq_old",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "priority": 10,
+ "started_utc": "2026-12-01T00:09:50Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 1920,
+  "encode": 420,
+  "upload": 600
+ },
+ "commit": "b1e5d4c7d400a845decb026f82df414b0daa949e",
+ "import_s": 183.6,
+ "render_s": 203.1,
+ "godot_rc": 0,
+ "ended_early": true,
+ "ended_early_reason": "scene finished",
+ "res_actual": "1920x1080",
+ "frames": 5606,
+ "frames_asked": 7200,
+ "s_per_frame": 0.0362,
+ "realtime_factor": 1.087,
+ "parts": [
+  "seq_old_part00.mp4",
+  "seq_old_part01.mp4",
+  "seq_old_part02.mp4",
+  "seq_old_part03.mp4"
+ ],
+ "note": "the film is 256 MB, over GitHub's file limit: sent as 4 parts cut at keyframes, not re-encoded",
+ "encode_s": 105.1,
+ "ok": true,
+ "attempts": 1,
+ "total_s": 495.6,
+ "finished_utc": "2026-12-01T00:18:06Z"
+}

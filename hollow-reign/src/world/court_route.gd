@@ -481,7 +481,7 @@ func _build(i: int) -> void:
 		0: await _hill(n, k)
 		1: await _outer(n, k)
 		2:
-			if kit: await KitSection.barbican(self, n)
+			if kit: await KitSection.barbican(self, n, k)
 			else: await _barbican(n, k)
 		3:
 			if kit: await KitSection.winch(self, n)
@@ -843,6 +843,10 @@ func _clutter(n: Node3D, x0: float, x1: float, z0: float, z1: float, seed_n: int
 ## Rock: faceted stones in one batch for a section.
 func _rocks(n: Node3D, xf: Array) -> void:
 	if xf.is_empty():
+		return
+	if WorldKit.on() and WorldKit.available():
+		# Dev (`--worldkit`): scanned boulders in place of the faceted stones, on the whole road
+		KitSection.boulders(n, xf)
 		return
 	var mesh := Highland._crag_mesh(17)
 	var mm := MultiMesh.new()

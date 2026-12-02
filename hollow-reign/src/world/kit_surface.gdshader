@@ -27,6 +27,8 @@ uniform vec3 stains_color : source_color = vec3(1.0, 0.89, 0.8);
 uniform float stains = 1.0;
 uniform vec3 moss_color : source_color = vec3(0.23, 0.29, 0.09);
 uniform float moss = 0.6;
+uniform float up_moss = 0.0;
+uniform vec3 up_color : source_color = vec3(0.21, 0.25, 0.1);
 uniform float ao_amount = 1.0;
 uniform float ao_light = 0.35;
 uniform float detail = 0.0;
@@ -64,6 +66,12 @@ void fragment() {
 		alb = mix(alb, moss_color, m.b * moss);
 		r = mix(r, 0.95, m.b * moss);
 		ao *= m.a;
+	}
+	if (up_moss > 0.0) {
+		// scanned rock set into a hill: turf and moss on what faces up
+		float g = smoothstep(0.45, 0.8, normalize(wnrm).y) * up_moss;
+		alb = mix(alb, up_color, g);
+		r = mix(r, 0.95, g);
 	}
 	if (detail > 0.0) {
 		vec4 d = (texture(detail_tex, uv * (world_uv > 0.5 ? tile_m : 3.3) * detail_scale) - 0.5) * detail;

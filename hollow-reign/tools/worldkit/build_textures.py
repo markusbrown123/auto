@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 LIB = json.load(open(os.path.join(ROOT, "assets", "world", "kit", "materials.json")))
 SRC = os.path.join(ROOT, "art", "world_src")
 OUT = os.path.join(ROOT, "assets", "world", "kit", "tex")
-TAG = {1024: "1k", 2048: "2k"}
+TAG = {512: "512", 1024: "1k", 2048: "2k"}
 
 
 def src_path(m, rel):
@@ -43,7 +43,35 @@ def save(img, name, size, q):
     return os.path.getsize(p)
 
 
+def atlas(name, m):
+    """Four scans, each with its own unwrap, in a 2 x 2 sheet (cells left to right, top row first: the cell numbers of
+    tools/worldkit/rocks.json). Each scan's colour is pulled toward `match` so rocks from different places sit together."""
+    total = 0
+    for size in m["tiers"]:
+        c = size // 2
+        sheets = {"albedo": Image.new("RGB", (size, size)), "normal": Image.new("RGB", (size, size), (128, 128, 255)), "orm": Image.new("RGB", (size, size))}
+        for i, asset in enumerate(m["atlas"]):
+            base = os.path.join(SRC, "polyhaven", asset, "textures", asset)
+            alb = Image.open(base + "_diff_4k.jpg").convert("RGB").resize((c, c), Image.LANCZOS)
+            a = np.asarray(alb, np.float32) / 255.0
+            lit = a[a.sum(2) > 0.06]                    # (the unwrap's empty space is black: not part of the mean)
+            mean = lit.mean(0) if len(lit) else np.array([0.3, 0.3, 0.3])
+            gain = np.array(m["match"], np.float32) / np.maximum(mean, 1e-3)
+            a = a * (1.0 + (gain - 1.0) * 0.75)
+            alb = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8), "RGB")
+            nor = Image.open(os.path.join(SRC, "work", "exr", asset + "_nor_gl_4k.png")).convert("RGB").resize((c, c), Image.LANCZOS)
+            r = Image.open(os.path.join(SRC, "work", "exr", asset + "_rough_4k.png")).convert("L").resize((c, c), Image.LANCZOS)
+            orm = Image.merge("RGB", [Image.new("L", r.size, 255), r, Image.new("L", r.size, 0)])
+            at = ((i % 2) * c, (i // 2) * c)
+            sheets["albedo"].paste(alb, at); sheets["normal"].paste(nor, at); sheets["orm"].paste(orm, at)
+        for kind, img in sheets.items():
+            total += save(img, "%s_%s" % (name, kind), size, 92 if kind == "normal" else 88)
+    print("%-12s atlas of %d, tiers %-8s %6.2f MB on disk" % (name, len(m["atlas"]), ",".join(TAG[s] for s in m["tiers"]), total / 1e6))
+
+
 def build(name, m):
+    if "atlas" in m:
+        return atlas(name, m)
     total = 0
     alb = load(m, "albedo", "RGB")
     if "tint" in m:

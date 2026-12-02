@@ -1,23 +1,24 @@
 {
+ "atlas_cell": 0,
  "collision": 1,
  "env": "fortress, forest, underground",
  "lod1": 2000,
  "lod2": 600,
  "materials": [
-  "kit_rock"
+  "kit_rocks_a"
  ],
  "max": [
-  3.553,
-  2.811,
-  4.982
+  3.554,
+  2.812,
+  4.98
  ],
  "min": [
-  -3.553,
-  -2.811,
+  -3.554,
+  -2.812,
   0.0
  ],
  "source": "rock_face_01",
  "source_tris": 20174,
  "tris": 6000,
- "what": "Scanned rock face (Poly Haven rock_face_01), decimated; scale it up for cliffs"
+ "what": "Scanned cliff (Poly Haven rock_face_01), decimated, explicit LODs"
 }

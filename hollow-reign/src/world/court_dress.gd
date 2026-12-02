@@ -1530,7 +1530,10 @@ static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int,
 			for k3 in 5:
 				var ta := g.randf() * TAU
 				_tuft(weeds, g, q + Vector3(cos(ta) * s.x, 0, sin(ta) * s.z) * 1.05, [0.3, 0.5, 0.2], 1.2)
-	if not xf.is_empty():
+	if not xf.is_empty() and WorldKit.on() and WorldKit.available():
+		# Dev (`--worldkit`): the crags as scanned boulders (src/world/kit_section.gd)
+		KitSection.boulders(d, xf)
+	elif not xf.is_empty():
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = Highland._crag_mesh(31)

@@ -1,0 +1,13 @@
+{
+ "_about": "The scanned rocks of the World Builder (docs/WORLD_BUILDER.md): Poly Haven asset -> piece name, LOD0 triangles, atlas and cell (tools/worldkit/export_rocks.py; tools/worldkit/build_rocks.sh runs the list; tools/worldkit/build_textures.py builds the two atlases from the same list).",
+ "rocks": [
+  {"asset": "rock_face_01", "name": "rock_face_a", "tris": 6000, "atlas": "kit_rocks_a", "cell": 0},
+  {"asset": "rock_face_02", "name": "rock_face_b", "tris": 6000, "atlas": "kit_rocks_a", "cell": 1},
+  {"asset": "mountainside", "name": "cliff_mountain", "tris": 7000, "atlas": "kit_rocks_a", "cell": 2},
+  {"asset": "namaqualand_cliff_01", "name": "cliff_nama_a", "tris": 6000, "atlas": "kit_rocks_a", "cell": 3},
+  {"asset": "namaqualand_cliff_02", "name": "cliff_nama_b", "tris": 7000, "atlas": "kit_rocks_b", "cell": 0},
+  {"asset": "boulder_01", "name": "boulder_a", "tris": 2400, "atlas": "kit_rocks_b", "cell": 1},
+  {"asset": "namaqualand_boulder_03", "name": "boulder_b", "tris": 2400, "atlas": "kit_rocks_b", "cell": 2},
+  {"asset": "namaqualand_boulder_04", "name": "boulder_c", "tris": 2400, "atlas": "kit_rocks_b", "cell": 3}
+ ]
+}

@@ -140,10 +140,48 @@
   "tris": 808,
   "what": "Citadel stair, 6 m wide, 2 m rise in twelve treads, marble with bronze nosing strips"
  },
- "hr_fort_gatehouse": {
+ "hr_fort_gate_tower": {
   "atlas": [
    6,
    0,
+   2,
+   2
+  ],
+  "collision": 1,
+  "env": "fortress",
+  "lod1": 1292,
+  "lod2": 645,
+  "materials": [
+   "kit_wall",
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_pave",
+   "kit_dark"
+  ],
+  "max": [
+   3.95,
+   3.95,
+   16.02
+  ],
+  "min": [
+   -3.95,
+   -3.95,
+   0.0
+  ],
+  "sockets": {
+   "roof": [
+    0.0,
+    0.0,
+    14.25
+   ]
+  },
+  "tris": 3052,
+  "what": "Round gate tower, 6.8 m across, 16 m: battered foot, loops, a bronze ring band, corbelled parapet with merlons; UV0 wraps round it (6 repeats)"
+ },
+ "hr_fort_gatehouse": {
+  "atlas": [
+   4,
+   1,
    2,
    2
   ],
@@ -190,8 +228,8 @@
  },
  "hr_fort_pier": {
   "atlas": [
-   4,
-   1,
+   0,
+   2,
    1,
    2
   ],
@@ -220,9 +258,39 @@
   "tris": 1180,
   "what": "Buttress pier, 7 m: dressed stone with a conduit riser in its channel; covers the joint between two wall modules"
  },
+ "hr_fort_tower_roof": {
+  "atlas": [
+   1,
+   2,
+   1,
+   1
+  ],
+  "collision": 1,
+  "env": "fortress",
+  "lod1": 268,
+  "lod2": 134,
+  "materials": [
+   "kit_wall",
+   "kit_bronze",
+   "kit_ceramic"
+  ],
+  "max": [
+   4.0,
+   4.0,
+   6.9
+  ],
+  "min": [
+   -4.0,
+   -4.0,
+   0.0
+  ],
+  "sockets": {},
+  "tris": 500,
+  "what": "Conical roof for the gate tower: copper sheet gone green, a ceramic finial; stands on the tower's `roof` socket"
+ },
  "hr_fort_vault_bay": {
   "atlas": [
-   0,
+   2,
    2,
    2,
    2
@@ -265,7 +333,7 @@
  },
  "hr_fort_vault_bay_door": {
   "atlas": [
-   2,
+   6,
    2,
    2,
    2
@@ -308,8 +376,8 @@
  },
  "hr_fort_well": {
   "atlas": [
-   5,
    1,
+   3,
    1,
    1
   ],
@@ -338,8 +406,8 @@
  },
  "hr_fort_winch": {
   "atlas": [
-   5,
-   2,
+   4,
+   3,
    2,
    2
   ],
@@ -375,8 +443,8 @@
  },
  "hr_ring_standing_stone": {
   "atlas": [
-   7,
-   2,
+   0,
+   4,
    1,
    2
   ],
@@ -404,8 +472,8 @@
  },
  "hr_tech_conduit_4m": {
   "atlas": [
+   1,
    4,
-   3,
    1,
    1
   ],
@@ -444,7 +512,7 @@
  },
  "hr_tech_conduit_elbow": {
   "atlas": [
-   0,
+   2,
    4,
    1,
    1
@@ -483,7 +551,7 @@
  },
  "hr_tech_engine_node": {
   "atlas": [
-   1,
+   6,
    4,
    2,
    2
@@ -514,8 +582,8 @@
  },
  "hr_tech_iris_door": {
   "atlas": [
-   3,
-   4,
+   1,
+   5,
    2,
    2
   ],
@@ -556,7 +624,7 @@
  },
  "hr_tech_junction": {
   "atlas": [
-   5,
+   3,
    4,
    1,
    1
@@ -586,8 +654,8 @@
  },
  "hr_tech_lamp": {
   "atlas": [
-   6,
-   4,
+   3,
+   5,
    1,
    1
   ],
@@ -621,8 +689,8 @@
  },
  "hr_tech_seam_panel": {
   "atlas": [
-   7,
    4,
+   5,
    1,
    2
   ],

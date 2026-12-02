@@ -65,6 +65,76 @@
    "page": "https://polyhaven.com/a/bark_brown_02",
    "res": "4k"
   },
+  "boulder_01": {
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "f9963cb5e43563ba3a2de1989462bd09",
+     "path": "boulder_01_4k.blend",
+     "size": 5370354,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/boulder_01/boulder_01_4k.blend"
+    },
+    {
+     "md5": "0bceced14031539cff10d992df24be0e",
+     "path": "textures/boulder_01_diff_4k.jpg",
+     "size": 13282817,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/boulder_01/boulder_01_diff_4k.jpg"
+    },
+    {
+     "md5": "7dbb076ff1003f23c3212a81d892ba90",
+     "path": "textures/boulder_01_nor_gl_4k.exr",
+     "size": 38570662,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/boulder_01/boulder_01_nor_gl_4k.exr"
+    },
+    {
+     "md5": "f8650d43790abf33aa8f8f299bde7aba",
+     "path": "textures/boulder_01_rough_4k.exr",
+     "size": 6039276,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/boulder_01/boulder_01_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Boulder 01",
+   "page": "https://polyhaven.com/a/boulder_01",
+   "res": "4k"
+  },
+  "coastal_cliff_02": {
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "files": [
+    {
+     "md5": "24093b14c7d2a7cfe4c8527f6190fe82",
+     "path": "coastal_cliff_02_4k.blend",
+     "size": 72855985,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/coastal_cliff_02/coastal_cliff_02_4k.blend"
+    },
+    {
+     "md5": "2c189af63bd9d8f4725db2d4765747aa",
+     "path": "textures/coastal_cliff_02_diff_4k.jpg",
+     "size": 8468918,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/coastal_cliff_02/coastal_cliff_02_diff_4k.jpg"
+    },
+    {
+     "md5": "50c33faf2bb4be919b122c077845d4c6",
+     "path": "textures/coastal_cliff_02_nor_gl_4k.exr",
+     "size": 33542424,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/coastal_cliff_02/coastal_cliff_02_nor_gl_4k.exr"
+    },
+    {
+     "md5": "d51a334dacef258b4c39fe0d02fba972",
+     "path": "textures/coastal_cliff_02_rough_4k.exr",
+     "size": 10315939,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/coastal_cliff_02/coastal_cliff_02_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Coastal Cliff 02",
+   "page": "https://polyhaven.com/a/coastal_cliff_02",
+   "res": "4k"
+  },
   "cobblestone_large_01": {
    "authors": [
     "Rob Tuytel"
@@ -216,6 +286,185 @@
    "licence": "CC0 1.0",
    "name": "Modular Fort 01",
    "page": "https://polyhaven.com/a/modular_fort_01",
+   "res": "4k"
+  },
+  "mountainside": {
+   "authors": [
+    "Dario Barresi",
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "8d174d3826c26fffaa46b857dcbf1bc6",
+     "path": "mountainside_4k.blend",
+     "size": 11210710,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/mountainside/mountainside_4k.blend"
+    },
+    {
+     "md5": "111e596e02d0ec169ab822427fb7ece9",
+     "path": "textures/mountainside_diff_4k.jpg",
+     "size": 13492897,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/mountainside/mountainside_diff_4k.jpg"
+    },
+    {
+     "md5": "249a4eed19216bf69e3fc78358950787",
+     "path": "textures/mountainside_nor_gl_4k.exr",
+     "size": 32637047,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/mountainside/mountainside_nor_gl_4k.exr"
+    },
+    {
+     "md5": "b1277bb7cf053705c4116241672d5f48",
+     "path": "textures/mountainside_rough_4k.exr",
+     "size": 6686229,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/mountainside/mountainside_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Mountainside",
+   "page": "https://polyhaven.com/a/mountainside",
+   "res": "4k"
+  },
+  "namaqualand_boulder_03": {
+   "authors": [
+    "Dario Barresi",
+    "Jenelle van Heerden"
+   ],
+   "files": [
+    {
+     "md5": "7128c460819e761b55aa38687880817b",
+     "path": "namaqualand_boulder_03_4k.blend",
+     "size": 4213602,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/namaqualand_boulder_03/namaqualand_boulder_03_4k.blend"
+    },
+    {
+     "md5": "2b888caac5b7c32627fe4fd9915ffd8c",
+     "path": "textures/namaqualand_boulder_03_diff_4k.jpg",
+     "size": 12993897,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/namaqualand_boulder_03/namaqualand_boulder_03_diff_4k.jpg"
+    },
+    {
+     "md5": "47c22eabd532cfe2739dc94812e143fc",
+     "path": "textures/namaqualand_boulder_03_nor_gl_4k.exr",
+     "size": 19486803,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/namaqualand_boulder_03/namaqualand_boulder_03_nor_gl_4k.exr"
+    },
+    {
+     "md5": "0301909477687b9733ab7aab8d0d93c5",
+     "path": "textures/namaqualand_boulder_03_rough_4k.exr",
+     "size": 8287726,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/namaqualand_boulder_03/namaqualand_boulder_03_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Namaqualand Boulder 03",
+   "page": "https://polyhaven.com/a/namaqualand_boulder_03",
+   "res": "4k"
+  },
+  "namaqualand_boulder_04": {
+   "authors": [
+    "Jenelle van Heerden"
+   ],
+   "files": [
+    {
+     "md5": "f5f82f27d645d46a5a9c40b776f2f1cc",
+     "path": "namaqualand_boulder_04_4k.blend",
+     "size": 3802947,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/namaqualand_boulder_04/namaqualand_boulder_04_4k.blend"
+    },
+    {
+     "md5": "ce7af7f3796a6f12741f2b24793a0249",
+     "path": "textures/namaqualand_boulder_04_diff_4k.jpg",
+     "size": 12206002,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/namaqualand_boulder_04/namaqualand_boulder_04_diff_4k.jpg"
+    },
+    {
+     "md5": "af66b2eb46187c5c8849d6ed6deee0c2",
+     "path": "textures/namaqualand_boulder_04_nor_gl_4k.exr",
+     "size": 20593424,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/namaqualand_boulder_04/namaqualand_boulder_04_nor_gl_4k.exr"
+    },
+    {
+     "md5": "0734e6bdccf62185619c914d77d16bdf",
+     "path": "textures/namaqualand_boulder_04_rough_4k.exr",
+     "size": 6864600,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/namaqualand_boulder_04/namaqualand_boulder_04_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Namaqualand Boulder 04",
+   "page": "https://polyhaven.com/a/namaqualand_boulder_04",
+   "res": "4k"
+  },
+  "namaqualand_cliff_01": {
+   "authors": [
+    "Jenelle van Heerden",
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "a080bd61f9e4dd3491cf317c52239a43",
+     "path": "namaqualand_cliff_01_4k.blend",
+     "size": 6351667,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/namaqualand_cliff_01/namaqualand_cliff_01_4k.blend"
+    },
+    {
+     "md5": "2e714b680f68a9d372895ed832a8e40f",
+     "path": "textures/namaqualand_cliff_01_diff_4k.jpg",
+     "size": 10080804,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/namaqualand_cliff_01/namaqualand_cliff_01_diff_4k.jpg"
+    },
+    {
+     "md5": "224718de353c204e81166b873aedd0ca",
+     "path": "textures/namaqualand_cliff_01_nor_gl_4k.exr",
+     "size": 32323380,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/namaqualand_cliff_01/namaqualand_cliff_01_nor_gl_4k.exr"
+    },
+    {
+     "md5": "4465c3ecc9e8b087834f640b227cc93e",
+     "path": "textures/namaqualand_cliff_01_rough_4k.exr",
+     "size": 5910765,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/namaqualand_cliff_01/namaqualand_cliff_01_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Namaqualand Cliff 01",
+   "page": "https://polyhaven.com/a/namaqualand_cliff_01",
+   "res": "4k"
+  },
+  "namaqualand_cliff_02": {
+   "authors": [
+    "Dario Barresi",
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "9c36ce633b7faf14613e220e6d92f1ee",
+     "path": "namaqualand_cliff_02_4k.blend",
+     "size": 13487615,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/namaqualand_cliff_02/namaqualand_cliff_02_4k.blend"
+    },
+    {
+     "md5": "da01b7dfba3ea4840a4e4c59f6ac27c6",
+     "path": "textures/namaqualand_cliff_02_diff_4k.jpg",
+     "size": 9974586,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/namaqualand_cliff_02/namaqualand_cliff_02_diff_4k.jpg"
+    },
+    {
+     "md5": "a9cb1392739b1c3b30c0e1c25c6baf68",
+     "path": "textures/namaqualand_cliff_02_nor_gl_4k.exr",
+     "size": 32191132,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/namaqualand_cliff_02/namaqualand_cliff_02_nor_gl_4k.exr"
+    },
+    {
+     "md5": "575fb038a6304493c920b02ce323186c",
+     "path": "textures/namaqualand_cliff_02_rough_4k.exr",
+     "size": 6613649,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/namaqualand_cliff_02/namaqualand_cliff_02_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Namaqualand Cliff 02",
+   "page": "https://polyhaven.com/a/namaqualand_cliff_02",
    "res": "4k"
   },
   "rock_face_01": {

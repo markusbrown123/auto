@@ -1,0 +1,24 @@
+{
+ "atlas_cell": 0,
+ "collision": 1,
+ "env": "fortress, forest, underground",
+ "lod1": 2332,
+ "lod2": 699,
+ "materials": [
+  "kit_rocks_b"
+ ],
+ "max": [
+  10.114,
+  3.297,
+  7.184
+ ],
+ "min": [
+  -10.114,
+  -3.297,
+  0.0
+ ],
+ "source": "namaqualand_cliff_02_LOD0",
+ "source_tris": 194080,
+ "tris": 7000,
+ "what": "Scanned cliff (Poly Haven namaqualand_cliff_02), decimated, explicit LODs"
+}

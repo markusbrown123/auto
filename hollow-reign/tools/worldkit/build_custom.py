@@ -429,6 +429,33 @@ def pieces():
     p.socket("chain", (0, 0, 2.02))
     out.append(p)
 
+    # ---- the barbican's round towers (v2: the towered front the old barbican had)
+    p = P("hr_fort_gate_tower", "fortress", "Round gate tower, 6.8 m across, 16 m: battered foot, loops, a bronze ring band, corbelled parapet with merlons; UV0 wraps round it (6 repeats)", 0.03, atlas="2,2")
+    p.cyl((0, 0, 0.0), (0, 0, 3.0), 3.95, "kit_wall", 24, r2=3.4, caps=False)
+    p.cyl((0, 0, 3.0), (0, 0, 13.6), 3.4, "kit_wall", 24, caps=False)
+    p.band(0, 0, 3.3, 3.5, 0.0, TAU, "xy", 8.8, 9.1, "kit_bronze", 24)
+    p.band(0, 0, 3.3, 3.62, 0.0, TAU, "xy", 13.3, 13.6, "kit_ashlar", 24)
+    p.band(0, 0, 3.2, 3.8, 0.0, TAU, "xy", 13.6, 14.0, "kit_ashlar", 24)
+    p.band(0, 0, 3.25, 3.75, 0.0, TAU, "xy", 14.0, 14.9, "kit_wall", 24)
+    p.cyl((0, 0, 14.2), (0, 0, 14.25), 3.3, "kit_pave", 24)
+    for i in range(8):
+        rot = Matrix.Rotation(TAU * (i + 0.5) / 8, 3, "Z")
+        p.box(3.22, 3.78, -0.7, 0.7, 14.9, 15.9, "kit_wall", rot, (0, 0, 0))
+        p.box(3.2, 3.8, -0.74, 0.74, 15.9, 16.02, "kit_ashlar", rot, (0, 0, 0))
+    for i, z in ((0.3, 5.6), (2.3, 6.4), (4.4, 5.6), (1.2, 10.8), (3.4, 11.2), (5.5, 10.8)):
+        rot = Matrix.Rotation(i, 3, "Z")
+        p.box(3.36, 3.43, -0.09, 0.09, z, z + 1.3, "kit_dark", rot, (0, 0, 0))
+        p.box(3.38, 3.5, -0.24, 0.24, z - 0.12, z, "kit_ashlar", rot, (0, 0, 0))
+    p.socket("roof", (0, 0, 14.25))
+    out.append(p)
+
+    p = P("hr_fort_tower_roof", "fortress", "Conical roof for the gate tower: copper sheet gone green, a ceramic finial; stands on the tower's `roof` socket", 0.02)
+    p.cyl((0, 0, 0.9), (0, 0, 6.2), 4.0, "kit_bronze", 24, r2=0.12)
+    p.cyl((0, 0, 0.0), (0, 0, 0.9), 3.1, "kit_wall", 24, caps=False)
+    p.cyl((0, 0, 0.82), (0, 0, 0.9), 4.0, "kit_bronze", 24)
+    p.cyl((0, 0, 6.1), (0, 0, 6.9), 0.14, "kit_ceramic", 10, r2=0.04)
+    out.append(p)
+
     p = P("hr_fort_well", "fortress", "Well head: dressed ring 2.4 m, bronze cover with a ceramic boss", 0.025)
     p.band(0, 0, 0.92, 1.2, 0.0, TAU, "xy", 0.0, 0.85, "kit_ashlar", 20)
     p.band(0, 0, 0.86, 1.28, 0.0, TAU, "xy", 0.85, 1.0, "kit_ashlar", 20)
@@ -535,6 +562,24 @@ def box_uv(me):
             co = me.vertices[me.loops[li].vertex_index].co
             u, v = [(co.y, co.z), (co.x, co.z), (co.x, co.y)][ax]
             uv.data[li].uv = (u / t, v / t)
+    if me.name.startswith("hr_fort_gate_tower") or me.name.startswith("hr_fort_tower_roof"):
+        # a round tower: its upright faces wrapped round the axis instead (six repeats: no seam), up it in metres
+        for poly in me.polygons:
+            if abs(poly.normal.z) > 0.75 or MAT_ORDER.index(me.materials[poly.material_index].name) not in (MAT_ORDER.index("kit_wall"), MAT_ORDER.index("kit_bronze")):
+                continue
+            c = poly.center
+            if math.hypot(c.x, c.y) < 2.0 and me.name.startswith("hr_fort_gate_tower"):
+                continue
+            a0 = math.atan2(c.y, c.x)
+            for li in poly.loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co
+                a = math.atan2(co.y, co.x)
+                if math.hypot(co.x, co.y) < 0.2:
+                    a = a0
+                while a - a0 > math.pi: a -= TAU
+                while a0 - a > math.pi: a += TAU
+                t = 3.3 if me.materials[poly.material_index].name == "kit_wall" else 1.5
+                uv.data[li].uv = (a / TAU * (6.0 if t > 2 else 14.0), (co.z if t > 2 else math.hypot(co.x, co.y) + co.z) / t)
 
 
 def main():

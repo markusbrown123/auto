@@ -749,5 +749,196 @@ for f in B:
                     a["windup"] = LED[k]
                     _led_done.add(k)
 assert _led_done == set(LED), set(LED) - _led_done
+# ---------------------------------------------------------------- behaviour profiles (in testing: `--newfoes`)
+# Each Chapter I foe's own way of fighting, as data. Stored beside the foe as `profile`; FoeProfile.apply lays it over
+# the foe only when profiles are switched on, so Phone Test 03 plays every foe exactly as above. The rules that read the
+# keys are in DuelSim (prof): press, idle, patience, punish, armor, adapt {block, dodge, parry}, greed (+ greed_punish),
+# wind {strings, rest}, reach + stop_thrust, poise_from {parried, dodged, blocked, cut}, poise_regen, break_time; on an attack
+# `feint` (seconds before the blow it is broken off); on a string `reach` (a blow from full length: met, it leaves you
+# inside; taken, you are held off); on a phase `quiet` (a lesser foe's change of temper, no pause) and any key above.
+# Warnings are written against the owned clips at the foe's pace (revised timing; tests.gd t_profile_clips measures
+# them on the rig): every wind-up is shown whole, holds are short except where the hold is the point (a delayed blow).
+# Health: never above the Phone Test 03 figure, armour included (owner: difficulty from skill, not health bars).
+def Cx(id, w, attacks, recover=1.2, tags=("basic",), range="near", retreat=False, gap=0.15, **k):
+    c = C(id, w, attacks, recover, tags, range, retreat, gap)
+    c.update(k)
+    return c
+PT03_HP = {f["id"]: f["hp"] for f in B}
+PROFILES = {}
+# Hollow Soldier: the drilled man of the line. Quick pairs from both sides, pressed one after another, until he has to
+# stop and breathe. Below a third he stops pacing himself: longer strings, shorter breaths.
+PROFILES["hollow_soldier"] = dict(
+    temper="Drilled and quick: presses with fast pairs from both sides, then has to stop for breath.",
+    teaches="Hold your guard through the pair; his guard is hard to break. When he stops for breath, cut.",
+    counter="wind",
+    hp=420, poise=130, break_time=2.0, press=0.7, idle=[0.45, 0.85], patience=3,
+    adapt={"block": 0.3, "dodge": 0.9, "parry": 0.9},
+    wind={"strings": 2, "rest": 1.8},
+    punish=A("D", 0.55, 12, swing=0.25),
+    footwork={"circle": 0.12, "keep": 0.6},
+    phases=[
+        dict(at=1.0, speed=1.0, name="On the Line", combos=[
+            C("pair_lr", 3, [A("L", 0.72, 12), A("R", 0.42, 12)], 1.1, gap=0.12),
+            C("pair_rl", 3, [A("R", 0.62, 12), A("L", 0.55, 12)], 1.1, tags=("anti_dodge",), gap=0.12),
+            C("low_pair", 2, [A("DL", 0.75, 12), A("DR", 0.58, 12)], 1.2, tags=("anti_dodge",), gap=0.12),
+            C("drop_chop", 2, [A("D", 0.85, 16, kind="slam")], 1.4),
+            C("jab", 1, [A("U", 0.7, 9, kind="thrust", guard=36)], 1.0, tags=("anti_block",)),
+            C("held_cut", 1, [A("L", 1.15, 15)], 1.4, tags=("anti_parry",)),
+        ]),
+        dict(at=0.35, quiet=True, speed=1.05, name="Desperate", press=0.85, wind={"strings": 3, "rest": 1.8}, combos=[
+            C("pair_lr", 3, [A("L", 0.68, 12), A("R", 0.42, 12)], 1.0, gap=0.12),
+            C("pair_rl", 2, [A("R", 0.6, 12), A("L", 0.57, 12)], 1.0, tags=("anti_dodge",), gap=0.12),
+            C("three_step", 3, [A("L", 0.68, 12), A("R", 0.42, 12), A("D", 0.45, 15, kind="slam")], 1.3, tags=("anti_dodge",), gap=0.12),
+            C("overreach", 2, [A("DR", 0.95, 17)], 1.5),
+        ]),
+    ])
+# Banneret: fights from behind the shield. Measured single cuts, baits that are pulled back and come from the other side,
+# a shield pushed into your guard. Two cuts in an ordinary opening are his to give; a third he turns on the shield and
+# answers with the rim. Parries skid off the board; a timed block against his heavy cuts rocks him.
+PROFILES["banneret"] = dict(
+    temper="Patient behind the shield: baits a parry, then punishes greed with the rim of the board.",
+    teaches="Take two cuts and guard again. Parry late, not early: his first cut is often a bait. Timed blocks shake him.",
+    counter="greed",
+    hp=380, poise=90, break_time=2.0, press=0.3, idle=[0.8, 1.3], patience=2,
+    adapt={"block": 0.6, "dodge": 0.6, "parry": 1.4},
+    greed=2,
+    greed_punish=A("U", 0.6, 12, kind="thrust", parry=False, dodge="any", guard=40, swing=0.22),
+    punish=A("U", 0.6, 12, kind="thrust", parry=False, dodge="any", guard=40, swing=0.22),
+    poise_from={"parried": 0.6, "blocked": 1.6, "dodged": 1.0},
+    traits={"parry_open": 0.8, "dodge_open": 0.9},
+    rig={"shield": {"model": "res://assets/models/s_garrison.glb", "color": "#5a1616"}},
+    phases=[
+        dict(at=1.0, speed=1.0, name="Behind the Board", combos=[
+            C("measured", 3, [A("R", 0.8, 13)], 1.3),
+            C("edge_over", 2, [A("DR", 0.85, 14)], 1.3),
+            C("bait", 3, [A("L", 0.8, 12, feint=0.22), A("R", 0.45, 14)], 1.3, tags=("anti_parry",), gap=0.12),
+            C("bait_low", 2, [A("D", 0.9, 12, kind="slam", feint=0.22), A("DL", 0.5, 14)], 1.3, tags=("anti_parry",), gap=0.12),
+            C("board_push", 2, [A("U", 0.75, 8, kind="thrust", guard=45, parry=False, dodge="any")], 1.1, tags=("anti_block",)),
+            C("covered_step", 1, [A("L", 0.7, 12)], 0.5, retreat=True),
+        ]),
+    ])
+# Pike Sergeant: the haft is longer than your blade. He steps back out to its length whenever he can and thrusts from
+# there; walk onto the set point and it meets you. Sidestep a thrust from full length and you are inside, where the pike
+# is slow (a parried haft is slow to bring back). Inside, he shoves you off and steps out again.
+PROFILES["pike_sergeant"] = dict(
+    temper="Keeps his distance: thrusts from the pike's full length, and meets anyone who walks onto it.",
+    teaches="Don't walk onto the pike. Let him thrust, step aside, and you are inside his reach.",
+    counter="reach",
+    hp=480, poise=90, break_time=2.0, press=0.3, idle=[0.7, 1.2], patience=3,
+    adapt={"block": 0.5, "dodge": 1.2, "parry": 0.7},
+    reach=0.55,
+    stop_thrust=A("U", 0.7, 13, kind="thrust", parry=False, dodge="any", swing=0.22),
+    poise_from={"parried": 1.2, "blocked": 0.6, "dodged": 1.0},
+    traits={"parry_open": 1.35, "dodge_open": 1.1},
+    phases=[
+        dict(at=1.0, speed=1.0, name="At the Pike's Length", combos=[
+            Cx("long_thrust", 3, [A("U", 0.95, 14, kind="thrust")], 1.2, range="far", reach=True),
+            Cx("twin_thrust", 2, [A("U", 0.85, 11, kind="thrust"), A("U", 0.5, 12, kind="thrust")], 1.3, tags=("anti_dodge",), range="far", reach=True),
+            Cx("set_pike", 2, [A("U", 1.6, 16, kind="thrust", swing=0.2)], 1.3, tags=("anti_parry",), range="far", reach=True),
+            Cx("reach_sweep", 2, [A("R", 0.95, 12, kind="sweep")], 1.2, range="far", reach=True),
+            C("haft_shove", 3, [A("U", 0.6, 7, kind="thrust", guard=34)], 0.5, tags=("anti_block",), retreat=True),
+            C("butt_chop", 2, [A("D", 0.8, 13, kind="slam")], 1.3),
+            C("turn_haft", 2, [A("L", 0.75, 11), A("DL", 0.5, 11)], 1.3, tags=("anti_dodge",), gap=0.12),
+        ]),
+    ])
+# Rampart Brute: slow, committed hauls behind heavy plate. A parry barely moves him and a block costs you more than him;
+# a haul that meets air buries the axe and leaves him wide open. Below two fifths the plate splits: no armour, and he
+# swings wild, with one blow no shield will hold.
+PROFILES["rampart_brute"] = dict(
+    temper="Armoured and committed: every haul is slow and heavy, and he will not be turned by a blade or a board.",
+    teaches="Never hold his haul on the shield, and parrying barely moves him. Step aside: the axe buries itself and he stands open.",
+    counter="dodge",
+    hp=600, armor=0.15, poise=120, break_time=2.4, poise_regen=1.0, press=0.15, idle=[1.1, 1.8], patience=4,
+    adapt={"block": 1.2, "dodge": 0.3, "parry": 0.6},
+    poise_from={"parried": 0.4, "blocked": 0.0, "dodged": 1.8},
+    traits={"parry_open": 0.7, "dodge_open": 1.6, "block_tax": 1.4},
+    phases=[
+        dict(at=1.0, speed=1.0, name="Behind the Plate", combos=[
+            C("haul_left", 3, [A("L", 1.1, 20)], 1.8),
+            C("haul_right", 3, [A("R", 0.95, 20)], 1.8),
+            C("overhaul", 2, [A("D", 1.45, 26, kind="slam", swing=0.26)], 2.0, tags=("anti_parry",)),
+            C("return_haul", 2, [A("L", 1.05, 18), A("R", 0.75, 20)], 2.0, tags=("anti_dodge",), gap=0.2),
+            C("shoulder", 2, [A("U", 0.8, 10, kind="thrust", guard=60, parry=False, dodge="any")], 1.3, tags=("anti_block", "anti_parry")),
+        ]),
+        dict(at=0.4, quiet=True, speed=1.08, name="Plate Split", armor=0.0, press=0.4,
+             poise_from={"parried": 1.0, "blocked": 0.3, "dodged": 1.5}, combos=[
+            C("haul_left", 2, [A("L", 1.0, 20)], 1.6),
+            C("haul_right", 2, [A("R", 0.9, 20)], 1.6),
+            C("wild_three", 3, [A("L", 1.0, 18), A("R", 0.7, 18), A("D", 0.9, 22, kind="slam")], 2.0, tags=("anti_dodge",), gap=0.2),
+            C("splitter", 2, [A("D", 1.35, 28, kind="slam", unblockable=True, parry=False, dodge="any")], 1.9, tags=("anti_block", "anti_parry")),
+        ]),
+    ])
+# Gate Colossus: holds the gate by covering it. Its sweeps cross the whole front, so stepping aside does not clear them:
+# they are met on the shield or the blade. The slam and the grab cannot be held at all: those you step from. A held
+# hammer waits for an early parry.
+PROFILES["gate_colossus"] = dict(
+    temper="Controls the whole gateway: sweeps that cover both sides, a slam that shakes the ground, a grab.",
+    teaches="His sweeps cover both sides: meet them on the shield or the blade. Step only from the slam and the grab.",
+    counter="guard",
+    hp=900, poise=150, break_time=2.6, press=0.2, idle=[1.2, 2.0], patience=4,
+    adapt={"block": 0.6, "dodge": 1.2, "parry": 0.6},
+    poise_from={"parried": 1.3, "blocked": 0.6, "dodged": 1.2},
+    traits={"parry_open": 1.25, "dodge_open": 1.4},
+    phases=[
+        dict(at=1.0, speed=1.0, name="The Gateway", combos=[
+            C("reap_left", 3, [A("L", 1.25, 24, kind="sweep", swing=0.36, dodge="none")], 1.9),
+            C("reap_right", 3, [A("R", 1.3, 24, kind="sweep", swing=0.36, dodge="none")], 1.9),
+            C("gate_sweep", 2, [A("L", 1.2, 20, kind="sweep", swing=0.36, dodge="none", parry=False),
+                                A("R", 1.0, 20, kind="sweep", swing=0.36, dodge="none", parry=False)], 2.2, tags=("anti_dodge", "anti_parry"), gap=0.2),
+            C("ground_hammer", 2, [A("D", 1.5, 30, kind="slam", swing=0.36, unblockable=True, parry=False, dodge="any")], 2.0, tags=("anti_block", "anti_parry")),
+            C("sweep_and_slam", 2, [A("R", 1.25, 22, kind="sweep", swing=0.36, dodge="none"),
+                                    A("D", 0.85, 26, kind="slam", swing=0.36, unblockable=True, parry=False, dodge="any")], 2.2, tags=("anti_dodge",), gap=0.2),
+            C("gate_grab", 2, [A("U", 1.3, 22, kind="thrust", unblockable=True, parry=False, dodge="L")], 1.9, tags=("anti_block", "anti_parry")),
+            C("held_hammer", 1, [A("D", 2.1, 30, kind="slam", swing=0.28)], 2.0, tags=("anti_parry",)),
+        ]),
+    ])
+# Ashen Sentinel: three orders of the gate drill, each its own fight. The Drill: formal and patient, he holds the line
+# from the greatsword's length and gives ground to keep it. The Embers: he presses, feints the overhead and charges from
+# range. The Last Order: he gives no ground and will not be fed on, every string the drill at full speed.
+PROFILES["ashen_sentinel"] = dict(
+    temper="A gate sergeant still running the drill: formal, then burning, then the last order with no ground given.",
+    teaches="The Drill: parry the sweeps, step off the thrust. The Embers: wait out the pulled overhead. The Last Order: three cuts, then guard.",
+    counter="phases",
+    hp=1960, armor=0.1, poise=100, press=0.35, idle=[1.0, 1.7], patience=3,
+    adapt={"block": 0.5, "dodge": 0.5, "parry": 0.5},
+    phases=[
+        dict(at=1.0, speed=1.0, name="The Drill", press=0.35, reach=0.3, combos=[
+            C("drill_sweep_l", 3, [A("L", 1.2, 20)], 1.5),
+            C("drill_sweep_r", 3, [A("R", 1.2, 20)], 1.5),
+            C("drill_overhead", 2, [A("D", 1.4, 28, swing=0.34, kind="slam")], 1.8),
+            C("drill_cross", 2, [A("DL", 1.1, 20), A("DR", 0.85, 20)], 1.6, tags=("anti_dodge",)),
+            Cx("gate_thrust", 3, [A("U", 1.0, 22, swing=0.22, kind="lunge")], 1.4, range="far", reach=True),
+            C("give_ground", 2, [A("R", 1.0, 18, kind="sweep")], 0.6, retreat=True),
+            C("watch_change", 2, [A("L", 1.2, 16, kind="sweep", parry=False), A("U", 0.95, 22, swing=0.22, kind="lunge", unblockable=True, parry=False, dodge="R")], 1.6, tags=("anti_block",)),
+        ]),
+        dict(at=0.5, speed=1.08, name="The Embers", press=0.55, roar="The Sentinel's armour splits. Embers pour from the seams.", combos=[
+            Cx("ember_charge", 3, [A("D", 1.1, 30, kind="lunge", element="fire")], 1.6, range="far", reach=True),
+            C("ember_retreat", 2, [A("L", 0.95, 20, kind="sweep", element="fire")], 0.6, retreat=True),
+            C("ember_sweep", 3, [A("R", 1.15, 22, element="fire")], 1.4),
+            C("ember_feint", 3, [A("D", 1.3, 28, kind="slam", swing=0.34, feint=0.22), A("L", 0.75, 22, element="fire")], 1.7, tags=("anti_parry",)),
+            C("smoulder", 2, [A("D", 2.0, 34, swing=0.26, kind="slam")], 1.9, tags=("anti_parry",)),
+            C("cinder_wave", 1, [A("L", 1.5, 30, unblockable=True, dodge="none", kind="sweep", element="fire")], 1.8, tags=("anti_block", "anti_dodge")),
+            C("bar_the_way", 2, [A("U", 1.0, 22, swing=0.22, kind="lunge", unblockable=True, parry=False, dodge="R"), A("DL", 0.9, 24)], 1.7, tags=("anti_block",)),
+            C("pommel", 2, [A("U", 1.0, 16, guard=75, kind="thrust")], 1.3, tags=("anti_block",)),
+        ]),
+        dict(at=0.22, speed=1.16, name="The Last Order", press=0.75, greed=3, poise_from={"parried": 1.3},
+             roar="He plants the blade and speaks the oath of the gate one last time.", combos=[
+            C("final_watch", 3, [A("L", 1.05, 22), A("R", 0.8, 22), A("DL", 0.8, 24), A("D", 0.95, 34, kind="slam", element="fire")], 2.3, tags=("anti_dodge",)),
+            C("last_drill", 3, [A("L", 1.05, 20, kind="sweep", parry=False, dodge="none"), A("U", 0.85, 26, swing=0.22, kind="lunge", unblockable=True, parry=False, dodge="R"),
+                                A("D", 0.95, 34, swing=0.34, kind="slam", dodge="none", element="fire")], 2.1, tags=("anti_dodge",)),
+            C("planted_feint", 2, [A("L", 1.1, 22, kind="sweep", feint=0.22), A("R", 0.75, 24, kind="sweep")], 1.8, tags=("anti_parry",)),
+            C("oath", 1, [A("D", 1.7, 40, unblockable=True, kind="slam", element="fire")], 2.2, tags=("anti_block",)),
+            C("last_delay", 2, [A("D", 2.0, 38, swing=0.26, kind="slam")], 1.9, tags=("anti_parry",)),
+            C("hilt_strike", 2, [A("U", 0.9, 18, guard=80, kind="thrust")], 1.3, tags=("anti_block",)),
+        ]),
+    ])
+for _id, _p in PROFILES.items():
+    _f = [f for f in B if f["id"] == _id][0]
+    # raw health and health behind armour, each no higher than Phone Test 03's
+    assert _p["hp"] <= PT03_HP[_id] and _p["hp"] / (1.0 - _p.get("armor", _f["armor"])) <= PT03_HP[_id] / (1.0 - _f["armor"]) + 0.5, _id
+    for _ph in _p["phases"]:
+        for _c in _ph["combos"]:
+            assert not _c["attacks"][-1].get("feint"), (_id, _c["id"])
+    _f["profile"] = _p
 json.dump({"bosses": B, "variants": V}, open("data/bosses.json","w"), indent=1)
 print(len(B), "foes,", len(V), "generational variants")

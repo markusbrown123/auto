@@ -58,7 +58,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(Game.save_dir_override)
 	for f in ["save.json", "save.bak", "save.tmp"]:
 		DirAccess.remove_absolute(Game.save_dir_override + "/" + f)
-	for t in ["t_data", "t_parry", "t_dodge", "t_block", "t_attack", "t_punish", "t_phases", "t_adaptive", "t_elements", "t_meters_combos", "t_seams", "t_drain", "t_revive", "t_bots", "t_progression", "t_endings", "t_save", "t_runs", "t_lore_quests", "t_companion", "t_inventory_settings", "t_save_slots", "t_poise", "t_struggle", "t_story_beat", "t_story_options", "t_lesson", "t_corridor", "t_court_route", "t_sfx", "t_free_combat", "t_block_rules", "t_clip_led_timing"]:
+	for t in ["t_data", "t_parry", "t_dodge", "t_block", "t_attack", "t_punish", "t_phases", "t_adaptive", "t_elements", "t_meters_combos", "t_seams", "t_drain", "t_revive", "t_bots", "t_progression", "t_endings", "t_save", "t_runs", "t_lore_quests", "t_companion", "t_inventory_settings", "t_save_slots", "t_poise", "t_struggle", "t_story_beat", "t_story_options", "t_lesson", "t_corridor", "t_court_route", "t_sfx", "t_free_combat", "t_block_rules", "t_clip_led_timing", "t_profile_data", "t_profile_rules", "t_profile_bots", "t_profile_clips", "t_core_abilities"]:
 		print("• ", t)
 		call(t)
 	print("\n%d passed, %d failed" % [passed, failed])
@@ -2257,3 +2257,473 @@ func t_clip_led_timing() -> void:
 	var room: float = d.call("_death_room", "th_death_r")
 	ok(room < FighterRig.DEATH_TRAVEL and room * absf(FighterRig._clip_throw("th_death_r").x) * 0.95 < 0.6, "beside a drop it is thrown only as far as the level ground goes (%.2f)" % room)
 	d.free()
+
+# ------------------------------------------------------------------ behaviour profiles (in testing: `--newfoes`)
+## Phone Test 03's health for the Chapter I roster (the ceiling the profiles are held under).
+const PT03_HP := {"hollow_soldier": 440, "banneret": 392, "pike_sergeant": 506, "rampart_brute": 720, "gate_colossus": 966, "ashen_sentinel": 1960}
+
+## A duel against a foe with its behaviour profile laid over it, whatever the switch says.
+func mkp(foe: String, seed_value: int = 7, profile: Dictionary = {}, opts: Dictionary = {}) -> DuelSim:
+	var p: Dictionary = profile if not profile.is_empty() else Game.default_profile()
+	var s := DuelSim.new()
+	var o := opts.duplicate()
+	if not o.has("combos"):
+		o["combos"] = Db.combos
+	s.setup(Stats.compute(p, Db.items, Db.classes), FoeProfile.apply(Db.foes[foe]), seed_value, o)
+	return s
+
+## A whole profiled fight with a bot (`habits` sets the bot's DuelBot.prefer / greedy / rush).
+func fightp(foe: String, style: int, seed_value: int, habits: Dictionary = {}) -> DuelSim:
+	var s := mkp(foe, seed_value, geared(0))
+	var bot := DuelBot.new(s, style, seed_value)
+	for k: String in habits:
+		bot.set(k, habits[k])
+	run_for(s, 600.0, bot)
+	return s
+
+func _combo_of(f: Dictionary, id: String) -> Dictionary:
+	for ph: Dictionary in f.phases:
+		for c: Dictionary in ph.combos:
+			if c.id == id:
+				return c
+	return {}
+
+## A string as the player meets it: each blow's line, kind, warning and answers (not its damage).
+static func _sig(c: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	for a: Dictionary in c.attacks:
+		parts.append("%s/%s/%.2f/%s/%s/%s/%s" % [a.dir, a.kind, float(a.windup), a.unblockable, a.parry, a.dodge, a.has("feint")])
+	return " ".join(parts)
+
+func _ev_log(s: DuelSim) -> Array:
+	var log: Array = []
+	s.ev.connect(func(n: StringName, d: Dictionary) -> void: log.append([n, d, s.time]))
+	return log
+
+func _evs(log: Array, n: StringName) -> Array:
+	var out: Array = []
+	for e: Array in log:
+		if e[0] == n:
+			out.append(e[1])
+	return out
+
+func _until_strike(s: DuelSim, log: Array) -> String:
+	var had := _evs(log, &"boss_strike").size()
+	for i in 1200:
+		s.tick(1.0 / 120.0)
+		var st := _evs(log, &"boss_strike")
+		if st.size() > had:
+			return str(st[-1].result)
+	return ""
+
+func t_profile_data() -> void:
+	# Phone Test 03 is untouched: off by default, and the stored foes are the ones it plays
+	ok(not FoeProfile.enabled(), "behaviour profiles are off unless asked for (--newfoes)")
+	for id: String in FoeProfile.CHAPTER_I:
+		var f: Dictionary = Db.foes[id]
+		ok(int(f.hp) == int(PT03_HP[id]), "%s keeps its Phone Test 03 health while profiles are off (%d)" % [id, int(f.hp)])
+		ok(FoeProfile.foe(id) == f, "%s: with profiles off the duel fights the stored foe" % id)
+		ok(f.get("profile") is Dictionary, "%s has a behaviour profile" % id)
+		if not f.get("profile") is Dictionary:
+			continue
+		var p: Dictionary = FoeProfile.apply(f)
+		ok(p.get("profiled", false) and not f.has("profiled"), "%s: the profile is laid over a copy" % id)
+		var pr: Dictionary = f.profile
+		ok(str(pr.get("temper", "")) != "" and str(pr.get("teaches", "")) != "" and str(pr.get("counter", "")) != "", "%s: a temper, a counter and what it teaches" % id)
+		ok(int(p.hp) <= int(PT03_HP[id]), "%s: health %d is not above Phone Test 03's %d" % [id, int(p.hp), int(PT03_HP[id])])
+		ok(float(p.hp) / (1.0 - float(p.armor)) <= float(PT03_HP[id]) / (1.0 - float(f.armor)) + 0.5, "%s: nor is it behind armour" % id)
+		# the fairness and readability the stored roster is held to (t_data), feints included
+		var near := false
+		for ph: Dictionary in p.phases:
+			for c: Dictionary in ph.combos:
+				near = near or c.get("range", "near") != "far"
+				for i in c.attacks.size():
+					var a: Dictionary = c.attacks[i]
+					ok(DuelSim.DIRS.has(a.dir), "%s/%s dir" % [id, c.id])
+					ok(a.parry or a.dodge != "none" or not a.unblockable, "%s/%s has a defence" % [id, c.id])
+					var w := float(a.windup) / float(ph.speed) + (float(c.gap) if i > 0 else 0.0)
+					ok(w - float(a.get("feint", 0.0)) >= 0.45, "%s/%s[%d] readable (%.2f s)" % [id, c.id, i, w])
+					ok(not a.has("feint") or i + 1 < c.attacks.size(), "%s/%s: a feint is never a string's last blow" % [id, c.id])
+		ok(near, "%s has near strings" % id)
+		ok(float(p.punish.windup) >= 0.45 and (not p.has("greed_punish") or float(p.greed_punish.windup) >= 0.45), "%s: its punishes are readable" % id)
+	# no two Chapter I foes share a move list: no string id and no string (blows, timing, answers) in common
+	var ids := {}
+	var sigs := {}
+	var counters := {}
+	for id: String in FoeProfile.CHAPTER_I:
+		var p: Dictionary = FoeProfile.apply(Db.foes[id])
+		counters[str(p.profile.counter)] = true
+		for ph: Dictionary in p.phases:
+			for c: Dictionary in ph.combos:
+				ok(not ids.has(c.id) or ids[c.id] == id, "string %s belongs to one foe (%s, %s)" % [c.id, id, ids.get(c.id, "")])
+				ids[c.id] = id
+				var sg := _sig(c)
+				ok(not sigs.has(sg) or sigs[sg] == id, "%s/%s is no other foe's string (%s)" % [id, c.id, sigs.get(sg, "")])
+				sigs[sg] = id
+	ok(counters.size() == FoeProfile.CHAPTER_I.size(), "each Chapter I foe teaches its own counter (%d)" % counters.size())
+	ok(_sig(_combo_of(Db.foes.banneret, "cross")) == _sig(_combo_of(Db.foes.drowned_squire, "cross")), "(the stored Banneret is the duelist template, as the audit found)")
+	# the Sentinel: three phases, each with moves of its own and a change of behaviour
+	var sp: Dictionary = FoeProfile.apply(Db.foes.ashen_sentinel)
+	ok(sp.phases.size() == 3, "the Sentinel keeps three phases")
+	var prev_press := 0.0
+	var feints := []
+	for i in sp.phases.size():
+		var ph: Dictionary = sp.phases[i]
+		var own := 0
+		var nf := 0
+		for c: Dictionary in ph.combos:
+			var elsewhere := false
+			for j in sp.phases.size():
+				if j != i:
+					for c2: Dictionary in sp.phases[j].combos:
+						elsewhere = elsewhere or c2.id == c.id or _sig(c2) == _sig(c)
+			own += 0 if elsewhere else 1
+			for a: Dictionary in c.attacks:
+				nf += 1 if a.has("feint") else 0
+		feints.append(nf)
+		ok(own >= 2, "the Sentinel's phase %d has moves of its own (%d)" % [i + 1, own])
+		ok(float(ph.get("press", 0.0)) > prev_press, "the Sentinel presses harder in phase %d" % [i + 1])
+		prev_press = float(ph.get("press", 0.0))
+	ok(float(sp.phases[0].get("reach", 0.0)) > 0.0 and not sp.phases[1].has("reach") and not sp.phases[2].has("reach") and not sp.has("reach"), "only the Drill keeps the greatsword's length")
+	var gives := false
+	for c: Dictionary in sp.phases[2].combos:
+		gives = gives or c.get("retreat", false)
+	ok(not gives and int(sp.phases[2].get("greed", 0)) > 0, "the Last Order gives no ground and will not be fed on")
+	ok(feints[0] == 0 and feints[1] > 0 and feints[2] > 0, "feints begin with the Embers")
+
+func t_profile_rules() -> void:
+	# --- feints (the Banneret's bait): an early parry is spent on the pulled blow and the real one lands; a late one is not fooled
+	for early: bool in [true, false]:
+		var s := mkp("banneret", 5)
+		var log := _ev_log(s)
+		s.call("_start_combo", _combo_of(s.bd, "bait"), false)
+		var nominal := s.time + s.b_windup_total
+		ok(absf(s.b_t - (s.b_windup_total - 0.22)) < 0.001, "the feint is broken off 0.22 s before the blow it shows")
+		if early:
+			while s.time < nominal - 0.26:
+				s.tick(1.0 / 120.0)
+			s.input_swipe(DuelSim.parry_dir_for(str(s.b_attack.dir)))
+		while s.b_idx == 0 and s.b_state == DuelSim.B.WINDUP:
+			s.tick(1.0 / 120.0)
+		ok(s.b_idx == 1 and s.b_state == DuelSim.B.WINDUP and _evs(log, &"boss_strike").is_empty(), "the bait never lands: the next blow is already coming")
+		ok(bool(_evs(log, &"boss_feint")[0].caught) == early, "a parry thrown early is caught by it (%s)" % early)
+		if not early:
+			to_impact(s, 0.07)
+			s.input_swipe(DuelSim.parry_dir_for(str(s.b_attack.dir)))
+		var r := _until_strike(s, log)
+		ok(r == ("hit" if early else "parried"), "early: the real blow lands; late: it is parried (%s)" % r)
+		ok((not _evs(log, &"parry_whiff").is_empty()) == early, "the early parry whiffs on the pulled blow")
+	var m := mkp("banneret", 5)
+	var mlog := _ev_log(m)
+	m.call("_start_combo", _combo_of(m.bd, "measured"), false)
+	to_impact(m, 0.26)
+	m.input_swipe(DuelSim.parry_dir_for(str(m.b_attack.dir)))
+	ok(_until_strike(m, mlog) == "parried", "the same early parry turns an honest blow: only the feint punishes it")
+	# --- greed (the Banneret): two cuts in an ordinary opening; the third is turned on the shield and answered
+	var g := mkp("banneret", 5)
+	g.call("_recover", 3.0, "parry")
+	var hp0 := g.b_hp
+	for k in 2:
+		g.input_swipe("L" if k == 0 else "R")
+		run_for(g, 0.3)
+	ok(g.b_state == DuelSim.B.RECOVER and g.b_hp < hp0 and g.b_open_cuts == 2, "two cuts land in an ordinary opening")
+	var hp2 := g.b_hp
+	g.input_swipe("D")
+	run_for(g, 0.2)
+	ok(g.b_state == DuelSim.B.WINDUP and str(g.b_combo.id) == "greed" and not g.b_attack.parry, "the third is turned and answered with the rim (it cannot be parried)")
+	ok(hp2 - g.b_hp < float(g.pl.attack) * 0.2 and g.p_state == DuelSim.P.HURT and int(g.stats.greed) == 1, "it lands as a chip and knocks the blade aside")
+	var g2 := mkp("banneret", 5)
+	g2.call("_poise_break", "parry")
+	for k in 4:
+		g2.input_swipe(["L", "R", "D", "U"][k])
+		run_for(g2, 0.3)
+	ok(g2.b_state == DuelSim.B.STAGGER and int(g2.stats.get("greed", 0)) == 0, "a broken guard is the earned long opening: no allowance there")
+	var g3 := mk("banneret", 5)
+	g3.call("_recover", 3.0, "parry")
+	for k in 3:
+		g3.input_swipe(["L", "R", "D"][k])
+		run_for(g3, 0.3)
+	ok(g3.b_state == DuelSim.B.RECOVER and int(g3.stats.get("greed", 0)) == 0, "the stored Banneret (Phone Test 03) has no allowance")
+	# --- wind (the Hollow Soldier): after two strings held off on the guard he stops for breath, open
+	var w := mkp("hollow_soldier", 9)
+	var wlog := _ev_log(w)
+	var turtle := DuelBot.new(w, DuelBot.Style.TURTLE, 9)
+	for i in 60 * 90:
+		turtle.tick(1.0 / 60.0)
+		w.tick(1.0 / 60.0)
+		if int(w.stats.get("winded", 0)) > 0 or w.over:
+			break
+	var strings := 0
+	for e: Array in wlog:
+		if e[0] == &"poise_break":
+			strings = 0
+		elif e[0] == &"boss_recover":
+			strings += 1
+		elif e[0] == &"boss_winded":
+			break
+	ok(int(w.stats.get("winded", 0)) == 1 and strings == 2 and w.b_state == DuelSim.B.RECOVER and absf(w.b_t - 1.8) < 0.02, "after two strings he stops for 1.8 s, open (%d strings)" % strings)
+	# below a third: desperate. No pause for it; longer strings before he breathes
+	var d := mkp("hollow_soldier", 9)
+	var dlog := _ev_log(d)
+	d.b_hp = d.b_hp_max * 0.36
+	d.call("_recover", 3.0, "")
+	d.input_swipe("L")
+	run_for(d, 0.3)
+	var pc := _evs(dlog, &"phase_change")
+	ok(d.b_phase == 1 and pc.size() == 1 and pc[0].quiet and d.b_state == DuelSim.B.RECOVER and int(d.prof("wind").strings) == 3, "the Soldier turns desperate without a pause (%s)" % str(pc))
+	# --- reach (the Pike Sergeant): walk onto the set pike and it meets you; step from a thrust and you are inside
+	for answer: bool in [true, false]:
+		var k := mkp("pike_sergeant", 4)
+		var klog := _ev_log(k)
+		k.b_far = true
+		k.call("_go_idle", 5.0)
+		k.input_swipe("D")
+		ok(k.p_state == DuelSim.P.ADVANCE and k.b_state == DuelSim.B.WINDUP and str(k.b_combo.id) == "stop_thrust" and not k.b_attack.parry, "walking onto the pike is met with the point")
+		while k.p_state == DuelSim.P.ADVANCE:
+			k.tick(1.0 / 120.0)
+		if answer:
+			k.input_dodge(1)
+		var r := _until_strike(k, klog)
+		ok(r == ("dodged" if answer else "hit") and k.b_far == (not answer), "stepped from: inside his reach; taken: held off at its length (%s)" % r)
+		if answer:
+			ok(k.boss_open() and not k.b_far, "and he stands open to the cut")
+	var t := mkp("pike_sergeant", 4)
+	var tlog := _ev_log(t)
+	t.b_far = true
+	t.call("_start_combo", _combo_of(t.bd, "long_thrust"), false)
+	to_impact(t, 0.15)
+	t.input_dodge(-1)
+	ok(_until_strike(t, tlog) == "dodged" and not t.b_far and t.boss_open(), "a thrust from full length, stepped from, leaves the knight inside it")
+	var stood_off := 0
+	var rs := mkp("pike_sergeant", 12)
+	var rlog := _ev_log(rs)
+	var rb := DuelBot.new(rs, DuelBot.Style.TURTLE, 12)
+	run_for(rs, 60.0, rb)
+	var last := ""
+	for e: Array in rlog:
+		if e[0] == &"boss_combo":
+			last = str(e[1].id)
+		elif e[0] == &"boss_retreat" and last != "haft_shove":
+			stood_off += 1
+	ok(stood_off >= 2, "he steps back out to the pike's length on his own (%d times in a minute)" % stood_off)
+	var plain := mk("pike_sergeant", 4)
+	plain.b_far = true
+	plain.call("_go_idle", 5.0)
+	plain.input_swipe("D")
+	ok(plain.b_state == DuelSim.B.IDLE, "the stored Pike Sergeant (Phone Test 03) does not stop-thrust")
+	# --- the Rampart Brute: a block does not move him, a dodge buries the axe, armour turns a share of each cut
+	var b := mkp("rampart_brute", 6)
+	var blog := _ev_log(b)
+	b.call("_start_combo", _combo_of(b.bd, "haul_left"), false)
+	b.input_block(true)
+	ok(_until_strike(b, blog) == "blocked" and is_equal_approx(b.b_poise, b.b_poise_max), "a held haul does not move his poise")
+	var b2 := mkp("rampart_brute", 6)
+	var b2log := _ev_log(b2)
+	b2.call("_start_combo", _combo_of(b2.bd, "haul_left"), false)
+	to_impact(b2, 0.12)
+	b2.input_dodge(-1 if str(b2.b_attack.dodge) == "L" else 1)
+	var p0 := b2.b_poise
+	ok(_until_strike(b2, b2log) == "dodged" and is_equal_approx(p0 - b2.b_poise, DuelSim.POISE_DODGE_PERFECT * 1.8), "a dodged haul wears him 1.8 times as hard (%.1f)" % (p0 - b2.b_poise))
+	var cut := []
+	for s2: DuelSim in [mk("rampart_brute", 3), mkp("rampart_brute", 3)]:
+		s2.call("_recover", 3.0, "")
+		var h := s2.b_hp
+		s2.input_swipe("L")
+		run_for(s2, 0.3)
+		cut.append(h - s2.b_hp)
+	ok(absf(float(cut[1]) / float(cut[0]) - 0.85) < 0.01, "his plate turns 15%% of a cut (%.1f of %.1f)" % [cut[1], cut[0]])
+	var sb := mkp("rampart_brute", 6)
+	sb.b_hp = sb.b_hp_max * 0.41
+	sb.call("_recover", 3.0, "")
+	sb.input_swipe("L")
+	run_for(sb, 0.3)
+	ok(sb.b_phase == 1 and sb.b_state == DuelSim.B.RECOVER and float(sb.prof("armor")) == 0.0 and float(sb.prof("poise_from").parried) == 1.0, "below two fifths the plate splits: no armour, and a parry rocks him")
+	# --- the Gate Colossus: a sweep crosses the whole front (no sidestep clears it); the slam cannot be held
+	for answer: String in ["dodge", "parry", "block"]:
+		for which: String in ["reap_left", "ground_hammer"]:
+			var c := mkp("gate_colossus", 2)
+			var clog := _ev_log(c)
+			c.call("_start_combo", _combo_of(c.bd, which), false)
+			if answer == "block":
+				c.input_block(true)
+			to_impact(c, 0.1)
+			if answer == "dodge":
+				c.input_dodge(1)
+			elif answer == "parry":
+				c.input_swipe(DuelSim.parry_dir_for(str(c.b_attack.dir)))
+			var r := _until_strike(c, clog)
+			var want: String = {"reap_left": {"dodge": "hit", "parry": "parried", "block": "blocked"}, "ground_hammer": {"dodge": "dodged", "parry": "hit", "block": "hit"}}[which][answer]
+			ok(r == want, "the Colossus's %s answered by %s: %s (%s)" % [which, answer, want, r])
+	# --- the Sentinel's phases change how he fights, not only what he throws
+	var sn := mkp("ashen_sentinel", 3)
+	var pr0 := sn.press()
+	var reach0 := float(sn.prof("reach", 0.0))
+	sn.b_phase = 2
+	ok(sn.press() > pr0 and float(sn.prof("reach", 0.0)) == 0.0 and reach0 > 0.0 and int(sn.prof("greed", 0)) == 3, "the Last Order presses harder, gives no ground, and allows three cuts")
+
+func t_profile_bots() -> void:
+	# the skilled bot wins every Chapter I fight, swipe-spam loses every one (C4 c), with the profiles on
+	for id: String in FoeProfile.CHAPTER_I:
+		var s := fightp(id, DuelBot.Style.SKILLED, 11)
+		ok(s.b_state == DuelSim.B.DEAD, "skilled play beats the profiled %s" % id)
+		print("    %-16s profiled skilled: %5.1fs  taken %3d  parries %d/%d  dodges %d  feints %d  greed %d  winded %d  breaks %d" % [id, s.time, int(s.stats.taken),
+			s.stats.perfect_parries, s.stats.parries, s.stats.dodges, int(s.stats.get("feints", 0)), int(s.stats.get("greed", 0)), int(s.stats.get("winded", 0)), int(s.stats.get("breaks", 0))])
+		ok(s.time < 300.0, "%s is not a slog (%.0fs)" % [id, s.time])
+		ok(s.time > 25.0 or not Db.foes[id].boss, "%s is not trivially short (%.0fs)" % [id, s.time])
+		var sp := fightp(id, DuelBot.Style.SPAM, 11)
+		ok(sp.p_state == DuelSim.P.DEAD, "swipe-spam loses to the profiled %s" % id)
+		var wins := 0
+		var taken := 0.0
+		for sd in 6:
+			var sl := fightp(id, DuelBot.Style.SLOPPY, 20 + sd)
+			wins += 1 if sl.b_state == DuelSim.B.DEAD else 0
+			taken += float(sl.stats.taken)
+		print("    %-16s profiled sloppy-timing win rate: %d/6  (taken %d)" % [id, wins, int(taken)])
+	var a := fightp("banneret", DuelBot.Style.SLOPPY, 99)
+	var b := fightp("banneret", DuelBot.Style.SLOPPY, 99)
+	ok(is_equal_approx(a.time, b.time) and is_equal_approx(a.pl.hp, b.pl.hp), "a profiled fight is deterministic per seed")
+	# the counter each foe teaches does better than the wrong answer (same seeds)
+	var sums := {}
+	for case: Array in [["rampart_brute", "dodge", DuelBot.Style.SKILLED, {"prefer": "dodge"}], ["rampart_brute", "parry", DuelBot.Style.SKILLED, {}],
+			["banneret", "disciplined", DuelBot.Style.SLOPPY, {}], ["banneret", "greedy", DuelBot.Style.SLOPPY, {"greedy": true}],
+			["pike_sergeant", "patient", DuelBot.Style.SLOPPY, {}], ["pike_sergeant", "rush", DuelBot.Style.SLOPPY, {"rush": true}]]:
+		var tsum := 0.0
+		var hsum := 0.0
+		for sd in 6:
+			var f := fightp(str(case[0]), int(case[2]), 50 + sd, case[3])
+			tsum += f.time
+			hsum += float(f.stats.taken)
+		sums[str(case[0]) + "/" + str(case[1])] = [tsum / 6.0, hsum / 6.0]
+		print("    %-28s mean %5.1fs  taken %5.1f" % [str(case[0]) + " " + str(case[1]), tsum / 6.0, hsum / 6.0])
+	ok(float(sums["rampart_brute/dodge"][0]) < float(sums["rampart_brute/parry"][0]), "the Brute falls faster to sidesteps than to parries")
+	ok(float(sums["banneret/greedy"][1]) > float(sums["banneret/disciplined"][1]), "greed against the Banneret costs health")
+	ok(float(sums["pike_sergeant/rush"][0]) > float(sums["pike_sergeant/patient"][0]), "walking onto the pike makes the fight longer")
+	# the Soldier's breath is earned on the guard: held strings tire him, and his breath is where the fight is won
+	var dealt := 0.0
+	var in_wind := 0.0
+	var times := 0
+	for sd in 6:
+		var ws := mkp("hollow_soldier", 70 + sd, geared(0))
+		var wlog := _ev_log(ws)
+		run_for(ws, 600.0, DuelBot.new(ws, DuelBot.Style.SKILLED, 70 + sd))
+		times += int(ws.stats.get("winded", 0))
+		var winded := false
+		for e: Array in wlog:
+			match e[0]:
+				&"boss_winded": winded = true
+				&"boss_idle", &"boss_combo", &"boss_stagger": winded = false
+				&"boss_hit":
+					dealt += float(e[1].dmg)
+					in_wind += float(e[1].dmg) if winded else 0.0
+	print("    hollow_soldier winded %d times in 6 skilled fights; %d%% of the damage dealt while he breathed" % [times, int(100.0 * in_wind / maxf(dealt, 1.0))])
+	ok(times >= 3 and in_wind >= dealt * 0.12, "cuts while the Soldier stops for breath do a real share of the work")
+
+func t_profile_clips() -> void:
+	# every attack of every profile is telegraphed by its own clip at the foe's pace (revised timing): the wind-up is
+	# shown whole, it moves for at least a quarter second, it is not held longer than a delayed blow should be, and a
+	# feint is pulled back before its blade starts down
+	var was := FighterRig.led
+	FighterRig.led = true
+	for id: String in FoeProfile.CHAPTER_I:
+		var f: Dictionary = FoeProfile.apply(Db.foes[id])
+		var look: Dictionary = f.rig.duplicate()
+		for candidate: String in ["res://assets/models/%s.glb" % id, "res://assets/models/cls_%s.glb" % str(f.get("cls", "")).to_lower().replace("-", "_")]:
+			if ResourceLoader.exists(candidate):
+				look["skin"] = candidate
+				break
+		var carried: String = Duel.BOSS_WEAPON.get(id, Duel.FOE_WEAPON.get(str(f.rig.get("weapon", "")), ""))
+		if carried != "":
+			look.merge(Duel.weapon_model(carried))
+		var r := FighterRig.new()
+		add_child(r)
+		r.build(look, true)
+		if r.skin == null or not r.skin.ok:
+			ok(false, "%s: the rig has its skeleton and clips" % id)
+			r.free()
+			continue
+		var worst_hold := 0.0
+		var least_move := 9.0
+		var n := 0
+		for ph: Dictionary in f.phases:
+			for c: Dictionary in ph.combos:
+				for i in c.attacks.size():
+					var a: Dictionary = c.attacks[i]
+					var w := float(a.windup) / float(ph.speed) + (float(c.gap) if i > 0 else 0.0)
+					r.guard()
+					r.telegraph(DuelSim.dir_vec(str(a.dir)), w, float(a.swing), str(a.kind))
+					var au: Dictionary = r.get("_au")
+					var tag := "%s/%s[%d] %s %s" % [id, c.id, i, a.dir, a.kind]
+					ok(not au.is_empty() and au.get("led", false), "%s is led by an owned clip" % tag)
+					if au.is_empty():
+						continue
+					n += 1
+					var moving := float(au.wu)
+					var blow := float(au.hit) - float(au.from)
+					var held := maxf(float(au.from) - moving - float(au.settle) / float(au.rate), 0.0)
+					var delayed: bool = c.tags.has("anti_parry") and not a.has("feint") and i == 0
+					ok(float(au.full) <= w * r.led_pace() * FighterRig.LED_FAST + 0.01, "%s: the clip's wind-up (%.2f) is shown whole in %.2f s" % [tag, float(au.full), w])
+					# (a thrust's draw-back is inside its drive in the owned two-handed clip: 0.24 s of motion; cuts are held to 0.25)
+					ok(moving + blow >= (0.22 if str(a.kind) in ["thrust", "lunge"] else 0.25), "%s: in motion for %.2f s" % [tag, moving + blow])
+					ok(held <= (1.8 if delayed else 1.1), "%s: held %.2f s at the top" % [tag, held])
+					if a.has("feint"):
+						ok(float(au.from) >= w - float(a.feint) - 0.001, "%s: the feint is pulled back before the blade starts down" % tag)
+					worst_hold = maxf(worst_hold, 0.0 if delayed else held)
+					least_move = minf(least_move, moving + blow)
+		print("    %-16s %2d blows clip-led; least motion %.2f s, longest hold (not a delayed blow) %.2f s, pace %.2f" % [id, n, least_move, worst_hold, r.led_pace()])
+		r.free()
+	FighterRig.led = was
+
+# ------------------------------------------------------------------ weapon-core abilities (RPG v2, `rpg2`)
+func t_core_abilities() -> void:
+	var se := {"id": "singing_edge", "name": "Singing Edge", "charge": {"on": "perfect_parry", "need": 3}, "effect": {"ignore_guard": true, "ward_cut": true, "damage_pct": 40}}
+	var was := Game.rpg2()
+	Game.set_rpg2(true)
+	var data: Dictionary = Db.progression.abilities.singing_edge
+	ok(str(data.charge.on) == "perfect_parry" and int(data.charge.need) == 3 and bool(data.effect.ignore_guard) and bool(data.effect.ward_cut) and int(data.effect.damage_pct) == 40, "Singing Edge here is the RPG data's (three perfect parries; through guard and ward, +40%)")
+	# Generation I with the Warden's Blade (21) against the Chapter I roster, stored and profiled
+	var fp := Game.fighter_profile(1)
+	var st := Stats.compute(fp, Db.items, Db.classes)
+	var ab: Array = Progression.ready_abilities(fp)
+	if ab.is_empty():
+		ab = [se]       # (the house core's abilities are not active on the forebear's blade yet: WS2; the rule is tested with it)
+	print("    Warden's Blade: attack %.1f, abilities %s" % [float(st.attack), str(ab.map(func(x: Dictionary) -> String: return str(x.id)))])
+	for id: String in FoeProfile.CHAPTER_I:
+		for profiled: bool in [false, true]:
+			var res := []
+			for style: int in [DuelBot.Style.SKILLED, DuelBot.Style.SPAM]:
+				var s := DuelSim.new()
+				s.setup(st, FoeProfile.apply(Db.foes[id]) if profiled else Db.foes[id], 11, {"combos": Db.combos, "abilities": ab})
+				run_for(s, 600.0, DuelBot.new(s, style, 11))
+				res.append(s)
+			ok(res[0].b_state == DuelSim.B.DEAD and res[1].p_state == DuelSim.P.DEAD, "Warden's Blade: skilled play beats the %s %s, spam loses" % ["profiled" if profiled else "stored", id])
+			ok(res[0].time < 300.0, "and it is not a slog")
+			print("    %-16s %-8s Warden's Blade skilled %5.1fs (taken %d, abilities %d)" % [id, "profiled" if profiled else "stored", res[0].time, int(res[0].stats.taken), int(res[0].stats.get("abilities", 0))])
+	Game.set_rpg2(was)
+	# charging: three perfect parries, and only perfect ones
+	var s := mkp("ashen_sentinel", 4, {}, {"abilities": [se]})
+	var log := _ev_log(s)
+	var sweep := _combo_of(s.bd, "drill_sweep_l")
+	for k in 4:
+		s.call("_start_combo", sweep, false)
+		to_impact(s, 0.2 if k == 0 else 0.07)       # the first a parry that is good, not perfect
+		s.input_swipe(DuelSim.parry_dir_for(str(sweep.attacks[0].dir)))
+		_until_strike(s, log)
+		ok(s.ability_armed.is_empty() == (k < 3), "after %d parries (%d perfect) Singing Edge is %s" % [k + 1, k, "ready" if k == 3 else "not yet ready"])
+	ok(_evs(log, &"ability_ready").size() == 1 and _evs(log, &"ability_charge").size() == 3, "three charges, one ready")
+	# the ready cut: through a raised guard, at its whole weight and 40% more, through armour; then it is spent
+	s.call("_end_opening")
+	s.call("_go_idle", 5.0)
+	var hp := s.b_hp
+	s.input_swipe("L")
+	run_for(s, 0.3)
+	var dealt := hp - s.b_hp
+	var full := float(s.pl.attack) * 1.4
+	ok(dealt >= full * 0.95 - 0.01 and dealt <= full * 1.05 + 0.01 and s.b_reckless == 0, "Singing Edge goes through his raised guard and his armour at +40%% (%.1f of %.1f)" % [dealt, full])
+	ok(s.ability_armed.is_empty() and int(s.stats.abilities) == 1, "and is spent")
+	hp = s.b_hp
+	s.input_swipe("R")
+	run_for(s, 0.3)
+	ok(hp - s.b_hp < float(s.pl.attack) * 0.2, "the next cut into the guard is a chip again")
+	# without the switch the duel passes none: nothing charges
+	var off := mkp("ashen_sentinel", 4)
+	ok(off.abilities.is_empty(), "no abilities unless the duel is given them (rpg2 off)")

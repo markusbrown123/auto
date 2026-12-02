@@ -80,6 +80,7 @@ const STRUGGLE_TIME := 2.2
 const STRUGGLE_COOLDOWN := 20.0
 const STRUGGLE_STUN := 0.7
 const STRUGGLE_DMG := 0.5        # share of the locked blow's damage taken on losing
+const GREED_RECOIL := 0.4        # seconds the knight's blade is knocked aside when a cut past a foe's `greed` is turned
 
 enum P { FREE, SWING, PARRY, DODGE, HURT, STUN, ADVANCE, DEAD, STRUGGLE }
 enum B { IDLE, WINDUP, RECOVER, STAGGER, SHIFT, DEAD, STRUGGLE }
@@ -155,6 +156,11 @@ var b_attack := {}
 var b_windup_total := 0.0
 var b_last_combo := ""
 var b_reckless := 0
+## Behaviour profiles (tools/gen_bosses.py PROFILES, FoeProfile; only a foe whose data carries the field uses it):
+## cuts landed in the present ordinary opening (`greed`), strings the knight has held off since it last stopped for
+## breath (`wind`: a string that lands does not tire it).
+var b_open_cuts := 0
+var b_strings := 0
 var b_dmg_mult := 1.0
 var b_speed := 1.0
 var b_opening_crit := false
@@ -167,6 +173,14 @@ const RELIC_MAX := 100.0
 const RELIC_RATE := 3.4          # per second: full in about half a minute
 const RELIC_HEAL := 0.35
 const SURGE_STUN := 2.6
+## Weapon-core abilities (RPG v2, `Game.core_abilities()`, passed in by the duel as opts.abilities: [{id, name, charge
+## {on, need}, effect}]). Each charges in the fight on its event (perfect_parry, perfect_block, dodge, hit, stagger);
+## at `need` it is ready, and the next cut carries its effect. Effects in the rules so far (Singing Edge, Chapter I):
+## ignore_guard (lands its whole weight on a foe that is guarding), ward_cut (through armour), damage_pct.
+## Events: `ability_charge {id, n, need}`, `ability_ready {id, name}`, `ability {id, name, dmg}`.
+var abilities: Array = []
+var ability_n := {}            # id -> charges gathered
+var ability_armed := {}        # the ability the next cut carries ({} none)
 ## The combo library (data/combos.json), filtered to the weapon in hand. Set by setup().
 var combos: Array = []
 var training := false
@@ -227,6 +241,9 @@ func setup(player: Dictionary, boss: Dictionary, seed_value: int = 0, opts: Dict
 	end_on = opts.get("end_on", boss.get("end_on", {}))
 	seal = opts.get("seal", {})
 	_arm_seal()
+	abilities = opts.get("abilities", [])
+	ability_n = {}
+	ability_armed = {}
 	combos = []
 	for c in opts.get("combos", []):
 		if c.cls.is_empty() or c.cls.has(str(pl.get("weapon_cls", "sword"))):
@@ -306,6 +323,20 @@ func time_to_impact() -> float:
 func speed() -> float:
 	# frenzy: the more it bleeds, the faster it comes
 	return float(phase().get("speed", 1.0)) * b_speed * (1.0 + trait_v("frenzy") * (1.0 - b_hp / maxf(b_hp_max, 1.0)))
+
+## A behaviour-profile value: the phase's own, else the foe's, else `def`. Profile keys: press, idle, patience, punish,
+## armor, adapt ({block, dodge, parry}), greed + greed_punish, wind {strings, rest}, reach, stop_thrust, poise_from
+## ({parried, dodged, blocked, cut}), poise_regen, break_time (how long a broken guard stays open). A foe without them plays exactly as before.
+func prof(key: String, def: Variant = null) -> Variant:
+	var ph: Dictionary = bd.phases[b_phase] if bd.has("phases") and b_phase < bd.phases.size() else {}
+	if ph.has(key):
+		return ph[key]
+	return bd.get(key, def)
+
+## How much poise a successful defence of kind `k` ("parried", "dodged", "blocked", "cut") wears off this foe.
+func _poise_mult(k: String) -> float:
+	var pf = prof("poise_from")
+	return float(pf.get(k, 1.0)) if pf is Dictionary else 1.0
 
 ## Per-foe rule changes (bosses.json "traits"), 0 when the foe has none:
 ## frenzy, block_tax, marks + mark_mult, parry_open, dodge_open, lifesteal.
@@ -453,6 +484,10 @@ func input_swipe(dir: String) -> void:
 	if b_far:
 		_set_p(P.ADVANCE, ADVANCE_TIME)
 		_emit(&"player_advance")
+		# a set pike (profile `stop_thrust`): walking onto it from its length is met with the point
+		var st = prof("stop_thrust")
+		if st is Dictionary and b_state == B.IDLE and not lesson and not training:
+			_start_combo({"id": "stop_thrust", "attacks": [st], "recover": 1.0, "tags": [], "gap": 0.1, "reach": true}, true)
 		return
 	# a cut is always thrown: without the stamina for it, it is a tired one (slower, weaker), never a refusal
 	var tired: bool = pl.stamina < pl.swing_cost
@@ -472,6 +507,36 @@ func input_swipe(dir: String) -> void:
 		finish = str(_completed_combo().get("kind", ""))
 		p_hist.pop_back()
 	_emit(&"player_swing", {"dir": dir, "time": st, "finish": finish, "tired": tired, "open": boss_open()})
+
+## An ability's charging event happened: count it, and arm the ability when it has enough.
+func _charge(on: String) -> void:
+	for a: Dictionary in abilities:
+		if str(a.get("charge", {}).get("on", "")) != on or str(ability_armed.get("id", "")) == str(a.id):
+			continue
+		var need := maxi(1, int(a.charge.get("need", 1)))
+		var n := int(ability_n.get(a.id, 0)) + 1
+		ability_n[a.id] = n
+		_emit(&"ability_charge", {"id": a.id, "n": mini(n, need), "need": need})
+		if n >= need and ability_armed.is_empty():
+			ability_n[a.id] = 0
+			ability_armed = a
+			_emit(&"ability_ready", {"id": a.id, "name": str(a.get("name", a.id))})
+
+## The cut that carries a ready ability. Singing Edge: through a raised guard (a guarding foe takes the cut's whole
+## weight, not a chip) and through armour (`ward_cut`), at `damage_pct` more. It counts as a landed cut, not as recklessness.
+func _ability_cut(dir: String) -> void:
+	var a := ability_armed
+	ability_armed = {}
+	var e: Dictionary = a.get("effect", {})
+	var mult := 1.0 + float(e.get("damage_pct", 0.0)) / 100.0
+	if b_opening_crit:
+		mult *= pl.crit_mult
+	var armour := 0.0 if bool(e.get("ward_cut", false)) else float(prof("armor", 0.0))
+	var dmg: float = pl.attack * mult * (1.0 - armour) * rng.randf_range(0.95, 1.05)
+	stats["abilities"] = int(stats.get("abilities", 0)) + 1
+	_last_cut_t = time
+	_emit(&"ability", {"id": a.id, "name": str(a.get("name", a.id)), "dmg": dmg, "dir": dir})
+	_damage_boss(dmg, {"dir": dir, "ability": str(a.id), "crit": b_opening_crit})
 
 func _gain_surge(v: float) -> void:
 	var was := surge
@@ -640,7 +705,27 @@ func _tick_player(dt: float) -> void:
 func _resolve_player_hit(dir: String) -> void:
 	if b_state == B.DEAD:
 		return
+	if not ability_armed.is_empty() and (boss_open() or (b_state != B.SHIFT and bool(ability_armed.effect.get("ignore_guard", false)))):
+		_ability_cut(dir)
+		return
 	if boss_open():
+		# greed (profile `greed`): an ordinary opening is worth that many cuts; the next is turned and answered at once
+		var greed := int(prof("greed", 0))
+		if greed > 0 and b_state == B.RECOVER and not lesson and not training:
+			if b_open_cuts >= greed:
+				b_open_cuts = 0
+				var gchip: float = pl.attack * 0.12 * p_guard_dmg
+				_emit(&"deflected", {"dir": dir, "dmg": gchip, "greed": true})
+				_damage_boss(gchip, {"dir": dir, "chip": true})
+				_end_opening()
+				p_buffer = {}
+				p_queue.clear()
+				_set_p(P.HURT, GREED_RECOIL)     # the blade is knocked aside: the flurry is over
+				stats["greed"] = int(stats.get("greed", 0)) + 1
+				_emit(&"boss_greed")
+				_start_combo({"id": "greed", "attacks": [prof("greed_punish", prof("punish"))], "recover": 0.9, "tags": [], "gap": 0.1}, true)
+				return
+			b_open_cuts += 1
 		# every cut in an opening lands at least its plain damage, whatever its line. Variety is the bonus: each cut
 		# along a new line raises the count; the same line a second time holds it; a third time running (or a pause)
 		# starts it over. A known combo may call for a repeated line without losing anything.
@@ -711,8 +796,9 @@ func _resolve_player_hit(dir: String) -> void:
 		var elem: bool = pl.element != null and pl.element == bd.get("weak")
 		if elem:
 			mult *= 1.25
-		var dmg: float = pl.attack * mult * (1.0 - (0.0 if pierce else float(bd.get("armor", 0.0)))) * rng.randf_range(0.95, 1.05)
+		var dmg: float = pl.attack * mult * (1.0 - (0.0 if pierce else float(prof("armor", 0.0)))) * rng.randf_range(0.95, 1.05)
 		_gain_surge(7.0 + (6.0 if named != "" else 0.0))
+		_charge("hit")
 		_damage_boss(dmg, {"dir": dir, "crit": crit, "combo": p_combo, "weak": elem, "rift": on_rift, "counter": counter, "tired": tired, "same": p_same, "read": read, "named": named, "combo_id": combo_id})
 		if extra_posture > 0.0 and b_state == B.RECOVER and _wear_poise(extra_posture, "cut"):
 			_poise_break("cut")
@@ -729,9 +815,9 @@ func _resolve_player_hit(dir: String) -> void:
 			_spend(pl.swing_cost * 0.25)   # the recoil off a raised guard is tiring
 		_emit(&"deflected", {"dir": dir, "dmg": chip})
 		_damage_boss(chip, {"dir": dir, "chip": true})
-		if b_state == B.IDLE and b_reckless >= int(bd.get("patience", 3)):
+		if b_state == B.IDLE and b_reckless >= int(prof("patience", 3)):
 			b_reckless = 0
-			_start_combo({"id": "punish", "attacks": [bd.punish], "recover": 0.9, "tags": [], "gap": 0.1}, true)
+			_start_combo({"id": "punish", "attacks": [prof("punish")], "recover": 0.9, "tags": [], "gap": 0.1}, true)
 
 func _damage_boss(dmg: float, info: Dictionary) -> void:
 	var floor_hp := 0.0
@@ -744,9 +830,14 @@ func _damage_boss(dmg: float, info: Dictionary) -> void:
 	if not info.get("chip", false):
 		cuts_landed += 1
 		_emit(&"boss_hit", info)
-		if b_state == B.RECOVER and _wear_poise(POISE_CUT * p_guard_dmg * (1.0 + COMBO_POISE * maxi(0, p_combo - 1)), "cut"):
+		if b_state == B.RECOVER and _wear_poise(POISE_CUT * p_guard_dmg * (1.0 + COMBO_POISE * maxi(0, p_combo - 1)) * _poise_mult("cut"), "cut"):
 			_poise_break("cut")
-	if b_hp <= floor_hp and b_phase + 1 < bd.phases.size():
+	if b_hp <= floor_hp and b_phase + 1 < bd.phases.size() and bool(bd.phases[b_phase + 1].get("quiet", false)):
+		# a lesser foe's change of temper (profile phase `quiet`): no pause, no roar; the fight goes straight on
+		b_phase += 1
+		_emit(&"phase_change", {"phase": b_phase, "roar": "", "revive": false, "quiet": true, "name": str(phase().get("name", ""))})
+		_arm_seal()
+	elif b_hp <= floor_hp and b_phase + 1 < bd.phases.size():
 		b_phase += 1
 		var revive: float = float(phase().get("revive", 0.0))
 		if revive > 0.0:
@@ -795,7 +886,7 @@ func _poise_break(from: String) -> void:
 	b_poise = 0.0
 	stats["breaks"] = int(stats.get("breaks", 0)) + 1
 	_emit(&"poise_break", {"from": from})
-	_stagger(STAGGER_BREAK, true)
+	_stagger(float(prof("break_time", STAGGER_BREAK)), true)
 
 func _begin_struggle() -> void:
 	_struggle_last = time
@@ -836,7 +927,9 @@ func _stagger(t: float, broke: bool) -> void:
 	b_t = t
 	b_opening_crit = true
 	b_far = false
+	b_open_cuts = 0
 	_emit(&"boss_stagger", {"time": t, "break": broke})
+	_charge("stagger")
 	_next_rift()
 
 ## Each opening shows a seam; striking along it opens the next one elsewhere.
@@ -873,12 +966,15 @@ func _tick_boss(dt: float) -> void:
 			if b_t <= 0.0:
 				_end_struggle(false)
 		B.IDLE:
-			b_poise = minf(b_poise_max, b_poise + POISE_REGEN * dt)
+			b_poise = minf(b_poise_max, b_poise + float(prof("poise_regen", POISE_REGEN)) * dt)
 			if b_t <= 0.0:
 				_start_combo(_choose_combo(), false)
 		B.WINDUP:
 			if b_t <= 0.0:
-				_resolve_strike()
+				if b_attack.has("feint") and b_idx + 1 < b_combo.attacks.size():
+					_feint()
+				else:
+					_resolve_strike()
 		B.RECOVER, B.STAGGER:
 			if training and (not lesson or not lesson_fights):
 				b_t = 1.0e9
@@ -895,9 +991,28 @@ func _tick_boss(dt: float) -> void:
 			if b_t <= 0.0:
 				var broken := b_state == B.STAGGER
 				_end_opening()
+				var wind = prof("wind")
 				if broken:
 					b_poise = b_poise_max           # it gathers itself
+					b_strings = 0
 					_emit(&"poise", {"frac": 1.0, "from": "recover"})
+					_go_idle()
+				elif wind is Dictionary and not lesson and b_strings >= int(wind.get("strings", 99)):
+					# out of breath (profile `wind`): after so many strings it has to stop, and stands open while it does
+					b_strings = 0
+					b_open_cuts = 0
+					b_state = B.RECOVER
+					b_t = float(wind.get("rest", 1.5))
+					b_opening_crit = bool(wind.get("crit", false))      # caught with no breath: every cut may tell, as on a broken guard
+					stats["winded"] = int(stats.get("winded", 0)) + 1
+					_emit(&"boss_winded", {"time": b_t})
+					_emit(&"boss_recover", {"time": b_t, "far": b_far})
+					if not b_far:
+						_next_rift()
+				elif not b_far and not lesson and float(prof("reach", 0.0)) > 0.0 and rng.randf() < float(prof("reach", 0.0)):
+					# it keeps its length (profile `reach`): a step back out to where its weapon reaches and yours does not
+					b_far = true
+					_emit(&"boss_retreat")
 					_go_idle()
 				elif not b_far and not lesson and rng.randf() < press():
 					# pressure: no breathing space, straight into the next string
@@ -917,11 +1032,13 @@ func _tick_boss(dt: float) -> void:
 
 ## How likely the foe is to chain straight into another string after an unbroken one (bosses.json "press").
 func press() -> float:
+	if bd.has("phases") and bd.phases[b_phase].has("press"):
+		return minf(0.9, float(bd.phases[b_phase].press))      # a profile phase states its own
 	return minf(0.85, float(bd.get("press", 0.5)) + 0.1 * b_phase)
 
 func _go_idle(t: float = -1.0) -> void:
 	b_state = B.IDLE
-	var idle: Array = bd.idle
+	var idle: Array = prof("idle")
 	b_t = t if t >= 0.0 else rng.randf_range(idle[0], idle[1]) / speed()
 	_emit(&"boss_idle", {"far": b_far})
 
@@ -935,12 +1052,14 @@ func combo_weight(c: Dictionary) -> float:
 	var w := float(c.w)
 	if c.id == b_last_combo:
 		w *= 0.3
-	var adapt := float(bd.get("adapt", 1.0)) * 2.0
+	# how quickly it answers a habit: one figure, or one per defence (a profile's {block, dodge, parry})
+	var ad = prof("adapt", 1.0)
+	var adapt := float(ad) * 2.0 if not ad is Dictionary else 0.0
 	for tag in c.tags:
 		match tag:
-			"anti_block": w *= 1.0 + adapt * _share("block")
-			"anti_dodge": w *= 1.0 + adapt * (_share("dodge_l") + _share("dodge_r"))
-			"anti_parry": w *= 1.0 + adapt * _share("parry")
+			"anti_block": w *= 1.0 + (float(ad.get("block", 1.0)) * 2.0 if ad is Dictionary else adapt) * _share("block")
+			"anti_dodge": w *= 1.0 + (float(ad.get("dodge", 1.0)) * 2.0 if ad is Dictionary else adapt) * (_share("dodge_l") + _share("dodge_r"))
+			"anti_parry": w *= 1.0 + (float(ad.get("parry", 1.0)) * 2.0 if ad is Dictionary else adapt) * _share("parry")
 	return w
 
 func _choose_combo() -> Dictionary:
@@ -988,11 +1107,20 @@ func _start_attack() -> void:
 	if b_idx > 0:
 		w += float(b_combo.get("gap", 0.15))
 	b_state = B.WINDUP
-	b_t = w
+	# a feint (profile attack `feint`: seconds) is shown as the whole blow, and broken off that long before it would land
+	b_t = w - float(b_attack.get("feint", 0.0))
 	b_windup_total = w
 	_emit(&"boss_telegraph", {"attack": b_attack, "windup": w, "index": b_idx, "count": b_combo.attacks.size()})
 	if b_attack.unblockable:
 		_emit(&"unblockable_warning", {"attack": b_attack, "windup": w})
+
+## The blow was never meant to land: it is pulled back and the next of the string comes at once. A parry or dodge
+## already thrown at it is spent on nothing (the parry whiffs as any parry that meets no blade does).
+func _feint() -> void:
+	stats["feints"] = int(stats.get("feints", 0)) + 1
+	_emit(&"boss_feint", {"attack": b_attack, "caught": p_state == P.PARRY or p_state == P.DODGE})
+	b_idx += 1
+	_start_attack()
 
 func _resolve_strike() -> void:
 	var a := b_attack
@@ -1024,6 +1152,7 @@ func _resolve_strike() -> void:
 			_gain_surge(10.0 if perfect else 5.0)
 			habits["dodge_l" if p_dodge_side < 0 else "dodge_r"] += 1.0
 			stats.dodges += 1
+			_charge("dodge")
 			if perfect:
 				stats.perfect_dodges += 1
 				p_counter = true
@@ -1039,6 +1168,7 @@ func _resolve_strike() -> void:
 			pl.stamina = minf(pl.max_stamina, pl.stamina + PARRY_COST)
 			if perfect:
 				stats.perfect_parries += 1
+				_charge("perfect_parry")
 		"blocked":
 			_gain_surge(4.0)
 			habits.block += 1.0
@@ -1057,6 +1187,7 @@ func _resolve_strike() -> void:
 			if timed:
 				perfect = true
 				stats["perfect_blocks"] = int(stats.get("perfect_blocks", 0)) + 1
+				_charge("perfect_block")
 				_gain_surge(8.0)
 			elif p_shield_max > 0:
 				# the shield's count: an untimed block uses one ("spent": this blow found none left)
@@ -1120,8 +1251,16 @@ func _resolve_strike() -> void:
 		"parried": wear = POISE_PARRY_PERFECT if perfect else POISE_PARRY
 		"dodged": wear = POISE_DODGE_PERFECT if perfect else POISE_DODGE
 		"blocked": wear = POISE_BLOCK_TIMED if perfect else POISE_BLOCK
+	wear *= _poise_mult(result)
+	_last_result = result
 	var broke: bool = wear > 0.0 and _wear_poise(wear, result)
 	var defended: bool = result in ["parried", "dodged", "blocked"]
+	if b_combo.get("reach", false) and b_idx == b_combo.attacks.size() - 1:
+		# a blow from its full length (combo `reach`): met, it leaves you inside the weapon's reach; taken, you are held off
+		var was_far := b_far
+		b_far = result in ["hit", "guard_break"]
+		if was_far and not b_far:
+			_emit(&"boss_close")
 	if result == "parried":
 		if perfect and marks > 0:
 			marks = 0                                   # a perfect parry is an acquittal
@@ -1160,8 +1299,12 @@ func _resolve_strike() -> void:
 		rec = 1.0e9               # the lesson foe waits for the answering cut (DuelSim.lesson_hold(false) sets it going again)
 	_recover(rec, "dodge" if result == "dodged" else ("parry" if result == "parried" else ""))
 
+var _last_result := ""
 func _recover(rec: float, from: String) -> void:
 	opening_from = from
+	b_open_cuts = 0
+	if _last_result in ["parried", "dodged", "blocked"] and not b_combo.get("id", "") in ["punish", "greed", "stop_thrust"]:
+		b_strings += 1                # a string spent on the knight's guard: it tires him (profile `wind`)
 	if b_combo.get("retreat", false):
 		b_far = true
 		_emit(&"boss_retreat")

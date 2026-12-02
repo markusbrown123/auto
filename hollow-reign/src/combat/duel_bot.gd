@@ -13,6 +13,13 @@ var _next_attack := 0.0
 var _alt := 0
 var _spam_t := 0.0
 var _tap_t := 0.0
+## Habits the tests set to compare a foe's taught counter with the wrong one (behaviour profiles): `prefer` "dodge"
+## steps from every blow that can be stepped from, "guard" holds every blow that can be held (parry, else block);
+## `greedy` cuts on past a foe's greed allowance (a bot otherwise stops there, as a player who knows him would);
+## `rush` walks in on a foe standing off at its weapon's length.
+var prefer := ""
+var greedy := false
+var rush := false
 ## Taps per second in a blade struggle, by style: practised hands win them, hesitant ones often do not.
 const TAP_RATE := {Style.SKILLED: 9.0, Style.SPAM: 7.0, Style.TURTLE: 4.0, Style.SLOPPY: 5.2}
 const CUTS := ["L", "R", "D", "UL", "DR", "U"]
@@ -43,6 +50,10 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 	if sim.force_struggle and DuelSim.heavy_attack(a):
 		lead = 0.2                           # dev: a good parry, not a perfect one, so blades can lock
 	if style == Style.TURTLE:
+		_plan = {"kind": "block", "at": impact - 0.3}
+	elif prefer == "dodge" and a.dodge != "none":
+		_plan = {"kind": "dodge", "side": 1 if a.dodge == "R" else -1, "at": impact - lead - 0.05}
+	elif prefer == "guard" and not a.parry and not a.unblockable:
 		_plan = {"kind": "block", "at": impact - 0.3}
 	elif a.parry:
 		_plan = {"kind": "parry", "dir": DuelSim.parry_dir_for(a.dir), "at": impact - lead}
@@ -90,6 +101,12 @@ func tick(dt: float) -> void:
 	# free cutting: any line lands in an opening, as fast as the weapon allows. The next swipe is made while the
 	# last cut is still recovering, so it is queued and fires on the cancel frame, as a quick hand's would.
 	var can_cut: bool = sim.p_state == DuelSim.P.FREE or (sim.p_state == DuelSim.P.SWING and sim.p_swing.get("landed", false) and sim.p_buffer.is_empty())
+	var greed := int(sim.prof("greed", 0))
+	if greed > 0 and not greedy and sim.b_state == DuelSim.B.RECOVER and sim.b_open_cuts >= greed:
+		can_cut = false                       # his allowance is taken: guard again
+	if rush and sim.b_far and sim.b_state == DuelSim.B.IDLE and sim.p_state == DuelSim.P.FREE and sim.time >= _next_attack:
+		_next_attack = sim.time + 0.4
+		sim.input_swipe("D")                  # (from the foe's length a swipe is a step in)
 	if sim.boss_open() and can_cut and sim.time >= _next_attack:
 		if sim.pl.stamina > sim.pl.swing_cost:
 			_alt = (_alt + 1) % CUTS.size()

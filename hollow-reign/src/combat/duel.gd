@@ -349,7 +349,7 @@ var _blend_from := Transform3D.IDENTITY
 var _blend_fov := 50.0
 
 func setup(foe_id: String, opts: Dictionary = {}) -> void:
-	foe = Db.foes[foe_id]
+	foe = FoeProfile.foe(foe_id)      # its behaviour profile when those are on (in testing, `--newfoes`), else as stored
 	var region: Dictionary = Db.region_by_id.get(foe.region, Db.regions[0])
 	place = opts.get("place", {})
 	if not place.is_empty() and place.get("arena") is Arena and is_instance_valid(place.arena):
@@ -447,6 +447,8 @@ func setup(foe_id: String, opts: Dictionary = {}) -> void:
 	story = opts.get("story", {})
 	o["assist"] = 1.3 if Game.settings.assist else 1.0
 	o["combos"] = Db.combos
+	if Game.rpg2() and not o.has("abilities"):
+		o["abilities"] = Game.core_abilities()      # the blade's core abilities (RPG v2, in testing): Singing Edge first
 	training = bool(opts.get("training", false)) or bool(opts.get("lesson", false))
 	_lesson = 0 if opts.get("lesson", false) else -1
 	sim.setup(Game.stats(), foe, int(opts.get("seed", 0)), o)
@@ -1039,6 +1041,20 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"poise_break":
 			_break_from = str(d.get("from", ""))
 			Sfx.play("guard_break", -6.0, 1.15)
+		&"ability_ready":
+			hud.toast(str(d.get("name", "")).to_upper(), Color("#9fe8ff"), 1.0)      # the core rings: the next cut carries it
+			Sfx.play("parry_perfect", -6.0, 1.4)
+		&"ability":
+			hud.toast(str(d.get("name", "")).to_upper(), Color("#9fe8ff"), 0.9)
+			_ring(foe_rig.chest_point(), Color(0.62, 0.9, 1.0), 1.4, 0.4)
+			shake(0.35)
+		&"boss_feint":
+			_creature("effort", -10.0, 1.1)      # the blow is pulled back: a breath, not a word (the deception is the point)
+		&"boss_greed":
+			hud.toast("TOO GREEDY", Color("#d23a2a"), 0.8)      # the cut past his allowance is turned on the board, and answered
+		&"boss_winded":
+			hud.toast("WINDED", UI.GOLD, 0.9)
+			_creature("effort", -6.0, 0.8)
 		&"boss_press":
 			pass      # camera: the foe is chaining straight into another string (no cue defined for it yet)
 		&"struggle_start":
@@ -1262,6 +1278,10 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			if not _can_step:
 				foe_rig.set_far(false)
 		&"phase_change":
+			if d.get("quiet", false):
+				# a lesser foe's change of temper: said, not staged (no camera, bell, music or roar)
+				hud.toast(str(d.get("name", "")).to_upper(), Color("#d8a070"), 1.0)
+				return
 			director.cue("phase")
 			foe_rig.roar()
 			hud.cue.clear()

@@ -7,7 +7,17 @@ existing fortress beside it, the measured cost, and a plain answer.
 **Nothing was bought, no account was made, no credits were spent.** Every outside asset is CC0 (`art/world_kit/SOURCES.md`).
 Nothing here has run on a phone. The default game is untouched: the section only appears with the dev flag `--worldkit`.
 
-## The short answer
+## Version 2 in one paragraph (2026-12-02)
+
+A second pass with free assets only, to see how much of version 1's gap money is really needed for: **section 8**.
+Seven more CC0 scans (five cliffs and three boulders in all) replace the one rock scaled up, and the road's faceted
+stones; three wall runs have broken variants with rubble made from the very blocks that were cut away; the barbican
+has its two round towers, braziers and banner back; the textures are at 1K and 512 (**about 26 MB on a phone, computed
+the same way as version 1's 49 MB**); the standing stones are toned down; `--nohud` hides the subtitle line. Three-way
+sheets (before, v1, v2) are in `marketing/world_builder/v2/`. **Not done: our own trim sheet** (section 8.4). Sections
+1 to 7 below are version 1 as written; where version 2 changed a fact, section 8 says so.
+
+## The short answer (version 1)
 
 - **Yes for walls, gates, passages, mechanisms and the fortress's own identity; no for cliffs, vegetation, damage and
   variety.** With free scanned masonry and our own Blender pieces, the winch yard stops looking like planes with
@@ -29,7 +39,7 @@ Nothing here has run on a phone. The default game is untouched: the section only
 | Sources and licences | `art/world_kit/SOURCES.md` |
 | The pipeline | `tools/worldkit/` (below) |
 | Editable source of our own pieces | `art/world_kit/hr_kit_custom.blend` (290 KB; textures linked, nothing packed) |
-| Godot-ready pieces | `assets/world/kit/meshes/*.glb` (41 pieces: 22 fort, 18 ours, 1 rock;, one GLB each, no textures inside) |
+| Godot-ready pieces | `assets/world/kit/meshes/*.glb` (v1: 41 pieces: 22 fort, 18 ours, 1 rock; v2: 56: 28 fort with the damage states, 20 ours, 8 rocks; one GLB each, no textures inside) |
 | Material library | `assets/world/kit/materials.json`, `assets/world/kit/tex/` (1K and 2K), `src/world/kit_surface.gdshader`, `src/world/world_kit.gd` |
 | Catalogue with thumbnails | `docs/WORLD_KIT_CATALOGUE.md` (generated) |
 | The section | `src/world/kit_section.gd`, behind `--worldkit` |
@@ -336,3 +346,124 @@ and reopened in Blender only.
   before converting the list.
 - **Lighting:** the stills use one sun, sky ambient and baked occlusion; no lightmaps, no probes. Unreal's mobile
   renderer would want baked lighting for the passages.
+
+## 8. Version 2: the free pass (2026-12-02)
+
+The question for this pass: before any purchase, how much of the gap in section 6.2 do free assets close, and what is
+left for money? **Nothing was bought.** Every new asset is CC0 from Poly Haven (`art/world_kit/SOURCES.md`); nothing is
+from Megascans or Fab. Still behind `--worldkit`; the default game is untouched; nothing has run on a phone.
+
+### 8.1 What changed
+
+| Gap (section 6.2) | What version 2 did | Where |
+|---|---|---|
+| Cliffs: one scan drawn four times | Five different scanned cliffs (`rock_face_a`, `rock_face_b`, `cliff_mountain`, `cliff_nama_a`, `cliff_nama_b`) and three boulders (`boulder_a/b/c`), each decimated to 2,400 to 7,000 triangles with LOD1 (a third) and LOD2 (a tenth) in the GLB, swapped by distance. Eight scans share **two** 1K map sets: each scan's own unwrap sits in one cell of a 2 x 2 atlas, colour-matched so rocks from different places sit together. Turf on what faces up, from the same shader | `tools/worldkit/rocks.json`, `export_rocks.py`, `build_rocks.sh`, `build_textures.py` (`atlas`), `WorldKit.lods` |
+| Faceted boulders on the hill and in the yards | They were the existing fortress's own stones (`CourtRoute._rocks`, the dressing's crags). With `--worldkit` both are now the scanned boulders, batched | `KitSection.boulders` |
+| Damage states: none | Three runs have a `_broken` variant and a `_rubble` heap: a breach in the middle of a full thin run, the fallen end of a thick run, a half run down to its lower courses. The wall is cut into upright strips, each broken off at its own height by a tilted plane and capped (slot `kit_core`: the wall's maps from the world's axes, darker). The rubble is the cut-away part itself, split into blocks by random planes and heaped under the breach, so it is made of that wall's stone and coping. In the winch yard: the east curtain breached over the sea, the west half run down, the inner wall's east end fallen into the corner, two scatters of fallen merlons in the open yard, one at the barbican's east tower | `export_fort.py --broken` (`BREACHES`), `kit_section.gd` |
+| The barbican lost its towers, braziers, banner | Two round gate towers of our own (`hr_fort_gate_tower`, 16 m, UVs wrapped round the axis, a bronze ring band), the west one with a green copper roof (`hr_fort_tower_roof`), the east one open as it was; the route's own braziers lit either side of the gate; the banner on the west tower's face | `build_custom.py`, `kit_section.gd` |
+| Old pale blocks beside darker kit stone | The fortress region's wall tint raised 12%. The join is still a join: the outer yard is not rebuilt (8.3) | `WorldKit.REGIONS` |
+| Standing stones too pale in the haze | A weathered grey-blue instead of the citadel's white; the fog lifts them as it does the far keep | `KitSection.far` |
+| Texture memory | Wall, paving, ashlar and the two rock atlases at 1K; trim, plaster, bronze, ceramic and both masks at 512 (`--kittex=512|1k|2k` still forces a tier; the 2K wall and paving stay in the library) | `materials.json` (`default`), `WorldKit._tier` |
+| `--nohud` left the subtitle line in | Hides every canvas layer but the fader | `src/main.gd` |
+
+The kit is now 56 pieces (28 from Modular Fort 01 including the six damage pieces, 20 of our own, 8 scanned rocks):
+`docs/WORLD_KIT_CATALOGUE.md`.
+
+### 8.2 Three-way sheets
+
+`marketing/world_builder/v2/cmp_<view>.jpg`: BEFORE (today's default game) | v1 (the frames recorded for version 1) |
+v2, the same eleven cameras, 1920 x 1080, fov 55, software renderer, default preset, the same frame of the same dev
+walk. `<view>_before.jpg` and `<view>_v2.jpg` are the full frames. The BEFORE frames were shot again for this pass (the
+default game has moved on since version 1 and `--nohud` now hides the subtitle); the v1 frames could not be re-shot
+without rebuilding version 1, so they still carry the subtitle line. `crop_cliff.jpg` is the same 1:1 crop of the hill
+from all three. `walk_worldkit_v2.mp4` is the dev walk from the forecourt through the barbican, the winch yard and the
+gate passage.
+
+| Sheet | Read of v2 against v1 |
+|---|---|
+| `cmp_outer_yard.jpg` | **The largest change.** The towered gate is back (one roofed in green copper, one open), with braziers and the banner; the hill's faceted stones are scanned boulders and a varied cliff line; the standing stones no longer glow. The old pale wall beside the kit's stone is still a visible join |
+| `cmp_skyline.jpg` | Better: towers against the sky, the stones grey in the haze |
+| `cmp_gate_passage.jpg`, `cmp_forecourt.jpg` | Better: towers, braziers, banner. The towers' stone is one tiling wall surface wrapped round them and reads plain between the ring band and the parapet |
+| `cmp_wall_section.jpg`, `cmp_yard_wide.jpg` | The east curtain is breached and steps down to the sky; small heaps at its foot. The breach's edges are straight cuts |
+| `cmp_winch_yard.jpg`, `cmp_west_wall.jpg`, `cmp_inner_gate.jpg` | Little change from these cameras: the fallen masonry is modest and mostly outside these frames; the walls are a little lighter. The winch's plain white housing is still the weakest piece |
+| `cmp_gate_passage_inside.jpg`, `cmp_barbican_inside.jpg` | Unchanged in substance (what stands in the passage differs between runs: it is the game, not the kit) |
+| `crop_cliff.jpg` | The faceted stones of BEFORE and v1 are gone; the cliff is several different scans |
+
+### 8.3 Cost, measured again
+
+Same method as section 5 (one frame per camera; primitives include the shadow passes; desktop texture formats;
+software renderer). BEFORE and v2 were measured in this pass; v1 is the number recorded in section 5. Run-to-run
+variation of 50k to 100k primitives is normal (the BEFORE winch-yard view was 494k in version 1's run and 390k today).
+
+| View | BEFORE today: draw calls / primitives | v1 (recorded) | v2 |
+|---|---|---|---|
+| winch_yard | 253 / 390k | 265 / 490k | 248 / 603k |
+| wall_section | 68 / 96k | 94 / 145k | 94 / 168k |
+| yard_wide | 199 / 346k | 237 / 446k | 209 / 539k |
+| inner_gate | 183 / 339k | 201 / 422k | 171 / 417k |
+| gate_passage_inside | 169 / 350k | 176 / 361k | 140 / 330k |
+| west_wall | 128 / 211k | 149 / 307k | 166 / 324k |
+| gate_passage (barbican) | 302 / 588k | 328 / 752k | 345 / 770k |
+| forecourt | 281 / 446k | 297 / 588k | 321 / 609k |
+| barbican_inside | 264 / 290k | 252 / 409k | 260 / 417k |
+| outer_yard | 365 / 482k | 393 / 622k | 436 / 624k |
+| skyline | 338 / 427k | 355 / 572k | 386 / 593k |
+
+| Memory (engine counters, desktop formats) | BEFORE today | v1 (recorded, against its own before) | v2 |
+|---|---|---|---|
+| Texture memory, winch-yard run | 201.2 MB | 233.2 MB (+32.0) | 217.9 MB (+16.7) |
+| Texture memory, forecourt run | 220.6 MB | not recorded | 237.2 MB (+16.6) |
+| Video memory, winch-yard run | 352.9 MB | 386.3 MB (+33.6) | 373.8 MB (+20.9) |
+| Video memory, forecourt run | 378.1 MB | 411.4 MB (+33.5) | 399.0 MB (+20.9) |
+
+- **Texture memory on a phone (computed, as in section 5: block formats at 8 bits a pixel with mipmaps, from the
+  files).** Five 1K sets (wall, paving, ashlar, two rock atlases) 4.2 MB each = 21.0 MB; four 512 sets (trim, plaster,
+  bronze, ceramic) 1.05 MB each = 4.2 MB; two 512 masks 0.7 MB: **25.9 MB** against version 1's 49 MB and the 27 MB
+  target. It still does not fit beside the road's 48 MB of figure textures inside 60 MB; it is now the smaller half.
+- **Primitives and draw calls are not better than version 1, and in places worse.** The winch-yard view measured
+  603k primitives in the final run (502k in an earlier run of the same build, 490k in version 1): the rubble heaps
+  (2,000 to 3,500 triangles each, drawn again in the shadow passes) and the scanned boulders are the additions. The
+  outer-yard view is at 436 draw calls (393 in version 1, 365 before): each batch of the road's stones is now up to six
+  draws (three boulders at two levels of detail) where it was one. Both have cheap fixes that were not made in this
+  pass: heaps without shadows or decimated, and one boulder at one level for the small stones. The forecourt views are
+  still over both lines, as the existing fortress is; section 5's points 3 and 4 still apply.
+
+### 8.4 Not done
+
+- **Our own trim sheet.** Not built. Our pieces are box-mapped at a tiling density; a trim sheet needs each face cut
+  and laid on a band of the sheet, which is a rewrite of how `build_custom.py` unwraps every piece, and it did not fit
+  the time box with the rest. The memory target was reached without it (512 tiers). Its real value is detail, not
+  memory: mouldings, rivet lines and worn arrises on faces that are plain today. It is the first thing to do in a third
+  pass, and it is free.
+- **The outer yard is still the old fortress.** The silhouette is restored; the material join between the old drawn
+  blocks and the kit's stone is still visible from the outer yard (`cmp_outer_yard.jpg`). Rebuilding sections 0 and 1
+  from the kit is about two hours with the pieces that exist.
+- **Explicit LODs for the fort and our own pieces in Godot**, the passage portal, the shadow-cascade cut: section 5's
+  list, unchanged.
+- The mood stills (`mood_*.jpg`) were not re-rendered. No RTX renders were queued. The Unreal FBX export was not
+  re-run for the new pieces (`export_rocks.py` has no `--unreal` path; the three LODs are in the GLB).
+- The damage pieces have no LODs of their own beyond the engine's automatic ones, and their baked occlusion is the
+  whole wall's (the cut faces have none).
+
+### 8.5 Gap by gap: closed by free assets, partly, or still money
+
+| Gap | Verdict | Evidence | What money would still add |
+|---|---|---|---|
+| **Cliffs and rock** | **Partly closed, most of the way at distance.** No faceted stones are left in the rebuilt area or on its skyline; five cliffs do not visibly repeat | `v2/crop_cliff.jpg`, `v2/cmp_outer_yard.jpg`, `v2/cmp_skyline.jpg` | Each scan has a 512 cell: fine at 20 m and beyond, soft within 5 m (the detail layer carries it). They are free-standing scans set into a hill, not a cliff system: no pieces authored to tile along a face, no blending into the ground, no sea cliff at its real 40 m. A mobile cliff set with tiling and macro maps is still the largest thing money buys here; it is now a quality step, not a rescue |
+| **Damage states** | **Partly closed.** The Courtyard now has fallen walls and their own rubble | `v2/cmp_yard_wide.jpg`, `v2/cmp_wall_section.jpg`, `v2/cmp_winch_yard.jpg` | The breaks are planes: straight, clean, with a photograph of masonry on the cut. No sculpted broken stone, no exposed core with depth, no leaning or cracked sections, no timber. A ruin kit's hand-sculpted damage is still clearly better close up; at 10 m ours reads |
+| **Barbican silhouette** | **Closed** | `v2/cmp_outer_yard.jpg`, `v2/cmp_gate_passage.jpg`, `v2/cmp_forecourt.jpg` | Nothing |
+| **Old/new join** | **Open, and not a money question**: rebuild the outer yard from the kit | `v2/cmp_outer_yard.jpg` | Nothing |
+| **Standing stones** | **Closed** as a tone; their size and spacing are still an art-direction choice | `v2/cmp_skyline.jpg` | Nothing |
+| **Texture budget** | **Closed** against the 27 MB target (25.9 MB computed) | 8.3 | Nothing; bought kits usually cost more memory, not less |
+| **Variety of walls** | **Open.** Still one rubble bond, one merlon, one coping; the damage pieces break the runs up but are the same stone | `v2/cmp_yard_wide.jpg` | A castle kit's several bondings, doors, windows, roofs, timber. Free alternative for part of it: two more Poly Haven masonry sets as wall surfaces (one line each in the library) |
+| **Close-up detail of our pieces** | **Open** (the trim sheet was not built) | `crop_close_ours.jpg` (version 1, unchanged) | Sculpted hero pieces. The trim sheet (free) comes first |
+| **Vegetation** | **Open, untouched.** The ivy and grass are the route's own cards | every sheet | **This is now the clearest purchase**: ivy, grass and dead trees with proper cards, LODs and wind. Nothing free at that standard was found for mobile |
+| **Roofs, timber, interiors, clutter** | **Open** but for one copper tower roof | | A castle or village kit |
+| **Paving** | **Open, untouched** | | Little: kerbs, drains and puddles are our own work on the existing shader |
+
+**In one line for the purchasing recommendation:** after the free pass the order changes. Vegetation first (nothing
+free closes it), then a cliff set (a quality step over what free scans now give), then a ruin or castle kit for
+sculpted damage, roofs, timber and wall variety. Still not walls.
+
+Time for this pass: about 4 hours of work, roughly: rocks and atlases 50 minutes, damage states 45, towers and the
+barbican 30, texture tiers and loader 15, boulders on the road 20, renders and looking 50, documents 30.

@@ -33,6 +33,7 @@ const ROWS := [
 	["cine_road", "Cinematic exploration", "toggle", "Fallen Courtyard: filmed walks and views, real-time duels"],
 	["cine", "Cinematic duel", "toggle", "Ashen Sentinel only: prerecorded footage, live rules"],
 	["revised_timing", "Revised combat timing", "toggle", "Enemy attacks follow their animation, with paired hit reactions. Applies from the next fight."],
+	["new_foes", "New enemy behaviour", "toggle", "Chapter I foes fight with their own styles; best with Revised combat timing"],
 	["rpg2", "Progression v2", "toggle", "Eight equipment categories, weapon cores, relic sockets and Orren's five services; gold is the only currency. Nothing held is lost."],
 	["story_v2", "Revised Chapter I", "toggle", "A new legacy plays the revised first chapter (with Progression v2). Journeys already begun keep the chapter they started."],
 ]

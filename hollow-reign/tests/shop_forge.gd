@@ -204,9 +204,13 @@ func story_v2_screens() -> void:
 	for b in col.find_children("*", "Button", true, false):
 		var row := (b as Button).get_parent()
 		for l in row.find_children("*", "Label", true, false):
-			if (l as Label).text in ["Progression v2", "Revised Chapter I", "Revised combat timing"]:
+			if (l as Label).text in ["Progression v2", "Revised Chapter I", "Revised combat timing", "New enemy behaviour"]:
 				rows[(l as Label).text] = b
-	ok(rows.size() == 3, "Settings > In testing: Revised combat timing, Progression v2 and Revised Chapter I")
+	ok(rows.size() == 4, "Settings > In testing: Revised combat timing, New enemy behaviour, Progression v2 and Revised Chapter I")
+	(rows["New enemy behaviour"] as Button).pressed.emit()
+	ok(bool(Game.settings.new_foes) and not bool(Game.settings.revised_timing) and (rows["New enemy behaviour"] as Button).text == "ON", "new enemy behaviour is its own switch, apart from the timing")
+	(rows["New enemy behaviour"] as Button).pressed.emit()
+	ok(not bool(Game.settings.new_foes), "and off again")
 	(rows["Revised Chapter I"] as Button).pressed.emit()
 	ok(bool(Game.settings.story_v2) and Game.rpg2() and (rows["Progression v2"] as Button).text == "ON" and (rows["Progression v2"] as Button).disabled,
 		"the revised chapter turns on Progression v2, which is held on while it is")

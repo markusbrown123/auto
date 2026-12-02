@@ -574,6 +574,10 @@ func _sum_cost(a: Dictionary, b: Dictionary) -> Dictionary:
 		out.materials[m] = int(out.materials.get(m, 0)) + int(b.materials[m])
 	return out
 
+## Why a cost cannot be paid now ("" when it can): for screens pricing something with no service of its own here.
+func cost_block(c: Dictionary) -> String:
+	return _cost_block(c)
+
 func _cost_block(c: Dictionary) -> String:
 	if rpg2():
 		c = Progression.fold_cost(c)

@@ -554,6 +554,7 @@ func chapter_one_v2(body: String) -> void:
 	StoryV2.inserts.clear()
 	Story.line_started.connect(_heard)
 	CineSequence.pick = {"body": body, "blade": "Tidewater"}
+	HeirChoice.pick = {"body": body, "blade": "Tidewater"}
 	m._args["story_v2"] = "1"
 	m._new_journey("#2a1c14")
 	m._args.erase("story_v2")
@@ -587,8 +588,8 @@ func chapter_one_v2(body: String) -> void:
 	await until(func(): return not m.current is TimeJump, 120.0)
 	ok(family == 3 and has_all(["gen1_years_01", "gen1_years_02"]) and heard.find("gen1_years_01") < heard.find("gen1_years_02"), "1.6: three family shots inside the years, and the rule of thirty after them")
 	# ---- who returns
-	ok(m.current is CineSequence and m.current.uid == "1.7", "1.7: who returns comes after the years, before the arrival")
-	await until(func(): return not m.current is CineSequence, 60.0)
+	ok(m.current is HeirChoice, "1.7: who returns (the choice screen) comes after the years, before the arrival")
+	await until(func(): return not m.current is HeirChoice, 60.0)
 	var names := {"m": "Corran", "f": "Elin"}
 	ok(not Game.profile.flags.has("heir_pending") and str(Game.profile.body) == body and str(Game.profile.name) == names[body] and str(Game.profile.equipped.weapon) == "w_dawnline",
 		"the heir chosen: %s, %s, Tidewater (on the Silver Vow model until WS2's blade exists)" % [body, str(Game.profile.name)])

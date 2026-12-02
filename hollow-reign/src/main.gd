@@ -73,7 +73,8 @@ func _dev_cam() -> void:
 	if _args.has("nohud"):
 		# (dev, with a fixed camera: stills of the place alone, for before/after comparisons)
 		for cl: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false):
-			if cl.layer < 50:
+			# (every layer but the fader: the subtitle and banter lines are on layers 60 and up)
+			if cl != _fader.get_parent():
 				cl.visible = false
 	_dev_cam_set(_dev_camera)
 	if not _dev_camera.current:
@@ -301,7 +302,10 @@ func _after_years() -> void:
 		show_arrival()
 		return
 	if Game.profile.flags.has("heir_pending"):
-		show_sequence("1.7", show_arrival)
+		var h := HeirChoice.make()
+		h.auto = _args.has("auto")
+		h.finished.connect(show_arrival)
+		_swap(h, 0.0)
 	else:
 		show_arrival()
 

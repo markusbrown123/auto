@@ -568,7 +568,7 @@ func _fill_sockets() -> void:
 
 func _blank_core_strip() -> PanelContainer:
 	var bc: Dictionary = Db.progression.get("cores", {}).get("blank", {})
-	var blk := Game._cost_block(bc)
+	var blk := Game.cost_block(bc)
 	var strip := _strip("Blank core", 0, 0, 0, "", [str(bc.get("text", ""))], bc, blk, "Clear", func():
 		if Game.make_blank_core() != "":
 			Sfx.play("loot", -4.0))

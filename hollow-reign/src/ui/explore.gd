@@ -98,6 +98,7 @@ func _open_stop() -> void:
 	hp_bar.max_value = Game.stats().max_hp
 	hp_bar.value = Game.run.hp
 	head.add_child(hp_bar)
+	head.add_child(ObjectiveLine.new(16))        # story_v2: the chapter's objective (hidden otherwise)
 	for l in Game.find_lore(region.id, stage):
 		head.add_child(UI.label("Record found  ·  " + str(l.title), 15, UI.GOLD))
 	var back := UI.button("Turn Back", 14, 150)

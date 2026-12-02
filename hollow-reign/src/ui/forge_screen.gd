@@ -228,7 +228,8 @@ func _fill_mid() -> void:
 		if ItemModel.gear_id(it) == "" and not _tight:
 			_mid.add_child(UI.wrapped("Its model does not show forge work yet.", GearUI.TEXT, UI.GOLD_DIM, 260))
 	elif Game.rpg2() and mode in ["socket", "recipes"]:
-		_mid.add_child(GearUI.kind_row(it, col))
+		var bits: Array = [Game.rarity_name(it), str(Db.SLOT_NAME.get(it.slot, it.slot))]
+		_mid.add_child(UI.wrapped(" · ".join(bits), 18, col, 220))
 	else:
 		_mid.add_child(UI.label("Level %d of %d" % [Game.upgrade_level(sel), int(it.get("upgrade", {}).get("max", 0))], _ts, UI.DIM))
 	_mid.add_child(UI.rule(Color(0.3, 0.27, 0.2)))
@@ -271,19 +272,30 @@ func _strip(title: String, at: int, cap: int, top: int, tier_note: String, effec
 		head.add_child(marks)
 	if tier_note != "":
 		head.add_child(UI.label(tier_note, _ts, UI.BONE))
+	var long_lines: Array = []
 	var fx := HFlowContainer.new()
 	fx.add_theme_constant_override("h_separation", 18)
 	fx.add_theme_constant_override("v_separation", -3)
 	for e in effects:
 		if e is Control:
 			fx.add_child(e)
+		elif Game.rpg2() and str(e).length() > 34:
+			# (Progression v2) a sentence takes the strip's whole width under the figures
+			var wl := UI.label(str(e), _ts, UI.BONE)
+			wl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			wl.custom_minimum_size.x = 200
+			long_lines.append(wl)
 		else:
 			var l := UI.label(str(e), _ts, UI.BONE)
 			if str(e).length() > 34:
 				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				l.custom_minimum_size.x = 280 if _tight else 320
 			fx.add_child(l)
-	v.add_child(fx)
+	if fx.get_child_count() > 0 or long_lines.is_empty():
+		v.add_child(fx)
+	for wl: Label in long_lines:
+		v.add_child(wl)
 	if extra:
 		v.add_child(extra)
 	var done: bool = block == "Perfected"
@@ -447,11 +459,13 @@ func _refresh_v2() -> void:
 		var b := GearUI.chip(str(sv[1]), sv[0] == mode, 150 if not _tight else 132)
 		b.pressed.connect(func(): set_service(str(sv[0])))
 		_modes.add_child(b)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_modes.add_child(gap)
-	_modes.add_child(UI.label(_service_text(), 18, UI.DIM))
+	var what := UI.label(_service_text(), 18, UI.DIM)
+	what.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	what.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	what.clip_text = true
+	what.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	what.tooltip_text = what.text
+	_modes.add_child(what)
 	GearUI.clear(_list)
 	var ids := workable()
 	if not ids.has(sel):
@@ -540,9 +554,11 @@ func _fill_sockets() -> void:
 			continue
 		var here: bool = sel != "" and worn == sel
 		var blk2 := "No relic" if sel == "" else ("Set here" if here else "")
-		var lines: Array = ["Holds " + str(Db.item(str(worn)).name) + "." if worn != null else "Empty."]
+		var lines: Array = []
 		if sel != "" and not here:
 			lines.append("Set %s here%s." % [str(Db.item(sel).name), " in its place" if worn != null else ""])
+		elif here:
+			lines.append("%s is set here." % str(Db.item(sel).name))
 		var strip2 := _strip(title, 0, 0, 0, note, lines, {}, blk2, "Set", func():
 			if Game.socket_relic(sel, s):
 				Sfx.play("ui_confirm", -4.0))
@@ -583,9 +599,8 @@ func _core_row(cid: String) -> Button:
 	var c: Dictionary = Game.cores()[cid]
 	var b := GearUI.item_row({"name": core_name(c), "slot": "core", "rarity": "rare"}, cid == sel, false,
 		"%s · %s" % [core_name(c), level_name(c)])
+	(b.get_theme_stylebox("normal") as StyleBoxFlat).content_margin_right = 16
 	b.pressed.connect(func(): select(cid))
-	if str(c.set_in) != "":
-		GearUI.right(b, str(Db.item(str(c.set_in)).name).get_slice(" ", 0), UI.DIM)
 	return b
 
 ## The middle for a core: the blade it is set in, turning; its level, where it is, its abilities and its record.

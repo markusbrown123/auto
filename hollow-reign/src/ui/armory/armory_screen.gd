@@ -314,9 +314,10 @@ func _build() -> void:
 		_parts = HBoxContainer.new()
 		_parts.add_theme_constant_override("separation", 6)
 		_parts.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		_parts.anchor_right = CARD_AT / LEFT_W     # (ends short of the card)
 		_parts.offset_top = 38.0
 		_parts.offset_left = 4.0
-		_parts.offset_right = -30.0
+		_parts.offset_right = -14.0
 		_parts.offset_bottom = 38.0 + PARTS_H
 		_case.add_child(_parts)
 		_build_cores()
@@ -1577,8 +1578,9 @@ func _build_cores() -> void:
 	_cores = UI.panel(Color(0.024, 0.024, 0.03, 0.9), Color(0.26, 0.24, 0.19))
 	_cores.get_theme_stylebox("panel").set_content_margin_all(10)
 	UI.full(_cores)
+	_cores.anchor_right = CARD_AT / LEFT_W     # (ends short of the card)
 	_cores.offset_top = 38.0
-	_cores.offset_right = -30.0
+	_cores.offset_right = -14.0
 	_cores.visible = false
 	_case.add_child(_cores)
 	var sc := ScrollContainer.new()

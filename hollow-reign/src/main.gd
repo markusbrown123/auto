@@ -70,6 +70,11 @@ func _dev_cam() -> void:
 	if _dev_camera == null or not is_instance_valid(_dev_camera):
 		return
 	_dev_camera.top_level = true
+	if _args.has("nohud"):
+		# (dev, with a fixed camera: stills of the place alone, for before/after comparisons)
+		for cl: CanvasLayer in get_tree().root.find_children("*", "CanvasLayer", true, false):
+			if cl.layer < 50:
+				cl.visible = false
 	_dev_cam_set(_dev_camera)
 	if not _dev_camera.current:
 		_dev_camera.make_current()
@@ -1514,10 +1519,10 @@ func _process(delta: float) -> void:
 		if frame:                        # (none when headless: the numbers below are still wanted)
 			frame.save_png("%s/%s_%04.1f.png" % [_shot_dir, _args.get("name", "shot"), t])
 		_cam_n += 1
-		print("render t=%.1f draw_calls=%d primitives=%d objects=%d video_mem=%.1fMB nodes=%d" % [t,
+		print("render t=%.1f draw_calls=%d primitives=%d objects=%d video_mem=%.1fMB nodes=%d texture_mem=%.1fMB" % [t,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
-			Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 		if _args.has("meshes"):
 			_dump_cost()
 		if _shots.is_empty():

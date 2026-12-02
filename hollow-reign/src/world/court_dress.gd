@@ -366,7 +366,7 @@ class Solid:
 	var grid := {}
 
 	func add(host: Node3D) -> void:
-		for nm: String in ["Fu_pale", "Fu_alloy", "Well", "Drum"]:
+		for nm: String in ["Fu_pale", "Fu_alloy", "Well", "Drum", "KitSolid"]:
 			var mi := host.get_node_or_null(nm) as MeshInstance3D
 			if mi == null or mi.mesh == null:
 				continue
@@ -667,8 +667,13 @@ static func build(route: CourtRoute, i: int, host: Node3D, walls: Array = []) ->
 	match i:
 		0: _hill(B, rng, route, d, weeds)
 		1: _outer(B, rng, route, d, weeds)
-		2: _barbican(B, rng, route, d, weeds)
-		3: _winch(B, rng, route, d, weeds)
+		2, 3:
+			if host.has_node("KitSolid"):
+				KitSection.dress(B, rng, i)      # (`--worldkit`: the section is the World Builder's, its dressing with it)
+			elif i == 2:
+				_barbican(B, rng, route, d, weeds)
+			else:
+				_winch(B, rng, route, d, weeds)
 		4: await _ward(B, rng, route, host, d, weeds)
 	await _yield(route)
 	if not is_instance_valid(d):

@@ -1,0 +1,653 @@
+{
+ "hr_cit_arch_bay": {
+  "atlas": [
+   0,
+   0,
+   2,
+   2
+  ],
+  "collision": 3,
+  "env": "citadel",
+  "lod1": 1036,
+  "lod2": 518,
+  "materials": [
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_marble"
+  ],
+  "max": [
+   3.0,
+   0.2,
+   8.0
+  ],
+  "min": [
+   -3.0,
+   -1.1,
+   0.0
+  ],
+  "sockets": {
+   "a": [
+    -3.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    3.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tris": 2336,
+  "what": "Citadel arcade bay, 6 m: marble wall with a tall round arch, bronze inlay band, ceramic roundels"
+ },
+ "hr_cit_column": {
+  "atlas": [
+   2,
+   0,
+   1,
+   2
+  ],
+  "collision": 1,
+  "env": "citadel",
+  "lod1": 392,
+  "lod2": 196,
+  "materials": [
+   "kit_bronze",
+   "kit_marble"
+  ],
+  "max": [
+   0.68,
+   0.68,
+   6.0
+  ],
+  "min": [
+   -0.68,
+   -0.68,
+   0.0
+  ],
+  "sockets": {},
+  "tris": 888,
+  "what": "Citadel column, 6 m: white marble shaft with twelve flutes, bronze base ring and collar"
+ },
+ "hr_cit_spire": {
+  "atlas": [
+   3,
+   0,
+   1,
+   2
+  ],
+  "collision": 1,
+  "env": "citadel",
+  "lod1": 200,
+  "lod2": 100,
+  "materials": [
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_marble",
+   "kit_glow"
+  ],
+  "max": [
+   1.099,
+   1.099,
+   19.1
+  ],
+  "min": [
+   -1.099,
+   -1.099,
+   0.0
+  ],
+  "sockets": {},
+  "tris": 608,
+  "what": "Citadel spire, 18 m: stepped marble tiers, bronze collars, a ceramic finial with a lens"
+ },
+ "hr_cit_stair_6m": {
+  "atlas": [
+   4,
+   0,
+   2,
+   1
+  ],
+  "collision": 1,
+  "env": "citadel",
+  "lod1": 224,
+  "lod2": 112,
+  "materials": [
+   "kit_bronze",
+   "kit_marble"
+  ],
+  "max": [
+   3.2,
+   0.0,
+   2.5
+  ],
+  "min": [
+   -3.2,
+   -4.32,
+   0.0
+  ],
+  "sockets": {
+   "foot": [
+    0.0,
+    -4.32,
+    0.0
+   ],
+   "head": [
+    0.0,
+    0.0,
+    2.0
+   ]
+  },
+  "tris": 808,
+  "what": "Citadel stair, 6 m wide, 2 m rise in twelve treads, marble with bronze nosing strips"
+ },
+ "hr_fort_gatehouse": {
+  "atlas": [
+   6,
+   0,
+   2,
+   2
+  ],
+  "collision": 3,
+  "env": "fortress",
+  "lod1": 1776,
+  "lod2": 888,
+  "materials": [
+   "kit_wall",
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_glow"
+  ],
+  "max": [
+   4.75,
+   0.345,
+   10.7
+  ],
+  "min": [
+   -4.75,
+   -2.9,
+   0.0
+  ],
+  "sockets": {
+   "a": [
+    -4.5,
+    0.0,
+    0.0
+   ],
+   "b": [
+    4.5,
+    0.0,
+    0.0
+   ],
+   "gate": [
+    0.0,
+    -0.5,
+    0.0
+   ]
+  },
+  "tris": 4212,
+  "what": "Inner gate: 9 m block, 5.8 m round arch behind a bronze ring band, ceramic keystone lens, bronze eye over it, merlons"
+ },
+ "hr_fort_pier": {
+  "atlas": [
+   4,
+   1,
+   1,
+   2
+  ],
+  "collision": 1,
+  "env": "fortress",
+  "lod1": 512,
+  "lod2": 256,
+  "materials": [
+   "kit_wall",
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_glow"
+  ],
+  "max": [
+   0.8,
+   0.0,
+   7.0
+  ],
+  "min": [
+   -0.8,
+   -1.05,
+   0.0
+  ],
+  "sockets": {},
+  "tris": 1180,
+  "what": "Buttress pier, 7 m: dressed stone with a conduit riser in its channel; covers the joint between two wall modules"
+ },
+ "hr_fort_vault_bay": {
+  "atlas": [
+   0,
+   2,
+   2,
+   2
+  ],
+  "collision": 3,
+  "env": "fortress",
+  "lod1": 588,
+  "lod2": 294,
+  "materials": [
+   "kit_wall",
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_dark"
+  ],
+  "max": [
+   6.0,
+   4.1,
+   7.5
+  ],
+  "min": [
+   0.0,
+   -4.1,
+   -1.0
+  ],
+  "sockets": {
+   "a": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    6.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tris": 1436,
+  "what": "Passage bay, 6 m: barrel vault 6 m clear on a plinth, dressed transverse arch with a bronze rib, conduit at the springing"
+ },
+ "hr_fort_vault_bay_door": {
+  "atlas": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "collision": 4,
+  "env": "fortress",
+  "lod1": 760,
+  "lod2": 380,
+  "materials": [
+   "kit_wall",
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_dark"
+  ],
+  "max": [
+   6.0,
+   4.1,
+   7.5
+  ],
+  "min": [
+   0.0,
+   -4.14,
+   -1.0
+  ],
+  "sockets": {
+   "a": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    6.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tris": 1928,
+  "what": "Passage bay with a side doorway (1.6 x 2.4 m) through its -Y wall, otherwise as hr_fort_vault_bay"
+ },
+ "hr_fort_well": {
+  "atlas": [
+   5,
+   1,
+   1,
+   1
+  ],
+  "collision": 1,
+  "env": "fortress",
+  "lod1": 504,
+  "lod2": 252,
+  "materials": [
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic"
+  ],
+  "max": [
+   1.28,
+   1.28,
+   1.06
+  ],
+  "min": [
+   -1.28,
+   -1.28,
+   0.0
+  ],
+  "sockets": {},
+  "tris": 1096,
+  "what": "Well head: dressed ring 2.4 m, bronze cover with a ceramic boss"
+ },
+ "hr_fort_winch": {
+  "atlas": [
+   5,
+   2,
+   2,
+   2
+  ],
+  "collision": 1,
+  "env": "fortress",
+  "lod1": 1148,
+  "lod2": 574,
+  "materials": [
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_glow"
+  ],
+  "max": [
+   2.3,
+   1.55,
+   2.42
+  ],
+  "min": [
+   -1.96,
+   -1.12,
+   0.0
+  ],
+  "sockets": {
+   "chain": [
+    0.0,
+    0.0,
+    2.02
+   ]
+  },
+  "tris": 2940,
+  "what": "Gate winch: bronze drum in a dressed-stone cradle, ceramic counterweight housing, capstan wheel"
+ },
+ "hr_ring_standing_stone": {
+  "atlas": [
+   7,
+   2,
+   1,
+   2
+  ],
+  "collision": 1,
+  "env": "citadel",
+  "lod1": 148,
+  "lod2": 74,
+  "materials": [
+   "kit_bronze",
+   "kit_marble"
+  ],
+  "max": [
+   1.549,
+   1.07,
+   10.0
+  ],
+  "min": [
+   -1.549,
+   -1.07,
+   0.0
+  ],
+  "sockets": {},
+  "tris": 404,
+  "what": "Standing stone of the Ring, 10 m unit: dressed pale monolith, inlaid bronze seam, coin lens at the foot"
+ },
+ "hr_tech_conduit_4m": {
+  "atlas": [
+   4,
+   3,
+   1,
+   1
+  ],
+  "collision": 1,
+  "env": "tech",
+  "lod1": 492,
+  "lod2": 246,
+  "materials": [
+   "kit_bronze",
+   "kit_ceramic"
+  ],
+  "max": [
+   4.0,
+   0.0,
+   0.16
+  ],
+  "min": [
+   0.0,
+   -0.36,
+   -0.16
+  ],
+  "sockets": {
+   "a": [
+    0.0,
+    -0.2,
+    0.0
+   ],
+   "b": [
+    4.0,
+    -0.2,
+    0.0
+   ]
+  },
+  "tris": 1100,
+  "what": "Sealwright conduit, 4 m run: bronze pipe on wall brackets, two ceramic insulator collars"
+ },
+ "hr_tech_conduit_elbow": {
+  "atlas": [
+   0,
+   4,
+   1,
+   1
+  ],
+  "collision": 1,
+  "env": "tech",
+  "lod1": 304,
+  "lod2": 152,
+  "materials": [
+   "kit_bronze"
+  ],
+  "max": [
+   0.627,
+   -0.07,
+   0.56
+  ],
+  "min": [
+   -0.06,
+   -0.33,
+   -0.127
+  ],
+  "sockets": {
+   "a": [
+    0.0,
+    -0.2,
+    0.0
+   ],
+   "b": [
+    0.5,
+    -0.2,
+    0.5
+   ]
+  },
+  "tris": 416,
+  "what": "Conduit elbow, 0.5 m radius, quarter turn up from a horizontal run"
+ },
+ "hr_tech_engine_node": {
+  "atlas": [
+   1,
+   4,
+   2,
+   2
+  ],
+  "collision": 1,
+  "env": "tech",
+  "lod1": 1460,
+  "lod2": 730,
+  "materials": [
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_glow"
+  ],
+  "max": [
+   1.426,
+   1.426,
+   3.46
+  ],
+  "min": [
+   -1.426,
+   -1.426,
+   0.0
+  ],
+  "sockets": {},
+  "tris": 3140,
+  "what": "Ancient facility element: a Sealwright engine node, ceramic housing in bronze ribs, lens ring, conduit stubs"
+ },
+ "hr_tech_iris_door": {
+  "atlas": [
+   3,
+   4,
+   2,
+   2
+  ],
+  "collision": 1,
+  "env": "tech",
+  "lod1": 800,
+  "lod2": 400,
+  "materials": [
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_glow"
+  ],
+  "max": [
+   2.0,
+   0.0,
+   4.4
+  ],
+  "min": [
+   -2.0,
+   -0.62,
+   0.0
+  ],
+  "sockets": {
+   "a": [
+    -2.0,
+    0.0,
+    0.0
+   ],
+   "b": [
+    2.0,
+    0.0,
+    0.0
+   ]
+  },
+  "tris": 1760,
+  "what": "Ancient facility element: a round bronze door in a ceramic collar, set in dressed stone, 4 m bay"
+ },
+ "hr_tech_junction": {
+  "atlas": [
+   5,
+   4,
+   1,
+   1
+  ],
+  "collision": 1,
+  "env": "tech",
+  "lod1": 640,
+  "lod2": 320,
+  "materials": [
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_glow"
+  ],
+  "max": [
+   0.62,
+   0.0,
+   0.75
+  ],
+  "min": [
+   -0.62,
+   -0.44,
+   -0.75
+  ],
+  "sockets": {},
+  "tris": 1632,
+  "what": "Conduit junction: bronze case, ceramic dial with a dark lens, four stubs"
+ },
+ "hr_tech_lamp": {
+  "atlas": [
+   6,
+   4,
+   1,
+   1
+  ],
+  "collision": 1,
+  "env": "tech",
+  "lod1": 396,
+  "lod2": 198,
+  "materials": [
+   "kit_bronze",
+   "kit_glow"
+  ],
+  "max": [
+   0.166,
+   0.007,
+   0.3
+  ],
+  "min": [
+   -0.166,
+   -0.67,
+   -0.43
+  ],
+  "sockets": {
+   "light": [
+    0.0,
+    -0.5,
+    -0.24
+   ]
+  },
+  "tris": 672,
+  "what": "Wall lamp: bronze bracket, ceramic globe (replaces the tripod braziers)"
+ },
+ "hr_tech_seam_panel": {
+  "atlas": [
+   7,
+   4,
+   1,
+   2
+  ],
+  "collision": 1,
+  "env": "tech",
+  "lod1": 768,
+  "lod2": 384,
+  "materials": [
+   "kit_ashlar",
+   "kit_bronze",
+   "kit_ceramic",
+   "kit_glow"
+  ],
+  "max": [
+   0.9,
+   0.0,
+   4.46
+  ],
+  "min": [
+   -0.9,
+   -0.28,
+   -0.02
+  ],
+  "sockets": {},
+  "tris": 1904,
+  "what": "Seam of old machinery in the masonry: dressed-stone frame, bronze ribs, ceramic insulators, one dim lit slit"
+ }
+}

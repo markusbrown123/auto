@@ -150,3 +150,7 @@ art/sfx_src/
 !assets/models/w_wyrmfang_ORM_f5a683ae-d3b7-4c38-9f0a-80a6f8ea7253.jpg.import
 !assets/models/witness_relic_ORM_2164e5f3-45e7-4f80-ae5e-9eb733cc7002.jpg
 !assets/models/witness_relic_ORM_2164e5f3-45e7-4f80-ae5e-9eb733cc7002.jpg.import
+# World Builder: the untouched 4K CC0 originals (restored by tools/fetch_polyhaven.py from tools/polyhaven_sources.json) and its work files
+art/world_src/polyhaven/
+art/world_src/ambientcg/
+art/world_src/work/

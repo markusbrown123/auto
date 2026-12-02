@@ -410,6 +410,8 @@ func setup(at: Vector3) -> void:
 	far.name = "Far"
 	add_child(far)
 	_far_layer()
+	if WorldKit.on() and WorldKit.available():
+		KitSection.far(far)
 	LightProbes.far_only(far)
 	_sync = true
 	_focus(at, true)
@@ -473,11 +475,17 @@ func _build(i: int) -> void:
 	var k := Future.Kit.new(arena, n)
 	var pave := Highland._flat_tool()
 	var steps := Highland._flat_tool()
+	# Dev (`--worldkit`, docs/WORLD_BUILDER.md): the barbican and the winch yard built from the World Builder's kit.
+	var kit := WorldKit.on() and WorldKit.available() and (i == 2 or i == 3)
 	match i:
 		0: await _hill(n, k)
 		1: await _outer(n, k)
-		2: await _barbican(n, k)
-		3: await _winch(n, k)
+		2:
+			if kit: await KitSection.barbican(self, n)
+			else: await _barbican(n, k)
+		3:
+			if kit: await KitSection.winch(self, n)
+			else: await _winch(n, k)
 		4: await _ward(n, k)
 	if not is_instance_valid(n):
 		_building = -1
@@ -487,6 +495,8 @@ func _build(i: int) -> void:
 	Highland._commit(n, "Pave", pave, _mat("pave"), false)
 	Highland._commit(n, "Treads", steps, _mat("tread"), true)
 	k.commit()
+	if kit:
+		KitSection.after(n)
 	_tune(n)
 	n.visible = true
 	_probe(n, i)

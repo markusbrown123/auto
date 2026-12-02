@@ -1,0 +1,82 @@
+shader_type spatial;
+// The World Builder's one surface (docs/WORLD_BUILDER.md, src/world/world_kit.gd): a tiling PBR set on UV (albedo,
+// OpenGL normal, ORM = occlusion, roughness, metal), a unique mask on UV2 (R leaks, G stains or dirt, B moss or
+// verdigris, A the piece's baked occlusion), and the materials pass's small detail layer (tools/make_detail.py) close up.
+// It is Poly Haven's own material for Modular Fort 01 (their leaks_stains_moss group) plus our detail and occlusion,
+// and nothing here is particular to this engine: the Unreal master material is the same dozen nodes
+// (docs/WORLD_BUILDER.md, "Unreal").  Texture reads: 3, +1 with a mask, +1 with detail.
+// `world_uv` maps floors and anything built in code from the world's x and z instead of UV (metres over `tile_m`).
+render_mode diffuse_burley, specular_schlick_ggx;
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D mask_tex : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform sampler2D detail_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float uv_scale = 1.0;
+uniform float world_uv = 0.0;
+uniform float tile_m = 4.0;
+uniform float normal_scale = 1.0;
+uniform float rough_add = 0.0;
+uniform float metal_mul = 1.0;
+uniform float mask_on = 0.0;
+uniform vec3 leaks_color : source_color = vec3(0.075, 0.1, 0.06);
+uniform float leaks = 0.8;
+uniform vec3 stains_color : source_color = vec3(1.0, 0.89, 0.8);
+uniform float stains = 1.0;
+uniform vec3 moss_color : source_color = vec3(0.23, 0.29, 0.09);
+uniform float moss = 0.6;
+uniform float ao_amount = 1.0;
+uniform float ao_light = 0.35;
+uniform float detail = 0.0;
+uniform float detail_scale = 0.8;
+uniform vec3 emissive : source_color = vec3(0.0);
+
+varying vec3 wpos;
+varying vec3 wnrm;
+
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale;
+	if (world_uv > 0.5) {
+		// flat on what faces up or down; on an upright face along it and up it
+		vec3 n = normalize(wnrm);
+		vec3 su = abs(n.y) > 0.6 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-n.z, 0.0, n.x));
+		vec3 sv = abs(n.y) > 0.6 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, -1.0, 0.0);
+		uv = vec2(dot(wpos, su), dot(wpos, sv)) / tile_m;
+		TANGENT = normalize((VIEW_MATRIX * vec4(su, 0.0)).xyz);
+		BINORMAL = normalize((VIEW_MATRIX * vec4(sv, 0.0)).xyz);
+	}
+	vec3 alb = texture(albedo_tex, uv).rgb * tint;
+	vec3 orm = texture(orm_tex, uv).rgb;
+	vec3 nm = texture(normal_tex, uv).rgb;
+	float r = orm.g + rough_add;
+	float ao = orm.r;
+	if (mask_on > 0.5) {
+		vec4 m = texture(mask_tex, UV2);
+		alb = mix(alb, leaks_color, m.r * leaks);
+		alb = mix(alb, alb * stains_color, m.g * stains);
+		alb = mix(alb, moss_color, m.b * moss);
+		r = mix(r, 0.95, m.b * moss);
+		ao *= m.a;
+	}
+	if (detail > 0.0) {
+		vec4 d = (texture(detail_tex, uv * (world_uv > 0.5 ? tile_m : 3.3) * detail_scale) - 0.5) * detail;
+		nm.xy = clamp(nm.xy + d.xy, 0.0, 1.0);
+		r += d.z;
+		alb *= 1.0 + d.w * 1.2;
+	}
+	ALBEDO = alb;
+	ROUGHNESS = clamp(r, 0.05, 1.0);
+	METALLIC = orm.b * metal_mul;
+	NORMAL_MAP = nm;
+	NORMAL_MAP_DEPTH = normal_scale;
+	AO = mix(1.0, ao, ao_amount);
+	AO_LIGHT_AFFECT = ao_light;
+	EMISSION = emissive;
+}

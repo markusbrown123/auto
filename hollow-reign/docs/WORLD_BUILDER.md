@@ -1,0 +1,338 @@
+# The World Builder: a modular architecture pipeline, its first section, and what it tells us about buying kits
+
+2026-12-01. The owner's question: can we reach professional environment quality ourselves before buying architecture
+packs? This is the first version of the pipeline, one section of the fortress built with it, the same views of the
+existing fortress beside it, the measured cost, and a plain answer.
+
+**Nothing was bought, no account was made, no credits were spent.** Every outside asset is CC0 (`art/world_kit/SOURCES.md`).
+Nothing here has run on a phone. The default game is untouched: the section only appears with the dev flag `--worldkit`.
+
+## The short answer
+
+- **Yes for walls, gates, passages, mechanisms and the fortress's own identity; no for cliffs, vegetation, damage and
+  variety.** With free scanned masonry and our own Blender pieces, the winch yard stops looking like planes with
+  drawn blocks and starts looking like a built place (`marketing/world_builder/cmp_winch_yard.jpg`,
+  `cmp_inner_gate.jpg`, `cmp_gate_passage_inside.jpg`). It is not yet what a good paid kit looks like close up.
+- **The pipeline is the larger gain.** The next section costs hours, not days, and a bought kit would enter through the
+  same scripts, grid, material library and catalogue.
+- **Cost:** level with the existing section in the winch yard; over the primitive line from the forecourt (752k
+  against a 550k line, where the existing fortress is 590k); about 49 MB of textures on a phone as built, 27 to 36 MB
+  with the choices in section 5. Nothing has run on a phone.
+- **Where money would most raise quality:** a cliff and rock set and a vegetation set first; then one damage-state
+  castle kit. Not walls: free walls are good enough to carry our own pieces.
+
+## 1. What exists now
+
+| What | Where |
+|---|---|
+| The untouched 4K originals, outside git and outside Godot's import | `art/world_src/` (git-ignored); restored exactly by `python3 -B tools/fetch_polyhaven.py` from `tools/polyhaven_sources.json` (URL, size, md5 per file) |
+| Sources and licences | `art/world_kit/SOURCES.md` |
+| The pipeline | `tools/worldkit/` (below) |
+| Editable source of our own pieces | `art/world_kit/hr_kit_custom.blend` (290 KB; textures linked, nothing packed) |
+| Godot-ready pieces | `assets/world/kit/meshes/*.glb` (41 pieces: 22 fort, 18 ours, 1 rock;, one GLB each, no textures inside) |
+| Material library | `assets/world/kit/materials.json`, `assets/world/kit/tex/` (1K and 2K), `src/world/kit_surface.gdshader`, `src/world/world_kit.gd` |
+| Catalogue with thumbnails | `docs/WORLD_KIT_CATALOGUE.md` (generated) |
+| The section | `src/world/kit_section.gd`, behind `--worldkit` |
+| Proof of breadth | `src/dev/kit_mood.gd` (`tools/dev/kit_mood.sh`), `marketing/world_builder/mood_*.jpg` |
+| Before/after | `marketing/world_builder/` |
+
+### The pipeline, in order
+
+| Step | Command | Does |
+|---|---|---|
+| 0 | `python3 -B tools/fetch_polyhaven.py` | Restores and md5-checks the originals. `--add <id> --model` or `--maps diff,nor_gl,arm` adds a Poly Haven asset to the manifest |
+| 1 | `blender -b <fort .blend> --python tools/worldkit/export_fort.py -- --bake-ao` | Each of Modular Fort 01's 22 pieces to its own GLB: modifiers applied, rescaled to the grid, kit material names, collision proxies, sockets; occlusion baked per piece on the unique UV |
+| 1b | `blender -b <rock .blend> --python tools/worldkit/export_rocks.py -- <name> [tris]` | A scanned rock to a decimated cliff piece |
+| 2 | `blender -b --python tools/worldkit/exr_to_png.py` then `python3 -B tools/worldkit/build_textures.py` | 1K and 2K albedo, normal and ORM per library entry; the masks |
+| 3 | `blender -b --factory-startup --python tools/worldkit/build_custom.py` | First authoring of our own pieces as code into the editable .blend. Afterwards the .blend is the source |
+| 4 | `blender -b art/world_kit/hr_kit_custom.blend --python tools/worldkit/export_custom.py -- --thumbs` | Our pieces to GLB: unique UV1 packed into one atlas, mask and occlusion baked, collision, sockets, thumbnails |
+| 5 | `godot --headless --import`, then `godot --headless --editor --script tools/worldkit/import_kit.gd` | Import; normal-map flag, 2K size limit and mipmaps set through the editor's importer (as `tools/texture_import.gd` does), never by editing `.import` files |
+| 6 | `python3 -B tools/worldkit/make_catalogue.py` | The catalogue |
+| U | add `-- --unreal <dir>` to steps 1 and 4 | FBX per piece with LOD0, LOD1, LOD2 and UCX_ collision |
+
+Blender 4.2.9 LTS, the official Linux build, lives in `/opt/blender` (not in the repository) and runs headless.
+
+## 2. Conventions (region-agnostic)
+
+These hold for every environment type, in Blender, in Godot and in the Unreal notes.
+
+- **Units and axes.** Metres. Blender Z up, exported Y up. A run of wall starts at its pivot and extends along +X. What
+  stands against a wall has its back on the wall plane and faces +Z in the engine (-Y in Blender). A free-standing
+  piece's pivot is the middle of its foot.
+- **Grid.** 1 m for placement, 0.5 m in height, **6 m structural module**: a full wall is 12 m, a half 6 m, a passage
+  bay 6 m, an arcade bay 6 m, a stair 6 m wide. Fine dressing may use 0.25 m.
+- **Why 6 m.** Modular Fort 01 is not on a round grid (14.563 m and 14.82 m runs). Each family is scaled once so a full
+  run is exactly 12.000 m (thick x 0.8240, thin x 0.8097); walls come out 7.0 m high, the wall-walk at 6.2 m. A bought
+  kit on a different module is rescaled the same way, once, in its export script.
+- **Snapping.** Blender: the .blend has absolute grid snapping on at 1 m and the pieces laid out on it. Godot:
+  `WorldKit.snap()` and whole-metre positions in `kit_section.gd`; in the editor, Transform > Configure Snap at 1 m and
+  90 degrees gives the same result because every pivot is on a grid corner. Exceptions are commented at the piece
+  (a floor edge of the existing route that is not on the grid).
+- **Sockets.** Named empties in the GLB (`<piece>_socket_a`, `_b`, `_gate`, `_light`...), listed in the catalogue;
+  `WorldKit.socket()` reads them.
+- **Names.** `fort_*` Modular Fort 01; `hr_<region>_<piece>` ours (`hr_fort_`, `hr_tech_`, `hr_cit_`, `hr_ring_`);
+  `rock_*` scans. Materials `kit_<surface>`. Collision `<piece>_colN-convcolonly` (Godot's suffix), `UCX_<piece>_NN`
+  in the Unreal export.
+- **UVs.** UV0 tiles (metres over the material's `tile_m`, box-mapped for our pieces). UV1 is unique: one shared
+  atlas per family (the fort's own; an 8 x 8 cell atlas for ours) holding the mask (R leaks, G stains or dirt,
+  B moss or verdigris) and the baked occlusion in alpha.
+- **Trim sheet.** `kit_trim` is Poly Haven's trim sheet (mouldings in the upper 45%, coursed blocks below). Pieces that
+  use it need trim-sheet UVs; ours use the plain `kit_ashlar` instead and do not depend on it. A trim sheet of our own
+  (bronze bands, ceramic inlay, mouldings) is the first thing a second pass should add.
+- **LOD.** LOD0 is the bevelled mesh in the GLB; the engine generates its automatic LODs at import. The exporters also
+  make LOD1 (the same piece without bevels, about a quarter to a half of the triangles) and LOD2 (decimated), written
+  to the Unreal FBX and counted in the catalogue.
+- **Collision.** Convex proxies only: one hull for a run or a prop; two for a corner; jambs and lintel for anything
+  with an opening, authored as boxes in the .blend (`<piece>_colN` children). The game walks on data
+  (`CourtRoute.FLOORS`), not on physics, so in Godot they are for later use and for Unreal.
+- **Regions.** A piece carries surface slots, not finished materials. `WorldKit.material(slot, region)` gives the same
+  maps a region's tint and ageing: `fortress` (grey-warm, mossy), `citadel` (white, clean), `tech` (dark, dry),
+  `underground` (cold, damp), `forest`. That is how one library serves all five environment types.
+- **Texture tiers.** Every map at 1K; 2K only where a camera comes close to a large flat face (the rubble wall, the
+  paving). `--kittex=1k|2k` forces a tier. ORM packing: R occlusion, G roughness, B metal (glTF and Unreal order).
+  The phone's formats come from the project's VRAM compression setting (ASTC/ETC2).
+
+## 3. The section
+
+The barbican, the winch yard and the gate passage (stops 3 to 5 of the Courtyard road; sections 2 and 3 of
+`court_route.gd`). Run it: `--screen=routewalk --from=2 --until=5 --worldkit` (or any road start with `--worldkit`).
+
+Kept exactly: the floors, every way and stop, both portcullises by name, the winch and the well where their
+interactions stand, the banner over the barbican's officer, the doorway into the murder hole, the encounters, the
+lamps, the route's own grass, clutter, chain and dead. Changed: the architecture round them.
+
+- **Modular Fort 01:** curtain walls east, west and south, the wall-walk arcade along the west side, the postern, the
+  inner wall's two runs, two round towers.
+- **Our own:** the gatehouse with its bronze ring band (used twice: barbican and inner gate), the vaulted passage bays
+  (five, one with the murder hole's doorway), buttress piers with conduit risers at the wall joints, a seam of old
+  machinery in the east wall, conduits and a junction, the winch, the well, the engine node, wall lamps.
+- **Scan:** one rock face, four times as cliff behind the west curtain and twice as an outcrop in the yard.
+- **Skyline:** forty standing stones of the Ring on the high ground beyond the keep (one piece, drawn forty times),
+  under the planet and its ring that the far layer already had.
+
+**Time.** About six and a half hours of wall time over two sittings, of which about four were work and the rest
+waiting (the shared render lock, bakes, imports). Of the work, roughly: the pipeline and material library 2 hours; the
+18 pieces of our own 1 hour; laying out the section (about 65 placements) 45 minutes, and two rounds of fixes from
+stills another 30; the comparison and measurement harness 30 minutes. An agent's hours, not an artist's: a person
+doing the same in Blender by hand would be slower at the scripts' part and better at the pieces.
+
+## 4. Before and after
+
+All in `marketing/world_builder/`. Each `cmp_<view>.jpg` is the two frames side by side, labelled; `<view>_before.jpg`
+and `<view>_after.jpg` are the full 1920 x 1080 frames. Same camera position, target and field of view, same
+resolution, same renderer (software Vulkan), same preset, same frame of the same dev walk. The only difference is
+`--worldkit`.
+
+The four named views of `marketing/graphics_pass/materials/` were re-shot rather than reused: their camera arguments
+were not recorded, and two of them look at the outer yard, which this section does not rebuild. `winch_yard` and
+`gate_passage` are matched to the originals by eye; `wall_section` and `yard_wide` are the same kinds of view moved
+into the winch yard; `outer_yard` is the original `yard_wide` direction, where only the barbican in the distance changes.
+
+| Sheet | What it shows | Read |
+|---|---|---|
+| `cmp_winch_yard.jpg` | The winch yard from its south side (the audit's winch-yard view) | **Better.** Real masonry, an arcade and a mechanism where there were ruled planes and a cylinder. Lost: the puddles, the ivy on the gate wall, the fallen crenels |
+| `cmp_wall_section.jpg` | The east curtain from 10 m | **Better, and the clearest case.** Stone with depth, piers, the conduit and the seam of machinery: it is Hollow Reign's wall now |
+| `cmp_yard_wide.jpg` | The yard toward the inner gate | **Better**, and it shows the repetition: one stone, one merlon, everywhere |
+| `cmp_inner_gate.jpg` | The inner gate from 8 m | **Better.** A round arch with depth and the bronze ring band, against a flat face with a grille |
+| `cmp_gate_passage_inside.jpg` | Inside the gate passage | **Better.** A barrel vault with ribs and a doorway, against a box |
+| `cmp_west_wall.jpg` | The yard's west side | **Better** on the wall and arcade; the winch's plain white counterweight housing is the weakest piece of ours |
+| `cmp_gate_passage.jpg` | The barbican from the forecourt (the audit's gate-passage view) | **Mixed.** The arch and passage are better. The barbican lost its two round towers, its braziers and its banner (the banner is still placed but hidden in the masonry): a plainer front |
+| `cmp_forecourt.jpg` | Forecourt and barbican from the stair head | **Mixed**, the same reason |
+| `cmp_barbican_inside.jpg` | Inside the barbican's passage | **Better** |
+| `cmp_outer_yard.jpg` | From the outer yard, which is not rebuilt | **Worse as a picture.** The old towered barbican has the stronger silhouette; the kit's stone reads darker beside the old pale blocks, so the join between old and new shows; the standing stones are too pale and too close in the haze |
+| `cmp_skyline.jpg` | The skyline north | **Mixed.** The Ring's standing stones are there at last, and they need art direction (size, spacing, tone) |
+
+Also: `crop_close_ours.jpg`, `crop_close_scan.jpg`, `crop_cliff.jpg` (1:1 crops for section 6), `mood_citadel.jpg`,
+`mood_citadel_close.jpg`, `mood_facility.jpg`, `mood_facility_close.jpg` (the proof of breadth: only kit pieces and the
+library, the same grid and regions; the citadel's sky is blown out and its stone is beige rather than white: a mood
+still, not a look), and `walk_worldkit.mp4` (42 s, 960 x 540: the dev walk from the forecourt through the barbican into
+the winch yard; recorded before the last two fixes, the occluders and the piers' move).
+
+## 5. Cost
+
+Measured in the same runs that made the stills: 1920 x 1080, software renderer, desktop texture formats, the default
+preset, `--screen=routewalk`, one frame per camera. Primitives include the shadow passes. **Nothing has run on a phone.**
+Run-to-run variation is real: the same view of the existing fortress gave 390k and 494k primitives in two runs (what
+has streamed in by the third second differs), so read differences under about 50k as noise.
+
+| View | Before: draw calls / primitives | After: draw calls / primitives |
+|---|---|---|
+| winch_yard | 232 / 494k | 265 / 490k |
+| wall_section | 76 / 96k | 94 / 145k |
+| yard_wide | 178 / 450k | 237 / 446k |
+| inner_gate | 160 / 351k | 201 / 422k |
+| gate_passage_inside | 146 / 344k | 176 / 361k |
+| west_wall | 136 / 211k | 149 / 307k |
+| gate_passage (barbican) | 279 / 590k | 328 / 752k |
+| forecourt | 276 / 446k | 297 / 588k |
+| barbican_inside | 241 / 291k | 252 / 409k |
+| outer_yard | 342 / 482k | 393 / 622k |
+| skyline | 315 / 427k | 355 / 572k |
+
+| Memory (engine counters, desktop formats) | Before | After | Difference |
+|---|---|---|---|
+| Video memory, winch-yard run | 352.7 MB | 386.3 MB | +33.6 MB |
+| Video memory, forecourt run (both kit sections loaded) | 377.9 MB | 411.4 MB | +33.5 MB |
+| Texture memory, winch-yard run | 201.2 MB | 233.2 MB | +32.0 MB |
+| Texture memory with every kit map at 1K (`--kittex=1k`) | | 225.2 MB | +24.0 MB |
+| Texture memory with wall, paving at 2K (`--kittex=2k`) | | 241.2 MB | +40.0 MB |
+
+**Against the budgets** (`docs/GRAPHICS_AUDIT.md` sections 13 to 17):
+
+- **Primitives, 550k line.** In the winch yard the kit is inside it and level with the existing section (490k against
+  494k). From the forecourt, where the barbican, the winch yard beyond it and the outer yard are all drawn, it is
+  **over: 752k against the existing fortress's own 590k** (which is already over the line there).
+- **Draw calls, about 270.** 20 to 60 more than before in every view; over in the forecourt views (297 to 393), where
+  the existing fortress is over too (276 to 342).
+- **Texture memory, 60 MB for the phone.** The existing walls use almost no texture memory (their blocks are drawn by a
+  shader); the kit's are photographs. In the phone's block formats at 8 bits a pixel with mipmaps, the section's maps
+  are: 2K wall set 16.8 MB, seven 1K sets 4.2 MB each, two 1K masks 2.8 MB: **about 49 MB as built, about 36 MB
+  with everything at 1K** (computed from the files, not measured on a device). The road already holds about 48 MB of
+  figure textures. So the kit does not fit beside them inside 60 MB as built.
+- Per-pixel cost: 5 texture reads on kit surfaces (3 maps, mask, detail) against the masonry shader's 3 and its
+  arithmetic. Not measured.
+
+**What was already done to bring it in** (and is in the numbers above):
+
+- Every piece its own instance, not one merged mesh per material: the engine's automatic LODs and per-piece culling.
+  Merged (`--kitmerge`) the winch-yard view was 601k to 720k primitives over four runs; instanced 490k to 508k over
+  three. Draw calls were about the same either way.
+- Bevels at one segment instead of two: our pieces came down by about half, to 28k triangles in total.
+- The cliffs cast no sun shadows. Occluders inside the solid masonry (walls, gatehouse blocks, passage walls).
+
+**What brings the rest in**, in order of how sure it is:
+
+1. **Textures to 1K with the three small surfaces at 512** (trim, plaster, ceramic) and the masks at 512: about 27 MB
+   on the phone. The 2K wall is only worth it within about 3 m; `crop_close_scan.jpg` is 2K.
+2. **Share one map set between wall and plaster**, and build our own trim sheet in place of ashlar plus trim: two
+   sets fewer, about 8 MB.
+3. **Explicit LOD1 for the gatehouse, bays and piers in Godot** (the unbevelled meshes the exporters already make:
+   a quarter to a half of the triangles) with a visibility range, rather than leaving it to the automatic LODs. The
+   barbican view draws two gatehouses and five bays at full detail.
+4. **The road's own streaming**: from the forecourt the winch yard is behind the barbican. The occluders hide part of
+   it; shortening `AHEAD` for kit sections, or a door-sized portal test at the passage, hides the rest. The sun's
+   second shadow cascade redraws every wall out to 80 m; kit pieces beyond 30 m could be left out of it.
+5. If it is still over on a device: ASTC 6x6 for colour and ORM (not a setting this engine exposes; it would be in
+   Unreal), which is another 55% off those maps.
+
+## 6. Assessment
+
+Read strictly, from the stills.
+
+### 6.1 What we can make ourselves at this quality
+
+- **Masonry structure from free scans: yes, now.** The curtain walls, towers and arcade are a professional CC0 kit with
+  photographed stone, a real batter, copings and merlons with thickness. Seen from 3 m to 40 m they hold
+  (`cmp_winch_yard.jpg`, `cmp_wall_section.jpg`, `cmp_west_wall.jpg`).
+- **Our own architecture and mechanisms, modelled as code in Blender: yes, to a point.** The gatehouse, the vaulted
+  passage, the piers, the winch, the conduits and the seam panel are clean, bevelled, correctly proportioned pieces
+  with baked occlusion and rain marks. At 5 m and beyond they read as designed architecture and they are what makes
+  the place Hollow Reign and not a castle pack (`cmp_inner_gate.jpg`, `cmp_gate_passage_inside.jpg`, `cmp_wall_section.jpg`).
+- **The limit is the hand.** Everything of ours is built from boxes, cylinders, arcs and outlines by a script, with
+  tiling textures box-mapped over it. There is no sculpting and no high-polygon bake: no chipped arris, no worn step,
+  no carved moulding, no statue, no rubble that was once this wall. Within 2 m our dressed stone is a flat face with a
+  photograph on it and a ruled edge (`crop_close_ours.jpg` beside `crop_close_scan.jpg`).
+- **Time.** See section 3. The honest unit is: a new piece of this kind is 10 to 30 minutes including its export and
+  bake; a section assembled from existing pieces is about an hour, most of it looking at stills.
+
+### 6.2 Where a bought kit would clearly beat this (with the evidence)
+
+1. **Cliffs and rock.** One scanned rock face, decimated to 6,000 triangles and drawn four times at 3 to 4.4 times its
+   size, is what stands for the cliff. Scaled up, its 1K texture is about 25 texels a metre and its silhouette repeats
+   (`crop_cliff.jpg`, `cmp_forecourt.jpg`). The concepts are half cliff. A professional cliff set (large pieces
+   authored at this size, tiling plus macro maps, blended into the ground) is the single largest visible gap. Poly
+   Haven's big coastal cliffs are free but 0.9 to 2.9 million triangles each: usable only after a real retopology and
+   bake, which is days of work per piece and exactly what a bought mobile-ready set saves.
+2. **Variety.** The yard is three wall variants and one stone. Every run of curtain has the same rubble face, the same
+   merlon, the same coping (`cmp_yard_wide.jpg`: the east wall, the south wall and the inner wall are one surface).
+   A paid castle kit brings 100 to 300 pieces: several wall bondings, doors, windows, buttresses, roofs, timber.
+3. **Damage states.** The place is called the Fallen Courtyard and nothing in the kit has fallen. Modular Fort 01 has
+   no broken variants; ours have none. The existing fortress fakes it (felled merlons, stains) and in that one respect
+   reads as more ruined than the new one (`cmp_winch_yard.jpg`, the left wall's crenels). Broken walls, breaches,
+   rubble piles that match the wall they came from: a bought ruin kit, or sculpting.
+4. **Close-up detail.** Section 6.1's last point. Paid kits ship unique baked normals on their hero pieces.
+5. **Vegetation.** The ivy and grass are the route's existing cards; nothing here improves them, and they now look
+   cheaper against scanned stone (`cmp_winch_yard.jpg`, the grass tufts on the cobbles). A foliage set (ivy, grass,
+   dead trees with proper cards and wind) is the second-largest gap and is not something we can model ourselves well.
+6. **Roofs, timber, interiors, clutter.** No roof pieces, no doors, no carpentry. The winch-house became an open
+   arcade because there was nothing to roof it with.
+7. **Paving.** One cobble scan mapped from above. It reads as a road, not as a laid yard: no kerbs, drains, worn
+   wheel lines or puddles (the existing shader's standing water is gone in the after frames).
+
+What a purchase would **not** improve much: plain wall runs (the free ones are good), and anything that carries the
+identity (bronze, ceramic, conduits, the ring gate, the standing stones), which no pack has and we must keep making.
+
+### 6.3 The five environment types: what the system gives, what each still needs
+
+| Environment | In the kit now | Free (CC0) sources that fit | Our own modelling needed | A purchase would help with |
+|---|---|---|---|---|
+| **Rocky fortress** | 22 fort pieces, gatehouse, vault bays, piers, winch, well; wall, trim, plaster, pave, rock sets | More Poly Haven masonry sets (castle_brick, medieval_blocks) as extra wall surfaces for the same pieces | A trim sheet of our own; broken variants of the wall runs; roofs | **Cliffs; damage states; variety** |
+| **White citadel** | Column, arcade bay, stair, spire, standing stone; the pale ashlar set under the citadel region (`mood_citadel.jpg`) | Marble and limestone sets on Poly Haven and ambientCG | Most of it: domes, tiers, tracery, balustrades are geometric and suit scripted modelling; needs a designed motif set and a white trim sheet | Sculpted ornament and statuary only; a classical-architecture kit would save about a week of modelling |
+| **Ancient technological facility** | Conduit run, elbow, junction, seam panel, lamp, engine node, round door; bronze and ceramic sets under the tech region (`mood_facility.jpg`) | Metal and ceramic scans (ambientCG has dozens); Poly Haven's modular pipe sets as geometry | All of it by design: this is the game's identity and no pack matches "bronze and ceramic, Infinity Blade level". Scripted hard-surface modelling is the right tool | Nothing structural. Possibly a sci-fi greeble/decal sheet |
+| **Forest (Blackwood, the highlands)** | Rock piece; nothing else. Bark was fetched and then left out of the build (no piece uses it) | Poly Haven has scanned trunks, stumps, roots, rocks, ground textures; few game-ready trees with foliage cards and LODs | Ground blending, path pieces | **Trees and undergrowth with LODs and wind: buy.** This is the type the system helps least |
+| **Underground (the Holding, crypts, the Lamphouse, the Engine)** | Vault bays (with and without a doorway), conduits, the murder-hole room built in code, the underground region's cold damp tint | Rock and cave-wall scans, brick vault textures | Vault variants (groin, pointed, a junction, a stair bay), cave-wall pieces from decimated scans | A cave/mine set if natural caverns are wanted; built vaults we can do |
+
+### 6.4 What carries over to the bible's other regions
+
+- **All of them:** the fetch-and-verify manifest, the export scripts, the grid and pivots, the material library with
+  regions, the UV1 mask and occlusion convention, the collision and LOD rules, the catalogue generator, the before/after
+  harness (`--nohud`, fixed cameras), the Unreal export.
+- **Blackwood:** the rock piece and the fort walls for its ruined watch posts; needs trees (above).
+- **The Holding:** vault bays, piers, conduits, lamps, the underground region; needs cell doors and a stair bay.
+- **The Citadel:** the citadel pieces and the standing stones; the gatehouse's ring band as its recurring motif.
+- **The Cathedral of Ash:** the arcade bay and column re-proportioned to a pointed arch, a new region ("ash": charred,
+  no moss, soot in the dirt channel). Tracery and vault ribs suit scripted modelling.
+- **The Lamphouse:** the tech pieces and the engine node are its vocabulary; needs the lamp itself and catwalks.
+- **The highlands:** the Ring's standing stones (already on the Courtyard's skyline), rock pieces, the fort walls as
+  distant outworks.
+
+### 6.5 How much faster the next region is
+
+Estimates from this pass, not measurements of a second one.
+
+| Work | This first time | With the system in place |
+|---|---|---|
+| Bringing in a CC0 or bought kit (fetch, rescale to the grid, per-piece GLBs, collision, textures, import settings) | about 2 hours, mostly writing `export_fort.py` and `build_textures.py` | 20 to 40 minutes: a copy of the export script with the new kit's scale and names; the rest is the same commands |
+| A new surface in the material library | about 30 minutes each at first | 5 minutes: one line in `materials.json`, one `fetch --add`, one build |
+| A new piece of our own | 10 to 30 minutes | the same; this does not get faster, it is the real work |
+| Assembling a section of about 70 pieces | about 1 hour | about 1 hour; less once more pieces exist to choose from |
+| A new region with about 8 new pieces and 2 surfaces | (the whole of this pass: about a working day) | about 3 to 5 hours to a first lit still |
+
+### 6.6 Recommendation
+
+1. Keep the free walls and our own pieces for structure and identity. Do not buy a wall kit for walls.
+2. If one thing is bought, buy **cliffs and rocks**, mobile-ready, with tiling and macro variation. If two, add
+   **vegetation**. If three, a **ruined-castle kit** for damage states, roofs and timber, brought in through
+   `export_fort.py`'s pattern and re-skinned with the library's stone so it matches.
+3. Before any purchase, one more free pass is worth doing because it is cheap: our own trim sheet, broken variants of
+   three wall runs (boolean cuts and a rubble pile from the cut pieces), and a second rock scan.
+4. `docs/ARCHITECTURE_ASSET_OPTIONS.md` lists the candidate packs and prices; this document is the evidence to read
+   it with.
+
+## 7. Unreal import notes
+
+Nothing in the kit depends on Godot: static meshes, two UV sets, three standard maps and one mask per surface, convex
+collision, no Nanite and no Lumen needed. Not tested in Unreal (there is no Unreal here); the FBX files were written
+and reopened in Blender only.
+
+- **Export:** `-- --unreal <dir>` on `export_fort.py` and `export_custom.py` writes `SM_<piece>.fbx`: an FBX LOD group
+  holding `<piece>_LOD0`, `_LOD1`, `_LOD2`, and `UCX_<piece>_NN` convex hulls. Metres with unit scale applied (Unreal
+  reads 1 m as 100 units), -Y forward, Z up.
+- **Import:** as static meshes with "Import Mesh LODs" on and "Combine Meshes" off. If the UCX hulls are not picked
+  up from inside the LOD group, re-export with the hulls as siblings of the group or let Unreal build simple collision
+  from the LOD2 mesh; pieces with openings (gatehouse, vault bays, arch bay) need their authored hulls.
+- **Nanite:** leave off for the phone. On desktop the pieces are valid Nanite meshes if wanted.
+- **Master material** (one, with instances per surface and region), the same as `kit_surface.gdshader`:
+  albedo x tint -> lerp to leaks colour by mask.R x leaks -> multiply by stains colour by mask.G x stains -> lerp to
+  moss colour by mask.B x moss -> base colour; ORM.G (+ detail) -> roughness; ORM.B -> metallic; ORM.R x mask.A ->
+  ambient occlusion; normal map (OpenGL convention: flip green in Unreal's import, or tick "Flip Green Channel").
+  Mask on UV channel 1. The detail layer is `detail_stone` / `detail_steel` from the materials pass, tiled.
+  `world_uv` (floors) is Unreal's WorldAlignedTexture.
+- **Textures:** import the 2K files from `assets/world/kit/tex/` (or rebuild 4K from the originals: add 4096 to a
+  material's tiers in `materials.json`). ORM and masks with sRGB off; mobile compression ASTC 6x6 for colour and ORM,
+  ASTC 4x4 for normals.
+- **Placement:** `kit_section.gd` is a list of piece, position, yaw. Godot is right-handed with Y up, Unreal
+  left-handed with Z up, in centimetres: place one wall and one gatehouse first and settle the axis and yaw sign on them
+  before converting the list.
+- **Lighting:** the stills use one sun, sky ambient and baked occlusion; no lightmaps, no probes. Unreal's mobile
+  renderer would want baked lighting for the passages.

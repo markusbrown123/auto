@@ -1,0 +1,23 @@
+{
+ "collision": 1,
+ "env": "fortress, forest, underground",
+ "lod1": 2000,
+ "lod2": 600,
+ "materials": [
+  "kit_rock"
+ ],
+ "max": [
+  3.553,
+  2.811,
+  4.982
+ ],
+ "min": [
+  -3.553,
+  -2.811,
+  0.0
+ ],
+ "source": "rock_face_01",
+ "source_tris": 20174,
+ "tris": 6000,
+ "what": "Scanned rock face (Poly Haven rock_face_01), decimated; scale it up for cliffs"
+}

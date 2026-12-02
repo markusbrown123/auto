@@ -1,0 +1,294 @@
+{
+ "assets": {
+  "Metal017": {
+   "authors": [
+    "ambientCG (Lennart Demes)"
+   ],
+   "files": [
+    {
+     "md5": "ffc246e6cf9d93e57ea8fee385d10a53",
+     "path": "Metal017_2K-JPG.zip",
+     "size": 23806734,
+     "url": "https://ambientcg.com/get?file=Metal017_2K-JPG.zip"
+    }
+   ],
+   "lib": "ambientcg",
+   "licence": "CC0 1.0",
+   "name": "Metal017",
+   "page": "https://ambientcg.com/a/Metal017",
+   "res": "2k"
+  },
+  "Porcelain002": {
+   "authors": [
+    "ambientCG (Lennart Demes)"
+   ],
+   "files": [
+    {
+     "md5": "c3c908d2c2bd90a36ce9695bee95b45e",
+     "path": "Porcelain002_2K-JPG.zip",
+     "size": 8619718,
+     "url": "https://ambientcg.com/get?file=Porcelain002_2K-JPG.zip"
+    }
+   ],
+   "lib": "ambientcg",
+   "licence": "CC0 1.0",
+   "name": "Porcelain002",
+   "page": "https://ambientcg.com/a/Porcelain002",
+   "res": "2k"
+  },
+  "bark_brown_02": {
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "files": [
+    {
+     "md5": "6661ce5ba6acc2071f99d28b9bb8f1d6",
+     "path": "textures/bark_brown_02_diff_4k.jpg",
+     "size": 7259413,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/bark_brown_02/bark_brown_02_diff_4k.jpg"
+    },
+    {
+     "md5": "348363653e78e5e6197de7e7e0e6868e",
+     "path": "textures/bark_brown_02_nor_gl_4k.jpg",
+     "size": 12833413,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/bark_brown_02/bark_brown_02_nor_gl_4k.jpg"
+    },
+    {
+     "md5": "8ba2549800bba309c12ef329faf1339b",
+     "path": "textures/bark_brown_02_arm_4k.jpg",
+     "size": 3075636,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/bark_brown_02/bark_brown_02_arm_4k.jpg"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Bark Brown 02",
+   "page": "https://polyhaven.com/a/bark_brown_02",
+   "res": "4k"
+  },
+  "cobblestone_large_01": {
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "files": [
+    {
+     "md5": "4003e4ae17bd4aaf2a04ad3a79d6541c",
+     "path": "textures/cobblestone_large_01_diff_4k.jpg",
+     "size": 9467539,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/cobblestone_large_01/cobblestone_large_01_diff_4k.jpg"
+    },
+    {
+     "md5": "a7bbcda6db3d01aa0c9816b7541a2746",
+     "path": "textures/cobblestone_large_01_nor_gl_4k.jpg",
+     "size": 15054375,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/cobblestone_large_01/cobblestone_large_01_nor_gl_4k.jpg"
+    },
+    {
+     "md5": "62836c362ae4a8462a74271285e5d96e",
+     "path": "textures/cobblestone_large_01_arm_4k.jpg",
+     "size": 4114520,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/cobblestone_large_01/cobblestone_large_01_arm_4k.jpg"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Cobblestone Large 01",
+   "page": "https://polyhaven.com/a/cobblestone_large_01",
+   "res": "4k"
+  },
+  "marble_01": {
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "files": [
+    {
+     "md5": "f908003ccca4c746aa3e5564c6940a35",
+     "path": "textures/marble_01_diff_4k.jpg",
+     "size": 5013465,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/marble_01/marble_01_diff_4k.jpg"
+    },
+    {
+     "md5": "7a5d99efb20c0cf961c5f0896403fa0b",
+     "path": "textures/marble_01_nor_gl_4k.jpg",
+     "size": 1274528,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/marble_01/marble_01_nor_gl_4k.jpg"
+    },
+    {
+     "md5": "f52af8389a385e8668ff77a65081ebc7",
+     "path": "textures/marble_01_arm_4k.jpg",
+     "size": 1013096,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/4k/marble_01/marble_01_arm_4k.jpg"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Marble 01",
+   "page": "https://polyhaven.com/a/marble_01",
+   "res": "4k"
+  },
+  "modular_fort_01": {
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "74c1b73d6bf6edbacf85a21229ceeb2b",
+     "path": "modular_fort_01_4k.blend",
+     "size": 551310,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/modular_fort_01/modular_fort_01_4k.blend"
+    },
+    {
+     "md5": "9544243389bd0372406b6ee6c4860ebf",
+     "path": "textures/modular_fort_01_plaster_diff_4k.png",
+     "size": 92308886,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_plaster_diff_4k.png"
+    },
+    {
+     "md5": "5c09aaf3568383855fe28f5eb3adc491",
+     "path": "textures/modular_fort_01_plaster_nor_gl_4k.png",
+     "size": 93467943,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_plaster_nor_gl_4k.png"
+    },
+    {
+     "md5": "da3d4ca387f5419c48cfeac5a35a6b80",
+     "path": "textures/modular_fort_01_plaster_rough_4k.png",
+     "size": 25404072,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_plaster_rough_4k.png"
+    },
+    {
+     "md5": "4d2692a29463c7bc39629314a8a3e376",
+     "path": "textures/modular_fort_01_trim_diff_4k.png",
+     "size": 87698801,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_trim_diff_4k.png"
+    },
+    {
+     "md5": "c4851ee0e61269f447b7dca30cdca868",
+     "path": "textures/modular_fort_01_trim_nor_gl_4k.png",
+     "size": 89666631,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_trim_nor_gl_4k.png"
+    },
+    {
+     "md5": "5720a620973b1349bce1b8907c80c352",
+     "path": "textures/modular_fort_01_trim_rough_4k.png",
+     "size": 23300749,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_trim_rough_4k.png"
+    },
+    {
+     "md5": "639d606b97addd5b961d4b03edafbd9a",
+     "path": "textures/modular_fort_01_unique_mask_4k.png",
+     "size": 27936196,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_unique_mask_4k.png"
+    },
+    {
+     "md5": "841bbaff44fc539a39208a0434f29201",
+     "path": "textures/modular_fort_01_wall_diff_4k.png",
+     "size": 91323192,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_wall_diff_4k.png"
+    },
+    {
+     "md5": "1d2d0a48f89e042caf389029f3fbfdc7",
+     "path": "textures/modular_fort_01_wall_nor_gl_4k.png",
+     "size": 89694860,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_wall_nor_gl_4k.png"
+    },
+    {
+     "md5": "ba3d5bb1ee7733713219218323abda4c",
+     "path": "textures/modular_fort_01_wall_rough_4k.png",
+     "size": 25328645,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/4k/modular_fort_01/modular_fort_01_wall_rough_4k.png"
+    },
+    {
+     "md5": "fb663616475a1ed8133a279a3dabf7eb",
+     "path": "textures/modular_fort_01_wall_arm_4k.jpg",
+     "size": 12729696,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/modular_fort_01/modular_fort_01_wall_arm_4k.jpg"
+    },
+    {
+     "md5": "45e4273bdfda795bebaa0a6c89b58a4b",
+     "path": "textures/modular_fort_01_trim_arm_4k.jpg",
+     "size": 11387622,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/modular_fort_01/modular_fort_01_trim_arm_4k.jpg"
+    },
+    {
+     "md5": "1fe45f575b5cd2bac5a6989b400c71fe",
+     "path": "textures/modular_fort_01_plaster_arm_4k.jpg",
+     "size": 10989119,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/modular_fort_01/modular_fort_01_plaster_arm_4k.jpg"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Modular Fort 01",
+   "page": "https://polyhaven.com/a/modular_fort_01",
+   "res": "4k"
+  },
+  "rock_face_01": {
+   "authors": [
+    "Dario Barresi"
+   ],
+   "files": [
+    {
+     "md5": "acafd73130c1c9dad6b5cd2fa031af15",
+     "path": "rock_face_01_4k.blend",
+     "size": 980474,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/rock_face_01/rock_face_01_4k.blend"
+    },
+    {
+     "md5": "ff25dfccab87de72915e1dd59de78216",
+     "path": "textures/rock_face_01_diff_4k.jpg",
+     "size": 11448620,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/rock_face_01/rock_face_01_diff_4k.jpg"
+    },
+    {
+     "md5": "304d847fac8fb3cce36b1688a12ef9f9",
+     "path": "textures/rock_face_01_nor_gl_4k.exr",
+     "size": 31024593,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/rock_face_01/rock_face_01_nor_gl_4k.exr"
+    },
+    {
+     "md5": "fa93f82f02c0d2e024aa0724f255dec7",
+     "path": "textures/rock_face_01_rough_4k.exr",
+     "size": 4509868,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/rock_face_01/rock_face_01_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Rock Face 01",
+   "page": "https://polyhaven.com/a/rock_face_01",
+   "res": "4k"
+  },
+  "rock_face_02": {
+   "authors": [
+    "Dario Barresi",
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "7f1f51a8f9eaffd679fd3203e7b869b9",
+     "path": "rock_face_02_4k.blend",
+     "size": 1127209,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/rock_face_02/rock_face_02_4k.blend"
+    },
+    {
+     "md5": "d99d76832eb241ba3a794c360858cb9a",
+     "path": "textures/rock_face_02_diff_4k.jpg",
+     "size": 12090498,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/rock_face_02/rock_face_02_diff_4k.jpg"
+    },
+    {
+     "md5": "614d11012c662b0751a27e8a6ff855e9",
+     "path": "textures/rock_face_02_nor_gl_4k.exr",
+     "size": 28506252,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/rock_face_02/rock_face_02_nor_gl_4k.exr"
+    },
+    {
+     "md5": "2efdc579abc0e44e2845be9e2579c353",
+     "path": "textures/rock_face_02_rough_4k.exr",
+     "size": 7248345,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/rock_face_02/rock_face_02_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Rock Face 02",
+   "page": "https://polyhaven.com/a/rock_face_02",
+   "res": "4k"
+  }
+ },
+ "licence": "CC0 1.0 (https://polyhaven.com/license)"
+}

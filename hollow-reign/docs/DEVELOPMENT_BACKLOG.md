@@ -190,3 +190,11 @@ save and every journey without the switch plays Phone Test 03 unchanged (`data/d
     (`tools/vo_designed.py` reads `data/dialogue_v2.json` for those); a `lyra_g1` chain preset; correct the stale
     `takes.json` hash of `orren_intro_03.ogg` (its transcript matches its words).
   - WS4: Orren at 40, the Monarch of concept 02, the pod, the door, the child, youth and partner figures.
+- [done 2026-12-02] WS6 delivered (7e4eea3…5e89d14): settings rows for rpg2/story_v2/new_foes, the eight-category
+  Armory, Orren's forge services, `HeirChoice` and `ObjectiveLine`, Orren's talks under Orren. Integrated in b3e79d4:
+  `_after_years` now opens `HeirChoice` (campaign test drives `HeirChoice.pick`), the road HUD shows the objective,
+  the forge uses the public `Game.cost_block`.
+- [open] The v2 forge at 16:9 fits by a hair: the tracks need 434 px and the scroll measured 433–461 across runs
+  (one full-suite run failed `shop_forge` "v2: they fit without scrolling (434 of 433)"; reruns pass). Find what
+  varies above the tracks (likely a wrapping line) and fix the height, or trim the tracks by a few pixels.
+- [open] WS3: the remaining Companion cues and RELIEVE HIM (above). WS1: the Sentinel's 22% phase subtitle.

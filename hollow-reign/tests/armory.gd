@@ -30,6 +30,106 @@ func snap() -> String:
 	p.erase("last_played")
 	return var_to_str(p)
 
+## Progression v2 (rpg2): the eight categories, the folded parts, the relic sockets, the cores and the move offer.
+func rpg2_armory(s: Sanctuary) -> void:
+	print("-- progression v2")
+	Game.set_rpg2(true)
+	Game.choose_blade("w_starfall")          # Long Watch, with the Engine's keyed core in its pommel
+	Game.grant_item("a_garrison_shoulders")
+	Game.equip("a_garrison_shoulders")
+	s.show_tab("Armory")
+	await get_tree().process_frame
+	var a: ArmoryScreen = s.armory
+	await settle(a)
+	var cats: Array = Game.categories().map(func(c): return str(c.id))
+	ok(cats.size() == 8 and a._rail.keys() == cats, "the row is the owner's eight categories (%s)" % ", ".join(a._rail.keys()))
+	ok(a.cat == "sword" and a._parts.visible and a._parts.get_child_count() == 2, "swords open with their two parts: the blade and the paired blade")
+	# chest armour: the cuirasses then the pauldrons, in one column
+	a._enter_cat("chest")
+	await settle(a)
+	var want: Array = Game.items_for_category("chest", true).map(func(r): return str(r.id))
+	ok(a.entries.map(func(e): return str(e.id)) == want and a.entries.any(func(e): return e.slot == "shoulders") and a.entries.any(func(e): return e.slot == "chest"),
+		"chest armour lists Game.items_for_category: the cuirasses and the pauldrons folded in (%d)" % want.size())
+	ok(a._parts.visible and a._parts.get_child_count() == 2, "the cuirass and the pauldrons are its two parts, each with what is worn")
+	a._part_pressed("shoulders")
+	await settle(a)
+	ok(a.slot == "shoulders" and a._centre_id() == "a_garrison_shoulders", "the pauldrons tab goes to the pauldrons worn, and the camera's part follows (%s)" % a._centre_id())
+	ok(a._rpg.visible and Array(a._rpg.find_children("*", "Label", true, false)).any(func(l): return (l as Label).text.contains("part of the chest armour")), "the card says the pauldrons are part of the chest armour")
+	a._part_pressed("chest")
+	await settle(a)
+	ok(a.slot == "chest", "and back to the cuirass")
+	a._enter_cat("legs")
+	await settle(a)
+	ok(a.entries.any(func(e): return e.slot == "boots") and a._parts.get_child_count() == 2, "leg armour folds the boots in")
+	# relics: the two sockets
+	Game.profile.equipped.ring = null
+	Game.profile.equipped.relic = null
+	a._enter_cat("relic")
+	await settle(a)
+	ok(a.entries.any(func(e): return e.slot == "ring") and a.entries.any(func(e): return e.slot == "relic"), "relics list rings too (rings are relics now)")
+	ok(not Game.relic_socket_open("ring"), "the second socket starts closed")
+	var held_relics: Array = a.entries.filter(func(e): return not e.locked)
+	ok(held_relics.size() >= 2, "two relics are held (%d)" % held_relics.size())
+	a.carousel.go_to(a.entries.find(held_relics[0]))
+	await settle(a)
+	ok(a._equip.text == "SET IN SOCKET I", "Equip sets a relic in the socket chosen (%s)" % a._equip.text)
+	a._do_equip()
+	await settle(a)
+	ok(Game.profile.equipped.relic == held_relics[0].id, "and it is set there")
+	Game.profile.gold = 2000
+	Game.add_material("m_iron", 6)
+	ok(Game.open_relic_socket() and Game.relic_socket_open("ring"), "Orren opens the second socket")
+	a._part_pressed("ring")
+	a.carousel.go_to(a.entries.find(held_relics[1]))
+	await settle(a)
+	ok(a._equip.text == "SET IN SOCKET II", "the second socket chosen above the column (%s)" % a._equip.text)
+	a._do_equip()
+	await settle(a)
+	ok(Game.profile.equipped.ring == held_relics[1].id and Game.profile.equipped.relic == held_relics[0].id, "both sockets hold a relic")
+	# the blade card: role, reach, finish, Orren's line, its core
+	a._enter_cat("sword", "w_starfall")
+	await settle(a)
+	var card_text := "\n".join(Array(a._rpg.find_children("*", "Label", true, false)).map(func(l): return (l as Label).text))
+	ok(a._centre_id() == "w_starfall" and card_text.contains("PRECISION") and card_text.contains("REACH ×1.15") and card_text.contains(str(Db.item("w_starfall").line))
+		and card_text.contains(str(Db.item("w_starfall").finish.text)) and card_text.contains("Core: Keyed core"), "Long Watch's card: its role, reach, finish, Orren's line and its core")
+	ok(a._rows.any(func(r): return str(r[0]) == "Reach"), "reach is among its figures")
+	ok(a._mastery.get_child_count() == 4 and (a._mastery.get_child(0) as Label).text in ["MASTERY", "KNOWLEDGE", "TECHNIQUE", "ABILITY"], "mastery is the blade's own track of three tiers")
+	ok(not a._offer.visible, "no move offer for a blade that has its core")
+	# a blade with an empty housing, equipped: Orren offers to move the core
+	var core_id := str(Game.core_in("w_starfall").id)
+	Game.equip("w_knight_sword")
+	await settle(a)
+	a._enter_cat("sword", "w_knight_sword")
+	await settle(a)
+	ok(a._offer.visible and a._offer.text.contains("MOVE THE CORE") and a._offer.text.contains("40 GOLD") and not a._offer.disabled, "an equipped blade without a core: \"%s\"" % a._offer.text)
+	var gold := int(Game.profile.gold)
+	a._offer.pressed.emit()
+	await settle(a)
+	ok(str(Game.core_in("w_knight_sword").get("id", "")) == core_id and Game.core_in("w_starfall").is_empty() and int(Game.profile.gold) == gold - 40,
+		"Orren moved the keyed core into it for 40 gold")
+	ok(not a._offer.visible, "and the offer is gone")
+	# the cores
+	a._enter_cat("core")
+	await settle(a)
+	ok(a._cores.visible and not a.carousel.visible and a.core_sel == core_id, "Weapon cores is a panel of the house's cores, the one in hand first")
+	ok(a._name.text == "KEYED CORE" and a._state.text == "IN THE BLADE IN HAND" and a._keys.get_child_count() == 3, "its card: the kind, where it is, three figures")
+	var c: Dictionary = Game.cores()[core_id]
+	ok((c.abilities as Array).has("singing_edge") and (c.active as Array).has("singing_edge"), "the house ability, Singing Edge, is held ready")
+	a._toggle_ready(core_id, "singing_edge")
+	await get_tree().process_frame
+	ok(not (Game.cores()[core_id].active as Array).has("singing_edge") and a._hint.text.begins_with("No ability held ready"), "a tap lets it go, and the card says so at once")
+	a._toggle_ready(core_id, "singing_edge")
+	await get_tree().process_frame
+	ok((Game.cores()[core_id].active as Array).has("singing_edge") and a._hint.text.contains("Singing Edge (3 perfect parries)"), "and holds it ready again: %s" % a._hint.text)
+	a._upgrade.pressed.emit()
+	await get_tree().process_frame
+	ok(s.tab == "Blacksmith" and (s.screen as ForgeScreen).mode == "core", "Tune opens Orren's core service")
+	# off again: Phone Test 03's armoury
+	Game.set_rpg2(false)
+	s.show_tab("Armory")
+	await get_tree().process_frame
+	ok(s.armory._rail.size() == ArmoryScreen.RAIL.size() and s.armory.cat == "" and s.armory._parts == null, "switched off, the armoury is the eleven slots again")
+
 func _ready() -> void:
 	Game.save_dir_override = OS.get_cache_dir() + "/hollow_reign_armory_test"
 	DirAccess.make_dir_recursive_absolute(Game.save_dir_override)
@@ -263,6 +363,8 @@ func _ready() -> void:
 	s.armory._enter_slot("offhand")
 	await settle(s.armory)
 	ok(s.armory.entries.is_empty() and s.armory._note.text != "" and s.armory._equip.disabled, "the off hand, empty for now, says so")
+	ok(s.armory._parts == null and s.armory.cat == "" and s.armory._rail.size() == ArmoryScreen.RAIL.size(), "with Progression v2 off the row is the eleven slots, as in Phone Test 03")
+	await rpg2_armory(s)
 	s.queue_free()
 	await get_tree().process_frame
 	print("\narmory: %s" % ("PASS" if failed == 0 else "%d FAILED" % failed))

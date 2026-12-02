@@ -508,6 +508,7 @@ var _toast_tw: Tween
 var _sub_tw: Tween
 var _phase_pips: HBoxContainer
 var keen_mark: Control          # shown while the equipped blade's sharpened edge lasts
+var objective: ObjectiveLine    # story_v2: the chapter's objective, under the player's bars
 var _dev_shield: Array = []
 var _pause_ms := -1000
 
@@ -587,6 +588,9 @@ func _ready() -> void:
 	pl.add_child(st_bar)
 	status_label = UI.label("", 16, UI.FROST, "bold")
 	pl.add_child(status_label)
+	objective = ObjectiveLine.new(16)        # the revised Chapter I's objective (story_v2 only; hidden otherwise)
+	objective.custom_minimum_size.x = 330
+	pl.add_child(objective)
 
 	# a sharpened edge: a small mark beside the bars for as long as it lasts
 	var keen := HBoxContainer.new()

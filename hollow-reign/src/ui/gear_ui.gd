@@ -12,8 +12,11 @@ static func clear(c: Node) -> void:
 		c.remove_child(k)
 		k.queue_free()
 
-## "80 gold · 2 shards · 4 Old Iron (have 1)": each part red when the purse does not cover it.
+## "80 gold · 2 shards · 4 Old Iron (have 1)": each part red when the purse does not cover it. With Progression v2
+## (rpg2) a cost is shown as it is paid: its shards folded into gold, no shards part.
 static func cost_flow(cost: Dictionary, size: int = TEXT) -> HFlowContainer:
+	if Game.rpg2():
+		cost = Progression.fold_cost(cost)
 	var f := HFlowContainer.new()
 	f.add_theme_constant_override("h_separation", 6)
 	f.add_theme_constant_override("v_separation", -2)
@@ -21,7 +24,7 @@ static func cost_flow(cost: Dictionary, size: int = TEXT) -> HFlowContainer:
 	var parts: Array = []        # [text, lacking]
 	if int(cost.get("gold", 0)) > 0:
 		parts.append(["%d gold" % int(cost.gold), int(Game.profile.gold) < int(cost.gold)])
-	if int(cost.get("shards", 0)) > 0:
+	if int(cost.get("shards", 0)) > 0 and not Game.rpg2():
 		var n := int(cost.shards)
 		parts.append(["%d shard%s" % [n, "" if n == 1 else "s"] + ("" if int(Game.profile.shards) >= n else " (have %d)" % int(Game.profile.shards)), int(Game.profile.shards) < n])
 	for m: String in cost.get("materials", {}):

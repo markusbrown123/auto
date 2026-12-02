@@ -44,6 +44,242 @@ func finish_forge(s: Sanctuary) -> void:
 				return
 	ok(false, "the forge sequence played")
 
+## The forge's columns fit the screen without scrolling (the audit: at 16:9 the four tracks of a blade scrolled).
+## The headless window is the project's 1280x720, a 16:9 screen; the worst case is a blade with every cost short.
+func forge_fits(v2: bool) -> void:
+	for wsize: Vector2i in [Vector2i(1280, 720), Vector2i(2868, 1320)]:
+		get_tree().root.size = wsize                # 16:9, then the owner's iPhone (19.5:9)
+		await frames(2)
+		await _forge_fits(v2, wsize)
+	get_tree().root.size = Vector2i(1280, 1280)
+
+func _forge_fits(v2: bool, wsize: Vector2i) -> void:
+	Game.new_game()
+	Game.set_rpg2(v2)
+	Game.profile.gold = 0
+	for id in ["w_knight_sword", "a_ash_chest"]:
+		Game.grant_item(id)
+	Game.equip("w_knight_sword")
+	var s := Sanctuary.new()
+	add_child(s)
+	await frames()
+	s.open_forge("w_knight_sword")
+	await frames(4)
+	var fs: ForgeScreen = s.screen
+	var tsc := fs._tracks.get_parent() as ScrollContainer
+	var vs: Vector2 = s.get_viewport().get_visible_rect().size
+	var narrow: bool = float(wsize.x) / float(wsize.y) < 1.9
+	ok(fs._tight == (narrow or v2) and fs.sel == "w_knight_sword" and fs._tracks.get_child_count() == 4, "%s at %dx%d (%.0fx%.0f): a blade's four tracks on the bench, %s" % ["v2" if v2 else "PT03", wsize.x, wsize.y, vs.x, vs.y, "set tight" if narrow or v2 else "Phone Test 03's layout"])
+	var fit: bool = fs._tracks.get_combined_minimum_size().y <= tsc.size.y + 0.5
+	if not v2 and not narrow:
+		# Phone Test 03 at the phone's aspect is left as it was (it overflows a little only when every cost is short)
+		print("  note  PT03 at 19.5:9, every cost short: %.0f of %.0f (unchanged)" % [fs._tracks.get_combined_minimum_size().y, tsc.size.y])
+	else:
+		ok(fit, "%s: they fit without scrolling (%.0f of %.0f)" % ["v2" if v2 else "PT03", fs._tracks.get_combined_minimum_size().y, tsc.size.y])
+	ok(fs._mid.get_combined_minimum_size().y <= (fs._mid.get_parent() as Control).size.y + 0.5 and fs.get_global_rect().end.y <= vs.y + 0.5, "%s: the piece and the bench fit too" % ["v2" if v2 else "PT03"])
+	s.queue_free()
+	await frames()
+	Game.set_rpg2(false)
+
+## Progression v2 (rpg2): Orren's five services, one currency, the victory screen's unlocks.
+func rpg2_screens() -> void:
+	print("-- progression v2")
+	await forge_fits(true)
+	Game.new_game()
+	Game.set_rpg2(true)
+	Game.choose_blade("w_starfall")
+	for id in ["w_knight_sword", "a_ash_chest", "r_ember", "x_bell"]:
+		Game.grant_item(id)
+	Game.profile.gold = 5000
+	Game.add_material("m_iron", 10)
+	Game.add_material("m_core", 2)
+	var s := Sanctuary.new()
+	add_child(s)
+	await frames()
+	ok(not s.purse.text.contains("SHARD") and s.purse.text.contains("GOLD"), "the purse is gold only (%s)" % s.purse.text)
+	var flow := GearUI.cost_flow({"gold": 10, "shards": 2})
+	var ft := texts(flow)
+	ok(ft.contains("130 gold") and not ft.to_lower().contains("shard"), "a cost with shards is shown in gold: %s" % ft.replace("\n", " "))
+	flow.free()
+	s.show_tab("Blacksmith")
+	await frames(3)
+	var fs: ForgeScreen = s.screen
+	ok(fs._modes.get_child_count() >= 5 and fs.mode == "upgrade", "Orren's bench opens on his five services")
+	var all := ""
+	for sv: Array in ForgeScreen.SERVICES:
+		fs.set_service(str(sv[0]))
+		await frames()
+		all += texts(fs) + "\n"
+		ok(fs.mode == sv[0], "the %s service opens" % sv[1])
+	ok(not all.to_lower().contains("shard"), "no shard anywhere on Orren's bench")
+	# upgrade and reinforce
+	fs.set_service("upgrade")
+	ok(fs.workable().all(func(id): return Db.item(id).slot in ["weapon", "offhand"]) and fs._tracks.get_child_count() == 4, "Upgrade lists the swords, with the blade's four tracks")
+	fs.set_service("reinforce")
+	ok(fs.workable().has("a_ash_chest") and not fs.workable().has("w_starfall"), "Reinforce lists armour and shields")
+	fs.select("a_ash_chest")
+	var lvl := Game.upgrade_level("a_ash_chest")
+	ok(fs.track_btn.has("") and texts(fs._tracks).contains("REINFORCE"), "its one track is Reinforce")
+	fs.track_btn[""].pressed.emit()
+	await finish_forge(s)
+	ok(Game.upgrade_level("a_ash_chest") == lvl + 1, "and it reinforces the piece (level %d)" % Game.upgrade_level("a_ash_chest"))
+	fs = s.screen
+	# sockets
+	fs.set_service("socket")
+	ok(fs.workable().has("r_ember") and fs.track_btn.has("open:ring") and fs.track_btn.has("set:relic"), "Sockets: the relics held, the first socket and the closed second")
+	var gold := int(Game.profile.gold)
+	fs.track_btn["open:ring"].pressed.emit()
+	await frames()
+	ok(Game.relic_socket_open("ring") and int(Game.profile.gold) == gold - 400, "Orren opens the second socket for 400 gold and 4 Old Iron")
+	fs = s.screen
+	fs.select("r_ember")
+	fs.track_btn["set:ring"].pressed.emit()
+	await frames()
+	ok(Game.profile.equipped.ring == "r_ember", "and sets a relic in it")
+	# cores
+	fs = s.screen
+	fs.set_service("core")
+	var cid := str(Game.core_in("w_starfall").id)
+	ok(fs.sel == cid and fs.track_btn.has("tune") and fs.track_btn.has("blank"), "Cores: the keyed core in hand, its tuning and a blank core")
+	var tune := texts(fs._tracks)
+	ok(tune.contains("Untuned → Tuned") and tune.contains("250 gold") and tune.contains("Guardian"), "the next tuning and its price in gold and a guardian core")
+	fs.track_btn["tune"].pressed.emit()
+	await frames()
+	ok(int(Game.cores()[cid].level) == 1, "Tune raises the core to Tuned")
+	# recipes
+	fs = s.screen
+	fs.set_service("recipes")
+	ok(fs.workable().size() == Game.recipes().size() and fs._list.get_child_count() == Game.recipes().size(), "Recipes lists every pattern, known and unknown (%d)" % Game.recipes().size())
+	var unknown := ""
+	for r: Dictionary in Game.recipes():
+		if not r.known and unknown == "":
+			unknown = str(r.item)
+	fs.select(unknown)
+	var rt := texts(fs._tracks)
+	ok(unknown != "" and rt.contains("not yet known") and (rt.contains("Taken from the work of") or rt.contains("Orren teaches it")), "an unknown pattern says how it is learned")
+	ok(rt.contains("patterns known"), "and how many are known")
+	s.queue_free()
+	await frames()
+	# the victory screen: knowledge, technique, ability; no shards
+	Game.start_run("courtyard")
+	var need: Array = Game.weapon_mastery("w_starfall").need
+	var r := {}
+	for t: int in 3:
+		Game.profile.rpg2.mastery["w_starfall"] = int(need[t]) - 1
+		var one := Game.on_victory("ashen_sentinel", 60.0)
+		if r.is_empty():
+			r = one
+		else:
+			r.unlocks.append_array(one.unlocks)
+			r.mastery_ups.append_array(one.mastery_ups)
+	var kinds: Array = r.unlocks.map(func(u): return str(u.type)).filter(func(k): return k in ["knowledge", "technique", "ability"])
+	ok(kinds == ["knowledge", "technique", "ability"], "three victories cross the blade's three tiers (%s)" % str(kinds))
+	var d := Duel.new()
+	add_child(d)
+	d.setup("ashen_sentinel", {"skip_intro": true})
+	Overlays.victory(d, Db.foes.ashen_sentinel, r, d.sim, func(): pass)
+	await frames()
+	var vt := ""
+	for n in d.get_children():
+		if n is CanvasLayer and n.has_meta("tweens"):
+			vt = texts(n)
+	ok(vt.contains("KNOWLEDGE  ·  LONG WATCH") and vt.contains("TECHNIQUE  ·  LONG WATCH") and vt.contains("ABILITY  ·  LONG WATCH"), "the victory screen shows the three kinds of unlock")
+	ok(vt.contains("Through the Gap, written into its core") and vt.contains(str(Progression.weapon_def("w_starfall").knowledge)), "with what each opened")
+	ok(not vt.to_lower().contains("shard"), "and no shards")
+	d.queue_free()
+	await frames()
+	Game.set_rpg2(false)
+
+## The revised Chapter I (story_v2): its settings toggle, Who returns, the objective line, Orren's talks.
+func story_v2_screens() -> void:
+	print("-- revised chapter I")
+	Game.settings.story_v2 = false
+	Game.settings.rpg2 = false
+	Game.apply_settings()
+	var col := VBoxContainer.new()
+	add_child(col)
+	SettingsPanel.fill(col)
+	await frames()
+	var rows := {}
+	for b in col.find_children("*", "Button", true, false):
+		var row := (b as Button).get_parent()
+		for l in row.find_children("*", "Label", true, false):
+			if (l as Label).text in ["Progression v2", "Revised Chapter I", "Revised combat timing"]:
+				rows[(l as Label).text] = b
+	ok(rows.size() == 3, "Settings > In testing: Revised combat timing, Progression v2 and Revised Chapter I")
+	(rows["Revised Chapter I"] as Button).pressed.emit()
+	ok(bool(Game.settings.story_v2) and Game.rpg2() and (rows["Progression v2"] as Button).text == "ON" and (rows["Progression v2"] as Button).disabled,
+		"the revised chapter turns on Progression v2, which is held on while it is")
+	(rows["Revised Chapter I"] as Button).pressed.emit()
+	ok(not bool(Game.settings.story_v2) and not Game.rpg2() and not (rows["Progression v2"] as Button).disabled, "and off again")
+	col.queue_free()
+	# Who returns
+	Game.new_game()
+	Game.set_rpg2(true)
+	Game.profile.flags["heir_pending"] = true
+	StoryV2.begin()
+	var h := HeirChoice.new()
+	var went := [false]
+	h.finished.connect(func(): went[0] = true)
+	add_child(h)
+	await frames(3)
+	ok(h.blades().size() == 4 and h._cards.size() == 4 and h.body == "m" and h._name.text == "Corran", "Who returns: his son or his daughter, the name (Corran), the four blades")
+	h.choose_body("f")
+	await frames()
+	ok(h._name.text == "Elin" and h.backdrop.look_now == h.backdrop.knight_look(h.preview_profile()), "his daughter: the name becomes Elin and the knight on the right is her")
+	h.choose_blade("w_dawnline")
+	await frames()
+	ok(h.backdrop.look_now == h.backdrop.knight_look(h.preview_profile()) and str(h.backdrop.look_now.get("weapon_model", "")) == str(h.backdrop.knight_look(Game.trial_profile("w_dawnline")).get("weapon_model", "-")),
+		"Tidewater chosen: she holds it at once")
+	var figs: Array = h.figures()
+	ok(figs.size() == 4 and figs.any(func(f): return str(f[0]) == "Reach" and int(f[3]) < 0), "its figures against Hearthsteel, reach among them (shorter)")
+	ok(Array(h._cards["w_dawnline"].find_children("*", "Label", true, false)).any(func(l): return (l as Label).text.contains("Quick in the hand")), "each blade with Orren's line")
+	h._name.text = "Maren"
+	h._name.text_changed.emit("Maren")
+	h.choose_body("m")
+	ok(h.heir_name == "Maren", "a name typed is kept when the body changes")
+	ok(Game.profile.flags.has("heir_pending") and Game.profile.equipped.weapon != "w_dawnline", "nothing is written before Begin")
+	h.begin()
+	await frames()
+	ok(went[0] and Game.profile.body == "m" and str(Game.profile.name) == "Maren" and Game.profile.equipped.weapon == "w_dawnline" and not Game.profile.flags.has("heir_pending"),
+		"Begin writes the heir, the name and the blade (Game.choose_heir, Game.choose_blade)")
+	ok(not Game.core_in("w_dawnline").is_empty() and StoryV2.seen("1.7"), "the Engine's keyed core is in it, and the unit is marked seen")
+	h.queue_free()
+	await frames()
+	# the objective line
+	var ol := ObjectiveLine.new()
+	add_child(ol)
+	Game.profile.flags[StoryV2.AT] = "1.4"
+	ol.refresh()
+	ok(ol.visible and ol.text == StoryV2.objective() and ol.text == "OPEN THE SEALED RECORDS", "the objective line reads StoryV2.objective(): %s" % ol.text)
+	var hud := DuelHud.new()
+	add_child(hud)
+	await frames()
+	ok(hud.objective != null and hud.objective.visible and hud.objective.text == ol.text, "the duel HUD carries it")
+	Game.profile.flags.erase(StoryV2.FLAG)
+	ol.refresh()
+	hud.objective.refresh()
+	ok(not ol.visible and not hud.objective.visible, "a profile off the revised chapter shows none")
+	hud.queue_free()
+	ol.queue_free()
+	# Orren's talks under his own name in the Lamphouse
+	Game.profile.flags[StoryV2.FLAG] = true
+	Game.profile.flags["witness_found"] = true
+	var s := Sanctuary.new()
+	add_child(s)
+	await frames()
+	s.show_tab("Journal")
+	await frames()
+	var jt := texts(s.content)
+	var topics: Array = Companion.sanctuary_topics()
+	var orren: Array = topics.filter(func(tp): return Array(tp.speakers).has("orren") and not Array(tp.speakers).has("witness"))
+	ok(not orren.is_empty() and jt.contains(Story.display_name("orren").to_upper()) and jt.contains(Story.display_name("witness").to_upper()), "the Talk list has Orren's talks under his name (%d) and the companion's under his" % orren.size())
+	ok(jt.contains("OBJECTIVE"), "the journal heads with the objective")
+	s.queue_free()
+	await frames()
+	Game.profile.flags.erase(StoryV2.FLAG)
+	Game.set_rpg2(false)
+
 func _ready() -> void:
 	Game.save_dir_override = OS.get_cache_dir() + "/hollow_reign_shop_forge_test"
 	DirAccess.make_dir_recursive_absolute(Game.save_dir_override)
@@ -358,5 +594,8 @@ func _ready() -> void:
 	ok(went[0], "Continue moves on")
 	d.queue_free()
 	await frames()
+	await forge_fits(false)
+	await rpg2_screens()
+	await story_v2_screens()
 	print("\nshop_forge: %s" % ("PASS" if failed == 0 else "%d FAILED" % failed))
 	get_tree().quit(1 if failed > 0 else 0)

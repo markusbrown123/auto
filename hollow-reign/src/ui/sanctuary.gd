@@ -38,7 +38,7 @@ var _shop_focus := ""           # item the armoury sent to the shop: in the midd
 var _forging := false
 var forge_room: KnightStage     # Orren's workshop behind the forge tab (KnightStage "forge"): kept up while the tab is
                                 # shown again after a piece is worked, so the room is not built twice
-var _dev := {}                  # capture harness: --item=<id> --mastery=<n> --smith=<mode> --forge=<id>
+var _dev := {}                  # capture harness: --item=<id> --mastery=<n> --smith=<mode> --forge=<id> --tabs=<t>:<tab>[:<scroll>],...
 
 func _ready() -> void:
 	backdrop = Backdrop.new()
@@ -48,7 +48,7 @@ func _ready() -> void:
 	Game.sync_mastery()
 	for a in OS.get_cmdline_user_args():
 		var kv: PackedStringArray = a.trim_prefix("--").split("=")
-		if kv[0] in ["item", "smith", "forge", "mastery", "shopmode", "gold", "mats", "edge", "mods", "quiet"] and kv.size() > 1:
+		if kv[0] in ["item", "smith", "forge", "mastery", "shopmode", "gold", "mats", "edge", "mods", "quiet", "tabs", "blade"] and kv.size() > 1:
 			_dev[kv[0]] = kv[1]
 	if _dev.has("mastery") and _dev.has("item"):
 		Game.profile.mastery[str(_dev.item)] = int(_dev.mastery)
@@ -113,6 +113,15 @@ func _ready() -> void:
 			sel_region = r.id
 	show_tab("Journey")
 	_greet()
+	# capture harness: --tabs=<seconds>:<tab>[:<scroll>],... opens each tab in turn (and scrolls its lists)
+	for step: String in str(_dev.get("tabs", "")).split(",", false):
+		var f := step.split(":")
+		get_tree().create_timer(float(f[0])).timeout.connect(func():
+			show_tab(f[1])
+			if f.size() > 2:
+				await get_tree().process_frame
+				for sc in layer.find_children("*", "ScrollContainer", true, false):
+					sc.scroll_vertical = int(f[2]))
 
 ## While somebody is speaking the whole hub draws its bottom edge up above the subtitle, so a line is never read
 ## across the buttons (the armoury's actions, the shop's Buy) and they are never hidden by it.
@@ -120,9 +129,15 @@ const SPEECH_LIFT := 122.0
 var _lift := 0.0
 var _base_bottom := -1
 
+var _rpg2_seen := false
+
 func _process(delta: float) -> void:
 	if frame == null:
 		return
+	if Game.rpg2() != _rpg2_seen:
+		# Settings > In testing > Progression v2 changed: the purse follows at once (the other tabs rebuild when opened)
+		_rpg2_seen = Game.rpg2()
+		_purse()
 	if _base_bottom < 0:
 		_base_bottom = frame.get_theme_constant("margin_bottom")
 	var want: float = SPEECH_LIFT if Story.busy else 0.0
@@ -133,7 +148,7 @@ func _process(delta: float) -> void:
 
 func _greet() -> void:
 	await get_tree().create_timer(1.0).timeout
-	if not is_inside_tree() or Story.busy:
+	if not is_inside_tree() or Story.busy or _dev.has("quiet"):
 		return
 	if Game.just_died:
 		Game.just_died = false
@@ -178,12 +193,22 @@ func _purse() -> void:
 
 func _purse_text(gold: float) -> void:
 	_gold_shown = gold
+	if Game.rpg2():
+		purse.text = "LV %d  ·  %d GOLD" % [int(Game.profile.get("level", 1)), int(roundf(gold))]      # one currency (rpg2)
+		return
 	purse.text = "LV %d  ·  %d GOLD\n%d SHARDS" % [int(Game.profile.get("level", 1)), int(roundf(gold)), int(Game.profile.shards)]
 
 ## From the armoury's Upgrade: the forge, with that item at the head of the list.
 func open_forge(id: String) -> void:
 	smith_mode = "Upgrade"
 	_smith_focus = id
+	show_tab("Blacksmith")
+
+## Progression v2: from the armoury, one of Orren's services ("upgrade", "reinforce", "socket", "core", "recipes"),
+## with that item or core first where it is given.
+func open_forge_service(service: String, focus: String = "") -> void:
+	smith_mode = service
+	_smith_focus = focus
 	show_tab("Blacksmith")
 
 ## From the armoury, for a piece Orren sells: the shop's wares, with that piece in the middle of the row.
@@ -214,6 +239,8 @@ func _dev_state() -> void:
 		Game.profile.gold = keep[0]
 		Game.profile.shards = keep[1]
 		Game.profile.materials = keep[2]
+	if _dev.has("blade"):
+		Game.choose_blade(str(_dev.blade))       # one of the four starters, with the Engine's keyed core under rpg2
 	if _dev.has("edge"):
 		Game.profile.edge[str(_dev.edge).get_slice(":", 0)] = int(str(_dev.edge).get_slice(":", 1))
 
@@ -286,6 +313,7 @@ func _wrap(text: String, size: int = 19, color: Color = UI.DIM) -> Label:
 # ================================================================ Journey
 func _tab_journey() -> void:
 	var ng: int = Game.profile.ng
+	content.add_child(ObjectiveLine.new())      # story_v2: the chapter's objective (hidden otherwise)
 	content.add_child(UI.title("The Road" if ng == 0 else "The Road  ·  Return %d" % ng, 24))
 	var cols := _row()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -389,6 +417,8 @@ func _tab_blacksmith() -> void:
 	var fs := ForgeScreen.new(self, _smith_focus)
 	if smith_mode == "Patterns":
 		fs.mode = "Patterns"
+	elif Game.rpg2() and ForgeScreen.SERVICES.any(func(sv): return sv[0] == smith_mode):
+		fs.mode = smith_mode                 # Progression v2: one of Orren's five services
 	screen = fs
 	stage.add_child(fs)
 
@@ -556,19 +586,32 @@ func _bosses_slain() -> int:
 ## Every combo the knight has found, and the shape of the ones still unfound.
 func _tab_journal() -> void:
 	var p: Dictionary = Game.profile
+	content.add_child(ObjectiveLine.new(20))    # story_v2: the chapter's objective heads the journal (hidden otherwise)
 	var cls := str(Game.stats().get("weapon_cls", "sword"))
 	# conversations with the companions: unheard first; each can be heard again from here
 	if has_node("/root/Companion") and Companion.witness_found():
 		var topics: Array = Companion.sanctuary_topics()
+		# Orren's own talks (the revised Chapter I) go under his name, the companion's under his; with none of
+		# Orren's the list is one, as in Phone Test 03
+		var orren: Array = topics.filter(func(tp): return Array(tp.speakers).has("orren") and not Array(tp.speakers).has("witness"))
+		var groups: Array = [["", topics]] if orren.is_empty() else [[Story.display_name("witness"), topics.filter(func(tp): return not orren.has(tp))], [Story.display_name("orren"), orren]]
 		if not topics.is_empty():
 			var th := _row()
 			content.add_child(th)
 			th.add_child(UI.title("Talk", 22))
+		for grp: Array in groups:
+			if (grp[1] as Array).is_empty():
+				continue
 			var flow := HFlowContainer.new()
 			flow.add_theme_constant_override("h_separation", 8)
 			flow.add_theme_constant_override("v_separation", 6)
+			if str(grp[0]) != "":
+				var who := UI.label(str(grp[0]).to_upper(), 16, UI.DIM, "head")
+				who.custom_minimum_size.x = 96
+				who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				flow.add_child(who)
 			content.add_child(flow)
-			for tp in topics:
+			for tp in grp[1]:
 				var b := UI.button(str(tp.title), 18, 0)
 				if not bool(tp.heard):
 					b.add_theme_color_override("font_color", UI.GOLD)

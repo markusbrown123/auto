@@ -41,6 +41,7 @@ func _ready() -> void:
 	col.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	m.add_child(col)
 	col.add_child(UI.header("Chronicle", func(): closed.emit()))
+	col.add_child(ObjectiveLine.new(20))       # story_v2: the chapter's objective (hidden otherwise)
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 8)
 	col.add_child(_tabs)

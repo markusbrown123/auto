@@ -13,6 +13,13 @@ extends Control
 ## knight from `Game.trial_profile` (a copy).
 ##
 ## One function shows an item on the knight: `apply_preview(slot, id)`.
+##
+## Progression v2 (Game.rpg2(); docs/PROGRESSION_DESIGN.md): the row along the bottom is the owner's eight categories.
+## A category's column lists every piece of its parts (Game.items_for_category: a cuirass row then the pauldrons), with
+## the parts as tabs above it (each with what is worn in it); relics show the two sockets, and Weapon cores is a panel
+## of the house's cores (level, the abilities learned and held ready, where each is set) in place of the column. The
+## card shows a blade's role, reach, finish, Orren's line and its core, and offers to have Orren move the core into a
+## blade that has none. With the switch off this screen is exactly Phone Test 03's.
 
 ## The row of slot tiles, from the head down and then the hands and trinkets; every slot of Db.EQUIP_SLOTS has a tile.
 const LEFT_COL := ["helm", "shoulders", "chest", "gauntlets", "legs", "boots"]
@@ -61,6 +68,10 @@ const FRAME := {"legs": [-0.05, 1.32], "boots": [-0.05, 1.12]}
 ## How close the camera comes for a slot's close-up (KnightStage.zoom); the others use FOCUS[slot][3].
 const CLOSE := {"weapon": 0.62, "shield": 0.6, "offhand": 0.5}
 const PULSE := 1.5                # seconds the camera stays in on the blade after it changes
+## Progression v2: each category's mark on the row, and the name of each part (and of each relic socket).
+const CAT_GLYPH := {"sword": "weapon", "shield": "shield", "helmet": "helm", "chest": "chest", "gauntlets": "gauntlets", "legs": "legs", "relic": "relic", "core": "core"}
+const PART_NAME := {"weapon": "Blade", "offhand": "Paired blade", "chest": "Cuirass", "shoulders": "Pauldrons", "legs": "Greaves", "boots": "Boots", "relic": "Socket I", "ring": "Socket II"}
+const PARTS_H := 64.0             # the part tabs above a category's column
 
 var host: Node                    # the Sanctuary (open_forge, refresh_purse, layer)
 var backdrop: Backdrop
@@ -128,6 +139,16 @@ var _first_frame := true
 var _clip_meta := {}
 var _demo: Array = []
 var _demo_drag := {}
+# ---- Progression v2 (rpg2) only
+var cat := ""                     # the open category; "" with the switch off (the row is the eleven slots)
+var socket := "relic"             # relics: the socket Equip sets the piece in ("relic" is socket I, "ring" socket II)
+var core_sel := ""                # cores: the core looked at
+var _cat_built := ""
+var _parts: HBoxContainer         # the part tabs above a category's column
+var _rpg: VBoxContainer           # the card's lines for a blade: role and reach, finish, Orren's line, its core
+var _offer: Button                # "Have Orren move the core" (an equipped blade with an empty housing)
+var _cores: PanelContainer        # the cores, in place of the column
+var _core_list: VBoxContainer
 
 func _init(sanctuary: Node, bd: Backdrop, start_slot: String, start_item: String = "") -> void:
 	host = sanctuary
@@ -135,6 +156,8 @@ func _init(sanctuary: Node, bd: Backdrop, start_slot: String, start_item: String
 	slot = start_slot if RAIL.has(start_slot) else "weapon"
 	if start_item != "" and RAIL.has(str(Db.item(start_item).get("slot", ""))):
 		slot = str(Db.item(start_item).slot)
+	if Game.rpg2():
+		cat = Progression.category_of_slot(slot)
 	set_meta("start_item", start_item)
 
 func _ready() -> void:
@@ -153,7 +176,10 @@ func _ready() -> void:
 	stage_view.light_up(true, "armory")
 	backdrop.refresh_knight()
 	_rig_ready()
-	_enter_slot(slot, str(get_meta("start_item")))
+	if cat != "":
+		_enter_cat(cat, str(get_meta("start_item")))
+	else:
+		_enter_slot(slot, str(get_meta("start_item")))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--armory_demo="):
 			for step: String in a.trim_prefix("--armory_demo=").split(",", false):
@@ -284,6 +310,16 @@ func _build() -> void:
 	_count = UI.label("", 18, UI.DIM)
 	head.add_child(_count)
 	_case.add_child(head)
+	if Game.rpg2():
+		_parts = HBoxContainer.new()
+		_parts.add_theme_constant_override("separation", 6)
+		_parts.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		_parts.offset_top = 38.0
+		_parts.offset_left = 4.0
+		_parts.offset_right = -30.0
+		_parts.offset_bottom = 38.0 + PARTS_H
+		_case.add_child(_parts)
+		_build_cores()
 	_build_drawer()
 	# ---------------- along the bottom: one row of slots
 	_row = HBoxContainer.new()
@@ -292,7 +328,7 @@ func _build() -> void:
 	_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_row)
-	for s: String in RAIL:
+	for s: String in rail_keys():
 		_row.add_child(_tile(s))
 	resized.connect(_size_tiles)
 	# ---------------- between the piece and the knight: the card
@@ -339,12 +375,24 @@ func _build() -> void:
 	_mastery.add_theme_constant_override("separation", 10)
 	_mastery.custom_minimum_size.y = 24
 	cv.add_child(_mastery)
+	_rpg = VBoxContainer.new()
+	_rpg.add_theme_constant_override("separation", 0)
+	_rpg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rpg.visible = false
+	cv.add_child(_rpg)
 	cv.add_child(UI.rule(Color(0.3, 0.27, 0.2, 0.7)))
 	_keys = VBoxContainer.new()
 	_keys.add_theme_constant_override("separation", -2)
 	cv.add_child(_keys)
 	_hint = _wrapped("", 18, UI.GOLD_DIM.lightened(0.25), 2)
 	cv.add_child(_hint)
+	_offer = _btn("", 0, 18)
+	_offer.custom_minimum_size.y = UI.TAP
+	_offer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_offer.visible = false
+	_offer.tooltip_text = "Orren unseats the core and sets it in this blade's housing"
+	_offer.pressed.connect(_move_core)
+	cv.add_child(_offer)
 	var acts := HBoxContainer.new()
 	acts.add_theme_constant_override("separation", 6)
 	cv.add_child(acts)
@@ -358,6 +406,9 @@ func _build() -> void:
 	_upgrade.custom_minimum_size.y = TAP
 	_upgrade.tooltip_text = "Take it to Orren's forge"
 	_upgrade.pressed.connect(func():
+		if cat == "core":
+			host.call("open_forge_service", "core", core_sel)
+			return
 		var id := _centre_id()
 		if not Game.owns(id) and Game.buy_price(id) > 0:
 			host.call("open_shop", id)
@@ -480,12 +531,21 @@ func _card_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch or (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT):
 		_hold = 0.0 if e.pressed else -1.0
 
+## The keys of the row along the bottom: the eleven slots, or with Progression v2 the eight categories.
+static func rail_keys() -> Array:
+	if not Game.rpg2():
+		return RAIL
+	var out: Array = []
+	for c: Dictionary in Game.categories():
+		out.append(str(c.id))
+	return out
+
 func _tile(s: String) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(TILE_W, TAP)
 	b.focus_mode = Control.FOCUS_NONE
-	b.tooltip_text = str(TITLE[s])
-	var g := InvGlyph.new(s, UI.DIM, 0, 32.0)
+	b.tooltip_text = str(TITLE.get(s, Progression.category(s).get("name", s)))
+	var g := InvGlyph.new(str(CAT_GLYPH.get(s, s)) if Game.rpg2() else s, UI.DIM, 0, 32.0)
 	g.name = "Glyph"
 	g.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	g.offset_left = -16
@@ -505,8 +565,10 @@ func _tile(s: String) -> Button:
 	b.add_child(lv)
 	b.pressed.connect(func():
 		Sfx.play("ui_tap", -6.0)
-		if s == slot:
+		if s == (cat if cat != "" else slot):
 			_set_focus(not focused)
+		elif cat != "":
+			_enter_cat(s)
 		else:
 			_enter_slot(s))
 	_rail[s] = b
@@ -554,6 +616,13 @@ static func state_of(id: String) -> Array:
 ## (in Orren's stock, seen, heard of) by rank, then the ones never met, as silhouettes.
 func _build_entries() -> Array:
 	var out: Array = []
+	if cat == "core":
+		return out
+	if cat != "":
+		# Progression v2: every part of the category, each part's held pieces first, then the rest of what it offers
+		for row: Dictionary in Game.items_for_category(cat, true):
+			out.append(_entry(str(row.id)))
+		return out
 	for id: String in Game.sorted_items([slot]):
 		out.append(_entry(id))
 	var rest: Array = []
@@ -587,8 +656,25 @@ func _centre_id() -> String:
 func _centre_item() -> Dictionary:
 	return Db.item(_centre_id())
 
+## Progression v2: opens a category on the part `want_item` belongs to (else the part last looked at, else its first).
+func _enter_cat(c: String, want_item: String = "") -> void:
+	cat = c
+	if c == "relic":
+		# Equip fills the second socket while it is open and empty and the first is taken
+		socket = "ring" if Game.relic_socket_open("ring") and Game.profile.equipped.get("ring") == null and Game.profile.equipped.get("relic") != null else "relic"
+	var slots: Array = Progression.category(c).get("slots", [])
+	var s := slot
+	if c == "core":
+		s = "weapon"
+	elif want_item != "" and slots.has(str(Db.item(want_item).get("slot", ""))):
+		s = str(Db.item(want_item).slot)
+	elif not slots.has(s):
+		s = str(slots[0])
+	_enter_slot(s, want_item)
+
 func _enter_slot(s: String, want_item: String = "") -> void:
-	var changed := s != slot
+	var changed := s != slot or cat != _cat_built
+	_cat_built = cat
 	slot = s
 	_show_grid(false)
 	if changed:
@@ -610,12 +696,25 @@ func _enter_slot(s: String, want_item: String = "") -> void:
 		if str(entries[i].id) == want_item or (want_item == "" and equipped != null and str(entries[i].id) == str(equipped)):
 			at = i
 	carousel.set_entries(entries, at)
-	_title.text = str(TITLE[slot]).to_upper()
+	_title.text = str(TITLE[slot]).to_upper() if cat == "" else str(Progression.category(cat).get("name", cat)).to_upper()
+	if cat != "":
+		carousel.visible = cat != "core"
+		carousel.offset_top = PARTS_H + 44.0 if Progression.category(cat).get("slots", []).size() > 1 else 0.0
+		_cores.visible = cat == "core"
+		if cat == "core":
+			_show_more(false)
+			if not Game.cores().has(core_sel):
+				core_sel = _core_in_hand()
+				if core_sel == "" and not _core_ids().is_empty():
+					core_sel = str(_core_ids()[0])
+		_fill_parts()
 	var held := 0
 	for e: Dictionary in entries:
 		if not e.locked:
 			held += 1
 	_count.text = "%d of %d held" % [held, entries.size()] if not entries.is_empty() else ""
+	if cat == "core":
+		_count.text = "%d held" % _core_ids().size()
 	_sort.text = "SORT: " + str(Game.SORT_NAME[str(Game.profile.get("inv_sort", "equipped"))]).to_upper()
 	_act.disabled = slot not in ["weapon", "shield"]
 	_act.text = "BLOCK" if slot == "shield" else "ATTACK"
@@ -626,7 +725,7 @@ func _enter_slot(s: String, want_item: String = "") -> void:
 	if stage_view:
 		stage_view.yaw_user = 0.0
 	if changed or _first_frame:
-		focused = false
+		focused = cat == "core"          # a core is looked at in its blade's pommel: the camera goes in on the blade
 		_pulse = 0.0
 	_preview_now(_centre_id(), false)
 	_apply_stance()
@@ -635,24 +734,35 @@ func _enter_slot(s: String, want_item: String = "") -> void:
 func _paint_rail() -> void:
 	for s: String in _rail:
 		var b: Button = _rail[s]
-		var id = Game.profile.equipped.get(s)
+		var id = Game.profile.equipped.get(s) if cat == "" else _worn_in(s)
 		# no boxes: the open slot is gold over a gold line; under the others a thin line in the worn piece's rank
 		var edge: Color = Color(Db.rarity_color(Db.item(str(id))), 0.55) if id != null else Color(0.24, 0.23, 0.21, 0.5)
 		for state in ["normal", "hover", "pressed", "disabled"]:
 			var sb := StyleBoxFlat.new()
-			sb.bg_color = Color(0.5, 0.42, 0.26, 0.1) if s == slot else (Color(1, 1, 1, 0.04) if state == "pressed" else Color(0, 0, 0, 0))
-			sb.border_color = UI.GOLD if s == slot else edge
-			sb.border_width_bottom = 3 if s == slot else 1
+			var open_now: bool = s == (slot if cat == "" else cat)
+			sb.bg_color = Color(0.5, 0.42, 0.26, 0.1) if open_now else (Color(1, 1, 1, 0.04) if state == "pressed" else Color(0, 0, 0, 0))
+			sb.border_color = UI.GOLD if open_now else edge
+			sb.border_width_bottom = 3 if open_now else 1
 			sb.set_content_margin_all(2)
 			b.add_theme_stylebox_override(state, sb)
 		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		var g: InvGlyph = b.get_node("Glyph")
-		g.color = UI.GOLD if s == slot else (Color(UI.BONE, 0.8) if id != null else Color(0.4, 0.38, 0.35))
+		var lit: bool = s == (slot if cat == "" else cat)
+		g.color = UI.GOLD if lit else (Color(UI.BONE, 0.8) if id != null else Color(0.4, 0.38, 0.35))
 		g.queue_redraw()
 		var lv: Label = b.get_node("Level")
-		var n := Game.upgrade_level(str(id)) if id != null else 0
+		var n := Game.upgrade_level(str(id)) if id != null and s != "core" else 0
 		lv.text = ("+%d" % n) if n > 0 else ""
-		lv.add_theme_color_override("font_color", UI.GOLD if s == slot else UI.DIM)
+		lv.add_theme_color_override("font_color", UI.GOLD if lit else UI.DIM)
+		if cat != "":
+			if s == "core":
+				var c := Game.core_in()
+				lv.text = UI.roman(int(c.level)) if not c.is_empty() and int(c.level) > 0 else ""
+				g.color = UI.GOLD if lit else (Color(UI.BONE, 0.8) if not c.is_empty() else Color(0.4, 0.38, 0.35))
+				b.tooltip_text = "Weapon cores: " + (_core_name(c) + " in the blade in hand" if not c.is_empty() else "none in the blade in hand")
+			else:
+				b.tooltip_text = str(Progression.category(s).get("name", s)) + (": " + str(Db.item(str(id)).name) if id != null else ": nothing worn")
+			continue
 		b.tooltip_text = str(TITLE[s]) + (": " + str(Db.item(str(id)).name) if id != null else ": nothing worn")
 
 # ---------------------------------------------------------------- grid
@@ -716,6 +826,7 @@ func _show_grid(on: bool) -> void:
 
 # ================================================================ what is in the middle
 func _on_centred(_i: int) -> void:
+	_follow_part()
 	_fill_light()
 	_detail_due = 0.12
 	# a finger resting on an item for a moment is as good as letting go of it
@@ -725,6 +836,7 @@ func _on_centred(_i: int) -> void:
 func _on_settled(_i: int) -> void:
 	_rapid = _clock - _last_settle < 0.7
 	_last_settle = _clock
+	_follow_part()
 	_fill_light()
 	_fill_detail()
 	_detail_due = -1.0
@@ -736,6 +848,12 @@ func _fill_light() -> void:
 	for c in _meta.get_children():
 		_meta.remove_child(c)
 		c.queue_free()
+	if cat == "core":
+		_fill_core_card()
+		return
+	if _rpg:
+		GearUI.clear(_rpg)
+		_rpg.visible = false
 	if entries.is_empty():
 		_name.text = str(TITLE[slot]).to_upper()
 		_name.add_theme_color_override("font_color", UI.DIM)
@@ -769,6 +887,8 @@ func _fill_light() -> void:
 	var kl := _clipped(kind if not e.dark else "Not yet found", 20, e.color)
 	_meta.add_child(kl)
 	_fill_mastery(e, it, lvl)
+	if cat != "":
+		_fill_rpg(e, it)
 	var st := state_of(str(e.id))
 	_state.text = str(st[0])
 	_state.add_theme_color_override("font_color", st[1])
@@ -895,11 +1015,17 @@ func _delta_text(r: Dictionary) -> String:
 ## The stat block: always against what is equipped. A green up-arrow is better and a red down-arrow worse
 ## whichever way the figure itself moved (a quicker swing is an up-arrow with a minus).
 func _fill_detail() -> void:
+	if cat == "core":
+		_fill_core_card()
+		return
 	for holder: Control in [_stats, _keys]:
 		for c in holder.get_children():
 			holder.remove_child(c)
 			c.queue_free()
 	_rows = []
+	if _offer:
+		_offer.visible = false
+	_more.disabled = false
 	_compare.add_theme_color_override("font_color", UI.GOLD if compare_on else UI.BONE)
 	if entries.is_empty():
 		_stats_head.text = ""
@@ -936,6 +1062,15 @@ func _fill_detail() -> void:
 				_stat_row(str(r.label), str(r.then_text), col, int(r.better), _delta_text(r) if int(r.better) != 0 else "")
 		if not any and not compare_on:
 			_stat_row("No change to your numbers", "")
+	if cat != "" and it.slot == "weapon":
+		# Progression v2: reach, a multiple of the class's hit band, against the blade in hand
+		var reach := Game.weapon_reach(id)
+		var held := Game.weapon_reach()
+		var d := reach - held
+		if worn or is_equal_approx(reach, held):
+			_stat_row("Reach", "×%.2f" % reach)
+		else:
+			_stat_row("Reach", ("×%.2f → ×%.2f" % [held, reach]) if compare_on else "×%.2f" % reach, GOOD if d > 0.0 else BAD, 1 if d > 0.0 else -1, "" if compare_on else ("+" if d > 0.0 else "−") + "%.2f" % absf(d))
 	# every figure in the panel behind More; the first three on the card (never the equipped → this pairs: too wide)
 	for r: Array in _rows:
 		_put_row(_stats, r, 22)
@@ -949,6 +1084,10 @@ func _fill_detail() -> void:
 	# --- what can be done with it
 	_equip.disabled = not own or (worn and slot == "weapon")
 	_equip.text = "LOCKED" if not own else (("EQUIPPED" if slot == "weapon" else "REMOVE") if worn else "EQUIP")
+	if cat == "relic" and own and not worn:
+		_equip.text = "SET IN " + str(PART_NAME[_socket_target()]).to_upper()
+	if cat != "" and slot == "weapon" and own and worn:
+		_fill_offer(id)
 	_upgrade.disabled = not own or slot not in UPGRADABLE or (slot != "weapon" and Game.upgrade_level(id) >= Stats.MAX_UPGRADE)
 	_upgrade.text = "PERFECTED" if own and slot in UPGRADABLE and slot != "weapon" and Game.upgrade_level(id) >= Stats.MAX_UPGRADE else "UPGRADE"
 	_upgrade.tooltip_text = "Take it to Orren's forge"
@@ -966,10 +1105,25 @@ func _fill_detail() -> void:
 	_fav_star.queue_redraw()
 
 func _do_equip() -> void:
+	if cat == "core":
+		# Progression v2: the core looked at goes into the blade in hand (Orren's fee when it is moved)
+		var w = Game.profile.equipped.get("weapon")
+		if w != null and core_sel != "" and Game.set_core(core_sel, str(w)):
+			Sfx.play("ui_confirm", -4.0)
+		return
 	var id := _centre_id()
 	if id == "" or not Game.owns(id):
 		return
 	Sfx.play("ui_confirm", -4.0)
+	if cat == "relic":
+		# Progression v2: the two sockets hold relics and rings alike
+		if Game.is_equipped(id):
+			for s: String in ["relic", "ring"]:
+				if Game.profile.equipped.get(s) == id:
+					Game.unequip(s)
+		else:
+			Game.socket_relic(id, _socket_target())
+		return
 	if Game.is_equipped(id):
 		Game.unequip(slot)
 	else:
@@ -1155,6 +1309,24 @@ func _fill_mastery(e: Dictionary, it: Dictionary, _lvl: int) -> void:
 	_mastery.visible = not (e.locked or it.is_empty())
 	if not _mastery.visible:
 		return
+	if cat != "" and it.slot == "weapon":
+		# Progression v2: the blade's own track, three tiers (knowledge, technique, ability); the bar runs to the next
+		var wm := Game.weapon_mastery(str(e.id))
+		var t := int(wm.tier)
+		var top: bool = t >= 3
+		_mastery.add_child(UI.label(["MASTERY", "KNOWLEDGE", "TECHNIQUE", "ABILITY"][clampi(t, 0, 3)], 18, UI.GOLD if t > 0 else UI.DIM, "head"))
+		var marks := InvGlyph.new("marks", UI.GOLD, t, 16.0)
+		marks.total = 3
+		_mastery.add_child(marks)
+		var tbar := UI.bar(UI.GOLD if top else UI.GOLD_DIM.lightened(0.25), 8.0)
+		tbar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tbar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var goal := int(wm.need[mini(t, wm.need.size() - 1)])
+		tbar.max_value = maxi(goal, 1)
+		tbar.value = mini(int(wm.points), goal)
+		_mastery.add_child(tbar)
+		_mastery.add_child(UI.label("%d/%d" % [int(wm.points), goal], 18, UI.GOLD if top else UI.BONE, "bold"))
+		return
 	var tier := Game.mastery_tier(str(e.id))
 	var need := maxi(Stats.mastery_needed(it), 1)
 	var have := Game.mastery_points(str(e.id))
@@ -1176,6 +1348,442 @@ static func empty_note(s: String) -> String:
 			return "Your paired blades fill both hands"
 		return "Nothing is made for the off hand yet"
 	return "Nothing of this kind yet. The road provides."
+
+# ================================================================ Progression v2 (rpg2): parts, sockets, cores
+## What is worn in a category: its first part with something in it (a blade, a cuirass, a relic), else null.
+func _worn_in(c: String) -> Variant:
+	for s: String in Progression.category(c).get("slots", []):
+		var id = Game.profile.equipped.get(s)
+		if id != null:
+			return id
+	return null
+
+## The column has moved onto another part of the category (from the cuirasses to the pauldrons): the camera, the
+## stance and the part tabs follow it; the column itself is not rebuilt.
+func _follow_part() -> void:
+	if cat == "" or cat == "core" or entries.is_empty() or carousel.index >= entries.size():
+		return
+	var s := str(entries[carousel.index].slot)
+	if s == slot:
+		return
+	slot = s
+	_act.disabled = slot not in ["weapon", "shield"]
+	_apply_stance()
+	_set_focus(focused)
+	_fill_parts()
+
+## The socket Equip sets a relic in: the one chosen above the column, while it is open.
+func _socket_target() -> String:
+	return socket if socket == "relic" or Game.relic_socket_open(socket) else "relic"
+
+## The part tabs above a category's column: each part's name and what is worn in it (a relic socket Orren has not
+## opened says so, and takes you to his bench).
+func _fill_parts() -> void:
+	if _parts == null:
+		return
+	GearUI.clear(_parts)
+	var slots: Array = Progression.category(cat).get("slots", []) if cat != "" else []
+	_parts.visible = slots.size() > 1
+	if not _parts.visible:
+		return
+	for s: String in slots:
+		var on: bool = (_socket_target() == s) if cat == "relic" else (s == slot)
+		var locked: bool = cat == "relic" and not Game.relic_socket_open(s)
+		var worn = Game.profile.equipped.get(s)
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size.y = PARTS_H
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_contents = true
+		b.tooltip_text = str(PART_NAME[s]) + (": opened by Orren" if locked else "")
+		for state: String in ["normal", "hover", "pressed"]:
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.5, 0.42, 0.26, 0.14) if on else Color(0.03, 0.03, 0.036, 0.82 if state != "pressed" else 0.95)
+			sb.border_color = UI.GOLD if on else Color(0.3, 0.27, 0.2, 0.8)
+			sb.border_width_bottom = 3 if on else 1
+			sb.border_width_top = 1
+			sb.border_width_left = 1
+			sb.border_width_right = 1
+			b.add_theme_stylebox_override(state, sb)
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", -2)
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		v.offset_left = 12
+		v.offset_right = -10
+		v.offset_top = 6
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		var head := HBoxContainer.new()
+		head.add_theme_constant_override("separation", 6)
+		head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if locked:
+			head.add_child(InvGlyph.new("lock", UI.DIM, 0, 15.0))
+		head.add_child(_clipped(str(PART_NAME[s]).to_upper(), 16, UI.GOLD if on else UI.DIM, "head"))
+		v.add_child(head)
+		var sub := "Orren opens it" if locked else (str(Db.item(str(worn)).name) if worn != null else "Nothing worn")
+		v.add_child(_clipped(sub, 19, UI.BONE if worn != null else UI.DIM, "bold" if worn != null else "body"))
+		b.add_child(v)
+		b.pressed.connect(func(): _part_pressed(s))
+		_parts.add_child(b)
+
+## A part tab: the column goes to what is worn in that part (else its first piece). A relic socket is chosen as the
+## one Equip sets a relic in; a closed one takes you to Orren, who opens it.
+func _part_pressed(s: String) -> void:
+	Sfx.play("ui_tap", -6.0)
+	if cat == "relic":
+		if not Game.relic_socket_open(s):
+			host.call("open_forge_service", "socket", "")
+			return
+		socket = s
+	var worn = Game.profile.equipped.get(s)
+	var at := -1
+	for i in entries.size():
+		if worn != null and str(entries[i].id) == str(worn):
+			at = i
+			break
+		if at < 0 and str(entries[i].slot) == s:
+			at = i
+	if at >= 0 and at != carousel.index:
+		carousel.jump(at)
+		_on_centred(at)
+		_on_settled(at)
+	else:
+		_fill_parts()
+		_fill_detail()
+
+## The card's lines for a blade: its role and reach (against the blade in hand), its finish, Orren's line and the core
+## in its pommel. For a part of a category, which part it is; for a relic, the socket it is set in.
+func _fill_rpg(e: Dictionary, it: Dictionary) -> void:
+	GearUI.clear(_rpg)
+	_rpg.visible = false
+	if bool(e.dark) or it.is_empty():
+		return
+	var id := str(e.id)
+	if it.slot == "weapon":
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var role := str(it.get("role", ""))
+		h.add_child(UI.label((role if role != "" else str(Db.classes[it.cls].name)).to_upper(), 17, UI.GOLD_DIM.lightened(0.35), "head"))
+		var reach := Game.weapon_reach(id)
+		var held := Game.weapon_reach()
+		var same: bool = Game.is_equipped(id) or is_equal_approx(reach, held)
+		var col: Color = UI.BONE if same else (GOOD if reach > held else BAD)
+		h.add_child(UI.label("·  REACH ×%.2f" % reach, 17, col, "head"))
+		if not same:
+			h.add_child(InvGlyph.new("up" if reach > held else "down", col, 0, 12.0))
+		_rpg.add_child(h)
+		var fin = it.get("finish")
+		if fin is Dictionary and str(fin.get("text", "")) != "":
+			_rpg.add_child(_wrapped(str(fin.text), 17, UI.DIM, 2))
+		if str(it.get("line", "")) != "":
+			_rpg.add_child(_wrapped("Orren: \u201c%s\u201d" % str(it.line), 18, UI.GOLD_DIM.lightened(0.35), 2))
+		if Game.owns(id):
+			var c := Game.core_in(id)
+			_rpg.add_child(_clipped(("Core: " + _core_summary(c)) if not c.is_empty() else "Core housing empty", 18, UI.BONE if not c.is_empty() else UI.DIM))
+	elif Progression.category(cat).get("parts", {}).has(str(it.slot)):
+		_rpg.add_child(_clipped("%s  ·  part of the %s" % [str(PART_NAME.get(it.slot, it.slot)), str(Progression.category(cat).name).to_lower()], 17, UI.DIM))
+	elif cat == "relic":
+		for s: String in ["relic", "ring"]:
+			if Game.profile.equipped.get(s) == id:
+				_rpg.add_child(_clipped("Set in " + str(PART_NAME[s]).to_lower(), 17, UI.GOLD_DIM.lightened(0.35)))
+	_rpg.visible = _rpg.get_child_count() > 0
+
+## The blade in hand has an empty housing and the house holds a core: Orren offers to move it there.
+func _fill_offer(id: String) -> void:
+	if not Game.core_in(id).is_empty():
+		return
+	var mv := _movable_core(id)
+	if mv == "":
+		return
+	var c: Dictionary = Game.cores()[mv]
+	var cost := Game.set_core_cost(mv)
+	var block := Game.set_core_block(mv, id)
+	var price := "FREE" if int(cost.get("gold", 0)) <= 0 else "%d GOLD" % int(cost.gold)
+	_offer.text = ("HAVE ORREN MOVE THE CORE" if str(c.set_in) != "" else "HAVE ORREN SET THE CORE") + "  ·  " + price
+	_offer.disabled = block != ""
+	_offer.tooltip_text = block if block != "" else "Orren unseats the core and sets it in this blade's housing"
+	_offer.set_meta("core", mv)
+	_offer.visible = true
+	var ready: Array = []
+	for a: String in c.active:
+		ready.append(str(Progression.ability(a).get("name", a)))
+	_hint.text = "The %s%s brings %s." % [_core_name(c).to_lower(), (" in " + str(Db.item(str(c.set_in)).name)) if str(c.set_in) != "" else "",
+		", ".join(ready) if not ready.is_empty() else "no ability yet"] + ("  " + block if block != "" else "")
+	_hint.add_theme_color_override("font_color", BAD if block != "" else UI.GOLD_DIM.lightened(0.25))
+	_hint.visible = true
+
+## The core Orren would move into `weapon`: the heir's keyed core first, else any other the house holds.
+func _movable_core(weapon: String) -> String:
+	var best := ""
+	for cid: String in _core_ids():
+		var c: Dictionary = Game.cores()[cid]
+		if bool(c.retired) or str(c.set_in) == weapon or str(c.kind) == "master":
+			continue
+		if best == "" or (str(c.kind) == "keyed" and str(Game.cores()[best].kind) != "keyed"):
+			best = cid
+	return best
+
+func _move_core() -> void:
+	var w = Game.profile.equipped.get("weapon")
+	var mv := str(_offer.get_meta("core", ""))
+	if w == null or mv == "":
+		return
+	if Game.set_core(mv, str(w)):
+		Sfx.play("loot", -6.0)
+
+# ---------------------------------------------------------------- cores
+func _core_name(c: Dictionary) -> String:
+	return str(Db.progression.get("cores", {}).get("kinds", {}).get(str(c.get("kind", "")), {}).get("name", "Core"))
+
+func _level_name(c: Dictionary) -> String:
+	var lvl := int(c.get("level", 0))
+	for l: Dictionary in Db.progression.get("cores", {}).get("levels", []):
+		if int(l.level) == lvl:
+			return str(l.name)
+	return "Untuned"
+
+## "Keyed core · Tuned · Singing Edge ready"
+func _core_summary(c: Dictionary) -> String:
+	var ready: Array = []
+	for a: String in c.get("active", []):
+		ready.append(str(Progression.ability(a).get("name", a)))
+	return "%s · %s · %s" % [_core_name(c), _level_name(c), (", ".join(ready) + " ready") if not ready.is_empty() else "no ability ready"]
+
+func _core_in_hand() -> String:
+	return str(Game.core_in().get("id", ""))
+
+## The house's cores: the one in the blade in hand, then those set in other blades, then the unset, then the retired.
+func _core_ids() -> Array:
+	var hand := _core_in_hand()
+	var rank := func(cid: String) -> int:
+		var c: Dictionary = Game.cores()[cid]
+		return 3 if bool(c.retired) else (0 if cid == hand else (1 if str(c.set_in) != "" else 2))
+	var ids: Array = Game.cores().keys()
+	ids.sort_custom(func(a, b): return rank.call(a) < rank.call(b) if rank.call(a) != rank.call(b) else str(a) < str(b))
+	return ids
+
+## How an ability charges, in words: "3 perfect parries".
+const CHARGE_WORDS := {"perfect_parry": ["perfect parry", "perfect parries"], "perfect_block": ["timed block", "timed blocks"],
+	"dodge": ["dodge", "dodges"], "hit": ["cut that lands", "cuts that land"], "stagger": ["stagger", "staggers"]}
+static func charge_text(ab: String) -> String:
+	var ch: Dictionary = Progression.ability(ab).get("charge", {})
+	var n := int(ch.get("need", 1))
+	var w: Array = CHARGE_WORDS.get(str(ch.get("on", "")), [str(ch.get("on", "")), str(ch.get("on", ""))])
+	return "%d %s" % [n, w[0] if n == 1 else w[1]]
+
+func _build_cores() -> void:
+	_cores = UI.panel(Color(0.024, 0.024, 0.03, 0.9), Color(0.26, 0.24, 0.19))
+	_cores.get_theme_stylebox("panel").set_content_margin_all(10)
+	UI.full(_cores)
+	_cores.offset_top = 38.0
+	_cores.offset_right = -30.0
+	_cores.visible = false
+	_case.add_child(_cores)
+	var sc := ScrollContainer.new()
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_cores.add_child(sc)
+	_core_list = VBoxContainer.new()
+	_core_list.add_theme_constant_override("separation", 8)
+	_core_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(_core_list)
+
+## The list of cores: each with its level, where it is set, and its abilities as chips (a thick gold edge: held ready;
+## a tap holds one ready or lets it go; when every place is taken the oldest gives way).
+func _fill_cores() -> void:
+	GearUI.clear(_core_list)
+	var ids := _core_ids()
+	if ids.is_empty():
+		_core_list.add_child(UI.wrapped("No weapon core is held yet. The house core stays in the Warden's Blade; the Engine writes a keyed copy into an heir's blade, and Orren can clear a guardian core into a blank one.", 20, UI.DIM, 0))
+		var to := _wide("TO ORREN'S BENCH", _core_list)
+		to.pressed.connect(func(): host.call("open_forge_service", "core", ""))
+		return
+	var hand := _core_in_hand()
+	for cid: String in ids:
+		var c: Dictionary = Game.cores()[cid]
+		var sel: bool = cid == core_sel
+		var p := UI.panel(Color(0.1, 0.09, 0.07, 0.95) if sel else Color(0.05, 0.05, 0.06, 0.9), UI.GOLD if sel else Color(0.24, 0.22, 0.18))
+		p.get_theme_stylebox("panel").set_content_margin_all(8)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 4)
+		p.add_child(v)
+		var hb := Button.new()
+		hb.flat = true
+		hb.focus_mode = Control.FOCUS_NONE
+		hb.custom_minimum_size.y = UI.TAP
+		hb.tooltip_text = "Look at this core"
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 10)
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hb.add_child(h)
+		h.add_child(InvGlyph.new("core", UI.GOLD if sel else UI.BONE, 0, 30.0))
+		var nv := VBoxContainer.new()
+		nv.add_theme_constant_override("separation", -4)
+		nv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nv.alignment = BoxContainer.ALIGNMENT_CENTER
+		nv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(nv)
+		nv.add_child(_clipped(_core_name(c).to_upper(), 20, UI.GOLD if sel else UI.BONE, "head"))
+		var where := "Retired: its bearer is gone" if bool(c.retired) else ("In the blade in hand, " + str(Db.item(str(c.set_in)).name) if cid == hand
+			else ("Set in " + str(Db.item(str(c.set_in)).name) if str(c.set_in) != "" else "Not set in a blade"))
+		nv.add_child(_clipped(where, 17, UI.DIM))
+		var marks := InvGlyph.new("marks", UI.GOLD, int(c.level), 16.0)
+		marks.total = 3
+		h.add_child(marks)
+		h.add_child(UI.label(_level_name(c), 18, UI.GOLD if int(c.level) > 0 else UI.DIM, "bold"))
+		hb.pressed.connect(func():
+			Sfx.play("ui_tap", -6.0)
+			core_sel = cid
+			_fill_core_card())
+		v.add_child(hb)
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 6)
+		flow.add_theme_constant_override("v_separation", 6)
+		v.add_child(flow)
+		for ab: String in c.abilities:
+			flow.add_child(_ability_chip(cid, c, ab))
+		if (c.abilities as Array).is_empty():
+			flow.add_child(UI.label("No ability learned yet", 18, UI.DIM))
+		v.add_child(UI.label("%d of %d held ready" % [(c.active as Array).size(), Progression.slots(c)], 17, UI.DIM))
+		_core_list.add_child(p)
+
+func _ability_chip(cid: String, c: Dictionary, ab: String) -> Button:
+	var on: bool = (c.active as Array).has(ab)
+	var b := _btn(str(Progression.ability(ab).get("name", ab)), 0, 18)
+	b.custom_minimum_size.y = UI.TAP
+	b.disabled = bool(c.retired)
+	b.tooltip_text = "%s Charges on %s." % [str(Progression.ability(ab).get("text", "")), charge_text(ab)]
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.42, 0.34, 0.18, 0.32) if on else Color(0.04, 0.04, 0.05, 0.9)
+		sb.border_color = UI.GOLD if on else Color(0.3, 0.28, 0.24)
+		sb.set_border_width_all(3 if on else 1)
+		sb.set_corner_radius_all(3)
+		sb.content_margin_left = 14
+		sb.content_margin_right = 14
+		b.add_theme_stylebox_override(state, sb)
+	b.add_theme_color_override("font_color", UI.GOLD if on else UI.BONE)
+	b.pressed.connect(func(): _toggle_ready(cid, ab))
+	return b
+
+## Holds an ability ready in a core, or lets it go; with every place taken, the one held longest gives way.
+func _toggle_ready(cid: String, ab: String) -> void:
+	var c: Dictionary = Game.cores().get(cid, {})
+	if c.is_empty() or bool(c.retired) or not (c.abilities as Array).has(ab):
+		return
+	var act: Array = (c.active as Array).duplicate()
+	if act.has(ab):
+		act.erase(ab)
+	else:
+		if act.size() >= Progression.slots(c):
+			act.pop_front()
+		act.append(ab)
+	core_sel = cid
+	if Game.set_core_abilities(cid, act):
+		Sfx.play("ui_confirm", -6.0)
+	_fill_core_card()
+
+## The card for the core looked at, its figures against the core in the blade in hand (they change as abilities are
+## held ready or let go, and as cores are moved).
+func _fill_core_card() -> void:
+	_fill_cores()
+	GearUI.clear(_mastery)
+	_mastery.visible = false
+	GearUI.clear(_rpg)
+	for holder: Control in [_stats, _keys]:
+		GearUI.clear(holder)
+	for c2 in _meta.get_children():
+		_meta.remove_child(c2)
+		c2.queue_free()
+	_offer.visible = false
+	_more.disabled = true
+	_extra.visible = false
+	_tag.text = ""
+	var c: Dictionary = Game.cores().get(core_sel, {})
+	var hand_id := _core_in_hand()
+	var w = Game.profile.equipped.get("weapon")
+	var blade := str(Db.item(str(w)).get("name", "the blade")) if w != null else "the blade"
+	_upgrade.disabled = false
+	_upgrade.text = "TUNE"
+	_upgrade.tooltip_text = "Orren tunes cores at his bench"
+	if c.is_empty():
+		_name.text = "WEAPON CORES"
+		_name.add_theme_color_override("font_color", UI.DIM)
+		_state.text = "NONE HELD"
+		_state.add_theme_color_override("font_color", UI.DIM)
+		_seal.state = "owned"
+		_seal.color = Color(0.3, 0.3, 0.32)
+		_seal.queue_redraw()
+		_meta.visible = false
+		_rpg.visible = false
+		var bc: Dictionary = Db.progression.get("cores", {}).get("blank", {})
+		_hint.text = "Orren clears a guardian core into a blank one for %d gold." % int(bc.get("gold", 0))
+		_hint.add_theme_color_override("font_color", UI.GOLD_DIM.lightened(0.25))
+		_hint.visible = true
+		_equip.text = "SET IN BLADE"
+		_equip.disabled = true
+		_upgrade.text = "TO ORREN"
+		return
+	var in_hand: bool = core_sel == hand_id
+	var retired := bool(c.retired)
+	_name.text = _core_name(c).to_upper()
+	_name.add_theme_color_override("font_color", UI.BONE if not retired else UI.DIM)
+	_state.text = "RETIRED" if retired else ("IN THE BLADE IN HAND" if in_hand else ("SET IN " + str(Db.item(str(c.set_in)).name).to_upper() if str(c.set_in) != "" else "NOT SET IN A BLADE"))
+	_state.add_theme_color_override("font_color", UI.GOLD if in_hand else UI.DIM)
+	_seal.state = "equipped" if in_hand else "owned"
+	_seal.color = UI.GOLD_DIM.lightened(0.2)
+	_seal.queue_redraw()
+	_meta.visible = true
+	var marks := InvGlyph.new("marks", UI.GOLD, int(c.level), 15.0)
+	marks.total = 3
+	_meta.add_child(marks)
+	_meta.add_child(_clipped("%s · level %d of 3" % [_level_name(c), int(c.level)], 20, UI.GOLD if int(c.level) > 0 else UI.BONE))
+	# the record it keeps
+	var lg: Dictionary = c.get("log", {})
+	var gn := (lg.get("guardians", []) as Array).size()
+	_rpg.add_child(_clipped("%d win%s · %d guardian%s" % [int(lg.get("wins", 0)), "" if int(lg.get("wins", 0)) == 1 else "s", gn, "" if gn == 1 else "s"], 17, UI.DIM))
+	var rec_names := {"key": "the key", "family_log": "the family's log", "taren_deposit": "Taren's deposit", "second_heir_log": "the second heir's log"}
+	var recs: Array = []
+	for r: String in c.get("records", []):
+		recs.append(str(rec_names.get(r, r)))
+	if not recs.is_empty():
+		_rpg.add_child(_wrapped("Holds " + ", ".join(recs), 17, UI.DIM, 2))
+	_rpg.visible = true
+	# its figures, against the core in hand
+	var h: Dictionary = Game.cores().get(hand_id, {})
+	var same: bool = in_hand or h.is_empty()
+	var figs := [["Held ready", (c.active as Array).size(), (h.get("active", []) as Array).size(), "%d of %d" % [(c.active as Array).size(), Progression.slots(c)]],
+		["Charges sooner", int(Progression.charge_pct(c)), int(Progression.charge_pct(h)) if not h.is_empty() else 0, "%d%%" % int(Progression.charge_pct(c))],
+		["Abilities learned", (c.abilities as Array).size(), (h.get("abilities", []) as Array).size(), str((c.abilities as Array).size())]]
+	for f: Array in figs:
+		var d := int(f[1]) - int(f[2])
+		var col: Color = UI.BONE if same or d == 0 else (GOOD if d > 0 else BAD)
+		_put_row(_keys, [str(f[0]), str(f[3]), col, 0 if same else signi(d), "" if same or d == 0 else ("+" if d > 0 else "−") + str(absi(d))], 20)
+	var ready: Array = []
+	for a: String in c.active:
+		ready.append("%s (%s)" % [str(Progression.ability(a).get("name", a)), charge_text(a)])
+	_hint.text = ("Ready: " + ", ".join(ready)) if not ready.is_empty() else "No ability held ready: tap one in the list"
+	_hint.add_theme_color_override("font_color", UI.GOLD_DIM.lightened(0.25))
+	_hint.visible = true
+	# what can be done with it
+	if retired:
+		_equip.text = "RETIRED"
+		_equip.disabled = true
+		_upgrade.disabled = true
+	elif in_hand:
+		_equip.text = "IN HAND"
+		_equip.disabled = true
+	else:
+		var cost := Game.set_core_cost(core_sel)
+		var block := Game.set_core_block(core_sel, str(w))
+		_equip.text = "SET IN BLADE"
+		_equip.disabled = block != ""
+		_hint.text += ".  Orren sets it in %s %s." % [blade, "for nothing" if int(cost.get("gold", 0)) <= 0 else "for %d gold" % int(cost.gold)]
+	if not retired and Game.core_upgrade_next(core_sel).is_empty():
+		_upgrade.text = "PERFECTED"
+		_upgrade.disabled = true
 
 # ---------------------------------------------------------------- camera
 ## Close up on the slot's part (true) or back to the portrait / the whole knight (false). The knight is turned to
@@ -1343,3 +1951,13 @@ func _run_demo(delta: float) -> void:
 				focused = stage_view.zoom < 0.99
 			"turn": stage_view.turn(float(a))
 			"upgrade": _upgrade.pressed.emit()
+			# Progression v2:  cat:<id>  part:<slot> (a part tab, or a relic socket)  core:<index>  ready:<ability>  offer
+			"cat": _enter_cat(a)
+			"part": _part_pressed(a)
+			"core":
+				var ids := _core_ids()
+				if int(a) < ids.size():
+					core_sel = str(ids[int(a)])
+					_fill_core_card()
+			"ready": _toggle_ready(core_sel, a)
+			"offer": _move_core()

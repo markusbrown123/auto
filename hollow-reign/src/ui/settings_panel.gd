@@ -33,6 +33,8 @@ const ROWS := [
 	["cine_road", "Cinematic exploration", "toggle", "Fallen Courtyard: filmed walks and views, real-time duels"],
 	["cine", "Cinematic duel", "toggle", "Ashen Sentinel only: prerecorded footage, live rules"],
 	["revised_timing", "Revised combat timing", "toggle", "Enemy attacks follow their animation, with paired hit reactions. Applies from the next fight."],
+	["rpg2", "Progression v2", "toggle", "Eight equipment categories, weapon cores, relic sockets and Orren's five services; gold is the only currency. Nothing held is lost."],
+	["story_v2", "Revised Chapter I", "toggle", "A new legacy plays the revised first chapter (with Progression v2). Journeys already begun keep the chapter they started."],
 ]
 ## Choice rows whose stored value is the index of the choice rather than the choice itself.
 const BY_INDEX := ["quality", "sub_size"]
@@ -52,6 +54,7 @@ static func fill(v: VBoxContainer, _refresh: Callable = Callable(), to_title: Ca
 		inner.add_theme_constant_override("separation", 5)
 		sc.add_child(inner)
 		v = inner
+	var toggles := {}             # key -> Button: the In testing toggles depend on each other (story_v2 brings rpg2)
 	for r in ROWS:
 		if str(r[0]) == "#":
 			_header(v, r[1])
@@ -87,13 +90,19 @@ static func fill(v: VBoxContainer, _refresh: Callable = Callable(), to_title: Ca
 				b.add_theme_color_override("font_color", UI.GOLD if Game.settings[key] == val else UI.BONE)
 				row.add_child(b)
 		elif r[2] == "toggle":
-			var b := UI.button("On" if Game.settings[key] else "Off", 20, 120)
+			var b := UI.button("On" if _on(key) else "Off", 20, 120)
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			b.add_theme_color_override("font_color", UI.GOLD if Game.settings[key] else UI.BONE)
+			b.add_theme_color_override("font_color", UI.GOLD if _on(key) else UI.BONE)
+			b.disabled = _held(key)
+			toggles[key] = b
 			b.pressed.connect(func():
-				_apply(key, not Game.settings[key])
-				b.text = "ON" if Game.settings[key] else "OFF"
-				b.add_theme_color_override("font_color", UI.GOLD if Game.settings[key] else UI.BONE))
+				_apply(key, not _on(key))
+				for k: String in toggles:
+					var t: Button = toggles[k]
+					if k == key or k in ["rpg2", "story_v2"]:
+						t.text = "ON" if _on(k) else "OFF"
+						t.add_theme_color_override("font_color", UI.GOLD if _on(k) else UI.BONE)
+						t.disabled = _held(k))
 			row.add_child(b)
 		else:
 			_slider(row, key, 0.0, 1.0)
@@ -114,6 +123,14 @@ static func fill(v: VBoxContainer, _refresh: Callable = Callable(), to_title: Ca
 		var quit := UI.button("Return to title", 18, 0)
 		quit.pressed.connect(to_title)
 		other.add_child(quit)
+
+## A toggle's state as shown. Progression v2 shows the switch as it stands (`--rpg2` / `--oldrpg` override the setting).
+static func _on(key: String) -> bool:
+	return Game.rpg2() if key == "rpg2" else bool(Game.settings.get(key, false))
+
+## A toggle another one holds on: Progression v2 while the revised Chapter I is on (it uses the new blades).
+static func _held(key: String) -> bool:
+	return key == "rpg2" and bool(Game.settings.get("story_v2", false))
 
 static func _header(v: VBoxContainer, text: String) -> void:
 	if v.get_child_count() > 0:

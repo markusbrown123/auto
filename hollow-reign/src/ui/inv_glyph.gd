@@ -3,7 +3,8 @@ extends Control
 ## Small drawn marks for the inventory, so meaning never rests on colour or on a font having the glyph:
 ## "pips" (rarity: n of 5 diamonds filled), "up" / "down" (comparison arrows), "star" (favourite), "lock",
 ## "marks" (mastery: n of `total` bars filled), and one outline per equipment slot ("weapon", "shield", "helm",
-## "chest", "gauntlets", "legs", "ring", "relic"). `paint` draws the same marks on any other canvas item.
+## "chest", "gauntlets", "legs", "ring", "relic"), and "core" (a weapon core, Progression v2). `paint` draws the same
+## marks on any other canvas item.
 
 var kind := "pips"
 var count := 0
@@ -108,6 +109,11 @@ static func paint(ci: CanvasItem, k: String, at: Vector2, h: float, color: Color
 		"boots":
 			_poly(ci, at, h, [Vector2(0.3, 0.06), Vector2(0.62, 0.06), Vector2(0.6, 0.58), Vector2(0.92, 0.76), Vector2(0.92, 0.94), Vector2(0.26, 0.94)], color, w)
 			ci.draw_line(at + Vector2(0.26, 0.8) * h, at + Vector2(0.92, 0.8) * h, Color(color, 0.6), w * 0.7, true)
+		"core":
+			# a weapon core (Progression v2): the hexagonal pommel housing with the core seated in it
+			_poly(ci, at, h, [Vector2(0.5, 0.05), Vector2(0.88, 0.27), Vector2(0.88, 0.73), Vector2(0.5, 0.95), Vector2(0.12, 0.73), Vector2(0.12, 0.27)], color, w)
+			ci.draw_arc(at + Vector2(0.5, 0.5) * h, h * 0.2, 0, TAU, 18, color, w, true)
+			ci.draw_circle(at + Vector2(0.5, 0.5) * h, h * 0.08, color)
 		"keen":
 			# a whetted edge: a blade's point with a glint off it
 			_poly(ci, at, h, [Vector2(0.12, 0.92), Vector2(0.3, 0.4), Vector2(0.78, 0.08), Vector2(0.5, 0.62)], color, w)

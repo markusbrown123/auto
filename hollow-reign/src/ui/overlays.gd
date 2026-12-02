@@ -110,6 +110,11 @@ static func victory(parent: Node, foe: Dictionary, r: Dictionary, sim: DuelSim, 
 		var need := Stats.mastery_needed(it)
 		var after := Game.mastery_points(str(id))
 		var before: int = after if (p.mastered.has(id) and not r.mastered.has(id)) else maxi(0, after - gain)
+		if Game.rpg2() and slot_name == "weapon":
+			# Progression v2: the blade's own track (knowledge, technique, ability); the bar fills toward its next tier
+			var wm := Game.weapon_mastery(str(id))
+			need = int(wm.need[mini(int(wm.tier), wm.need.size() - 1)])
+			before = maxi(0, after - (3 if foe.boss else 1))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		left.add_child(row)
@@ -154,8 +159,9 @@ static func victory(parent: Node, foe: Dictionary, r: Dictionary, sim: DuelSim, 
 	lvl_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lvl_row.add_child(lvl_l)
 	lvl_row.add_child(UI.label("+%d experience" % int(r.xp), 22, UI.BONE, "bold"))
-	lvl_row.add_child(UI.label("·", 22, UI.DIM))
-	lvl_row.add_child(UI.label("+%d shard%s" % [int(r.shards), "" if int(r.shards) == 1 else "s"], 22, UI.FROST.lerp(UI.BONE, 0.4), "bold"))
+	if not Game.rpg2():          # one currency with Progression v2: the shards are in the gold won
+		lvl_row.add_child(UI.label("·", 22, UI.DIM))
+		lvl_row.add_child(UI.label("+%d shard%s" % [int(r.shards), "" if int(r.shards) == 1 else "s"], 22, UI.FROST.lerp(UI.BONE, 0.4), "bold"))
 	var xp := UI.bar(UI.GOLD, 10)
 	xp.max_value = Stats.xp_for_level(int(p.level))
 	xp.value = float(int(p.xp))
@@ -210,6 +216,8 @@ static func victory(parent: Node, foe: Dictionary, r: Dictionary, sim: DuelSim, 
 	if int(r.get("compensation", {}).get("gold", 0)) > 0:
 		lines.append(["You hold what it carried already: its worth in gold and ore instead.", UI.BONE, "body"])
 	for mu: Dictionary in r.get("mastery_ups", []):
+		if Game.rpg2() and str(mu.get("slot", "")) == "weapon":
+			continue                   # told below, as what the blade's track opened
 		if int(mu.tier) < 3:
 			lines.append(["%s, mark %s:  %s" % [Db.item(str(mu.id)).name, UI.roman(int(mu.tier)), str(mu.text)], UI.GOLD.lerp(UI.BONE, 0.4), "body"])
 	for id in r.mastered:
@@ -222,6 +230,19 @@ static func victory(parent: Node, foe: Dictionary, r: Dictionary, sim: DuelSim, 
 	for id in r.get("lore", []):
 		if Db.lore_by_id.has(id):
 			lines.append(["Record:  %s" % Db.lore_by_id[id].title, UI.BONE, "bold"])
+	# Progression v2: what a blade's track opened, by kind (knowledge, technique, ability), before the other lines
+	for u: Dictionary in r.get("unlocks", []):
+		var un := unlock_line(u)
+		if un.is_empty():
+			continue
+		var uv := VBoxContainer.new()
+		uv.add_theme_constant_override("separation", -2)
+		uv.add_child(_centered(str(un.tag), 17, UI.GOLD, "head"))
+		var ul := _centered(str(un.text), 22, UI.BONE, "body")
+		ul.custom_minimum_size.x = 540
+		uv.add_child(ul)
+		low.add_child(uv)
+		low_h += 60.0 if str(un.text).length() < 58 else 90.0
 	for l: Array in lines:
 		var lab := _centered(str(l[0]), 22, l[1], str(l[2]))
 		lab.custom_minimum_size.x = 540
@@ -270,6 +291,25 @@ static func victory(parent: Node, foe: Dictionary, r: Dictionary, sim: DuelSim, 
 		done.call())
 	var br := _button_row(v)
 	br.add_child(b)
+
+## One unlock of a blade's track (Progression v2) for the victory screen: {tag, text}, {} for any other kind.
+##   knowledge: the line of the blade's history it opens; technique: the combination written into the journal;
+##   ability: the core ability, written into the core in the blade (or waiting for one).
+static func unlock_line(u: Dictionary) -> Dictionary:
+	var item: Dictionary = Db.item(str(u.get("item", "")))
+	var nm := str(item.get("name", ""))
+	match str(u.get("type", "")):
+		"knowledge":
+			var k := str(Progression.weapon_def(str(u.item)).knowledge)
+			return {"tag": "KNOWLEDGE  ·  " + nm.to_upper(), "text": k if k != "" else "More of its history, in its record."}
+		"technique":
+			var c: Dictionary = Db.combo_by_id.get(str(u.id), {})
+			return {"tag": "TECHNIQUE  ·  " + nm.to_upper(), "text": "%s, written into the journal." % str(c.get("name", u.id))}
+		"ability":
+			var ab := Progression.ability(str(u.id))
+			var held: bool = not Game.core_in(str(u.item)).is_empty()
+			return {"tag": "ABILITY  ·  " + nm.to_upper(), "text": "%s, %s." % [str(ab.get("name", u.id)), "written into its core" if held else "kept until a core is set in it"]}
+	return {}
 
 ## A newly won piece: its mark (or, for a Legendary or a Relic, the piece itself turning), its name and rank, and
 ## Compare (its figures against what is worn, opened in place) and Inspect.

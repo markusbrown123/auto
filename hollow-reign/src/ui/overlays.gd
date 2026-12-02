@@ -192,6 +192,19 @@ static func victory(parent: Node, foe: Dictionary, r: Dictionary, sim: DuelSim, 
 	low.add_theme_constant_override("separation", 5)
 	low.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var low_h := 0.0
+	# Progression v2: what a blade's track opened, by kind (knowledge, technique, ability), first, above the new pieces
+	for u: Dictionary in r.get("unlocks", []):
+		var un := unlock_line(u)
+		if un.is_empty():
+			continue
+		var uv := VBoxContainer.new()
+		uv.add_theme_constant_override("separation", -2)
+		uv.add_child(_centered(str(un.tag), 17, UI.GOLD, "head"))
+		var ul := _centered(str(un.text), 22, UI.BONE, "body")
+		ul.custom_minimum_size.x = 540
+		uv.add_child(ul)
+		low.add_child(uv)
+		low_h += 60.0 if str(un.text).length() < 58 else 90.0
 	# --- new pieces: a card each, revealed after the counts
 	var delay := 0.7
 	for id: String in items:
@@ -230,19 +243,6 @@ static func victory(parent: Node, foe: Dictionary, r: Dictionary, sim: DuelSim, 
 	for id in r.get("lore", []):
 		if Db.lore_by_id.has(id):
 			lines.append(["Record:  %s" % Db.lore_by_id[id].title, UI.BONE, "bold"])
-	# Progression v2: what a blade's track opened, by kind (knowledge, technique, ability), before the other lines
-	for u: Dictionary in r.get("unlocks", []):
-		var un := unlock_line(u)
-		if un.is_empty():
-			continue
-		var uv := VBoxContainer.new()
-		uv.add_theme_constant_override("separation", -2)
-		uv.add_child(_centered(str(un.tag), 17, UI.GOLD, "head"))
-		var ul := _centered(str(un.text), 22, UI.BONE, "body")
-		ul.custom_minimum_size.x = 540
-		uv.add_child(ul)
-		low.add_child(uv)
-		low_h += 60.0 if str(un.text).length() < 58 else 90.0
 	for l: Array in lines:
 		var lab := _centered(str(l[0]), 22, l[1], str(l[2]))
 		lab.custom_minimum_size.x = 540

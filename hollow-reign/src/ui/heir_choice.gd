@@ -242,7 +242,7 @@ func _style(b: Button, on: bool) -> void:
 func _blade_card(bl: Dictionary) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(0, 112)
+	b.custom_minimum_size = Vector2(0, 126)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.clip_contents = true
 	b.tooltip_text = str(bl.finish)

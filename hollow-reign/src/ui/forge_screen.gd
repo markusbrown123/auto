@@ -697,7 +697,10 @@ func _fill_recipes() -> void:
 	var n_known := 0
 	for r: Dictionary in Game.recipes():
 		n_known += 1 if bool(r.known) else 0
-	_tracks.add_child(UI.label("%d of %d patterns known" % [n_known, Game.recipes().size()], 18, UI.DIM))
+	var count := UI.label("%d of %d patterns known" % [n_known, Game.recipes().size()], 18, UI.DIM)
+	count.custom_minimum_size.y = 30
+	count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tracks.add_child(count)
 	_fill_challenges()
 
 # ================================================================ patterns and the challenge

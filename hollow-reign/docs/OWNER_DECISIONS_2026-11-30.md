@@ -175,3 +175,42 @@ A1–A5 and the authority below.
   verified) is the fallback only if the free route falls short; nothing is bought without approval.
 - **2026-12-03, testing.** Priority is a playable iPhone build with every experimental system switchable in Settings
   (`docs/IPHONE_BUILD_4.md`), without delaying Phone Test 03.
+- **2026-12-03, revised production priorities (supersedes the character entry above where they differ).**
+  - **No purchases.** Human Generator, Character Creator and any other character software are not approved. No paid
+    assets, generations, subscriptions or API credits without explicit approval; recommend spending only when an
+    essential requirement cannot be met with what we own.
+  - **The model is Infinity Blade I:** a beautiful, polished, responsive sword-fighting RPG with premium atmosphere. Not a
+    feature-complete AAA game.
+  - **Characters:** the Character Builder is preserved but frozen; no more substantial time on realistic faces, scanning,
+    lip sync or facial animation. Use the existing models and improve armour, silhouettes, proportions, swords and
+    shields, metal/leather/cloth materials, movement, grips and attachments, combat animation. Helmets, masks and hoods
+    are welcome. Visible faces: the best existing models, better materials, lighting and framing.
+  - **Dialogue and cinematics:** Infinity Blade I presentation. Existing recorded lines, subtitles, environmental
+    storytelling, gestures, short atmospheric shots; an original fictional language with subtitles where it fits and
+    costs little. Do not regenerate existing voices. Keep Rook's personality, the relationships, the storyline, family
+    history and revelations. Cut exposition; most time is spent exploring, fighting, finding equipment, progressing.
+  - **Combat is the most important part:** immediate swipe recognition, accurate directions, responsive block and dodge,
+    satisfying parries, discoverable combos, distinct weapon speeds, readable wind-ups, correct hit detection, convincing
+    impacts and reactions, meaningful openings, smooth transitions, fair bosses, responsive touch, strong sound and
+    haptics; weight without input lag. Use the owned animation libraries. No clipping, pauses, broken positioning or
+    blows passing through without a reaction. Tested through actual play, not only simulation.
+  - **World over faces:** continue the free World Builder (Infinity Blade castles and light, vast skies and distant
+    structures, believable architecture, real cliffs, plants and ruins, our ancient technology). Memorable areas,
+    establishing views, landmarks, connected paths, hidden rewards, interiors; nothing grey, empty or repetitive. Fortress
+    fixes: outer-yard dressing, the blunt damaged walls, the shared material and trim sheet, forecourt geometry, close
+    cliffs and plants, seams, floating objects, repetition, iPhone performance.
+  - **Exploration:** a coherent kingdom, not separate arenas: viewpoints, branching routes, hidden treasure, optional
+    fights, secret equipment, physical doors and gates, discoverable history, checkpoints, clear objectives, natural
+    walking speed, animation, camera and scale.
+  - **Progression:** distinctive swords, shields, armour, relics and weapon cores; every weapon has a reason; upgrades
+    change the look and the play; blacksmith, mastery, rewards, inheritance. Clean interface, no extra currencies or
+    grinding.
+  - **Quality:** crashes, checkpoints, saves, camera and character clipping, animation, controls, damage, audio, menus,
+    loading, frame rate, blockers, quest states. Both characters, every weapon class, enemy, route and menu; sustained
+    play, memory, heat and loading on the owner's iPhone. Passing automated tests does not make a feature finished.
+  - **Integration:** build 9c68a31 is the testing foundation. Verify each experimental system, resolve conflicts, and
+    make the improved versions the default one at a time, keeping working fallbacks during development.
+  - **Order:** 1 the current iPhone playtest; 2 combat, camera and movement faults; 3 Courtyard polish and mobile
+    performance; 4 progression, equipment and enemy behaviour integrated; 5 the revised Chapter I with simple cinematic
+    presentation; 6 the first chapter perfected by repeated human playtests; 7 the Blackwood and other regions; 8 the
+    generational story and endings; 9 campaign testing and final polish.

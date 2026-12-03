@@ -198,3 +198,9 @@ save and every journey without the switch plays Phone Test 03 unchanged (`data/d
   (one full-suite run failed `shop_forge` "v2: they fit without scrolling (434 of 433)"; reruns pass). Find what
   varies above the tracks (likely a wrapping line) and fix the height, or trim the tracks by a few pixels.
 - [open] WS3: the remaining Companion cues and RELIEVE HIM (above). WS1: the Sentinel's 22% phase subtitle.
+- [done 2026-12-03] Reflection probes on real hardware (RTX, 1080p, six scenes, commit 1f678f1): they render
+  correctly, with no lost sunlight on scenery (the lavapipe fault does not occur), and the effect is a modest richer
+  reflection on the armour. Decision: keep them as Settings > In testing > Reflection probes for the iPhone, where
+  their cost is judged; default stays off until the phone report. Sheet: marketing/probes_rtx/probes_off_on.jpg.
+- [done 2026-12-03] Combat before/after on the RTX with sound: marketing/combat_compare/duel_before_after.mp4
+  (the Sentinel, Phone Test 03 timing and foes left, revised timing + new enemy behaviour + new animation right).

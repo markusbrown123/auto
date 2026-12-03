@@ -20,6 +20,14 @@ Order of work:
 - [doing] Play-driven audit of every foe, both bodies and every weapon class with the intended defaults (revised timing,
   new foes, new animation), fixing what the captures show; see the agent report when it lands.
 
+## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
+- [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most
+  scenes are under 20 s. Long ones: witness_chamber 50 s (recorded; Rook's introduction, keep his voice), station_record
+  41 s (11 lines, unvoiced), awakening_inherit 33 s (11 lines, unvoiced). Plan: trim station_record and
+  awakening_inherit to about 6 lines each in `tools/gen_dialogue.py`, cut witness_name_03/04, keep every recorded take
+  and every revelation; play unvoiced lines as short subtitles over gestures and the scene, Infinity Blade I style.
+  No new voice generation.
+
 ## A. First encounter to standard (Fallen Courtyard, Ashen Sentinel)
 | # | Task | Status |
 |---|---|---|

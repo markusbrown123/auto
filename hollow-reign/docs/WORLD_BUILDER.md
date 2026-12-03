@@ -7,6 +7,17 @@ existing fortress beside it, the measured cost, and a plain answer.
 **Nothing was bought, no account was made, no credits were spent.** Every outside asset is CC0 (`art/world_kit/SOURCES.md`).
 Nothing here has run on a phone. The default game is untouched: the section only appears with the dev flag `--worldkit`.
 
+## Version 3 in one paragraph (2026-12-03)
+
+The owner decided against buying the fortress pack; this pass takes the free route as far as it goes: **section 9**.
+CC0 only (Poly Haven, ambientCG), nothing bought. The kit has its own vegetation (ivy, grass and dead trees on cards
+from scanned leaves, with wind and LODs), a cliff run with a close-up rock layer and feet blended into the turf,
+walls broken in stepped courses with leaning sections, fallen lengths and loose blocks, and the causeway and outer
+yard are built from it, so the old/new join is gone. Phone textures are computed at **27.0 MB**. It is on with
+`--worldkit` or the setting "Rebuilt fortress", off by default. **Not done: the trim sheet. Not met: the outer-yard
+view is at 426 drawn objects against the 393 asked for; the winch-yard view is under 550k primitives in the final
+frame but within that counter's run-to-run noise.** Sheets (before, v2, v3) are in `marketing/world_builder/v3/`.
+
 ## Version 2 in one paragraph (2026-12-02)
 
 A second pass with free assets only, to see how much of version 1's gap money is really needed for: **section 8**.
@@ -468,3 +479,133 @@ sculpted damage, roofs, timber and wall variety. Still not walls.
 
 Time for this pass: about 4 hours of work, roughly: rocks and atlases 50 minutes, damage states 45, towers and the
 barbican 30, texture tiers and loader 15, boulders on the road 20, renders and looking 50, documents 30.
+
+## 9. Version 3: the free route finished (2026-12-03)
+
+The owner decided against buying the fortress pack and asked for the free route to be taken as far as it goes.
+**Nothing was bought, no account was used, nothing is from Megascans or Fab.** Every new source is CC0 from Poly Haven
+or ambientCG and is listed with its licence in `art/world_kit/SOURCES.md`. The kit is still off by default: it is on
+with the dev flag `--worldkit` or the setting "Rebuilt fortress" (`Game.settings.worldkit`, read when the Courtyard is
+built). Nothing has run on a phone.
+
+### 9.1 What changed
+
+| Item | What version 3 did | Where |
+|---|---|---|
+| **1. Vegetation** | Two 1K card atlases composed from ambientCG's scanned leaves and grass (`kit_veg_a`: three ivy cards and a drawn twig card; `kit_veg_b`: two grasses, dry grass with seed heads, a weed). Three ivy cards (74 triangles, a bowed strip that hangs off the wall; 8 at distance), a grass card, two dead trees built in Blender (754 and 454 triangles, LOD1 half, LOD2 a 16 to 32 triangle card) with a bark set at 512. A foliage shader (`kit_foliage.gdshader`): alpha scissor, both sides, light through the leaf, wind from vertex colour (the cards' free ends and the trees' twigs move, feet and trunks do not), one of four atlas cells an instance. Under `--worldkit` the Courtyard's own grass tufts, joint weeds, ivy sheets and dead trees are all redrawn with these, in the same places and batches (grass is still one draw a batch; all of a section's ivy is one mesh) | `tools/worldkit/build_veg_atlas.py`, `build_veg.py`, `KitSection.turf`, `ivy_add`/`ivy_flush`, `tree` |
+| **2. Cliffs** | A tiling rock detail (`kit_rock_detail_512.png`, normal and height from Poly Haven's Rock Face 03) laid on every scanned rock from the world's three axes at 1.4 m, so a rock's surface holds within 5 m where its 512 atlas cell goes soft. Ground blending: each rock's foot takes the turf colour up to a height above the ground it stands in, following the ground's slope. One **cliff run** (`cliff_run_a`: the four scans of one atlas turned one way, brought to one height and overlapped end to end, 35 m long, 9,000 / 3,000 / 900 triangles) set along the hill above the winch yard's west curtain, above the outer yard and behind the chamber's door, in place of free-standing cliffs | `build_rock_detail.py`, `build_cliff_run.py`, `kit_surface.gdshader` (`detail_tri`, `ground_*`), `WorldKit.grounded`, `KitSection.cliff` |
+| **3. Damage and rubble** | The broken walls are cut again: strips half as wide, each broken off at a whole course (0.38 m) so the edge steps down like masonry and is not a ruled plane; every cut face roughened; the sections beside a breach lean out of true; a cracked section slipped along its crack. Three **fallen lengths** of wall lying whole (`fort_fallen_a/b/c`) and three **loose blocks** (`fort_block_a/b/c`, 155 to 210 triangles) strewn by chance round every breach, turned, tipped and sized apart, kept off the road and away from the winch and the well. A second breach (`_broken_b`) so the outer wall's two broken runs differ | `export_fort.py --broken`, `KitSection._blocks` |
+| **4. The old/new join** | Sections 0 and 1 are built from the kit: the causeway's door stands in a cliff run with a dressed frame, the bridge has masonry piers and bronze rails, the outer wall is thick fort runs broken at the breach with what fell inside, the yard's west wall, the lane and the east curtain are thin runs, the guard post and guardhouse are plain masonry in the kit's wall. Floors, ways, stops, lamps, occluders and collision are the route's own, unchanged | `KitSection.hill`, `KitSection.outer`, two guarded lines in `court_route.gd` |
+| **5. Trim sheet** | **Not done** (9.4) | |
+| **6. Budgets** | 9.3 | `WorldKit.Set`, `KitSection` |
+| **7. iOS readiness** | All 64 kit textures import with VRAM compression (`compress/mode=2`), mipmaps, and both the S3TC/BPTC and the ETC2/ASTC variants, as the rest of the project does (`textures/vram_compression/import_etc2_astc=true`); checked file by file by `tools/worldkit/import_kit.gd`. `WorldKit.on()` is true with `--worldkit` or with the setting | `world_kit.gd` |
+
+The kit is now 65 pieces (`docs/WORLD_KIT_CATALOGUE.md`).
+
+**How the vegetation is lit, plainly.** The Courtyard's ambient light is low and the sun stands in the north-east, so
+most ivy hangs on shaded walls, where a dark green leaf with only ambient light reads black. The foliage shader adds
+a small constant share of the leaf's own colour (`sky_fill` 0.22, an emission term; zero underground) and its tint
+is raised. It is a cheat that stands in for sky light; it was tuned on the software renderer's stills.
+
+### 9.2 Sheets and the walk
+
+`marketing/world_builder/v3/cmp_<view>.jpg`: BEFORE (today's default game) | v2 (the frames recorded for version 2) |
+v3, the same eleven cameras, 1920 x 1080, fov 55, software renderer, default preset, the same frame of the same dev
+walk. `<view>_before.jpg` and `<view>_v3.jpg` are the full frames. BEFORE was shot again in this pass; the v2 frames
+could not be re-shot without rebuilding version 2. `walk_worldkit_v3.mp4` (960 x 540) is the dev walk
+(`--screen=routewalk --from=3 --until=7 --worldkit`, which walks past the fights) from the forecourt through the
+barbican and the winch yard and **on through the gate passage**.
+
+| Sheet | Read of v3 against v2 |
+|---|---|
+| `cmp_outer_yard.jpg` | **The join is gone.** The yard's walls are the kit's stone to the barbican; the hill behind is a cliff face with turf at its foot, scanned boulders and the kit's grass. The stair's side and the two pale milestones are the least convincing things left in the frame |
+| `cmp_skyline.jpg`, `cmp_forecourt.jpg`, `cmp_gate_passage.jpg` | Ivy that reads as ivy on the gate and the curtain, grass with seed heads at the wall feet, a dead tree with twigs. The towers are as they were |
+| `cmp_winch_yard.jpg`, `cmp_yard_wide.jpg` | Ivy sheets off the inner wall and the gatehouse, grass round the winch and the well, loose blocks and a fallen length of wall in the yard: "Fallen" now reads from these cameras. The fallen lengths are blunt (a block of wall on its side) |
+| `cmp_inner_gate.jpg` | Ivy under the arch; loose blocks at the gate's foot. The ivy under the arch is a clump of leaves, not a plant with stems |
+| `cmp_wall_section.jpg` | The breach steps down in courses, its end sections lean; blocks at the foot |
+| `cmp_west_wall.jpg` | A different picture from v2: a fallen length lies in front of the arcade and a dead tree stands beyond the winch house; the cliff run closes the view where there was sky and a single scan |
+| `cmp_gate_passage_inside.jpg`, `cmp_barbican_inside.jpg` | Unchanged in substance |
+
+### 9.3 Cost, measured again
+
+Same method as 8.3 (one frame a camera; primitives include every shadow pass; the engine's counter of drawn objects,
+which this document has called draw calls throughout; desktop texture formats; software renderer). BEFORE and v3 were
+measured in this pass; v2 is the number recorded in 8.3.
+
+| View | BEFORE today: draw calls / primitives | v2 (recorded) | v3 |
+|---|---|---|---|
+| winch_yard | 224 / 494k | 248 / 603k | **269 / 502k** |
+| wall_section | 68 / 96k | 94 / 168k | 74 / 153k |
+| yard_wide | 170 / 449k | 209 / 539k | 215 / 514k |
+| inner_gate | 152 / 351k | 171 / 417k | 189 / 378k |
+| gate_passage_inside | 138 / 344k | 140 / 330k | 174 / 403k |
+| west_wall | 128 / 211k | 166 / 324k | 148 / 415k |
+| gate_passage (barbican) | 302 / 588k | 345 / 770k | 334 / 783k |
+| forecourt | 280 / 446k | 321 / 609k | 292 / 636k |
+| barbican_inside | 264 / 290k | 260 / 417k | 270 / 478k |
+| outer_yard | 365 / 482k | 436 / 624k | **426 / 669k** |
+| skyline | 338 / 427k | 386 / 593k | 374 / 628k |
+
+| Memory (engine counters, desktop formats) | BEFORE today | v2 (recorded) | v3 |
+|---|---|---|---|
+| Texture memory, winch-yard run | 201.2 MB | 217.9 MB | 216.9 MB |
+| Texture memory, forecourt run | 220.6 MB | 237.2 MB | 238.9 MB |
+| Video memory, winch-yard run | 352.7 MB | 373.8 MB | 382.5 MB |
+| Video memory, forecourt run | 410.1 MB | 399.0 MB | 443.1 MB |
+
+- **Texture memory on a phone (computed as before: 8 bits a pixel with mipmaps, from the files): 27.0 MB**, on the
+  target. Version 2's 25.9 MB, less the ashlar set taken from 1K to 512 (-3.1), plus the two 1K vegetation atlases
+  (1.4 each), the bark set at 512 (1.05) and the rock detail at 512 (0.35).
+- **The winch-yard view: 502k primitives in the final frame, under the 550k line, but not safely.** This counter
+  swings by about 100k between runs of the same build with the same picture: in four of the test runs of this pass
+  the same view read 445k, 510k, 606k and 644k, and the two frames differ only in where the guide wisp hangs (BEFORE
+  itself read 390k in version 2's run and 494k today). Like for like, version 3 is about 110k primitives and 16 to 45
+  objects above BEFORE in this view, which is where version 2 was: the savings (no shadows from rubble, loose blocks,
+  the west and north walls, the towers and the fittings; masonry dropping to its imported lower levels sooner; the
+  small and middling stones one mesh each; the breached thick wall 6,700 to 4,000 triangles) paid for the vegetation,
+  the blocks, the fallen lengths and the cliff run, and did not bring the view below version 2.
+- **The outer-yard view: 426 objects, not 393.** 61 above BEFORE, where version 2 was 71 above and version 1 28. What
+  was done: a merged set is now two objects (what casts a shadow and what does not, a surface a material) where it
+  was one a material; the outer yard and the barbican are merged; loose blocks and code-built masonry are one or two
+  objects a section; each batch of the road's stones is two draws, not up to six. With the winch yard merged as well
+  the same view measured **394**, but its masonry is then drawn whole in every lamp's shadow pass and the winch-yard
+  view rose by 40 to 60k primitives, so the winch yard keeps its shadow casters as pieces. The fix that gives both is
+  a far stand-in: the winch yard's pieces as one shadowless mesh beyond 40 m (`visibility_parent`), about an hour.
+  Not done in this pass.
+- The forecourt views are still over 550k primitives, as before; nothing in this pass addressed them.
+- Video memory in the forecourt run reads 443 MB against 410 MB before (it was 399 MB in version 2's run, when BEFORE
+  read 378 MB): about 33 MB above BEFORE, as it has been since version 1. Merged meshes hold their own copy of
+  each piece's vertices; that is part of it and was not measured apart.
+
+
+### 9.4 Not done
+
+- **The trim sheet (item 5).** Not built, for the reason in 8.4: it is a re-unwrap of every piece in `build_custom.py`,
+  and the time went to the four items before it and to the budgets. It is still the first thing to do for the
+  close-up quality of our own pieces (the winch's plain housing, the piers, the gatehouse's arch stones).
+- **Sculpted damage.** The broken edges are stepped and roughened cut geometry carrying the wall's own photograph;
+  there is no exposed rubble core with depth, no timber, and the fallen lengths are whole blocks of wall.
+- **Ivy that grows.** The ivy is cards hung where the route hung its sheets. It does not follow joints, has no woody
+  stems on the wall, and under an arch it is a clump.
+- **A sea cliff, and more than one cliff run.** One run is used three times (turned and scaled); the east side over
+  the sea is still the route's own ground.
+- **Explicit LODs for the walls**, the passage portal, the Unreal export of the new pieces, the mood stills: not
+  touched.
+
+### 9.5 Gap by gap after version 3
+
+| Gap | Verdict | Evidence | What a bought kit would still add |
+|---|---|---|---|
+| **Vegetation** | **Partly closed; it was the largest gap and is now a medium one.** Scanned leaves and grass on proper cards with wind and LODs; reads as ivy and grass at 2 to 10 m in the stills | `v3/cmp_winch_yard.jpg`, `v3/cmp_inner_gate.jpg`, `v3/cmp_forecourt.jpg` | Ivy modelled to grow over masonry with stems, several grass and fern species, shrubs, real tree models. Ours is three ivy cards, four tufts and two built trees, lit with a fill term |
+| **Cliffs** | **Mostly closed at play distance.** Detail holds close up, feet sit in the turf, a face runs along the hill | `v3/cmp_outer_yard.jpg`, `v3/cmp_west_wall.jpg` | A cliff system authored to tile, with corners, overhangs and a sea cliff. Ours is one run used three times |
+| **Damage and rubble** | **Partly closed.** "Fallen" reads from the winch-yard and inner-gate cameras: stepped breaches, leaning ends, blocks and fallen lengths | `v3/cmp_yard_wide.jpg`, `v3/cmp_wall_section.jpg`, `v3/cmp_winch_yard.jpg` | Sculpted broken stone, exposed core, timber. The clearest remaining difference from a ruin kit at 2 to 5 m |
+| **Old/new join** | **Closed** | `v3/cmp_outer_yard.jpg` | Nothing |
+| **Silhouettes** | **Improved**: breached parapets against the sky, a cliff line above the walls, dead trees with twigs. Towers as in v2 | `v3/cmp_skyline.jpg`, `v3/cmp_outer_yard.jpg` | Roofs, timber hoardings, more tower types |
+| **Mobile texture optimisation** | **Closed** against the target (27.0 MB computed; every kit texture VRAM-compressed with ETC2/ASTC variants) | 9.3 | Nothing |
+| **Close-up detail of our pieces (trim sheet)** | **Open** | `crop_close_ours.jpg` (version 1) | Sculpted hero pieces; the trim sheet is free and comes first |
+| **Primitive and object budgets** | **Partly met**: winch yard under 550k in the final frame but within the counter's noise of it; outer yard 426 against 393 | 9.3 | Nothing; this is our own work (the far stand-in) |
+| **Wall variety, roofs, interiors, clutter** | **Open, untouched** | | A castle or village kit |
+
+**In one line:** the free route now gives a fortress that is built, overgrown and broken, at 27 MB of textures.
+What still separates it from a premium kit is, in order: sculpted damage, the close-up finish of our own pieces (the
+trim sheet), and plants that grow on the architecture.

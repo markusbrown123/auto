@@ -1,0 +1,30 @@
+{
+ "id": "1130_000109_mp3_col_new",
+ "name": "mp3_col_new",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "priority": 10,
+ "started_utc": "2026-12-03T00:18:43Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 244,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "1f678f1c9a0d97646464b125591957985680024a",
+ "import_s": 174.3,
+ "render_s": 22.7,
+ "godot_rc": 3221225477,
+ "warning": "Godot ended with exit code 3221225477 after it had written all its output; the output is complete",
+ "res_actual": "1920x1080",
+ "ok": true,
+ "attempts": 2,
+ "total_s": 200.7,
+ "finished_utc": "2026-12-03T00:22:04Z"
+}

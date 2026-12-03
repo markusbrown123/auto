@@ -1,0 +1,28 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1920×1080 @ 30 FPS...
+ROUTEWALK stop 3: taking The Barbican (fight)
+ROUTEWALK stop 4: taking Turn the Winch (lever)
+ROUTEWALK press PULL frame=1585
+--------------------------------------------------------------------------------
+Done recording movie at path: ~\hr-worker\tmp\1203_002716_wb_v2_walk\movie.avi
+1800 frames at 30 FPS (movie length: 00:01:00:00), recorded in 00:01:27 (68% of real-time speed).
+CPU render time: 2.14 seconds (average: 1.19 ms/frame)
+GPU render time: 9.13 seconds (average: 5.07 ms/frame)
+Encoding time: 42.86 seconds (average: 23.81 ms/frame)
+--------------------------------------------------------------------------------
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+
+---worker---
+1203_002716_wb_v2_walk on rtx (Windows AMD64), ok
+limits (s): {"checkout": 900, "encode": 150, "import": 600, "render": 570, "texture_import": 900, "upload": 600}
+[attempt 1] import: exit code 0 after 183.0 s
+[attempt 1] render: exit code 3221225477 after 91.5 s
+[attempt 1] encode: exit code 0 after 28.2 s
+[attempt 1] encode: exit code 0 after 1.0 s

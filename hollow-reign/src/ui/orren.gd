@@ -33,6 +33,10 @@ const ENV := {
 	"orren_idle_01": [0, 0.04, 0.12, 0.54, 1, 0.34, 0.08, 0.03, 0.02, 0.09, 0.14, 0.16, 0.21, 0.29, 0.05, 0.01, 0.14, 1, 0.81, 0.17, 0.32, 0.73, 0.7, 0.27, 0.11, 0.09, 0.48, 0.91, 0.83, 1, 0.74, 1, 1, 0.63, 0.66, 0.65, 0.77, 0.84, 0.94, 0.89, 0.74, 0.57, 0.76, 0.66, 0.17, 0.06, 0.11, 1, 0.67, 0.22, 0.12, 0.53, 0.6, 0.5, 0.35, 0.33, 0.48, 0.39, 0.36, 0.4, 0.69, 0.69, 0.25, 0.64, 0.53, 0.57, 0.54, 0.53, 0.52, 0.32, 0.34, 0.57, 0.37, 0.06, 0.29, 0.29, 0.25, 0.16, 0.14, 0.07, 0.03, 0.03, 0.04, 0.05, 0.05, 0.03, 0.02, 0.01, 0.51, 1, 0.97, 1, 0.23, 0.08, 0.91, 0.86, 0.71, 1, 0.72, 0.74, 0.68, 0.92, 0.58, 0.47, 0.28, 0.18, 0.7, 1, 0.86, 0.59, 0.56, 0.99, 0.6, 0.15, 0.1, 0.92, 0.74, 0.35, 0.34, 0.55, 0.89, 1, 0.81, 0.47, 0.6, 0.86, 0.39, 0.44, 0.28, 0.28, 0.38, 0.16, 0.1, 0.12, 0.13, 0.03, 0, 0, 0, 0, 0, 0.02, 0.03, 0.04, 0.45, 0.9, 0.26, 0.04, 0.02, 0.01, 0.05, 0.1, 0.14, 0.13, 0.13, 0.22, 0.13, 0.02, 0.73, 0.98, 0.84, 0.15, 0.55, 0.87, 0.69, 0.15, 0.17, 0.06, 0.72, 1, 0.71, 0.72, 0.67, 0.89, 0.95, 0.79, 0.77, 0.68, 0.64, 0.72, 1, 0.98, 1, 1, 0.9, 0.38, 0.3, 0.05, 0.05, 0.43, 0.72, 0.33, 0.05, 0.36, 0.57, 0.58, 0.37, 0.31, 0.49, 0.34, 0.35, 0.48, 0.76, 0.91, 0.38, 0.69, 0.65, 0.53, 0.74, 0.55, 0.6, 0.49, 0.39, 0.51, 0.47, 0.05, 0.2, 0.23, 0.14, 0.07, 0.05, 0.03, 0.03, 0.02, 0.02, 0.02, 0.02, 0.01, 0.01, 0, 0.01, 0.3, 0.63, 0.77, 0.35, 0.07, 0.69, 0.59, 0.46, 0.71, 0.63, 0.66, 0.57, 0.33, 0.23, 0.92, 0.77, 0.5, 0.35, 0.33, 0.92, 0.95, 0.64, 0.55, 0.59, 0.56, 0.07, 0.07, 0.03, 0],
 }
 
+## Dev (`--charbuilder`, src/dev/char_stage.gd): a Character Builder model in place of merchant_v1, with its face.
+## Empty in the game: Orren is unchanged there.
+static var model_override := ""
+var char_model: CharModel
 var skin: SkinDriver
 var body: Node3D
 var knight_at := Vector3.ZERO       # where the knight stands (world): he looks there when he greets and talks
@@ -74,9 +78,11 @@ func _ready() -> void:
 	_rng.randomize()
 	body = Node3D.new()
 	add_child(body)
-	skin = SkinDriver.attach(body, MODEL)
+	skin = SkinDriver.attach(body, model_override if model_override != "" else MODEL)
 	if skin == null:
 		return
+	if model_override != "" and CharModel.id_of(model_override) != "":
+		char_model = CharModel.dress(skin.root, CharModel.id_of(model_override))
 	_scale = HEIGHT / SkinDriver.HEIGHT
 	scale = Vector3.ONE * _scale
 	Story.line_started.connect(_on_line)
@@ -91,6 +97,8 @@ func _on_line(who: String, line_id: String) -> void:
 	if who == "orren":
 		_line = line_id
 		_talk_t = 0.0
+		if char_model and char_model.face:
+			char_model.face.speak(line_id)
 
 ## A prop he works with: lies at `rest` (world) until his hand takes it up.
 func add_prop(name: String, node: Node3D) -> void:

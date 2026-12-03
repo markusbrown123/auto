@@ -88,6 +88,8 @@ static var old_relic: bool = OS.get_cmdline_user_args().has("--oldrelic")
 var drone: WitnessDrone       # the Witness, when this look has one (look flag "witness")
 
 # ================================================================ construction
+var char_model: CharModel        # set when the skin is a Character Builder model (docs/CHARACTER_BUILDER.md)
+
 func build(config: Dictionary, as_foe: bool) -> void:
 	cfg = config
 	mirror = -1.0 if as_foe else 1.0
@@ -155,6 +157,9 @@ func build(config: Dictionary, as_foe: bool) -> void:
 	_build_trail()
 	if cfg.has("skin"):
 		skin = SkinDriver.attach(body, str(cfg.skin))
+		if skin and CharModel.id_of(str(cfg.skin)) != "":
+			# a Character Builder model (assets/chars/): its own skin, eye and hair materials, and its face
+			char_model = CharModel.dress(skin.root, CharModel.id_of(str(cfg.skin)))
 		if skin:
 			# the model replaces the primitive body; weapons, shield and trail stay
 			pelvis.visible = false

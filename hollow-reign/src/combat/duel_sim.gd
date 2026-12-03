@@ -29,6 +29,9 @@ const ROLL_EXTRA_COST := 8.0
 const HURT_TIME := 0.42
 const STUN_TIME := 1.3
 const BUFFER_TIME := 0.18
+## A swipe or tap made in the last BUFFER_DODGE of a sidestep or roll is thrown as it ends: the counter-cut after a dodge
+## (feel pass: a swipe made half-way through a 0.55 s sidestep was dropped, `tests/feel.gd`).
+const BUFFER_DODGE := 0.4
 ## Free cutting. A cut's time is the weapon's swing stat; its blade lands at CONTACT_FRAC of it, and from CANCEL_FRAC
 ## on, the rest (the recovery) is cut short by a queued swipe or dodge, or by the shield going up: so a flurry lands
 ## one cut every swing_time * CANCEL_FRAC seconds (0.22 s with a 0.26 s sword, 0.39 s with a 0.46 s greatsword).
@@ -686,7 +689,7 @@ func _tick_player(dt: float) -> void:
 			p_shield_idle = 0.0
 			_emit(&"shield_charges", {"left": p_shield, "max": p_shield_max})
 		_set_p(P.FREE, 0.0)
-		if not p_buffer.is_empty() and time - p_buffer.t <= (BUFFER_SWING if was == P.SWING else BUFFER_TIME):
+		if not p_buffer.is_empty() and time - p_buffer.t <= (BUFFER_SWING if was == P.SWING else (BUFFER_DODGE if was == P.DODGE else BUFFER_TIME)):
 			var b := p_buffer
 			p_buffer = {}
 			if not p_queue.is_empty():
@@ -1122,6 +1125,17 @@ func _feint() -> void:
 	b_idx += 1
 	_start_attack()
 
+## Whether the sidestep or roll under way, `at` seconds into it, takes the knight out from under blow `a`.
+func _dodge_clears(a: Dictionary, at: float) -> bool:
+	if p_state != P.DODGE or at < DODGE_IFRAME_START or at > minf(DODGE_IFRAME_END * assist, DODGE_TIME - 0.1) + (ROLL_EXTRA_TIME - 0.08 if p_roll else 0.0):
+		return false
+	var need: String = a.dodge
+	return need == "any" or need == ("L" if p_dodge_side < 0 else "R")
+
+## (presentation) The blow being wound up will be dodged by the sidestep or roll already under way, if nothing changes.
+func dodge_will_clear() -> bool:
+	return b_state == B.WINDUP and _dodge_clears(b_attack, p_elapsed + b_t)
+
 func _resolve_strike() -> void:
 	var a := b_attack
 	var dmg: float = float(a.dmg) * b_dmg_mult
@@ -1131,12 +1145,9 @@ func _resolve_strike() -> void:
 	var result := "hit"
 	var perfect := false
 	# --- dodge
-	if p_state == P.DODGE and p_elapsed >= DODGE_IFRAME_START and p_elapsed <= minf(DODGE_IFRAME_END * assist, DODGE_TIME - 0.1) + (ROLL_EXTRA_TIME - 0.08 if p_roll else 0.0):
-		var need: String = a.dodge
-		var side := "L" if p_dodge_side < 0 else "R"
-		if need == "any" or need == side:
-			result = "dodged"
-			perfect = p_elapsed <= DODGE_PERFECT * assist
+	if _dodge_clears(a, p_elapsed):
+		result = "dodged"
+		perfect = p_elapsed <= DODGE_PERFECT * assist
 	# --- parry
 	if result == "hit" and p_state == P.PARRY and not p_parry.is_empty() and a.parry:
 		var age: float = time - float(p_parry.t)

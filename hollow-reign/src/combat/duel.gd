@@ -328,6 +328,20 @@ func _blades_cross() -> Vector3:
 	return near[0].lerp(near[1], 0.5)
 var foot := {"circle": 0.08, "keep": 0.7}
 const SHIELD_OUT := 0.3       # metres in front of the knight's body a raised shield takes a blow
+## The knight's step into a cut (feel pass, 2026-12-03): the rules land a sword cut 0.16 s after the swipe, and the knight
+## stood 2.6 m off a man-sized foe, a metre beyond what any cut reaches; eased in at 6 a second, the step had covered
+## 60% of the way by then, so cuts were scored with the blade 0.2-0.6 m short of the body (`tests/feel.gd`). Now the step
+## arrives on the contact frame (no faster than STEP_IN_MAX), and while the foe stands open the knight presses in to
+## cutting range, so the cuts of an opening are not each a lunge.
+const STEP_IN_MAX := 4.5      # m/s: the fastest the knight closes into a cut
+const CUT_ROOM := 0.18        # metres past the blade's reach (per foe scale) that the step aims for
+var _cut_reach := -1.0        # the reach of the knight's recent cuts (an opening is pressed to it)
+
+## p_back that stands the knight `reach` from the foe, never so close that the bodies meet.
+func _cut_back(reach: float) -> float:
+	var s := float(foe.rig.scale)
+	var least := 0.8 + 0.35 * s          # centre to centre
+	return clampf(reach + CUT_ROOM * s - gap - f_back, least - gap - f_back, 0.3)
 var _strike_back := 0.0       # how far back the foe stood to throw its last blow (kept until the blade has stopped)
 const KEEP_CLOSE := 0.25      # share of a foe's authored stand-off it actually keeps while prowling: close enough to feel engaged
 var _can_step := true
@@ -772,7 +786,9 @@ func _footwork(dt: float) -> void:
 				f_back_t = (1.7 if sim.b_far else float(foot.keep) * KEEP_CLOSE / late)
 			DuelSim.B.WINDUP:
 				# step to exactly striking distance, so the blade arrives where the knight is
-				f_back_t = clampf(foe_rig.reach() + 0.22 - gap - p_back, -1.0, 1.4) if foe_rig is FighterRig else 0.05
+				f_back_t = clampf(foe_rig.reach() + 0.22 - gap - p_back, 0.8 + 0.35 * float(foe.rig.scale) - gap - p_back, 1.4) if foe_rig is FighterRig else 0.05
+				# (was held at -1.0: a man-sized foe then stood 1.5 m off to a blow that reaches 1.33, and its blade stopped
+				# 0.25-0.35 m in front of a knight the rules had just hit: `tests/feel.gd`)
 				if FighterRig.owned and foe_rig is FighterRig and player_rig.blocking and player_rig.shield != null:
 					f_back_t = minf(f_back_t + SHIELD_OUT * player_rig.scale.y, 1.4)      # (the board is met, not the body behind it)
 				_strike_back = f_back_t
@@ -787,6 +803,8 @@ func _footwork(dt: float) -> void:
 			f_back_t = maxf(f_back_t, _strike_back)
 		p_back_t = lerpf(p_back_t, 0.0, 1.0 - exp(-dt * 1.6))
 		f_back_t = minf(f_back_t, 2.2)
+		if sim.boss_open() and not sim.b_far and _cut_reach > 0.0 and sim.p_state in [DuelSim.P.FREE, DuelSim.P.SWING]:
+			p_back_t = minf(p_back_t, _cut_back(_cut_reach))      # an opening: pressed to cutting range
 	# (a knight who steps in to cut during the wind-up closes at 6 a second: the foe makes its room as fast, or its
 	# blade, measured for the distance it wanted, came down a pace beyond them)
 	var away := 7.0 if (FighterRig.owned and stage == Stage.FIGHT and sim.b_state == DuelSim.B.WINDUP) else 3.0
@@ -797,7 +815,12 @@ func _footwork(dt: float) -> void:
 		p_back = maxf(p_back, lerpf(float(_p_react[0]), float(_p_react[1]), stumble))
 	else:
 		_p_react = []
-		p_back = lerpf(p_back, p_back_t, 1.0 - exp(-dt * 6.0))
+		var rem: float = float(sim.p_swing.get("contact", 0.0)) - sim.p_elapsed
+		if stage == Stage.FIGHT and sim.p_state == DuelSim.P.SWING and not sim.p_swing.get("landed", true) and rem > 0.0 and p_back_t < p_back:
+			# the step into a cut arrives with the blade
+			p_back += maxf((p_back_t - p_back) * minf(1.0, dt / maxf(rem, dt)), -STEP_IN_MAX * dt)
+		else:
+			p_back = lerpf(p_back, p_back_t, 1.0 - exp(-dt * 6.0))
 	# sidestep: the knight leaves the line quickly, then the line swings round to where they now stand,
 	# so the foe has to turn to find them and the camera follows the new angle
 	var step := p_side_owed * (1.0 - exp(-dt * 14.0))
@@ -805,7 +828,12 @@ func _footwork(dt: float) -> void:
 		step = player_rig.carry_step(p_side_owed, step)      # at the pace of the sidestep or roll being played
 	p_side_owed -= step
 	p_side += step
-	var turn := p_side * (1.0 - exp(-dt * 3.2))
+	# a blow already on its way does not follow a knight who steps out from under it: the line (and the foe's facing) are
+	# held until it has landed, so a dodged blade goes through the place the knight left (it used to swing round with them
+	# and pass through the body: `tests/feel.gd`)
+	_strike_hold = maxf(0.0, _strike_hold - dt)
+	var committed := _blow_committed()
+	var turn := 0.0 if committed else p_side * (1.0 - exp(-dt * 3.2))
 	p_side -= turn
 	ring += turn / maxf(gap * 0.5 + p_back, 0.6)      # exact for where the knight stands, so nothing slides back
 	p_side_owed = clampf(p_side_owed, -2.8, 2.8)
@@ -826,7 +854,21 @@ func _footwork(dt: float) -> void:
 	var to_foe: Vector3 = foe_rig.position - player_rig.position
 	player_rig.rotation.y = atan2(-to_foe.x, -to_foe.z)
 	# the foe turns to face at its own pace: heavy things are slow to come about
-	foe_rig.rotation.y = lerp_angle(foe_rig.rotation.y, atan2(to_foe.x, to_foe.z), 1.0 - exp(-dt * 7.0))
+	if not committed:
+		foe_rig.rotation.y = lerp_angle(foe_rig.rotation.y, atan2(to_foe.x, to_foe.z), 1.0 - exp(-dt * 7.0))
+
+const DODGE_BACK := 0.3       # metres a sidestep also gives ground (a sweep's tip reached a knight 1.25 m to the side)
+const COMMIT := 0.45          # seconds before its blow lands from which a foe no longer turns after the knight
+
+## The foe's blow is on its way (its last COMMIT of warning, until the blade has stopped).
+func _blow_committed() -> bool:
+	if stage != Stage.FIGHT:
+		return false
+	if sim.b_state == DuelSim.B.WINDUP and sim.b_t <= COMMIT:
+		return sim.p_state != DuelSim.P.DODGE or sim.dodge_will_clear()      # (a dodge the rules will not count is followed: the blow finds the knight)
+	return _strike_hold > 0.0
+
+var _strike_hold := 0.0       # seconds the line is still held after a blow has landed (its follow-through)
 
 const MEMORY_SILENCE := 2.6   # seconds of silence after a guardian's memory record, before anyone remarks on it
 const FINISH_HOLD := 2.8      # seconds from the killing blow to the first of the last words (was 3.4)
@@ -1014,7 +1056,8 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"player_swing":
 			# step in until the blade will reach the body
 			player_rig.swing(DuelSim.dir_vec(d.dir), d.time, str(d.get("finish", "")))
-			p_back_t = clampf(player_rig.reach() + 0.18 * float(foe.rig.scale) - gap - f_back, -1.1, 0.3)      # (after the swing: the reach is that of the cut chosen)
+			p_back_t = _cut_back(player_rig.reach())      # (after the swing: the reach is that of the cut chosen)
+			_cut_reach = player_rig.reach() if _cut_reach < 0.0 else lerpf(_cut_reach, player_rig.reach(), 0.5)
 			Sfx.play_after(float(d.time) * 0.32, "swing", -4.0 if not d.get("tired", false) else -8.0, 1.25 - float(d.time) * 0.8)      # with the cut, not the gather
 			if str(d.get("finish", "")) != "" or float(d.time) >= 0.4:
 				_knight_voice("effort", -3.0)      # a combination's last cut, or a slow heavy weapon's: not every light tap
@@ -1024,6 +1067,8 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"player_dodge":
 			director.cue("reposition", {"t": 0.7, "amt": 0.9})
 			p_side_owed += float(d.side) * 1.25     # a real step across the ground, not a lean
+			if sim.b_state != DuelSim.B.WINDUP or sim.dodge_will_clear():
+				p_back_t = maxf(p_back_t, DODGE_BACK)   # and a little back off the line, out from under a sweep
 			player_rig.dodge(float(d.side))
 			fx.dust(_feet(player_rig), 5, null, 0.8)
 			Sfx.play("dodge", -3.0)
@@ -1351,6 +1396,7 @@ func _creature(what: String, vol: float = 0.0, gap: float = 0.0) -> void:
 
 func _on_strike(d: Dictionary) -> void:
 	var a: Dictionary = d.attack
+	_strike_hold = 0.2 if str(d.result) == "dodged" else 0.0      # (a dodged blade is seen through to the end of its sweep)
 	_last_result = "%s %s %s" % [str(d.result), str(a.dir), str(a.kind)]
 	var heavy := float(a.dmg) >= 30.0
 	hud.cue.clear()

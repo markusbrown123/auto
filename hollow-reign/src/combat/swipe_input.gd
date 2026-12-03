@@ -2,6 +2,10 @@ class_name SwipeInput
 extends Control
 ## Turns touches into eight-way swipes. A swipe fires the moment the finger
 ## has travelled far and fast enough — not on release — so cuts feel immediate.
+## A stroke whose line at that moment lies within DECIDE_EDGE of the boundary between two lines is read a little later
+## (as the line comes clear, at DECIDE_FAR of the distance, after DECIDE_WAIT, or on release), from its chord leaned
+## toward its present heading: a thumb's arc starts off its chord (feel pass, `tests/feel.gd`: bowed strokes ten degrees
+## off the line read as the next line 29% of the time; now all but the slowest long ones read as meant).
 ## Slow drags and short jitters are ignored, so resting a thumb is safe.
 
 signal swiped(dir: String, vec: Vector2)
@@ -61,37 +65,84 @@ func _ready() -> void:
 func _gui_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch:
 		if e.pressed:
-			_touch[e.index] = {"pos": e.position, "t": _now(), "last": Vector2.ZERO}
+			_touch[e.index] = {"pos": e.position, "t": _now(), "last": Vector2.ZERO, "pend": -1.0, "at": e.position, "prev": e.position}
 			_trail_begin(e.index, e.position)
 		else:
+			if _touch.has(e.index) and float(_touch[e.index].pend) >= 0.0:
+				_decide(_touch[e.index], e.position, false)      # lifted while undecided: the whole stroke says which line
 			_touch.erase(e.index)
 			_trail_end(e.index)
 	elif e is InputEventScreenDrag and _touch.has(e.index):
 		_trail_add(e.index, e.position)
 		var s: Dictionary = _touch[e.index]
+		s.prev = s.at
+		s.at = e.position
 		var d: Vector2 = e.position - s.pos
 		var dt: float = _now() - s.t
 		var side: float = minf(size.x, size.y)
+		var sens: float = clampf(float(Game.settings.get("swipe_sens", 1.0)), 0.5, 1.5)      # higher = shorter, slower strokes count
+		var need: float = side * min_dist_frac / sens
+		if float(s.pend) >= 0.0:
+			# a stroke already fast and long enough, near the boundary between two lines: decided as soon as the line is
+			# clear, or once it has gone DECIDE_FAR times the distance, or has run on for DECIDE_WAIT
+			if not _near_edge(_estimate(s)) or d.length() >= need * DECIDE_FAR or _now() - float(s.pend) >= DECIDE_WAIT:
+				_decide(s, e.position, true)
+			return
 		if dt > max_time:
 			# too slow to be a cut: re-anchor so a later flick still counts
 			s.pos = e.position
 			s.t = _now()
 			return
-		var sens: float = clampf(float(Game.settings.get("swipe_sens", 1.0)), 0.5, 1.5)      # higher = shorter, slower strokes count
-		if d.length() >= side * min_dist_frac / sens and d.length() / maxf(dt, 0.001) >= side * min_speed_frac / sens:
+		if d.length() >= need and d.length() / maxf(dt, 0.001) >= side * min_speed_frac / sens:
 			var v := Vector2(d.x, -d.y).normalized()
 			# One stroke is one cut, however long it is. Without lifting the
 			# finger, only a clear change of direction (a zig-zag) chains another.
 			if s.last == Vector2.ZERO or v.dot(s.last) < 0.3:
-				swiped.emit(quantize(v), v)
-				s.last = v
+				if _near_edge(d):
+					s.pend = _now()      # (a thumb's arc starts off its chord: a little more of the stroke decides it)
+					return
+				_decide(s, e.position, false)
+				return
 			s.pos = e.position
 			s.t = _now()
+
+## Within DECIDE_EDGE of the boundary between two of the eight lines (screen vector, y down).
+const DECIDE_EDGE := 0.14       # radians (8 degrees) either side of a boundary
+const DECIDE_FAR := 2.2         # of the least distance: an undecided stroke is read by then
+const DECIDE_WAIT := 0.05       # seconds: or by then (a finger that stops near the boundary)
+static func _near_edge(d: Vector2) -> bool:
+	var a := atan2(-d.y, d.x)
+	var off := absf(a - round(a / (TAU / 8.0)) * (TAU / 8.0))
+	return off > TAU / 16.0 - DECIDE_EDGE
+
+## The line of an undecided stroke: its chord so far, leaned toward the way it is travelling now (a thumb's arc leaves
+## its start at an angle to the chord it ends on; the present heading is nearer that chord than the chord so far is).
+func _estimate(s: Dictionary) -> Vector2:
+	var d: Vector2 = s.at - s.pos
+	var r: Vector2 = s.at - s.prev
+	if r.length() < 4.0:
+		return d
+	return d.normalized() + r.normalized() * 2.0
+
+func _decide(s: Dictionary, at: Vector2, lean: bool) -> void:
+	var d: Vector2 = _estimate(s) if lean else at - s.pos
+	s.pend = -1.0
+	if d.length() < 0.01 or (at - s.pos).length() < 1.0:
+		return
+	var v := Vector2(d.x, -d.y).normalized()
+	swiped.emit(quantize(v), v)
+	s.last = v
+	s.pos = at
+	s.t = _now()
 
 var _clock := 0.0               # game time, not the wall clock: a stroke is judged by frames played, so a slow machine (or a test) reads it the same way
 
 func _process(delta: float) -> void:
 	_clock += minf(delta, 0.1)    # one long hitch must not expire a stroke that was quick in the player's hand
+	for k: int in _touch:
+		var s: Dictionary = _touch[k]
+		if float(s.pend) >= 0.0 and _clock - float(s.pend) >= DECIDE_WAIT:
+			_decide(s, s.at, true)          # (a finger held still near the boundary sends no more moves)
 	if _trails_live:
 		_trails_tick()
 		queue_redraw()

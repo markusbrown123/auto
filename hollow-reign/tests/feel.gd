@@ -1,0 +1,647 @@
+extends Node
+## Feel suite: the duel as a thumb plays it. Needs a real window (GUI input is not dispatched headless):
+##   xvfb-run godot --path . --rendering-method mobile --resolution 1280x720 --fixed-fps 60 res://tests/feel.tscn \
+##       -- [--newtiming --newfoes --rigpass] [--foe=<id>] [--gear=<weapon id>] [--body=m|f] [--feel_out=<json>]
+## Every stroke is a run of synthetic touches through the viewport into the real `SwipeInput` (one drag a frame, as a
+## phone delivers them with input accumulation on), shaped like a thumb's: a minimum-jerk speed profile (slow start, fast
+## middle, slow end), optionally bowed into an arc, at an angle a little off the intended line. Pads are pressed by touch
+## on the real pads. Nothing calls the rules directly to make a move; the rules are only read (and held still between
+## trials, so each trial starts from the same footing).
+##
+## Measured (printed as `measure` lines, and to --feel_out as JSON):
+##  1. recognition: per direction and per stroke shape, the share read as the intended line, and the time from touch-down
+##     to the cut being recognised;
+##  2. cut latency: frames from recognition to the first frame the blade visibly moves (tip 3 cm in the knight's own
+##     space), to the rules' contact, and the blade's distance from the foe's body at contact;
+##  3. buffering: what happens to a swipe or a tap made during a cut, a dodge, a hurt reaction and a parry;
+##  4. block and dodge: frames from the pad's touch to the shield or the body visibly moving;
+##  5. the parry, block and dodge windows as experienced: touch-down at each lead before the blow lands, the outcome;
+##  6. contact: where the foe's blade is when the rules land its blow (in the body for a hit, clear of it for a dodge).
+var failed := 0
+var out := {}
+var dt: Duel
+const FPS := 60.0
+
+func ok(cond: bool, what: String) -> void:
+	print(("  ok    " if cond else "  FAIL  ") + what)
+	_log(("  ok    " if cond else "  FAIL  ") + what)
+	if not cond:
+		failed += 1
+
+func measure(what: String) -> void:
+	print("  measure  " + what)
+	_log("  measure  " + what)
+
+## (stdout is buffered when it is not a terminal: progress also goes to --feel_log, flushed line by line)
+var _logf: FileAccess
+func _log(line: String) -> void:
+	if _logf == null and _arg("feel_log", "") != "":
+		_logf = FileAccess.open(_arg("feel_log", ""), FileAccess.WRITE)
+	if _logf != null:
+		_logf.store_line(line)
+		_logf.flush()
+
+## Waits for `cond` to hold, for at most `limit` frames; true when it held.
+func _until(cond: Callable, limit: int = 240) -> bool:
+	for i: int in limit:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+	_log("  (gave up waiting at frame %d)" % Engine.get_process_frames())
+	return false
+
+func _arg(k: String, def: String) -> String:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--" + k + "="):
+			return a.trim_prefix("--" + k + "=")
+	return def
+
+func _ready() -> void:
+	Game.save_dir_override = OS.get_cache_dir() + "/hollow_reign_feel"
+	DirAccess.make_dir_recursive_absolute(Game.save_dir_override)
+	Game.new_game()
+	Game.profile.tutorial_done = true
+	Game.profile.body = _arg("body", "m")
+	for id: String in _arg("gear", "").split(",", false):
+		if not Game.owns(id):
+			Game.profile.inventory.append(id)
+		Game.equip(id)
+	Game.settings.quality = 0
+	Game.apply_settings()
+	# the 3D picture is not looked at: what is measured is the rigs' own poses, every frame, as they would be drawn (the
+	# software renderer at 1280x720 managed about two frames a second; `--feel_draw` draws them anyway)
+	get_viewport().disable_3d = not OS.get_cmdline_user_args().has("--feel_draw")
+	out["switches"] = {"led": FighterRig.led, "rigpass": SkinDriver.rigpass, "newfoes": FoeProfile.enabled()}
+	out["weapon"] = str(Game.profile.equipped.get("weapon", ""))
+	print("feel: timing %s, foes %s, rig %s, weapon %s, body %s" % [FighterRig.led, FoeProfile.enabled(), SkinDriver.rigpass, out.weapon, Game.profile.body])
+	var only := _arg("feel_only", "recog,latency,buffer,pads,windows")
+	if only.contains("recog"):
+		await _recognition()
+	var foe_id := _arg("foe", "hollow_soldier")
+	dt = Duel.new()
+	add_child(dt)
+	dt.setup(foe_id, {"skip_intro": true, "seed": 5})
+	RenderingServer.frame_pre_draw.connect(_sample)
+	await _secs(0.8)
+	dt.hud.swipe.connect(func(dir, _v): _recog.append([dir, Engine.get_process_frames()]))
+	dt.sim.ev.connect(_on_sim)
+	if only.contains("latency"):
+		await _latency()
+	if only.contains("buffer"):
+		await _buffering()
+	if only.contains("pads"):
+		await _pads()
+	if only.contains("windows"):
+		await _windows()
+	out["pops"] = _pops
+	measure("pops (a one-frame jump of a blade tip, in its owner's space, of 20 cm and 2.5 times the frames either side): %d %s; fastest tip knight %.0f m/s, foe %.0f m/s (per scale)" % [_pops.size(), str(_pops.slice(0, 8)), _tip_peak.knight, _tip_peak.foe])
+	var path := _arg("feel_out", "")
+	if path != "":
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_string(JSON.stringify(out, "  "))
+	print("\nfeel:%s" % ("PASS" if failed == 0 else "%d FAILED" % failed))
+	get_tree().quit(1 if failed > 0 else 0)
+
+# ------------------------------------------------------------------ strokes
+func _touch(index: int, pos: Vector2, pressed: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.position = pos
+	e.pressed = pressed
+	get_viewport().push_input(e)
+
+func _drag(index: int, pos: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = index
+	e.position = pos
+	get_viewport().push_input(e)
+
+func _frames(n: int) -> void:
+	for i: int in n:
+		await get_tree().process_frame
+
+func _secs(s: float) -> void:
+	await _frames(int(ceil(s * FPS)))
+
+## A thumb's stroke: `chord` in screen pixels (y down) over `dur` seconds, bowed sideways by `bow` of its length.
+var _down_frame := 0
+func stroke(index: int, from: Vector2, chord: Vector2, dur: float, bow: float = 0.0) -> void:
+	var n := maxi(2, int(round(dur * FPS)))
+	var nrm := Vector2(-chord.y, chord.x).normalized() * chord.length() * bow * 4.0
+	_touch(index, from, true)
+	_down_frame = Engine.get_process_frames()
+	for k: int in range(1, n + 1):
+		await get_tree().process_frame
+		var u := float(k) / n
+		var s := u * u * u * (10.0 - 15.0 * u + 6.0 * u * u)
+		_drag(index, from + chord * s + nrm * s * (1.0 - s))
+	await get_tree().process_frame
+	_touch(index, from + chord, false)
+
+## Screen vector (y down) for a named line.
+static func screen_vec(dir: String) -> Vector2:
+	var v := DuelSim.dir_vec(dir)
+	return Vector2(v.x, -v.y).normalized()
+
+const SHAPES := {
+	"flick": [100.0, 0.07],      # px, seconds: a short snap of the thumb
+	"short": [160.0, 0.11],
+	"medium": [280.0, 0.18],
+	"long_slow": [420.0, 0.42],
+	"lazy": [300.0, 0.6],         # a deliberate, unhurried draw
+}
+## [degrees off the line, bow]: straight, a little off either way, an arc either way, an arc and off together
+const VARIANTS := [[0.0, 0.0], [14.0, 0.0], [-14.0, 0.0], [0.0, 0.1], [0.0, -0.1], [10.0, 0.1], [-10.0, -0.1]]
+
+var _recog: Array = []
+func _recognition() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var si := SwipeInput.new()
+	layer.add_child(si)
+	si.swiped.connect(func(d, _v): _recog.append([d, Engine.get_process_frames()]))
+	await _frames(3)
+	var size := get_viewport().get_visible_rect().size
+	var res := {}
+	var all_ok := 0
+	var all_n := 0
+	var straight_ok := 0
+	var straight_n := 0
+	for shape: String in SHAPES:
+		var r := {"ok": 0, "n": 0, "none": 0, "ms": [], "wrong": []}
+		for dir: String in DuelSim.DIRS:
+			for v: Array in VARIANTS:
+				var chord := screen_vec(dir).rotated(deg_to_rad(v[0])) * float(SHAPES[shape][0])
+				var from := size * 0.5 - chord * 0.5 + Vector2(0, 60)
+				_recog.clear()
+				await stroke(0, from, chord, float(SHAPES[shape][1]), float(v[1]))
+				await _frames(4)
+				r.n += 1
+				var got := "" if _recog.is_empty() else str(_recog[0][0])
+				if got == "":
+					r.none += 1
+				else:
+					r.ms.append((int(_recog[0][1]) - _down_frame) * 1000.0 / FPS)
+				if got == dir:
+					r.ok += 1
+					if v[1] == 0.0 and v[0] == 0.0:
+						straight_ok += 1
+				else:
+					r.wrong.append("%s%+d/%.2f->%s" % [dir, int(v[0]), float(v[1]), got if got != "" else "none"])
+				if v[1] == 0.0 and v[0] == 0.0:
+					straight_n += 1
+		all_ok += r.ok
+		all_n += r.n
+		var ms: Array = r.ms
+		ms.sort()
+		var med: float = ms[ms.size() / 2] if not ms.is_empty() else -1.0
+		res[shape] = {"accuracy": float(r.ok) / r.n, "unrecognised": r.none, "median_ms_from_down": med, "max_ms": ms.back() if not ms.is_empty() else -1.0, "wrong": r.wrong}
+		measure("recognition %-9s %3d%% (%d/%d), none %d, touch-down to cut median %.0f ms, max %.0f ms; wrong: %s" % [shape, roundi(100.0 * r.ok / r.n), r.ok, r.n, r.none, med, res[shape].max_ms, str(r.wrong.slice(0, 8))])
+	out["recognition"] = res
+	ok(straight_ok == straight_n, "every straight stroke of every shape reads as its own line (%d/%d)" % [straight_ok, straight_n])
+	ok(float(all_ok) / all_n >= 0.95, "strokes a little off the line or bowed read as the intended line at least 95%% of the time (%d%%)" % roundi(100.0 * all_ok / all_n))
+	# a zig-zag without lifting still chains, and a slow drag or jitter still does not cut
+	_recog.clear()
+	var mid := size * 0.5
+	_touch(0, mid, true)
+	await get_tree().process_frame
+	_drag(0, mid + Vector2(-90, 0))
+	await get_tree().process_frame
+	_drag(0, mid + Vector2(-200, 0))
+	await get_tree().process_frame
+	_drag(0, mid + Vector2(-110, 0))
+	await get_tree().process_frame
+	_drag(0, mid + Vector2(0, 0))
+	await get_tree().process_frame
+	_touch(0, mid, false)
+	await _frames(3)
+	var zz: Array = _recog.map(func(e): return e[0])
+	ok(zz == ["L", "R"], "a zig-zag chains two cuts without lifting: %s" % str(zz))
+	_recog.clear()
+	_touch(0, mid, true)
+	for i: int in 24:
+		await get_tree().process_frame
+		_drag(0, mid + Vector2(i * 6.0, 0))
+	_touch(0, mid, false)
+	_touch(0, mid, true)
+	await get_tree().process_frame
+	_drag(0, mid + Vector2(14, 5))
+	await get_tree().process_frame
+	_touch(0, mid, false)
+	await _frames(3)
+	ok(_recog.is_empty(), "a slow drag and a jitter are not cuts (%s)" % str(_recog))
+	layer.queue_free()
+	await _frames(2)
+
+# ------------------------------------------------------------------ sampling every drawn frame
+var _tip_p := []        # [frame, local tip, world tip] per drawn frame, player
+var _tip_f := []        # foe
+var _pops: Array = []
+var _last_p := Vector3.INF
+var _last_f := Vector3.INF
+func _sample() -> void:
+	if dt == null or not is_instance_valid(dt) or dt.player_rig == null:
+		return
+	var f := Engine.get_process_frames()
+	var lp: Vector3 = dt.player_rig.to_local(dt.player_rig.blade_tip())
+	_tip_p.append([f, lp, dt.player_rig.blade_tip()])
+	if _tip_p.size() > 600:
+		_tip_p.pop_front()
+	if _last_p != Vector3.INF:
+		_pop_check(_dp, lp.distance_to(_last_p), "knight", f, dt.player_rig)
+	_last_p = lp
+	if dt.foe_rig is FighterRig:
+		# (here, after every node has posed for the frame: what is drawn)
+		_gap_frames[f] = _blade_gap(dt.player_rig, dt.foe_rig)
+		_foe_gap[f] = _blade_gap(dt.foe_rig, dt.player_rig)
+		if _gap_frames.size() > 2000:
+			_gap_frames.clear()
+			_foe_gap.clear()
+		var lf: Vector3 = dt.foe_rig.to_local(dt.foe_rig.blade_tip())
+		_tip_f.append([f, lf, dt.foe_rig.blade_tip()])
+		if _tip_f.size() > 600:
+			_tip_f.pop_front()
+		if _last_f != Vector3.INF:
+			_pop_check(_df, lf.distance_to(_last_f) / dt.foe_rig.scale.x, "foe", f, dt.foe_rig)
+		_last_f = lf
+
+## A pop: one frame's travel of the tip (own space) over 20 cm and over 2.5 times the frames either side of it (a fast cut
+## is fast over several frames; a pop is a jump between two smooth ones).
+var _dp: Array = [0.0, 0.0]
+var _df: Array = [0.0, 0.0]
+var _tip_peak := {"knight": 0.0, "foe": 0.0}
+func _pop_check(hist: Array, d: float, who: String, f: int, rig) -> void:
+	if dt._freeze > 0.0:
+		hist[0] = 0.0
+		hist[1] = 0.0
+		return
+	var mid: float = hist[1]
+	if mid > 0.2 and mid > 2.5 * maxf(hist[0], d):
+		_pops.append("%s %.2f m f%d %s" % [who, mid, f - 1, FighterRig.Mode.keys()[rig.mode]])
+	_tip_peak[who] = maxf(_tip_peak[who], d * FPS)
+	hist[0] = hist[1]
+	hist[1] = d
+
+func _tip_at(arr: Array, frame: int) -> Variant:
+	for e: Array in arr:
+		if int(e[0]) == frame:
+			return e
+	return null
+
+## Holds the fight still between trials: the foe waits (open or on guard), the knight is free and fresh.
+func _hold(open: bool) -> void:
+	var s := dt.sim
+	s.b_hp_max = 1.0e9
+	s.b_hp = 1.0e9
+	s.b_far = false
+	s.p_buffer = {}
+	s.p_queue.clear()
+	s.p_parry = {}
+	s.p_block = false
+	dt.player_rig.blocking = false
+	s._set_p(DuelSim.P.FREE, 0.0)
+	s.pl.stamina = s.pl.max_stamina
+	s.pl.hp = s.pl.max_hp
+	s.p_shield = s.p_shield_max
+	s.b_poise = s.b_poise_max
+	if open:
+		s.b_state = DuelSim.B.RECOVER
+		s.b_t = 1.0e9
+		s._emit(&"boss_recover", {"time": 1.0e9, "far": false})
+	else:
+		s._go_idle(1.0e9)
+
+var _events: Array = []
+func _on_sim(n: StringName, d: Dictionary) -> void:
+	_events.append([n, Engine.get_process_frames(), d])
+	if OS.get_cmdline_user_args().has("--feel_debug") and n == &"boss_strike":
+		var fr = dt.foe_rig
+		_log("    strike %s f%d: apart %.2f (p_back %.2f -> %.2f, f_back %.2f -> %.2f), foe reach %.2f, ring %.2f p_side %.2f; foe blade in knight space grip %s tip %s; clip %s" % [d.result, Engine.get_process_frames(), dt.player_rig.global_position.distance_to(fr.global_position), dt.p_back, dt.p_back_t, dt.f_back, dt.f_back_t, fr.reach(), dt.ring, dt.p_side, str(dt.player_rig.to_local(fr.weapon_r.global_position).snapped(Vector3.ONE * 0.01)), str(dt.player_rig.to_local(fr.blade_tip()).snapped(Vector3.ONE * 0.01)), str(fr.cut_now().get("clip", ""))])
+	if OS.get_cmdline_user_args().has("--feel_debug") and n in [&"boss_hit", &"deflected", &"player_swing"]:
+		_log("    %s f%d: apart %.2f (gap %.2f p_back %.2f -> %.2f, f_back %.2f -> %.2f), reach %.2f" % [n, Engine.get_process_frames(), dt.player_rig.global_position.distance_to(dt.foe_rig.global_position), dt.gap, dt.p_back, dt.p_back_t, dt.f_back, dt.f_back_t, dt.player_rig.reach()])
+		var pr = dt.player_rig
+		_log("      blade in foe space: grip %s tip %s; clip %s" % [str(dt.foe_rig.to_local(pr.weapon_r.global_position).snapped(Vector3.ONE * 0.01)), str(dt.foe_rig.to_local(pr.blade_tip()).snapped(Vector3.ONE * 0.01)), str(pr.cut_now().get("clip", ""))])
+
+func _first_event(names: Array, since: int) -> Array:
+	for e: Array in _events:
+		if int(e[1]) >= since and names.has(e[0]):
+			return e
+	return []
+
+func _count(n: StringName, since: int) -> int:
+	var c := 0
+	for e: Array in _events:
+		if int(e[1]) >= since and e[0] == n:
+			c += 1
+	return c
+
+## Shortest distance from a fighter's blade (grip to tip) to a rig's body capsules, less their radius (negative: inside).
+func _blade_gap(attacker, target) -> float:
+	var a: Vector3 = attacker.weapon_r.global_position
+	var b: Vector3 = attacker.blade_tip()
+	var caps: Array = target.hit_caps()
+	var best := 99.0
+	for c: Array in caps.slice(maxi(0, caps.size() - 2)):
+		var ca: Vector3 = c[0]
+		var cb: Vector3 = c[1]
+		var d: float
+		if ca.is_equal_approx(cb):
+			d = Geometry3D.get_closest_point_to_segment(ca, a, b).distance_to(ca)
+		else:
+			var cp := Geometry3D.get_closest_points_between_segments(a, b, ca, cb)
+			d = cp[0].distance_to(cp[1])
+		best = minf(best, d - float(c[2]))
+	return best
+
+# ------------------------------------------------------------------ 2. cut latency
+func _latency() -> void:
+	_log("section latency at frame %d" % Engine.get_process_frames())
+	var size := get_viewport().get_visible_rect().size
+	var res := {}
+	for open: bool in [true, false]:
+		var firsts: Array = []
+		var contacts: Array = []
+		var gaps: Array = []
+		var nears: Array = []
+		var tips: Array = []
+		var rows: Array = []
+		for dir: String in DuelSim.DIRS:
+			_hold(open)
+			await _secs(0.7)
+			_recog.clear()
+			var chord := screen_vec(dir) * 220.0
+			var t0 := _events.size()
+			await stroke(0, size * 0.5 - chord * 0.5 + Vector2(0, 60), chord, 0.12)
+			await _secs(0.6)
+			if _recog.is_empty():
+				rows.append("%s none" % dir)
+				continue
+			var rf := int(_recog[0][1])
+			var base = _tip_at(_tip_p, rf - 1)
+			var first := -1
+			for e: Array in _tip_p:
+				if int(e[0]) >= rf and base != null and (e[1] as Vector3).distance_to(base[1]) > 0.03:
+					first = int(e[0]) - rf
+					break
+			var land := _first_event([&"boss_hit", &"deflected"], rf)
+			var cf := int(land[1]) - rf if not land.is_empty() else -1
+			var gap := 99.0
+			if not land.is_empty():
+				gap = _gap_at(int(land[1]))
+			# the nearest the blade comes to the body over the cut, and when (frames from recognition)
+			var near := 99.0
+			var near_f := -1
+			var fastest := 0.0
+			for k: int in range(0, 30):
+				var g := _gap_at(rf + k)
+				if g < near:
+					near = g
+					near_f = k
+				var a = _tip_at(_tip_p, rf + k)
+				var b = _tip_at(_tip_p, rf + k - 1)
+				if a != null and b != null:
+					fastest = maxf(fastest, (a[1] as Vector3).distance_to(b[1]) * FPS)
+			firsts.append(first)
+			contacts.append(cf)
+			gaps.append(gap)
+			nears.append([snappedf(near, 0.01), near_f])
+			tips.append(roundi(fastest))
+			rows.append("%s first %d contact %d gap %.2f nearest %.2f at %d, tip %.0f m/s" % [dir, first, cf, gap, near, near_f, fastest])
+		firsts.sort()
+		contacts.sort()
+		var key := "open" if open else "guarded"
+		res[key] = {"first_move_frames": firsts, "contact_frames": contacts, "blade_gap_at_contact_m": gaps, "nearest": nears, "tip_peak_ms": tips, "rows": rows}
+		measure("  %s: nearest the blade comes to the body over the cut [m, frame] %s; tip peak speed m/s %s" % [key, str(nears), str(tips)])
+		measure("cut latency (%s foe) at %d fps: first visible blade movement %s frames after recognition; rules' contact %s frames; blade-to-body at contact %s m" % [key, int(FPS), str(firsts), str(contacts), str(gaps.map(func(g): return snappedf(g, 0.01)))])
+		ok(not firsts.is_empty() and firsts.back() >= 0 and firsts.back() <= 2, "a recognised cut moves the blade within 2 frames at 60 fps (%s foe, worst %d)" % [key, firsts.back() if not firsts.is_empty() else -1])
+	out["latency"] = res
+
+var _gap_frames := {}
+func _gap_at(frame: int) -> float:
+	return float(_gap_frames.get(frame, 99.0))
+
+
+var _foe_gap := {}
+
+# ------------------------------------------------------------------ 3. buffering
+func _buffering() -> void:
+	_log("section buffering at frame %d" % Engine.get_process_frames())
+	var size := get_viewport().get_visible_rect().size
+	var mid := size * 0.5 + Vector2(0, 60)
+	var s := dt.sim
+	var res := {}
+	var swing: float = float(s.pl.swing_time)
+	# a: a second swipe made 40% into a cut on an open foe
+	_hold(true)
+	await _secs(0.6)
+	var since := Engine.get_process_frames()
+	await stroke(0, mid - Vector2(110, 0), Vector2(220, 0), 0.1)
+	await _until(func(): return s.p_state == DuelSim.P.SWING)
+	await _until(func(): return s.p_elapsed >= swing * 0.4 - 0.1)
+	await stroke(0, mid + Vector2(110, 0), Vector2(-220, 0), 0.1)
+	await _secs(1.2)
+	res["swipe_during_cut"] = _count(&"player_swing", since)
+	ok(res.swipe_during_cut == 2, "a swipe made during a cut is thrown after it (%d cuts)" % res.swipe_during_cut)
+	# b: a swipe made late in a sidestep (the counter-cut after a dodge)
+	for at: float in [0.5, 0.7, 0.85]:
+		_hold(true)
+		await _secs(0.6)
+		since = Engine.get_process_frames()
+		_touch(1, dt.hud.pad_r.get_global_rect().get_center(), true)
+		await get_tree().process_frame
+		_touch(1, dt.hud.pad_r.get_global_rect().get_center(), false)
+		await _until(func(): return not (s.p_state == DuelSim.P.DODGE and s.p_elapsed < DuelSim.DODGE_TIME * at - 0.06))
+		var was_dodging := s.p_state == DuelSim.P.DODGE
+		await stroke(0, mid - Vector2(110, 0), Vector2(220, 0), 0.1)
+		await _secs(1.0)
+		var k := "swipe_at_%d%%_of_dodge" % roundi(at * 100.0)
+		res[k] = _count(&"player_swing", since)
+		ok(res[k] == 1 and was_dodging, "a swipe made %d%% into a sidestep is thrown when it ends (%d cuts)" % [roundi(at * 100.0), res[k]])
+	# c: a dodge tapped during a cut
+	_hold(true)
+	await _secs(0.6)
+	since = Engine.get_process_frames()
+	await stroke(0, mid - Vector2(110, 0), Vector2(220, 0), 0.1)
+	await _until(func(): return s.p_state == DuelSim.P.SWING)
+	_touch(1, dt.hud.pad_l.get_global_rect().get_center(), true)
+	await get_tree().process_frame
+	_touch(1, dt.hud.pad_l.get_global_rect().get_center(), false)
+	var df := Engine.get_process_frames()
+	while s.p_state != DuelSim.P.DODGE and Engine.get_process_frames() - df < 60:
+		await get_tree().process_frame
+	res["dodge_during_cut_frames"] = Engine.get_process_frames() - df if s.p_state == DuelSim.P.DODGE else -1
+	ok(res.dodge_during_cut_frames >= 0, "a dodge tapped during a cut is taken at its cancel frame (%d frames later)" % res.dodge_during_cut_frames)
+	await _secs(0.8)
+	# d: a swipe made while reeling from a blow (a hurt reaction), at its start and its end
+	for at: float in [0.2, 0.6]:
+		_hold(false)
+		await _secs(0.5)
+		since = Engine.get_process_frames()
+		s._set_p(DuelSim.P.HURT, DuelSim.HURT_TIME)
+		dt.player_rig.hurt()
+		await _until(func(): return s.p_elapsed >= DuelSim.HURT_TIME * at)
+		await stroke(0, mid - Vector2(110, 0), Vector2(220, 0), 0.1)
+		await _secs(0.9)
+		var k2 := "swipe_at_%d%%_of_hurt" % roundi(at * 100.0)
+		res[k2] = _count(&"player_swing", since) + _count(&"player_parry_swing", since)
+		measure("a swipe made %d%% into a hurt reaction (%.2f s): %s" % [roundi(at * 100.0), DuelSim.HURT_TIME, "thrown after it" if res[k2] > 0 else "EATEN"])
+	# e: a block raised during a cut: how long until the guard holds
+	_hold(true)
+	await _secs(0.6)
+	await stroke(0, mid - Vector2(110, 0), Vector2(220, 0), 0.1)
+	await _until(func(): return s.p_state == DuelSim.P.SWING)
+	var bf := Engine.get_process_frames()
+	_touch(1, dt.hud.pad_block.get_global_rect().get_center(), true)
+	while not (s.p_block and s.p_state == DuelSim.P.FREE) and Engine.get_process_frames() - bf < 90:
+		await get_tree().process_frame
+	res["block_during_cut_ms"] = (Engine.get_process_frames() - bf) * 1000.0 / FPS
+	measure("shield raised during a %.2f s cut: the guard holds %.0f ms later" % [swing, res.block_during_cut_ms])
+	_touch(1, dt.hud.pad_block.get_global_rect().get_center(), false)
+	await _secs(0.5)
+	out["buffering"] = res
+
+# ------------------------------------------------------------------ 4. pads
+func _pads() -> void:
+	_log("section pads at frame %d" % Engine.get_process_frames())
+	var s := dt.sim
+	var res := {}
+	# block: the shield (or, two-handed, the blade) visibly comes up
+	_hold(false)
+	await _secs(0.8)
+	var guard_node: Node3D = dt.player_rig.shield if dt.player_rig.shield != null else dt.player_rig.weapon_r
+	var p0: Vector3 = dt.player_rig.to_local(guard_node.global_position)
+	var bf := Engine.get_process_frames()
+	_touch(1, dt.hud.pad_block.get_global_rect().get_center(), true)
+	var rule_f := -1
+	var vis_f := -1
+	for i: int in 40:
+		await get_tree().process_frame
+		if rule_f < 0 and s.p_block:
+			rule_f = Engine.get_process_frames() - bf
+		if vis_f < 0 and dt.player_rig.to_local(guard_node.global_position).distance_to(p0) > 0.03:
+			vis_f = Engine.get_process_frames() - bf
+	_touch(1, dt.hud.pad_block.get_global_rect().get_center(), false)
+	res["block"] = {"rules_frames": rule_f, "visible_frames": vis_f}
+	measure("block pad: guard up in the rules after %d frames, %s visibly moving after %d frames (%d fps)" % [rule_f, "shield" if dt.player_rig.shield != null else "blade", vis_f, int(FPS)])
+	ok(vis_f >= 0 and vis_f <= 3, "the guard visibly answers the block pad within 3 frames (%d)" % vis_f)
+	await _secs(0.6)
+	# dodge: the body leaves the line
+	for side: int in [-1, 1]:
+		_hold(false)
+		await _secs(0.8)
+		var pad: Control = dt.hud.pad_l if side < 0 else dt.hud.pad_r
+		var x0: Vector3 = dt.player_rig.global_position
+		var c0: Vector3 = dt.player_rig.chest_point()
+		var f0 := Engine.get_process_frames()
+		_touch(1, pad.get_global_rect().get_center(), true)
+		await get_tree().process_frame
+		_touch(1, pad.get_global_rect().get_center(), false)
+		var mv := -1
+		var mv_c := -1
+		for i: int in 40:
+			if mv < 0 and dt.player_rig.global_position.distance_to(x0) > 0.05:
+				mv = Engine.get_process_frames() - f0
+			if mv_c < 0 and dt.player_rig.chest_point().distance_to(c0) > 0.05:
+				mv_c = Engine.get_process_frames() - f0
+			await get_tree().process_frame
+		res["dodge_%d" % side] = {"root_frames": mv, "chest_frames": mv_c, "state": s.p_state}
+		measure("dodge pad %s: body (chest) 5 cm off its place after %d frames, the root after %d" % ["left" if side < 0 else "right", mv_c, mv])
+		ok(mv_c >= 0 and mv_c <= 4, "a dodge visibly moves the body within 4 frames (%d)" % mv_c)
+		await _secs(0.6)
+	out["pads"] = res
+
+# ------------------------------------------------------------------ 5/6. windows and contact
+## A plain, parryable blow from the foe's present phase (one attack, near, blockable).
+func _plain_combo(kind: String) -> Dictionary:
+	for c: Dictionary in dt.sim.phase().combos:
+		var a: Dictionary = c.attacks[0]
+		if c.attacks.size() == 1 and c.get("range", "near") != "far" and not a.unblockable and bool(a.parry) and (kind == "" or str(a.kind) == kind):
+			return c
+	return {}
+
+func _windows() -> void:
+	_log("section windows at frame %d" % Engine.get_process_frames())
+	var size := get_viewport().get_visible_rect().size
+	var mid := size * 0.5 + Vector2(0, 60)
+	var s := dt.sim
+	var res := {}
+	var leads := [0.02, 0.06, 0.1, 0.14, 0.18, 0.22, 0.26, 0.3, 0.34, 0.4, 0.5]
+	var combo := _plain_combo("slash")
+	if combo.is_empty():
+		combo = _plain_combo("")
+	if combo.is_empty():
+		measure("no plain parryable blow on this foe: windows skipped")
+		return
+	var a: Dictionary = combo.attacks[0]
+	res["attack"] = "%s %s windup %.2f" % [combo.id, a.dir, float(a.windup)]
+	for how: String in _arg("feel_how", "parry,block,dodge,none").split(","):
+		if how == "dodge" and str(a.dodge) == "none":
+			continue
+		var rows: Array = []
+		var gaps: Array = []
+		for lead: float in (leads if how != "none" else [0.0, 0.0]):
+			_hold(false)
+			await _secs(0.7)
+			_events.clear()
+			s._start_combo(combo, false)
+			var impact: float = s.time + float(s.b_windup_total)
+			var tele_f := Engine.get_process_frames()
+			await _until(func(): return not (s.time < impact - lead - 0.5 / FPS and s.b_state == DuelSim.B.WINDUP), 400)
+			var down_t: float = impact - s.time
+			match how:
+				"parry":
+					var chord := screen_vec(DuelSim.parry_dir_for(str(a.dir))) * 180.0
+					stroke(0, mid - chord * 0.5, chord, 0.09)
+				"block":
+					_touch(1, dt.hud.pad_block.get_global_rect().get_center(), true)
+				"dodge":
+					var pad: Control = dt.hud.pad_l if str(a.dodge) == "L" else dt.hud.pad_r
+					_touch(1, pad.get_global_rect().get_center(), true)
+					await get_tree().process_frame
+					_touch(1, pad.get_global_rect().get_center(), false)
+			var f0 := Engine.get_process_frames()
+			while _first_event([&"boss_strike"], f0 - 2).is_empty() and Engine.get_process_frames() - f0 < 120:
+				await get_tree().process_frame
+			var st := _first_event([&"boss_strike"], f0 - 2)
+			await _frames(4)
+			if how == "block":
+				_touch(1, dt.hud.pad_block.get_global_rect().get_center(), false)
+			var result := "?" if st.is_empty() else "%s%s" % [st[2].result, " perfect" if st[2].perfect else ""]
+			var gap := 99.0
+			if not st.is_empty():
+				for k: int in 3:
+					gap = minf(gap, float(_foe_gap.get(int(st[1]) + k, 99.0)))
+				gaps.append(snappedf(gap, 0.01))
+				if OS.get_cmdline_user_args().has("--feel_debug"):
+					var line := []
+					for k: int in range(-12, 16, 2):
+						line.append(snappedf(float(_foe_gap.get(int(st[1]) + k, 99.0)), 0.01))
+					_log("      foe blade gap from -12 to +14 frames: %s" % str(line))
+			rows.append([snappedf(down_t, 0.01), result, snappedf(gap, 0.01)])
+			await _secs(0.6)
+		res[how] = rows
+		measure("%s window on %s: [touch-down before impact s, outcome, foe blade to knight's body m] %s" % [how, res.attack, str(rows)])
+	# derived: the leads that worked
+	for how: String in ["parry", "block", "dodge"]:
+		if not res.has(how):
+			continue
+		var good: Array = []
+		var perfect: Array = []
+		for r: Array in res[how]:
+			if str(r[1]).begins_with("parried") or str(r[1]).begins_with("blocked") or str(r[1]).begins_with("dodged"):
+				good.append(r[0])
+			if str(r[1]).ends_with("perfect"):
+				perfect.append(r[0])
+		res[how + "_works"] = good
+		res[how + "_perfect"] = perfect
+		measure("%s: works with touch-down %s s before impact; perfect at %s" % [how, str(good), str(perfect)])
+	ok(res.has("parry_works") and (res.parry_works as Array).size() >= 4, "the parry works over a window a thumb can hit (%s)" % str(res.get("parry_works", [])))
+	# contact: a blow that lands is in the body, one that is dodged is not
+	if res.has("none"):
+		var hit_gap: float = (res.none as Array)[0][2]
+		ok(hit_gap < 0.12, "a blow the rules land has the foe's blade at the knight's body (%.2f m)" % hit_gap)
+	if res.has("dodge"):
+		for r: Array in res.dodge:
+			if str(r[1]).begins_with("dodged") and float(r[2]) < -0.02:
+				ok(false, "a dodged blow passes clear of the body, a last-instant one may graze it (%.2f m at %.2f s)" % [r[2], r[0]])
+	out["windows"] = res

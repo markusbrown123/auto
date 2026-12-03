@@ -515,11 +515,15 @@ the vegetation from the RTX sheets.**
 `marketing/world_builder/v3/cmp_<view>.jpg`: BEFORE (today's default game) | v2 (the frames recorded for version 2) |
 v3, the same eleven cameras, 1920 x 1080, fov 55, software renderer, default preset, the same frame of the same dev
 walk. `<view>_before.jpg` and `<view>_v3.jpg` are the full frames. BEFORE was shot again in this pass; the v2 frames
-could not be re-shot without rebuilding version 2. `walk_worldkit_v3.mp4` (960 x 540, software renderer) and
+could not be re-shot without rebuilding version 2. `walk_worldkit_v3.mp4` (90 s, 960 x 540, software renderer, no sound) and
 `rtx/walk_worldkit_v3_rtx.mp4` (1280 x 720 from the GPU's 1080p, with sound) are the dev walk
 (`--screen=routewalk --from=3 --until=7 --worldkit`) from the forecourt through the barbican and the winch yard, the
 winch turned, the murder hole's chest opened, **to the mouth of the gate passage, where it stops**: the dev walk does
-not step past the giant that holds the passage (it waits on that stop's card). See 9.4.
+not step past the giant that holds the passage (it waits on that stop's card).
+**`rtx/walk_passage_v3_rtx.mp4` goes through the gate passage**: the same dev walk started at the passage
+(`--from=4 --until=6 --fight --bot=3`), the duel bot fights the passage's foe where he stands, and the knight walks on
+through the three vaulted bays into the inner ward (which is the existing fortress, not the kit). GPU only; it was
+not rendered on the software renderer.
 
 **Real-GPU frames:** `marketing/world_builder/rtx/cmp_<view>.jpg` are the same eleven cameras rendered on the
 owner's RTX worker (Mobile renderer, 1920 x 1080): BEFORE and v2 at commit eab7918, v3 at 26503c6. They are the honest
@@ -597,9 +601,6 @@ v3 352 / 648k (383 in the earlier run). One frame each; the same run-to-run swin
 - **The trim sheet (item 5).** Not built, for the reason in 8.4: it is a re-unwrap of every piece in `build_custom.py`,
   and the time went to the four items before it and to the budgets. It is still the first thing to do for the
   close-up quality of our own pieces (the winch's plain housing, the piers, the gatehouse's arch stones).
-- **A walk clip through the gate passage.** The foe-free dev walk halts at the passage's mouth (the giant's stop);
-  a run with the duel bot fighting through (`--fight --bot=3`) was queued on the RTX worker and is noted in the
-  hand-over if it produced a clip. The passage itself is in the stills (`cmp_gate_passage_inside.jpg`).
 - **Sculpted damage.** The broken edges are stepped and roughened cut geometry carrying the wall's own photograph;
   there is no exposed rubble core with depth, no timber, and the fallen lengths are whole blocks of wall.
 - **Ivy that grows.** The ivy is cards hung where the route hung its sheets. It does not follow joints, has no woody

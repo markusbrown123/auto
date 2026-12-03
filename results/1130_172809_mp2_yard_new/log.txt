@@ -1,0 +1,116 @@
+
+---worker---
+1130_172809_mp2_yard_new on rtx (Windows AMD64), FAILED at render: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)
+limits (s): {"checkout": 900, "encode": 120, "import": 600, "render": 240, "texture_import": 900, "upload": 600}
+[attempt 1] import: exit code 0 after 179.0 s
+[attempt 1] render: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)
+[attempt 2] render: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)
+[attempt 3] render: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)
+
+=== render failed on attempt 1 at 2026-12-03T02:19:15Z: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet) ===
+--- the end of its output ---
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+
+ Parse Error: Cannot infer the type of "pair" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:785)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "who" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:157)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/story.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/secrets.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/game.gd:0)
+ERROR: Failed to load script "res://src/core/game.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/main.gd:562)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/main.gd:555)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "reached_exit".
+   at: GDScript::reload (res://src/main.gd:555)
+SCRIPT ERROR: Parse Error: Could not resolve class "CineActor", because of a parser error.
+   at: GDScript::reload (res://src/main.gd:680)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/main.gd:1183)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "rig" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/main.gd:1183)
+ERROR: Failed to load script "res://src/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+
+
+=== render failed on attempt 2 at 2026-12-03T02:23:19Z: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet) ===
+--- the end of its output ---
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+
+ Parse Error: Cannot infer the type of "pair" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:785)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "who" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:157)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/story.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/secrets.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/game.gd:0)
+ERROR: Failed to load script "res://src/core/game.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/main.gd:562)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/main.gd:555)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "reached_exit".
+   at: GDScript::reload (res://src/main.gd:555)
+SCRIPT ERROR: Parse Error: Could not resolve class "CineActor", because of a parser error.
+   at: GDScript::reload (res://src/main.gd:680)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/main.gd:1183)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "rig" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/main.gd:1183)
+ERROR: Failed to load script "res://src/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+
+
+=== render failed on attempt 3 at 2026-12-03T02:27:23Z: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet) ===
+--- the end of its output ---
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+
+ Parse Error: Cannot infer the type of "pair" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:785)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/cine/prologue.gd:157)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "who" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/cine/prologue.gd:157)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/story.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/secrets.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+   at: GDScript::reload (res://src/core/game.gd:0)
+ERROR: Failed to load script "res://src/core/game.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/main.gd:562)
+SCRIPT ERROR: Parse Error: Could not parse global class "CineActor" from "res://src/cine/cine_actor.gd".
+   at: GDScript::reload (res://src/main.gd:555)
+SCRIPT ERROR: Parse Error: Could not resolve external class member "reached_exit".
+   at: GDScript::reload (res://src/main.gd:555)
+SCRIPT ERROR: Parse Error: Could not resolve class "CineActor", because of a parser error.
+   at: GDScript::reload (res://src/main.gd:680)
+SCRIPT ERROR: Parse Error: Could not resolve class "FighterRig", because of a parser error.
+   at: GDScript::reload (res://src/main.gd:1183)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "rig" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://src/main.gd:1183)
+ERROR: Failed to load script "res://src/main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2907)
+

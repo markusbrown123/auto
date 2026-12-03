@@ -1,0 +1,52 @@
+{
+ "id": "1130_172809_mp2_yard_new",
+ "name": "mp2_yard_new",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "priority": 0,
+ "started_utc": "2026-12-03T02:12:14Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 240,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "d783ad8bcd3ad3900bc19faaae0b51c92c748303",
+ "import_s": 179.0,
+ "ok": false,
+ "stage": "render",
+ "reason": "timeout",
+ "error": "render: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)",
+ "attempts": 3,
+ "failures": [
+  {
+   "stage": "render",
+   "reason": "timeout",
+   "detail": "still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)",
+   "attempt": 1,
+   "utc": "2026-12-03T02:19:15Z"
+  },
+  {
+   "stage": "render",
+   "reason": "timeout",
+   "detail": "still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)",
+   "attempt": 2,
+   "utc": "2026-12-03T02:23:19Z"
+  },
+  {
+   "stage": "render",
+   "reason": "timeout",
+   "detail": "still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)",
+   "attempt": 3,
+   "utc": "2026-12-03T02:27:23Z"
+  }
+ ],
+ "total_s": 909.0,
+ "finished_utc": "2026-12-03T02:27:23Z"
+}

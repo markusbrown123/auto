@@ -204,3 +204,4 @@ save and every journey without the switch plays Phone Test 03 unchanged (`data/d
   their cost is judged; default stays off until the phone report. Sheet: marketing/probes_rtx/probes_off_on.jpg.
 - [done 2026-12-03] Combat before/after on the RTX with sound: marketing/combat_compare/duel_before_after.mp4
   (the Sentinel, Phone Test 03 timing and foes left, revised timing + new enemy behaviour + new animation right).
+  The Courtyard road fight the same way, 60 s: marketing/combat_compare/road_before_after.mp4 (both sides' sound mixed).

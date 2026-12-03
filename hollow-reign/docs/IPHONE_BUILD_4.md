@@ -46,8 +46,11 @@ peak memory) and copies it. Paste it into chat after a session.
 ## Known limits in this build
 - **Revised Chapter I** is partly unvoiced: new and changed lines show as subtitles over silence until recording is
   approved. Relic models are placeholders.
-- **Rebuilt fortress:** the outer yard is not rebuilt yet, so the old and new stone meet visibly there; vegetation is
-  still the old cards. The free third pass is in progress. Its textures add about 26 MB on the phone.
+- **Rebuilt fortress** (World Builder third pass): the outer yard is rebuilt too, so old and new stone no longer meet;
+  ivy, grass and dead trees are new scanned cards that move in the wind; breaches are broken in steps with fallen stone.
+  The outer yard is barer than before (no puddles or guardhouse ivy) and the fallen wall lengths look blunt. It draws
+  more than the old Courtyard: winch-yard geometry is close to its limit and the forecourt is over it, so watch the
+  frame rate there. Its textures add about 27 MB on the phone.
 - **Reflection probes** made scenery lose sunlight on the software renderer used for our captures. Whether the iPhone
   shows them correctly is exactly what this build checks: if surfaces look dark or flat, turn them off and say so.
 - **The forge with Progression v2:** while Orren speaks as you open it, the four tracks may scroll a little until he

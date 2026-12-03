@@ -502,23 +502,33 @@ built). Nothing has run on a phone.
 
 The kit is now 65 pieces (`docs/WORLD_KIT_CATALOGUE.md`).
 
-**How the vegetation is lit, plainly.** The Courtyard's ambient light is low and the sun stands in the north-east, so
-most ivy hangs on shaded walls, where a dark green leaf with only ambient light reads black. The foliage shader adds
-a small constant share of the leaf's own colour (`sky_fill` 0.22, an emission term; zero underground) and its tint
-is raised. It is a cheat that stands in for sky light; it was tuned on the software renderer's stills.
+**How the vegetation is lit, plainly.** The foliage shader adds a small constant share of the leaf's own colour
+(`sky_fill` 0.1, an emission term; zero underground) to stand in for sky light on shaded walls. The two renderers
+disagree about foliage by a factor of two or more: on the software renderer the cards get almost no ambient light and
+read near black in shade; on the owner's RTX worker the same build is properly lit. The first tint was set on the
+software stills and was a pale lime on the GPU; the tint that is committed was set on the GPU frames
+(`marketing/world_builder/rtx/`). **So in the software sheets (`v3/`) the kit's ivy and grass read too dark; judge
+the vegetation from the RTX sheets.**
 
 ### 9.2 Sheets and the walk
 
 `marketing/world_builder/v3/cmp_<view>.jpg`: BEFORE (today's default game) | v2 (the frames recorded for version 2) |
 v3, the same eleven cameras, 1920 x 1080, fov 55, software renderer, default preset, the same frame of the same dev
 walk. `<view>_before.jpg` and `<view>_v3.jpg` are the full frames. BEFORE was shot again in this pass; the v2 frames
-could not be re-shot without rebuilding version 2. `walk_worldkit_v3.mp4` (960 x 540) is the dev walk
-(`--screen=routewalk --from=3 --until=7 --worldkit`, which walks past the fights) from the forecourt through the
-barbican and the winch yard and **on through the gate passage**.
+could not be re-shot without rebuilding version 2. `walk_worldkit_v3.mp4` (960 x 540, software renderer) and
+`rtx/walk_worldkit_v3_rtx.mp4` (1280 x 720 from the GPU's 1080p, with sound) are the dev walk
+(`--screen=routewalk --from=3 --until=7 --worldkit`) from the forecourt through the barbican and the winch yard, the
+winch turned, the murder hole's chest opened, **to the mouth of the gate passage, where it stops**: the dev walk does
+not step past the giant that holds the passage (it waits on that stop's card). See 9.4.
 
-| Sheet | Read of v3 against v2 |
+**Real-GPU frames:** `marketing/world_builder/rtx/cmp_<view>.jpg` are the same eleven cameras rendered on the
+owner's RTX worker (Mobile renderer, 1920 x 1080): BEFORE and v2 at commit eab7918, v3 at 26503c6. They are the honest
+picture of the look (warmer, with the ambient light the software renderer lacks); the software stills stay as the
+measured ones. `rtx/walk_worldkit_v3_rtx.mp4` is the same dev walk on the GPU, with sound.
+
+| Sheet | Read of v3 against v2 (the vegetation as the RTX sheets show it) |
 |---|---|
-| `cmp_outer_yard.jpg` | **The join is gone.** The yard's walls are the kit's stone to the barbican; the hill behind is a cliff face with turf at its foot, scanned boulders and the kit's grass. The stair's side and the two pale milestones are the least convincing things left in the frame |
+| `cmp_outer_yard.jpg` | **The join is gone**, and the yard is barer than it was: the old guardhouse wall's ivy sheet and the puddles on the old flags have no counterpart yet. The yard's walls are the kit's stone to the barbican; the hill behind is a cliff face with turf at its foot, scanned boulders and the kit's grass. The stair's side and the two pale milestones are the least convincing things left in the frame |
 | `cmp_skyline.jpg`, `cmp_forecourt.jpg`, `cmp_gate_passage.jpg` | Ivy that reads as ivy on the gate and the curtain, grass with seed heads at the wall feet, a dead tree with twigs. The towers are as they were |
 | `cmp_winch_yard.jpg`, `cmp_yard_wide.jpg` | Ivy sheets off the inner wall and the gatehouse, grass round the winch and the well, loose blocks and a fallen length of wall in the yard: "Fallen" now reads from these cameras. The fallen lengths are blunt (a block of wall on its side) |
 | `cmp_inner_gate.jpg` | Ivy under the arch; loose blocks at the gate's foot. The ivy under the arch is a clump of leaves, not a plant with stems |
@@ -553,10 +563,14 @@ measured in this pass; v2 is the number recorded in 8.3.
 | Video memory, winch-yard run | 352.7 MB | 373.8 MB | 382.5 MB |
 | Video memory, forecourt run | 410.1 MB | 399.0 MB | 443.1 MB |
 
+On the RTX worker the same counters read, for the winch-yard view: BEFORE 205 / 487k, v2 273 / 494k, v3 265 / 497k
+(236 / 600k in an earlier run of the same geometry); for the outer-yard view: BEFORE 309 / 477k, v2 394 / 604k,
+v3 352 / 648k (383 in the earlier run). One frame each; the same run-to-run swing as on the software renderer.
+
 - **Texture memory on a phone (computed as before: 8 bits a pixel with mipmaps, from the files): 27.0 MB**, on the
   target. Version 2's 25.9 MB, less the ashlar set taken from 1K to 512 (-3.1), plus the two 1K vegetation atlases
   (1.4 each), the bark set at 512 (1.05) and the rock detail at 512 (0.35).
-- **The winch-yard view: 502k primitives in the final frame, under the 550k line, but not safely.** This counter
+- **The winch-yard view: 502k primitives in the software renderer's final frame, under the 550k line; 600k on the RTX worker. Not safely under.** This counter
   swings by about 100k between runs of the same build with the same picture: in four of the test runs of this pass
   the same view read 445k, 510k, 606k and 644k, and the two frames differ only in where the guide wisp hangs (BEFORE
   itself read 390k in version 2's run and 494k today). Like for like, version 3 is about 110k primitives and 16 to 45
@@ -583,6 +597,9 @@ measured in this pass; v2 is the number recorded in 8.3.
 - **The trim sheet (item 5).** Not built, for the reason in 8.4: it is a re-unwrap of every piece in `build_custom.py`,
   and the time went to the four items before it and to the budgets. It is still the first thing to do for the
   close-up quality of our own pieces (the winch's plain housing, the piers, the gatehouse's arch stones).
+- **A walk clip through the gate passage.** The foe-free dev walk halts at the passage's mouth (the giant's stop);
+  a run with the duel bot fighting through (`--fight --bot=3`) was queued on the RTX worker and is noted in the
+  hand-over if it produced a clip. The passage itself is in the stills (`cmp_gate_passage_inside.jpg`).
 - **Sculpted damage.** The broken edges are stepped and roughened cut geometry carrying the wall's own photograph;
   there is no exposed rubble core with depth, no timber, and the fallen lengths are whole blocks of wall.
 - **Ivy that grows.** The ivy is cards hung where the route hung its sheets. It does not follow joints, has no woody

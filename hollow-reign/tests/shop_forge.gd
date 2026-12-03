@@ -65,6 +65,14 @@ func _forge_fits(v2: bool, wsize: Vector2i) -> void:
 	await frames()
 	s.open_forge("w_knight_sword")
 	await frames(4)
+	# measured at rest: while Orren speaks the hub lifts its frame for the subtitles (sanctuary.gd SPEECH_LIFT), and a
+	# measurement taken mid-lift varied run to run (433 to 461 px for the same layout)
+	Story.stop()
+	for _i in 300:
+		if is_zero_approx(s._lift):
+			break
+		await get_tree().process_frame
+	await frames(2)
 	var fs: ForgeScreen = s.screen
 	var tsc := fs._tracks.get_parent() as ScrollContainer
 	var vs: Vector2 = s.get_viewport().get_visible_rect().size

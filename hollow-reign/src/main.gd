@@ -21,6 +21,7 @@ func _ready() -> void:
 	for a: String in argv:
 		var kv := a.trim_prefix("--").split("=")
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	add_child(PerfMeter.new())          # phone tests: Settings > In testing > Performance readout
 	var fl := CanvasLayer.new()
 	fl.layer = 50
 	add_child(fl)
@@ -120,6 +121,8 @@ func _swap(next: Node, fade: float = 0.7, from: Color = FADE_BLACK) -> void:
 		current.queue_free()
 	_let_road_go(next)
 	current = next
+	if PerfMeter.meter:
+		PerfMeter.meter.enter(_place_name(next))
 	add_child(next)
 	_fader.color = Color(from, 1.0 if fade > 0.0 else 0.0)
 	if _fade_tw:
@@ -128,11 +131,19 @@ func _swap(next: Node, fade: float = 0.7, from: Color = FADE_BLACK) -> void:
 		_fade_tw = create_tween()
 		_fade_tw.tween_property(_fader, "color:a", 0.0, fade)
 
+## The name a performance report gives a screen: its script's class, or its node class.
+func _place_name(n: Node) -> String:
+	var sc: Script = n.get_script()
+	var g: StringName = sc.get_global_name() if sc else &""
+	return str(g) if g != &"" else n.get_class()
+
 ## Replaces the screen with nothing in between: for a screen that carries on in the place already on show.
 func _swap_live(next: Node) -> void:
 	get_tree().paused = false
 	var old := current
 	current = next
+	if PerfMeter.meter:
+		PerfMeter.meter.enter(_place_name(next))
 	add_child(next)
 	if old and old != parked:
 		old.queue_free()

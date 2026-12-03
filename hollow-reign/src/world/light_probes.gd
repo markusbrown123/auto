@@ -28,9 +28,10 @@ static func atlas_mb() -> float:
 ## any probe was in the scene, whatever its ambient mode or masks; `tools/dev/probe_test.tscn` shows the same in a bare
 ## scene (a surface is sunlit only while a probe is paired with it) and shows Forward+ is right. The RTX captures of
 ## the first version (commit cbd3e48, before the two-cascade presets) were right. Until that is seen right on a real
-## GPU with the current presets, the probes are a dev option and the game ships without them.
+## GPU with the current presets, the probes are a dev option and the game ships without them. On the phone they are a
+## Settings toggle in testing (off by default), so they can be judged on real hardware (owner A7).
 static func enabled() -> bool:
-	return not Look.oldmat and Look.dev("probes", 1.0) > 0.5 and OS.get_cmdline_user_args().has("--probes")
+	return not Look.oldmat and Look.dev("probes", 1.0) > 0.5 and (OS.get_cmdline_user_args().has("--probes") or bool(Game.settings.get("probes", false)))
 
 ## A probe whose box is `size`, centred at `centre`; the picture is taken from `eye` (all in `parent`'s space).
 ## opts: ambient (bool, default true) the box's ambient light is the captured surroundings; intensity; blend (m).

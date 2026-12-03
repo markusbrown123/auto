@@ -18,6 +18,7 @@ var settings: Dictionary = {
 	"haptic_strength": 1.0, "swipe_sens": 1.0, "sub_size": 1, "sub_bg": true, "reduce_motion": false, "chatter": true,
 	"shake": 1.0, "assist": false, "hints": true, "reduce_flash": false, "cine": false, "cine_road": false, "pad_opacity": 0.2,
 	"revised_timing": false, "rpg2": false, "story_v2": false, "new_foes": false,
+	"rigpass": false, "worldkit": false, "probes": false, "perf_hud": false,
 }
 var rng := RandomNumberGenerator.new()
 var just_died := false         # set on death, consumed by the sanctuary
@@ -1302,6 +1303,8 @@ func apply_settings() -> void:
 	var revised := bool(settings.revised_timing) and not argv.has("--oldtiming") or argv.has("--newtiming")
 	FighterRig.led = revised
 	Db.set_timing(revised)
+	# the rig pass (new walking, turns, idles, hand placement): a toggle in testing; rigs built after this use it
+	SkinDriver.rigpass = SkinDriver.straight and not argv.has("--oldrig") and (argv.has("--rigpass") or bool(settings.get("rigpass", false)))
 	# RPG progression v2: a switch in testing, like the timing (docs/PROGRESSION_DESIGN.md)
 	Db.set_rpg2(rpg2())
 	if rpg2() and not profile.is_empty():

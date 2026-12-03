@@ -35,6 +35,10 @@ const ROWS := [
 	["revised_timing", "Revised combat timing", "toggle", "Enemy attacks follow their animation, with paired hit reactions. Applies from the next fight."],
 	["new_foes", "New enemy behaviour", "toggle", "Chapter I foes fight with their own styles; best with Revised combat timing"],
 	["rpg2", "Progression v2", "toggle", "Eight equipment categories, weapon cores, relic sockets and Orren's five services; gold is the only currency. Nothing held is lost."],
+	["rigpass", "New animation", "toggle", "New walking, turns, idles and hand placement on the knights. Applies from the next scene."],
+	["worldkit", "Rebuilt fortress", "toggle", "The winch yard, barbican and gate passage built from real stone and machinery. Applies the next time the Courtyard loads."],
+	["probes", "Reflection probes", "toggle", "Truer reflections on armour and stone. Being checked on the phone; may cost frame rate. Applies the next time a place loads."],
+	["perf_hud", "Performance readout", "toggle", "Frame rate and memory in the corner; Other > Performance report copies a summary to send back."],
 	["story_v2", "Revised Chapter I", "toggle", "A new legacy plays the revised first chapter (with Progression v2). Journeys already begun keep the chapter they started."],
 ]
 ## Choice rows whose stored value is the index of the choice rather than the choice itself.
@@ -117,6 +121,14 @@ static func fill(v: VBoxContainer, _refresh: Callable = Callable(), to_title: Ca
 		var b := UI.button(doc[0], 18, 0)
 		b.pressed.connect(func(): show_text(v, doc[0], legal(doc[1])))
 		other.add_child(b)
+	if PerfMeter.meter:
+		# phone tests: the per-place summary, shown and copied so it can be pasted back
+		var pr := UI.button("Performance report", 18, 0)
+		pr.pressed.connect(func():
+			var text := PerfMeter.meter.report()
+			DisplayServer.clipboard_set(text)
+			show_text(v, "Performance report (copied)", text))
+		other.add_child(pr)
 	if to_title.is_valid():
 		var gap := UI.spacer(0)
 		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL

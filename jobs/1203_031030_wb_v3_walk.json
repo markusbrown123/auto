@@ -1,0 +1,19 @@
+{
+ "name": "wb_v3_walk",
+ "kind": "film",
+ "frames": 2700,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "e1d74220a6e67b2c289e885215e2e6dc6f567e15",
+ "wav": true,
+ "args": [
+  "--screen=routewalk",
+  "--from=3",
+  "--until=7",
+  "--body=m",
+  "--worldkit"
+ ],
+ "method": "mobile",
+ "priority": 6
+}

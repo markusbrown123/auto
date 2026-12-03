@@ -2,15 +2,11 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-03T00:50:18Z",
+ "updated_utc": "2026-12-03T00:51:33Z",
  "state": "working",
  "job": "1203_002624_gc_duel_old",
  "attempt": 1,
- "claimed": true,
- "priority": 8,
- "stage": "render",
- "stage_started_utc": "2026-12-03T00:50:17Z",
- "total": 1199,
- "unit": "frames",
- "phase": "scene_init"
+ "claimed": false,
+ "stage": "upload",
+ "stage_started_utc": "2026-12-03T00:51:32Z"
 }

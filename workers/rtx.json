@@ -2,7 +2,7 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-03T02:08:05Z",
+ "updated_utc": "2026-12-03T02:10:05Z",
  "state": "working",
  "job": "1130_172749_mp2_fin3",
  "attempt": 3,
@@ -10,6 +10,7 @@
  "priority": 0,
  "stage": "render",
  "stage_started_utc": "2026-12-03T02:08:05Z",
+ "done": 0,
  "total": 2,
  "unit": "stills",
  "phase": "scene_init"

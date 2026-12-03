@@ -1,0 +1,21 @@
+{
+ "name": "wb_v4_b",
+ "kind": "shots",
+ "at": "3,3.4,3.8,4.2,4.6",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "77e6fa485f98eedf0bcbfe10f8eba20528a79c41",
+ "args": [
+  "--screen=routewalk",
+  "--from=2",
+  "--until=4",
+  "--body=m",
+  "--nohud",
+  "--camfov=55",
+  "--camat=-1.5,6.6,-112;9,8,-110;0,6.3,-127.5;4,7.5,-90;0,9,-100",
+  "--camlook=1.5,6.5,-130;-2,7.5,-127;0,6.8,-140;-4,6,-110;-10,30,-300",
+  "--worldkit"
+ ],
+ "method": "mobile",
+ "priority": 6
+}

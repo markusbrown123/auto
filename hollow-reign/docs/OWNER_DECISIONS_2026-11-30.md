@@ -164,3 +164,14 @@ A1–A5 and the authority below.
      combat, audio and characters.
 
   Preserve working systems; put substantial gameplay changes behind development switches.
+
+## Later decisions
+- **2026-12-03, environments.** No fortress pack. The free World Builder route is the long-term investment: finish it
+  (cliffs, vegetation, damage, rubble, silhouettes, mobile textures) from CC0 sources.
+- **2026-12-03, characters.** No Character Creator 5 / Headshot 3 ($498 removed from the plan). Build our own Character
+  Builder in Blender on MPFB 2 / MakeHuman and other commercially usable free bases: faces, proportions, ageing, skin,
+  hair and beards, expressions, lip sync, one shared skeleton, armour fitting, mobile budgets, using the purchased
+  animations. Proof characters: Orren at 40, the Monarch at about 60, Elin. Human Generator for Blender ($128, to be
+  verified) is the fallback only if the free route falls short; nothing is bought without approval.
+- **2026-12-03, testing.** Priority is a playable iPhone build with every experimental system switchable in Settings
+  (`docs/IPHONE_BUILD_4.md`), without delaying Phone Test 03.

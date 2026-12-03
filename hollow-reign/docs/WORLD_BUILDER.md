@@ -376,8 +376,9 @@ v2, the same eleven cameras, 1920 x 1080, fov 55, software renderer, default pre
 walk. `<view>_before.jpg` and `<view>_v2.jpg` are the full frames. The BEFORE frames were shot again for this pass (the
 default game has moved on since version 1 and `--nohud` now hides the subtitle); the v1 frames could not be re-shot
 without rebuilding version 1, so they still carry the subtitle line. `crop_cliff.jpg` is the same 1:1 crop of the hill
-from all three. `walk_worldkit_v2.mp4` is the dev walk from the forecourt through the barbican, the winch yard and the
-gate passage.
+from all three. `walk_worldkit_v2.mp4` (90 s, 960 x 540) is the dev walk from the forecourt through the barbican and the winch
+yard, the winch turned, to the mouth of the gate passage, where the walk stops at the passage's foe; the HUD is on
+(`--nohud` only acts with a fixed dev camera).
 
 | Sheet | Read of v2 against v1 |
 |---|---|

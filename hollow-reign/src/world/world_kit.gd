@@ -100,10 +100,12 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		var f := ShaderMaterial.new()
 		f.shader = load("res://src/world/kit_foliage.gdshader")
 		f.set_shader_parameter("albedo_tex", _tex("%stex/%s_albedo_1k.png" % [DIR, slot]))
-		var vt: Color = (reg.get("veg", Color(1.25, 1.3, 1.1)) as Color)
+		# (tuned on the real-GPU frames, marketing/world_builder/rtx: the software renderer's stills read darker, and
+		# the first tint, set on them, was a pale lime in sunlight on a GPU)
+		var vt: Color = (reg.get("veg", Color(0.62, 0.68, 0.52) if slot == "kit_veg_a" else Color(0.95, 1.0, 0.85)) as Color)
 		f.set_shader_parameter("tint", Vector3(vt.r, vt.g, vt.b))
 		f.set_shader_parameter("batched", 1.0 if world_uv else 0.0)
-		f.set_shader_parameter("sky_fill", 0.0 if region == "underground" else 0.22)
+		f.set_shader_parameter("sky_fill", 0.0 if region == "underground" else 0.1)
 		m = f
 	else:
 		var src := "kit_ashlar" if slot == "kit_marble" else slot

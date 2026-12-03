@@ -1,0 +1,50 @@
+{
+ "id": "1203_034848_wb_v3f_passage",
+ "name": "wb_v3f_passage",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "film",
+ "method": "mobile",
+ "priority": 6,
+ "started_utc": "2026-12-03T03:49:14Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 1020,
+  "encode": 240,
+  "upload": 600
+ },
+ "ok": false,
+ "stage": "checkout",
+ "reason": "error",
+ "error": "checkout: error: git -c advice.detachedHead=false checkout failed (128): fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: unable to read tree (5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1)\n",
+ "attempts": 3,
+ "failures": [
+  {
+   "stage": "checkout",
+   "reason": "error",
+   "detail": "git -c advice.detachedHead=false checkout failed (128): fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: unable to read tree (5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1)\n",
+   "attempt": 1,
+   "utc": "2026-12-03T03:49:16Z"
+  },
+  {
+   "stage": "checkout",
+   "reason": "error",
+   "detail": "git -c advice.detachedHead=false checkout failed (128): fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: unable to read tree (5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1)\n",
+   "attempt": 2,
+   "utc": "2026-12-03T03:49:20Z"
+  },
+  {
+   "stage": "checkout",
+   "reason": "error",
+   "detail": "git -c advice.detachedHead=false checkout failed (128): fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1\nfatal: unable to read tree (5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1)\n",
+   "attempt": 3,
+   "utc": "2026-12-03T03:49:24Z"
+  }
+ ],
+ "total_s": 10.1,
+ "finished_utc": "2026-12-03T03:49:24Z"
+}

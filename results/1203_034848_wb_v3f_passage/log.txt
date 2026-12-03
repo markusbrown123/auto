@@ -1,0 +1,32 @@
+
+---worker---
+1203_034848_wb_v3f_passage on rtx (Windows AMD64), FAILED at checkout: error: git -c advice.detachedHead=false checkout failed (128): fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: unable to read tree (5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1)
+
+limits (s): {"checkout": 900, "encode": 240, "import": 600, "render": 1020, "texture_import": 900, "upload": 600}
+
+=== checkout failed on attempt 1 at 2026-12-03T03:49:16Z: error: git -c advice.detachedHead=false checkout failed (128): fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: unable to read tree (5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1)
+ ===
+--- the end of its output ---
+
+
+=== checkout failed on attempt 2 at 2026-12-03T03:49:20Z: error: git -c advice.detachedHead=false checkout failed (128): fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: unable to read tree (5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1)
+ ===
+--- the end of its output ---
+
+
+=== checkout failed on attempt 3 at 2026-12-03T03:49:24Z: error: git -c advice.detachedHead=false checkout failed (128): fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: remote error: upload-pack: not our ref 5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1
+fatal: unable to read tree (5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1)
+ ===
+--- the end of its output ---
+

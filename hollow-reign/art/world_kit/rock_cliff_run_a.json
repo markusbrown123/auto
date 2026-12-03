@@ -1,0 +1,23 @@
+{
+ "collision": 1,
+ "env": "fortress, forest, underground",
+ "lod1": 3000,
+ "lod2": 900,
+ "materials": [
+  "kit_rocks_a"
+ ],
+ "max": [
+  17.322,
+  8.443,
+  10.249
+ ],
+ "min": [
+  -17.322,
+  -1.438,
+  0.0
+ ],
+ "source": "cliff_nama_a+cliff_mountain+rock_face_a+rock_face_b",
+ "source_tris": 24998,
+ "tris": 9000,
+ "what": "A cliff run: the four scanned cliffs of kit_rocks_a turned one way, brought to one height and overlapped end to end (v3); faces +Z in the engine"
+}

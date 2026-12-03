@@ -1,0 +1,136 @@
+{
+ "veg_dead_tree_a": {
+  "collision": 1,
+  "env": "fortress, forest",
+  "lod1": 378,
+  "lod2": 16,
+  "materials": [
+   "kit_bark",
+   "kit_veg_a"
+  ],
+  "max": [
+   3.068,
+   1.791,
+   8.82
+  ],
+  "min": [
+   -2.8,
+   -3.627,
+   -0.34
+  ],
+  "sockets": {},
+  "tris": 754,
+  "what": "Dead tree, 7.5 m: tubes with tiling bark, twig cards"
+ },
+ "veg_dead_tree_b": {
+  "collision": 1,
+  "env": "fortress, forest",
+  "lod1": 230,
+  "lod2": 32,
+  "materials": [
+   "kit_bark",
+   "kit_veg_a"
+  ],
+  "max": [
+   4.251,
+   2.076,
+   6.429
+  ],
+  "min": [
+   -1.085,
+   -2.167,
+   -0.349
+  ],
+  "sockets": {},
+  "tris": 454,
+  "what": "Dead tree, 5.5 m"
+ },
+ "veg_grass_card": {
+  "collision": 0,
+  "env": "fortress, forest",
+  "lod1": 6,
+  "lod2": 6,
+  "materials": [
+   "kit_veg_b"
+  ],
+  "max": [
+   0.3,
+   0.0,
+   0.6
+  ],
+  "min": [
+   -0.3,
+   0.0,
+   0.0
+  ],
+  "sockets": {},
+  "tris": 6,
+  "what": "Grass card (batched; the shader picks one of four tufts per instance)"
+ },
+ "veg_ivy_a": {
+  "collision": 0,
+  "env": "fortress, forest",
+  "lod1": 8,
+  "lod2": 8,
+  "materials": [
+   "kit_veg_a"
+  ],
+  "max": [
+   1.0,
+   0.321,
+   0.0
+  ],
+  "min": [
+   -1.0,
+   -0.21,
+   -2.0
+  ],
+  "sockets": {},
+  "tris": 74,
+  "what": "Ivy on a wall, dense mat, 2 x 2 m"
+ },
+ "veg_ivy_b": {
+  "collision": 0,
+  "env": "fortress, forest",
+  "lod1": 8,
+  "lod2": 8,
+  "materials": [
+   "kit_veg_a"
+  ],
+  "max": [
+   1.0,
+   0.35,
+   0.0
+  ],
+  "min": [
+   -1.0,
+   -0.316,
+   -2.0
+  ],
+  "sockets": {},
+  "tris": 74,
+  "what": "Ivy on a wall, ragged, 2 x 2 m"
+ },
+ "veg_ivy_c": {
+  "collision": 0,
+  "env": "fortress, forest",
+  "lod1": 8,
+  "lod2": 8,
+  "materials": [
+   "kit_veg_a"
+  ],
+  "max": [
+   1.0,
+   0.305,
+   0.0
+  ],
+  "min": [
+   -1.0,
+   -0.269,
+   -2.0
+  ],
+  "sockets": {},
+  "tris": 74,
+  "what": "Ivy hanging in strands from a wall head, 2 x 2 m"
+ }
+}

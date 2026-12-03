@@ -11,6 +11,8 @@ API, and a file that does not match its md5 is refused.
         add an asset to the manifest from https://api.polyhaven.com/files/ID (a model: the .blend and every texture
         it includes; a texture: the named maps), then fetch it
 
+  python3 -B tools/fetch_polyhaven.py --add-acg ID [--res 2K-JPG]     add an ambientCG zip (unpacked beside itself)
+
 An asset with "lib": "ambientcg" in the manifest is an ambientCG zip (CC0 too, https://docs.ambientcg.com/license/);
 it lands in art/world_src/ambientcg/ and its md5 is the one of our own first download.
 
@@ -63,6 +65,25 @@ def add(m, asset, res, model, maps, fmt):
     print("added %s: %d files, %.1f MB" % (asset, len(files), sum(f["size"] for f in files) / 1e6))
 
 
+def add_acg(m, asset, res):
+    """An ambientCG asset: the zip is downloaded once, its md5 recorded as ours, and unpacked beside itself."""
+    import zipfile
+    name = "%s_%s.zip" % (asset, res)
+    url = "https://ambientcg.com/get?file=" + name
+    d = os.path.join(os.path.dirname(DEST), "ambientcg", asset)
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, name)
+    if not os.path.exists(p):
+        with get(url) as r, open(p, "wb") as o:
+            for chunk in iter(lambda: r.read(1 << 20), b""):
+                o.write(chunk)
+    zipfile.ZipFile(p).extractall(d)
+    m["assets"][asset] = {"name": asset, "page": "https://ambientcg.com/a/" + asset, "authors": ["ambientCG (Lennart Demes)"], "licence": "CC0 1.0",
+                          "lib": "ambientcg", "res": res.split("-")[0].lower(), "files": [{"path": name, "url": url, "size": os.path.getsize(p), "md5": md5(p)}]}
+    json.dump(m, open(MANIFEST, "w"), indent=1, sort_keys=True)
+    print("added %s (ambientCG): %.1f MB" % (asset, os.path.getsize(p) / 1e6))
+
+
 def fetch(m, verify_only):
     bad = 0
     for asset, a in sorted(m["assets"].items()):
@@ -89,12 +110,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--add")
+    ap.add_argument("--add-acg")
     ap.add_argument("--res", default="4k")
     ap.add_argument("--model", action="store_true")
     ap.add_argument("--maps", default="")
     ap.add_argument("--fmt", default="jpg")
     a = ap.parse_args()
     m = load()
+    if a.add_acg:
+        add_acg(m, a.add_acg, a.res if "-" in a.res else "2K-JPG")
     if a.add:
         add(m, a.add, a.res, a.model, [x for x in a.maps.split(",") if x], a.fmt)
     sys.exit(1 if fetch(m, a.verify) else 0)

@@ -70,6 +70,8 @@ def atlas(name, m):
 
 
 def build(name, m):
+    if m.get("kind") == "foliage":
+        return          # (the card atlases are composed by tools/worldkit/build_veg_atlas.py)
     if "atlas" in m:
         return atlas(name, m)
     total = 0

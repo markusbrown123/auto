@@ -684,6 +684,8 @@ static func build(route: CourtRoute, i: int, host: Node3D, walls: Array = []) ->
 			return
 		_air_cards(d, i)
 	var tris := B.commit(d)
+	if WorldKit.on() and WorldKit.available():
+		KitSection.ivy_flush(d)
 	_weeds(route, d, weeds)
 	d.set_meta("tris", tris)
 	d.visible = true
@@ -1076,6 +1078,10 @@ static func _decal(B: Bins, p: Vector3, s: float, col: Color, rng: RandomNumberG
 ## Ivy on a face: a card `w` wide hanging `h` from `top` (the middle of its top edge), across `right`, flat on a
 ## face whose outward normal is `face`.
 static func _ivy(B: Bins, rng: RandomNumberGenerator, top: Vector3, right: Vector3, down: Vector3, face: Vector3) -> void:
+	if WorldKit.on() and WorldKit.available():
+		# Dev (`--worldkit`): the kit's ivy (scanned leaves on cards), gathered and drawn by KitSection.ivy_flush
+		KitSection.ivy_add(top, right, down, face, rng.randf())
+		return
 	var t := top + face * 0.04 - right * 0.5
 	var col := Color(rng.randf(), rng.randf_range(0.0, 1.0), 0.0, 1.0)
 	var bt := B.at("ivy", top)
@@ -1263,6 +1269,8 @@ static func _weeds(route: CourtRoute, d: Node3D, pts: Array) -> void:
 	mi.name = "Dress_weeds"
 	mi.multimesh = mm
 	mi.material_override = route._mat("grass")
+	if WorldKit.on() and WorldKit.available():
+		KitSection.turf(mi, [0.3, 0.2, 0.3, 0.2])
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 50.0
 	d.add_child(mi)

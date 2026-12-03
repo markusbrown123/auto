@@ -11,7 +11,7 @@ the assessment are in `docs/WORLD_BUILDER.md`.
 - **Sockets** are named snap points in the engine's axes (x, y up, z), metres from the pivot.
 - Thumbnails: the fort's from the untouched 4K source in Blender, ours from the linked 1K maps in Blender (not engine renders).
 
-56 pieces: 28 from Poly Haven's Modular Fort 01 (CC0), 20 of our own (Blender, `art/world_kit/hr_kit_custom.blend`), 8 scanned cliffs and boulders (Poly Haven, CC0).
+71 pieces: 36 from Poly Haven's Modular Fort 01 (CC0), 20 of our own (Blender, `art/world_kit/hr_kit_custom.blend`), 9 scanned cliffs and boulders (Poly Haven, CC0). 6 vegetation pieces (ambientCG leaf and grass scans, CC0, on our own cards).
 
 ## Modular Fort 01 (Poly Haven, CC0), rescaled to the 6 m module
 
@@ -20,14 +20,22 @@ authors' snap line; the wall runs along +X; its battered outer face looks along 
 
 | | Piece | Environment | Size (m) | Triangles | Col | Sockets | Materials |
 |---|---|---|---|---|---|---|---|
+|  | `fort_block_a`<br>A loose fallen block (v3): scattered in numbers, merged into one mesh by `KitSection._blocks` | fortress | 0.9 x 1.0 x 0.9 | 210 / 210 / 210 | 0 | pivot only | wall, trim, core |
+|  | `fort_block_b`<br>A loose fallen block (v3): scattered in numbers, merged into one mesh by `KitSection._blocks` | fortress | 1.1 x 0.9 x 0.7 | 155 / 155 / 155 | 0 | pivot only | wall, trim, core |
+|  | `fort_block_c`<br>A loose fallen block (v3): scattered in numbers, merged into one mesh by `KitSection._blocks` | fortress | 0.7 x 1.0 x 1.0 | 174 / 174 / 174 | 0 | pivot only | wall, trim, core |
+|  | `fort_fallen_a`<br>A length of wall that came down whole, lying on its face (v3; cut from `fort_thin_straight_01`) | fortress | 3.4 x 2.4 x 5.3 | 1698 / 1698 / 1698 | 0 | pivot only | wall, trim, core |
+|  | `fort_fallen_b`<br>A length of wall that came down whole, lying on its face (v3; cut from `fort_thick_straight_01`) | fortress | 2.8 x 3.7 x 5.0 | 2690 / 2690 / 2690 | 0 | pivot only | wall, trim, core |
+|  | `fort_fallen_c`<br>A length of wall that came down whole, lying on its face (v3; cut from `fort_thick_straight_01`) | fortress | 3.3 x 3.7 x 5.3 | 2095 / 2095 / 2095 | 0 | pivot only | wall, trim, core |
 | <img src="../art/world_kit/thumbs/fort_stairs_straight_01.jpg" width="150"> | `fort_stairs_straight_01`<br>Stair up to the wall-walk against a wall, one run | fortress | 12.2 x 6.2 x 2.9 | 1196 / 540 / 243 | 1 | a (0.0, 0.0, -0.0), b (12.2, 0.0, -0.0) | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thick_corner_01.jpg" width="150"> | `fort_thick_corner_01`<br>Corner of the thick (battered) curtain | fortress | 4.8 x 7.0 x 4.8 | 816 / 320 / 144 | 2 | pivot only | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thick_corner_02.jpg" width="150"> | `fort_thick_corner_02`<br>Corner of the thick (battered) curtain | fortress | 4.7 x 7.0 x 5.8 | 836 / 292 / 131 | 2 | pivot only | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thick_end_01.jpg" width="150"> | `fort_thick_end_01`<br>End of a thick curtain | fortress | 4.0 x 6.4 x 3.4 | 442 / 146 / 64 | 1 | pivot only | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thick_end_02.jpg" width="150"> | `fort_thick_end_02`<br>End of a thick curtain | fortress | 4.0 x 7.0 x 3.4 | 642 / 210 / 94 | 1 | pivot only | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thick_straight_01.jpg" width="150"> | `fort_thick_straight_01`<br>Thick curtain, full run, embrasures and merlons | fortress | 12.0 x 7.0 x 3.4 | 2340 / 964 / 432 | 1 | a (0.0, 0.0, -0.0), b (12.0, 0.0, -0.0) | wall, trim |
-|  | `fort_thick_straight_01_broken`<br>Damage state of `fort_thick_straight_01`: cut along broken courses, the rubble core showing (slot kit_core) | fortress | 12.0 x 7.0 x 3.4 | 2275 / 2275 / 2275 | 2 | pivot only | wall, trim, core |
-|  | `fort_thick_straight_01_rubble`<br>What fell from `fort_thick_straight_01`: its own blocks heaped at its foot; also stands alone as fallen masonry | fortress | 8.2 x 2.9 x 5.7 | 3554 / 3554 / 3554 | 1 | pivot only | wall, trim, core |
+|  | `fort_thick_straight_01_broken`<br>Damage state of `fort_thick_straight_01`: cut along broken courses, the rubble core showing (slot kit_core) | fortress | 12.0 x 7.2 x 3.5 | 3959 / 3959 / 3959 | 2 | pivot only | wall, trim, core |
+|  | `fort_thick_straight_01_broken_b`<br>Thick curtain, full run, embrasures and merlons | fortress | 12.1 x 7.1 x 3.7 | 3921 / 3921 / 3921 | 2 | pivot only | wall, trim, core |
+|  | `fort_thick_straight_01_rubble`<br>What fell from `fort_thick_straight_01`: its own blocks heaped at its foot; also stands alone as fallen masonry | fortress | 7.8 x 2.4 x 5.2 | 3471 / 3471 / 3471 | 1 | pivot only | wall, trim, core |
+|  | `fort_thick_straight_01_rubble_b`<br>Thick curtain, full run, embrasures and merlons | fortress | 5.0 x 2.6 x 4.7 | 3299 / 3299 / 3299 | 1 | pivot only | wall, trim, core |
 | <img src="../art/world_kit/thumbs/fort_thick_straight_02.jpg" width="150"> | `fort_thick_straight_02`<br>Thick curtain, full run, three arched casemate ports | fortress | 12.0 x 7.0 x 3.5 | 5996 / 4000 / 1800 | 1 | a (0.0, 0.0, -0.0), b (12.0, 0.0, -0.0) | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thick_thin_transition_01.jpg" width="150"> | `fort_thick_thin_transition_01`<br>Where a thick curtain meets a thin one | fortress | 2.9 x 7.1 x 3.4 | 434 / 106 / 47 | 1 | pivot only | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thin_corner_01.jpg" width="150"> | `fort_thin_corner_01`<br>Corner of the thin curtain | fortress | 3.7 x 7.0 x 3.7 | 654 / 206 / 92 | 2 | pivot only | wall, trim |
@@ -35,13 +43,13 @@ authors' snap line; the wall runs along +X; its battered outer face looks along 
 | <img src="../art/world_kit/thumbs/fort_thin_corner_03.jpg" width="150"> | `fort_thin_corner_03`<br>Corner of the thin curtain | fortress | 4.0 x 7.0 x 5.2 | 494 / 142 / 63 | 2 | pivot only | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thin_gate_01.jpg" width="150"> | `fort_thin_gate_01`<br>Thin curtain with an arched gate, half run | fortress | 6.0 x 7.0 x 2.2 | 1368 / 430 / 192 | 3 | a (0.0, 0.0, -0.0), b (6.0, 0.0, -0.0) | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thin_straight_01.jpg" width="150"> | `fort_thin_straight_01`<br>Thin curtain, full run | fortress | 12.0 x 7.0 x 2.1 | 1076 / 276 / 124 | 1 | a (0.0, 0.0, -0.0), b (12.0, 0.0, -0.0) | wall, trim |
-|  | `fort_thin_straight_01_broken`<br>Damage state of `fort_thin_straight_01`: cut along broken courses, the rubble core showing (slot kit_core) | fortress | 12.0 x 7.0 x 2.1 | 1424 / 1424 / 1424 | 3 | pivot only | wall, trim, core |
-|  | `fort_thin_straight_01_rubble`<br>What fell from `fort_thin_straight_01`: its own blocks heaped at its foot; also stands alone as fallen masonry | fortress | 7.1 x 2.5 x 5.3 | 2824 / 2824 / 2824 | 1 | pivot only | wall, trim, core |
+|  | `fort_thin_straight_01_broken`<br>Damage state of `fort_thin_straight_01`: cut along broken courses, the rubble core showing (slot kit_core) | fortress | 12.0 x 7.0 x 2.4 | 3397 / 3397 / 3397 | 3 | pivot only | wall, trim, core |
+|  | `fort_thin_straight_01_rubble`<br>What fell from `fort_thin_straight_01`: its own blocks heaped at its foot; also stands alone as fallen masonry | fortress | 6.9 x 2.1 x 6.5 | 2816 / 2816 / 2816 | 1 | pivot only | wall, trim, core |
 | <img src="../art/world_kit/thumbs/fort_thin_straight_02.jpg" width="150"> | `fort_thin_straight_02`<br>Thin curtain, full run, four loop windows | fortress | 12.0 x 7.0 x 2.1 | 2376 / 568 / 254 | 1 | a (0.0, 0.0, -0.0), b (12.0, 0.0, -0.0) | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thin_straight_03.jpg" width="150"> | `fort_thin_straight_03`<br>Thin curtain, half run, plain coping (no merlons) | fortress | 6.0 x 6.3 x 2.1 | 406 / 126 / 56 | 1 | a (0.0, 0.0, -0.0), b (6.0, 0.0, -0.0) | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_thin_straight_04.jpg" width="150"> | `fort_thin_straight_04`<br>Thin curtain, half run, merlons | fortress | 6.0 x 7.0 x 2.1 | 622 / 150 / 67 | 1 | a (0.0, 0.0, -0.0), b (6.0, 0.0, -0.0) | wall, trim |
-|  | `fort_thin_straight_04_broken`<br>Damage state of `fort_thin_straight_04`: cut along broken courses, the rubble core showing (slot kit_core) | fortress | 6.0 x 4.7 x 2.1 | 300 / 300 / 300 | 1 | pivot only | wall, trim, core |
-|  | `fort_thin_straight_04_rubble`<br>What fell from `fort_thin_straight_04`: its own blocks heaped at its foot; also stands alone as fallen masonry | fortress | 5.9 x 1.7 x 6.4 | 2010 / 2010 / 2010 | 1 | pivot only | wall, trim, core |
+|  | `fort_thin_straight_04_broken`<br>Damage state of `fort_thin_straight_04`: cut along broken courses, the rubble core showing (slot kit_core) | fortress | 6.0 x 4.6 x 2.1 | 1922 / 1922 / 1922 | 1 | pivot only | wall, trim, core |
+|  | `fort_thin_straight_04_rubble`<br>What fell from `fort_thin_straight_04`: its own blocks heaped at its foot; also stands alone as fallen masonry | fortress | 5.9 x 1.7 x 5.1 | 2315 / 2315 / 2315 | 1 | pivot only | wall, trim, core |
 | <img src="../art/world_kit/thumbs/fort_tower_round.jpg" width="150"> | `fort_tower_round`<br>Round tower with a battered foot and a ring of merlons | fortress | 13.1 x 11.1 x 13.1 | 4772 / 2836 / 1276 | 1 | pivot only | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_walkway_corner_01.jpg" width="150"> | `fort_walkway_corner_01`<br>Wall-walk corner (stands behind a curtain corner) | fortress | 6.3 x 6.2 x 6.3 | 140 / 100 / 44 | 2 | pivot only | wall, trim |
 | <img src="../art/world_kit/thumbs/fort_walkway_corner_02.jpg" width="150"> | `fort_walkway_corner_02`<br>Wall-walk corner (stands behind a curtain corner) | fortress | 2.3 x 5.8 x 2.3 | 94 / 28 / 11 | 2 | pivot only | wall, trim |
@@ -94,8 +102,22 @@ authors' snap line; the wall runs along +X; its battered outer face looks along 
 |  | `cliff_mountain`<br>Scanned cliff (Poly Haven mountainside), decimated, explicit LODs (153472 triangles in the scan) | fortress, forest, underground | 10.2 x 10.5 x 5.2 | 6999 / 2333 / 700 | 1 | pivot only | rocks_a |
 |  | `cliff_nama_a`<br>Scanned cliff (Poly Haven namaqualand_cliff_01), decimated, explicit LODs (94369 triangles in the scan) | fortress, forest, underground | 8.3 x 5.0 x 4.4 | 5999 / 1999 / 599 | 1 | pivot only | rocks_a |
 |  | `cliff_nama_b`<br>Scanned cliff (Poly Haven namaqualand_cliff_02), decimated, explicit LODs (194080 triangles in the scan) | fortress, forest, underground | 20.2 x 7.2 x 6.6 | 7000 / 2332 / 699 | 1 | pivot only | rocks_b |
+|  | `cliff_run_a`<br>A cliff run: the four scanned cliffs of kit_rocks_a turned one way, brought to one height and overlapped end to end (v3); faces +Z in the engine (24998 triangles in the scan) | fortress, forest, underground | 34.6 x 10.2 x 9.9 | 9000 / 3000 / 900 | 1 | pivot only | rocks_a |
 |  | `rock_face_a`<br>Scanned cliff (Poly Haven rock_face_01), decimated, explicit LODs (20174 triangles in the scan) | fortress, forest, underground | 7.1 x 5.0 x 5.6 | 6000 / 2000 / 600 | 1 | pivot only | rocks_a |
 |  | `rock_face_b`<br>Scanned cliff (Poly Haven rock_face_02), decimated, explicit LODs (29566 triangles in the scan) | fortress, forest, underground | 4.9 x 4.7 x 3.5 | 6000 / 2000 / 599 | 1 | pivot only | rocks_a |
+
+## Vegetation (v3): alpha cards from two 1K atlases, dead trees
+
+`src/world/kit_foliage.gdshader`: alpha test, two-sided, wind by vertex colour (red) or, for batched grass, by height up the card.
+
+| | Piece | Environment | Size (m) | Triangles | Col | Sockets | Materials |
+|---|---|---|---|---|---|---|---|
+|  | `veg_dead_tree_a`<br>Dead tree, 7.5 m: tubes with tiling bark, twig cards | fortress, forest | 5.9 x 9.2 x 5.4 | 754 / 378 / 16 | 1 | pivot only | bark, veg_a |
+|  | `veg_dead_tree_b`<br>Dead tree, 5.5 m | fortress, forest | 5.3 x 6.8 x 4.2 | 454 / 230 / 32 | 1 | pivot only | bark, veg_a |
+|  | `veg_grass_card`<br>Grass card (batched; the shader picks one of four tufts per instance) | fortress, forest | 0.6 x 0.6 x 0.0 | 6 / 6 / 6 | 0 | pivot only | veg_b |
+|  | `veg_ivy_a`<br>Ivy on a wall, dense mat, 2 x 2 m | fortress, forest | 2.0 x 2.0 x 0.5 | 74 / 8 / 8 | 0 | pivot only | veg_a |
+|  | `veg_ivy_b`<br>Ivy on a wall, ragged, 2 x 2 m | fortress, forest | 2.0 x 2.0 x 0.7 | 74 / 8 / 8 | 0 | pivot only | veg_a |
+|  | `veg_ivy_c`<br>Ivy hanging in strands from a wall head, 2 x 2 m | fortress, forest | 2.0 x 2.0 x 0.6 | 74 / 8 / 8 | 0 | pivot only | veg_a |
 
 ## Material library
 
@@ -112,7 +134,10 @@ A region (fortress, citadel, tech, underground, forest: `WorldKit.REGIONS`) tint
 | `kit_rocks_b` | a scanned cliff and three boulders in one 2 x 2 atlas: cliff_nama_b, boulder_a, boulder_b, boulder_c | fortress, forest, underground | [namaqualand_cliff_02](https://polyhaven.com/a/namaqualand_cliff_02), [boulder_01](https://polyhaven.com/a/boulder_01), [namaqualand_boulder_03](https://polyhaven.com/a/namaqualand_boulder_03), [namaqualand_boulder_04](https://polyhaven.com/a/namaqualand_boulder_04) | 1K | 1K | own UVs | - | stone |
 | `kit_bronze` | old bronze: Sealwright conduits, frames, ribs, fittings | tech, fortress, citadel, underground | [Metal017](https://ambientcg.com/a/Metal017) | 512, 1K | 512 | 1.5 | custom_mask | steel |
 | `kit_ceramic` | the makers' pale ceramic: insulators, housings, inlay | tech, citadel | [Porcelain002](https://ambientcg.com/a/Porcelain002) | 512, 1K | 512 | 1.5 | custom_mask | stone |
-| `kit_ashlar` | pale dressed ashlar: our own piers, frames, arches, the Ring's stones; the slot name kit_marble is the same maps tinted white for the pale citadel | citadel, fortress, tech, underground | [marble_01](https://polyhaven.com/a/marble_01) | 512, 1K | 1K | 3.0 | custom_mask | stone |
+| `kit_ashlar` | pale dressed ashlar: our own piers, frames, arches, the Ring's stones; the slot name kit_marble is the same maps tinted white for the pale citadel | citadel, fortress, tech, underground | [marble_01](https://polyhaven.com/a/marble_01) | 512, 1K | 512 | 3.0 | custom_mask | stone |
+| `kit_bark` | dry bark, tiling: the dead trees' trunks and boughs (drawn grey: dead wood) | fortress, forest | [bark_brown_02](https://polyhaven.com/a/bark_brown_02) | 512 | 512 | 1.6 | - | stone |
+| `kit_veg_a` | card atlas, four 512 cells: ivy dense, ivy ragged, ivy hanging, dead twigs (tools/worldkit/build_veg_atlas.py; RGBA, no normal or ORM map) | fortress, forest, citadel | ambientCG LeafSet017, Foliage001, Foliage002, Foliage003 (see SOURCES.md) | 1K | 1K | own UVs | - | - |
+| `kit_veg_b` | card atlas, four 512 cells: grass tall, grass low, dry grass with seed heads, weeds (RGBA, no normal or ORM map) | fortress, forest | ambientCG LeafSet017, Foliage001, Foliage002, Foliage003 (see SOURCES.md) | 1K | 1K | own UVs | - | - |
 
 `kit_marble` is `kit_ashlar`'s maps under a second slot name (white in the citadel region). `kit_glow` (a small emissive) and `kit_dark` (an opening) have no textures.
 

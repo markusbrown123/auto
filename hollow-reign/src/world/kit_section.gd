@@ -35,9 +35,305 @@ static func _heap(s: WorldKit.Set, piece: String, mid: Vector3, yaw_deg: float, 
 	var c := m.get_aabb().get_center()
 	s.add(piece, mid - Basis(Vector3.UP, deg_to_rad(yaw_deg)) * (Vector3(c.x, 0, c.z) * scale), yaw_deg, scale)
 
+## Fallen blocks strewn round where a wall came down (v3): the kit's three loose blocks, turned, tipped and sized by
+## chance, merged into one mesh (a draw a material). `centres`: [x, z, how many, spread]; none lands on the road
+## (|x| < `road`) or within `clear` of a point of `keep` (the winch, the well: where the knight stands to use them).
+static func _blocks(n: Node3D, y: float, centres: Array, seed_: int, road: float, keep: Array) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_
+	var tools := {}
+	for c: Array in centres:
+		for i in int(c[2]):
+			var p := Vector3(float(c[0]) + rng.randfn(0.0, float(c[3])), y, float(c[1]) + rng.randfn(0.0, float(c[3])))
+			if y < 0.0:
+				p.y = CourtRoute.ground_y(p.x, p.z)
+			var ok := absf(p.x) >= road
+			for k: Vector3 in keep:
+				if Vector2(p.x - k.x, p.z - k.z).length() < 2.3:
+					ok = false
+			var piece := "fort_block_" + "abc"[rng.randi() % 3]
+			var m := WorldKit.mesh(piece)
+			var sc := rng.randf_range(0.55, 1.15)
+			var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.22, 0.22)) * Basis(Vector3.FORWARD, rng.randf_range(-0.22, 0.22))
+			if not ok or m == null:
+				continue
+			var names: Array = WorldKit.slots(piece)
+			for si in names.size():
+				if not tools.has(names[si]):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					tools[names[si]] = st
+				(tools[names[si]] as SurfaceTool).append_from(m, si, Transform3D(b.scaled(Vector3.ONE * sc), p - Vector3(0, 0.06 * sc, 0)))
+	if tools.is_empty():
+		return
+	# (v3 budget: one object, a surface a material; loose blocks lie low and throw no shadow)
+	var am := ArrayMesh.new()
+	var mi := MeshInstance3D.new()
+	mi.name = "KitBlocks"
+	for slot: String in tools:
+		(tools[slot] as SurfaceTool).commit(am)
+	mi.mesh = am
+	var si := 0
+	for slot: String in tools:
+		mi.set_surface_override_material(si, WorldKit.material(slot, "fortress"))
+		si += 1
+	mi.visibility_range_end = 70.0
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(mi)
+
+## A scanned cliff set into the hill at (x, z): its foot `sunk` under the ground there, the turf taken up its base along
+## the ground's own slope.
+static func cliff(s: WorldKit.Set, piece: String, x: float, z: float, yaw_deg: float, scale: float, sunk: float) -> void:
+	var slope := Vector2(CourtRoute.terrain(x + 3.0, z) - CourtRoute.terrain(x - 3.0, z), CourtRoute.terrain(x, z + 3.0) - CourtRoute.terrain(x, z - 3.0)) / 6.0
+	s.ground = [Vector3(0, sunk / scale, 0), 1.1, Vector2(clampf(slope.x, -0.6, 0.6), clampf(slope.y, -0.6, 0.6))]
+	s.add(piece, Vector3(x, CourtRoute.terrain(x, z) - sunk, z), yaw_deg, scale)
+
+## Plain masonry built in code (rooms, rails, frames): boxes gathered by the kit's material and mapped from the world's
+## axes. `_bx` adds one, `_boxes_commit` draws them (a draw a material).
+static func _bx(tools: Dictionary, slot: String, size: Vector3, at: Vector3, basis: Basis = Basis.IDENTITY) -> void:
+	if not tools.has(slot):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools[slot] = st
+	Future._box(tools[slot], size, at, basis)
+
+static func _boxes_commit(n: Node3D, tools: Dictionary, nm: String) -> void:
+	# (v3 budget: two objects, what casts a shadow and what does not (glow, the dark of a doorway); a surface a material)
+	for low: bool in [false, true]:
+		var am := ArrayMesh.new()
+		var mats: Array = []
+		for slot: String in tools:
+			if (slot == "kit_glow" or slot == "kit_dark") == low:
+				(tools[slot] as SurfaceTool).commit(am)
+				mats.append(WorldKit.material(slot, "fortress", not low))
+		if mats.is_empty():
+			continue
+		var mi := MeshInstance3D.new()
+		mi.name = nm + ("_low" if low else "")
+		mi.mesh = am
+		for i in mats.size():
+			mi.set_surface_override_material(i, mats[i])
+		if low:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(mi)
+
+## Section 0 (v3): the causeway from the chamber's door to the outer wall. The ground, the ravine, the water, what lies
+## by the road and where are the route's own (CourtRoute._hill); what is built is the kit's: the door stands in a
+## scanned cliff that runs along the hill's face, its frame is dressed stone, the road is the kit's cobbles, the
+## bridge's piers are masonry and its rails bronze. (The loose stones, the grass and the dead trees are the kit's on the
+## whole road already: CourtRoute._rocks, _tufts and _prop.)
+static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4101
+	var bx := {}
+	# the chamber's door in the rock face: one cliff run behind it, a shorter length either side further back
+	var rocks := WorldKit.Set.new(n)
+	rocks.shadows = false
+	cliff(rocks, "cliff_run_a", 0.0, 63.5, 180.0, 1.15, 2.0)
+	cliff(rocks, "cliff_nama_b", -26.0, 66.0, 200.0, 1.3, 2.0)
+	cliff(rocks, "cliff_nama_b", 24.0, 67.0, 160.0, 1.1, 2.5)
+	rocks.commit()
+	var at := Vector3(0, 0, 58.6)
+	for sx: float in [-1.0, 1.0]:
+		_bx(bx, "kit_wall", Vector3(3.4, 7.0, 4.6), at + Vector3(sx * 3.6, 2.6, 2.2))
+		_bx(bx, "kit_ashlar", Vector3(1.0, 5.4, 1.2), at + Vector3(sx * 2.3, 2.5, -0.3))
+		_bx(bx, "kit_glow", Vector3(0.08, 4.4, 0.06), at + Vector3(sx * 1.75, 2.3, -0.5))
+	_bx(bx, "kit_wall", Vector3(10.6, 2.4, 4.6), at + Vector3(0, 6.6, 2.2))
+	_bx(bx, "kit_ashlar", Vector3(6.2, 0.9, 1.5), at + Vector3(0, 5.4, -0.2))
+	_bx(bx, "kit_dark", Vector3(3.6, 4.8, 0.2), at + Vector3(0, 2.3, 1.2))
+	_bx(bx, "kit_glow", Vector3(4.0, 0.08, 0.06), at + Vector3(0, 4.95, -0.82))
+	# the road: worn slabs laid along the causeway (the kit's cobbles: KitSection.after), a kerb of light every 12 m
+	var lane := Highland._flat_tool()
+	var p := CourtRoute.path(CourtRoute.leg_points(-1, "intro"))
+	for i in range(0, p.size() - 8, 8):
+		var a: Vector3 = p[i]
+		var b: Vector3 = p[i + 8]
+		if CourtRoute.floor_at(a.x, a.z).size() > 0:
+			continue
+		var dir := Vector3(b.x - a.x, 0, b.z - a.z).normalized()
+		var bas := Basis(Vector3.UP, atan2(-dir.x, -dir.z))
+		var mid := (a + b) * 0.5
+		Future._box(lane, Vector3(2.6 + rng.randf_range(-0.15, 0.15), 0.1, a.distance_to(b) + 0.06), mid, bas * Basis(Vector3.RIGHT, atan2(a.y - b.y, 2.0)))
+		if i % 48 == 0:
+			for sx: float in [-1.0, 1.0]:
+				var mp := mid + bas * Vector3(sx * 2.1, 0, 0)
+				mp.y = CourtRoute.terrain(mp.x, mp.z)
+				Future.mast(k, mp, 2.4, true, 0.35)
+		await route._tick()
+	Highland._commit(n, "Road", lane, route._mat("pave"), false)
+	# the ravine: the falls off the west hill, the stream across the gorge floor, over the sea cliff in one fall
+	var falls: Array = []
+	var x := -46.0
+	while x < CourtRoute.cliff_x(CourtRoute.RAVINE_Z) + 7.0:
+		var z := CourtRoute.RAVINE_Z + sin(x * 0.11) * 1.2
+		falls.append(Vector3(x, CourtRoute.terrain(x, z), z))
+		x += 1.0 if x < -26.0 or x > CourtRoute.cliff_x(CourtRoute.RAVINE_Z) - 2.0 else 2.0
+	route._water(n, falls, 3.0)
+	await route._tick()
+	# the bridge's piers (masonry) and rails (bronze); its deck is a floor
+	for z2: float in [-36.0, -43.0, -50.0]:
+		for px: float in [2.4, 6.6]:
+			_bx(bx, "kit_wall", Vector3(1.1, 16.0, 1.1), Vector3(px, -5.0, z2))
+			_bx(bx, "kit_ashlar", Vector3(1.3, 0.35, 1.3), Vector3(px, 2.55, z2))
+	for sx2: float in [2.3, 6.7]:
+		_bx(bx, "kit_bronze", Vector3(0.12, 0.12, 19.0), Vector3(sx2, 3.7, -43.0))
+		for z3 in range(-52, -33, 3):
+			_bx(bx, "kit_bronze", Vector3(0.12, 0.95, 0.12), Vector3(sx2, 3.2, float(z3)))
+		_bx(bx, "kit_glow", Vector3(0.18, 0.18, 0.18), Vector3(sx2, 3.85, -33.8))
+		_bx(bx, "kit_glow", Vector3(0.18, 0.18, 0.18), Vector3(sx2, 3.95, -52.2))
+	route._lamp(n, Vector3(4.5, 4.4, -34.0), Color("#ffd29a"), 0.8, 6.0)
+	_boxes_commit(n, bx, "KitHill")
+	# the cliff's broken lip and stacks in the sea; outcrops on the hill; the ravine's walls (as the route places them)
+	var stones: Array = []
+	var zc := 66.0
+	while zc > -62.0:
+		var cx := CourtRoute.cliff_x(zc) + rng.randf_range(-1.5, 2.5)
+		var sz := rng.randf_range(1.8, 4.2)
+		stones.append(CourtRoute._rock_at(rng, Vector3(cx, CourtRoute.terrain(cx, zc) - sz * 0.3, zc), Vector3(sz * 1.4, sz, sz * 1.2)))
+		zc -= rng.randf_range(7.0, 13.0)
+	for st: Array in [[52.0, 10.0, 8.0, 30.0], [70.0, -30.0, 10.0, 42.0], [44.0, -70.0, 6.0, 22.0], [90.0, 30.0, 9.0, 26.0]]:
+		stones.append(CourtRoute._rock_at(rng, Vector3(float(st[0]), CourtRoute.SEA - 4.0, float(st[1])), Vector3(float(st[2]), float(st[3]), float(st[2]) * 0.9)))
+	for i in 26:
+		var rx := rng.randf_range(-70.0, -12.0)
+		var rz := rng.randf_range(-58.0, 64.0)
+		var rs := rng.randf_range(0.8, 3.0)
+		stones.append(CourtRoute._rock_at(rng, Vector3(rx, CourtRoute.terrain(rx, rz) - rs * 0.35, rz), Vector3(rs * 1.3, rs * 0.8, rs)))
+	for i in 10:
+		var wx := rng.randf_range(-36.0, 16.0)
+		for side: float in [-1.0, 1.0]:
+			var wz := CourtRoute.RAVINE_Z + side * rng.randf_range(5.0, 7.0)
+			var ws := rng.randf_range(2.0, 3.5)
+			stones.append(CourtRoute._rock_at(rng, Vector3(wx, CourtRoute.terrain(wx, wz) - ws * 0.6, wz), Vector3(ws * 1.5, ws * 1.3, ws)))
+	route._rocks(n, stones)
+	await route._tick()
+	# what lies by the road: two dead trees, a dead walker against a slab, a wreck in the turf, a boundary stone
+	await route._prop(n, "road_dead_tree", 7.5, Vector3(-9.0, CourtRoute.terrain(-9.0, 10.0), 10.0), 120.0, 0.0, 1)
+	await route._prop(n, "road_dead_tree", 6.0, Vector3(15.0, CourtRoute.terrain(15.0, -16.0), -16.0), 30.0, 0.0, 0)
+	await route._prop(n, "fu_husk", 2.2, Vector3(-5.0, CourtRoute.terrain(-5.0, -24.0), -24.0), 70.0, 0.05, 1)
+	await route._prop(n, "fu_wreck", 3.2, Vector3(-18.0, CourtRoute.terrain(-18.0, 24.0), 24.0), 160.0, 0.08, 0)
+	var s := WorldKit.Set.new(n)
+	s.add("hr_ring_standing_stone", Vector3(-7.0, CourtRoute.terrain(-7.0, -58.0) - 0.3, -58.0), 40.0, 0.4, "citadel")
+	s.commit()
+	route._tufts(n, -60.0, 16.0, -62.0, 66.0, 1500, 77)
+	route._lamp(n, Vector3(0.0, 2.6, 53.0), Color("#9ff0e0"), 1.0, 7.0)
+
+## Section 1 (v3): the outer wall and its breach, the rubble yard, the guard post, the guardhouse, the stair and the
+## wall-walk's curtain, the lane to the postern. Floors, ways, stops, rooms' insides, lamps and occluders as the route
+## has them (CourtRoute._outer); the walls are the kit's: thick runs for the outer wall (the two at the breach in their
+## broken states, what fell heaped inside), thin runs for the yard's west wall, the lane and the east curtain, plain
+## masonry for the two rooms and the stair's rails.
+static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5202
+	var s := WorldKit.Set.new(n)
+	# (one mesh a material for the whole section: its walls stand round one yard and are seen together, and as
+	# separate pieces they were sixty draws more than the old section's)
+	s.merge = true
+	# the outer wall (its body 3.4 m deep behind the line z = -74.8), broken in the middle
+	s.add("fort_thick_straight_01", Vector3(-40.6, 3.0, -74.8))
+	s.add("fort_thick_straight_01", Vector3(-28.6, 3.0, -74.8))
+	s.add("fort_thick_straight_01_broken", Vector3(-16.6, 3.0, -74.8))
+	s.add("fort_thick_straight_01_rubble", Vector3(-16.6, 3.0, -74.8))
+	s.add("fort_thick_straight_01_broken_b", Vector3(4.6, 3.0, -74.8))
+	s.add("fort_thick_straight_01_rubble_b", Vector3(4.6, 3.0, -74.8))
+	s.add("fort_thick_end_02", Vector3(16.6, 3.0, -74.8))
+	# lengths of it that came down whole, in the yard
+	s.add("fort_fallen_c", Vector3(8.6, 3.2, -84.2), 150.0, 0.8)
+	s.add("fort_fallen_b", Vector3(-10.4, 3.2, -84.6), 215.0, 0.75)
+	# the yard's west wall, the lane's wall up to the postern (stepping up with the lane), the east curtain (sunk so
+	# that its merlons stand a man's chest above the wall-walk)
+	s.add("fort_thin_straight_04", Vector3(-18.06, 3.2, -84.0), -90.0)
+	s.add("fort_thin_straight_01", Vector3(-18.06, 3.2, -96.0), -90.0)
+	s.add("fort_thin_straight_02", Vector3(-17.56, 3.2, -108.0), -90.0)
+	s.add("fort_thin_straight_01", Vector3(-17.56, 3.3, -120.0), -90.0)
+	s.add("fort_thin_straight_01", Vector3(-17.56, 4.2, -132.0), -90.0)
+	s.add("hr_fort_pier", Vector3(-17.0, 4.6, -134.0), 90.0)
+	for z: float in [-77.6, -89.6, -101.6, -113.6]:
+		s.add("fort_thin_straight_01" if z != -101.6 else "fort_thin_straight_02", Vector3(17.6, 2.4, z), 90.0)
+	for z: float in [-89.6, -101.6, -113.6]:
+		s.add("hr_fort_pier", Vector3(15.6, 3.2, z), -90.0)
+	s.add("hr_ring_standing_stone", Vector3(-6.0, 3.2, -104.5), 20.0, 0.38, "citadel")
+	s.commit()
+	_blocks(n, -1.0, [[-6.5, -79.6, 8, 1.7], [6.5, -79.6, 8, 1.7], [-9.0, -85.0, 5, 2.0], [9.5, -84.0, 4, 2.0], [9.5, -103.0, 4, 1.5]], 41, 3.5,
+		[CourtRoute.MONUMENT, Vector3(14.1, 0, -91.4)])
+	for o: Array in [[Vector3(-22.0, 7.5, -76.5), Vector3(22, 9, 1.2)], [Vector3(14.0, 5.0, -76.5), Vector3(8, 4, 1.2)], [Vector3(16.6, 6.0, -101.0), Vector3(1.2, 6.0, 48.0)]]:
+		route._occluder(n, o[0], o[1])
+	var bx := {}
+	# the stair-foot guard post against the curtain: a sentry's room, its door open on the yard, a light left burning
+	var gp := Vector3(14.1, 3.2, -91.4)
+	_bx(bx, "kit_wall", Vector3(3.0, 4.0, 0.4), gp + Vector3(0, 2.0, 2.2))
+	_bx(bx, "kit_wall", Vector3(3.0, 4.0, 0.4), gp + Vector3(0, 2.0, -2.2))
+	_bx(bx, "kit_wall", Vector3(0.4, 4.0, 1.4), gp + Vector3(-1.5, 2.0, 1.5))
+	_bx(bx, "kit_wall", Vector3(0.4, 4.0, 1.4), gp + Vector3(-1.5, 2.0, -1.5))
+	_bx(bx, "kit_wall", Vector3(0.4, 1.3, 1.6), gp + Vector3(-1.5, 3.35, 0))
+	_bx(bx, "kit_ashlar", Vector3(3.5, 0.3, 4.9), gp + Vector3(0, 4.15, 0))
+	for sz: float in [-0.86, 0.86]:
+		_bx(bx, "kit_ashlar", Vector3(0.5, 2.8, 0.14), gp + Vector3(-1.5, 1.4, sz))
+	_bx(bx, "kit_ashlar", Vector3(0.55, 0.16, 1.9), gp + Vector3(-1.5, 2.76, 0))
+	_bx(bx, "kit_dark", Vector3(0.08, 2.6, 1.5), gp + Vector3(-2.15, 1.32, 1.35), Basis(Vector3.UP, -1.25))
+	_bx(bx, "kit_dark", Vector3(0.1, 3.6, 3.9), gp + Vector3(1.35, 1.8, 0))
+	_bx(bx, "kit_ashlar", Vector3(0.6, 0.9, 1.2), gp + Vector3(0.9, 0.45, 1.3))
+	route._lamp(n, gp + Vector3(0.6, 2.6, -0.8), Color("#ffb878"), 0.9, 4.5)
+	# the stair's side wall and the wall-walk's inner rail
+	_bx(bx, "kit_wall", Vector3(0.4, 1.0, 7.5), Vector3(11.8, 8.3, -113.25))
+	_bx(bx, "kit_ashlar", Vector3(0.5, 0.14, 7.6), Vector3(11.8, 8.87, -113.25))
+	_bx(bx, "kit_wall", Vector3(0.6, 2.6, 12.0), Vector3(11.6, 4.2, -103.5))
+	_bx(bx, "kit_ashlar", Vector3(0.7, 0.14, 12.1), Vector3(11.6, 5.57, -103.5))
+	await route._tick()
+	# the guardhouse: a room of its own, its door hanging from one hinge (x -16..-8, z -96..-106)
+	var gh := Vector3(-12.0, 3.2, -101.0)
+	_bx(bx, "kit_wall", Vector3(8.4, 4.2, 0.5), gh + Vector3(0, 2.1, 5.0))
+	_bx(bx, "kit_wall", Vector3(8.4, 4.2, 0.5), gh + Vector3(0, 2.1, -5.0))
+	_bx(bx, "kit_wall", Vector3(0.5, 4.2, 10.4), gh + Vector3(-4.0, 2.1, 0))
+	_bx(bx, "kit_wall", Vector3(0.5, 4.2, 4.0), gh + Vector3(4.0, 2.1, 3.1))
+	_bx(bx, "kit_wall", Vector3(0.5, 4.2, 4.0), gh + Vector3(4.0, 2.1, -3.1))
+	_bx(bx, "kit_wall", Vector3(0.5, 1.0, 2.2), gh + Vector3(4.0, 3.7, 0))
+	_bx(bx, "kit_ashlar", Vector3(9.2, 0.5, 11.2), gh + Vector3(0, 4.4, 0), Basis(Vector3.RIGHT, 0.04))
+	_bx(bx, "kit_dark", Vector3(0.1, 3.0, 1.1), gh + Vector3(4.6, 1.5, 1.45), Basis(Vector3.UP, 1.1))
+	for z3: float in [-3.6, 3.6]:
+		Future.console(k, gh + Vector3(-2.6, 0, z3), 90.0, 2.0)
+	route._lamp(n, gh + Vector3(-1.0, 3.3, 0), Color("#ffc890"), 1.2, 6.5)
+	for z4: float in [-5.0, 5.0]:
+		route._occluder(n, gh + Vector3(0, 2.0, z4), Vector3(8.2, 4.0, 0.3))
+	route._occluder(n, gh + Vector3(-4.0, 2.0, 0), Vector3(0.3, 4.0, 10.2))
+	for z5: float in [-3.1, 3.1]:
+		route._occluder(n, gh + Vector3(4.0, 2.0, z5), Vector3(0.3, 4.0, 3.8))
+	route._occluder(n, gh + Vector3(4.0, 3.7, 0), Vector3(0.3, 0.8, 2.4))
+	route._occluder(n, gh + Vector3(0, 4.4, 0), Vector3(9.0, 0.3, 11.0), Basis(Vector3.RIGHT, 0.04))
+	_boxes_commit(n, bx, "KitOuter")
+	# the fallen head in the rubble (where the Witness is found), a wreck
+	await route._prop(n, "statue_head", 2.4, CourtRoute.MONUMENT + Vector3(0.6, 0, -0.4), -50.0, 0.04, 1)
+	await route._prop(n, "fu_wreck", 2.4, Vector3(6.5, 3.2, -82.5), 140.0, 0.05, 1)
+	for sx4: float in [-1.0, 1.0]:
+		Future.beacon(k, Vector3(sx4 * 5.5, 3.2, -88.0 + sx4 * 2.0), 2.4, sx4 * 15.0)
+	route._lamp(n, Vector3(-5.5, 5.3, -90.0), Color(route.arena.theme.fire), 1.6, 8.0, true)
+	route._lamp(n, Vector3(5.5, 5.3, -86.0), Color(route.arena.theme.fire), 1.6, 8.0, true)
+	# the hill above the yard and the lane, west: one cliff face along it
+	var rocks := WorldKit.Set.new(n)
+	rocks.shadows = false
+	cliff(rocks, "cliff_run_a", -29.0, -104.0, 90.0, 0.95, 2.5)
+	rocks.commit()
+	_solid(n, [[Vector3(-22.6, 7.0, -76.5), Vector3(36.0, 8.0, 3.4)], [Vector3(12.6, 7.0, -76.5), Vector3(16.0, 8.0, 3.4)],
+		[Vector3(-17.0, 7.0, -87.0), Vector3(2.0, 7.0, 18.0)], [Vector3(-16.5, 7.0, -116.0), Vector3(2.0, 7.0, 40.0)],
+		[Vector3(16.6, 6.0, -101.0), Vector3(2.0, 7.0, 48.0)], [Vector3(8.6, 4.0, -84.2), Vector3(3.0, 2.0, 4.0)], [Vector3(-10.4, 4.0, -84.6), Vector3(3.0, 2.0, 4.0)]])
+	var stones: Array = []
+	for i in 14:
+		var rx := rng.randf_range(-12.0, 12.0)
+		var rz := rng.randf_range(-81.0, -104.0)
+		if absf(rx) < 3.5 or (rx > 10.0 and rz < -94.0):
+			continue
+		var rs := rng.randf_range(0.3, 0.8)
+		stones.append(CourtRoute._rock_at(rng, Vector3(rx, 3.2 - rs * 0.2, rz), Vector3(rs * 1.4, rs * 0.7, rs)))
+	route._rocks(n, stones)
+	route._tufts(n, -60.0, 30.0, -62.0, -110.0, 500, 78)
+	route._clutter(n, -16.0, 15.5, -56.0, -106.0, 61)
+
 ## Section 2: the forecourt and the barbican.
 static func barbican(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	var s := WorldKit.Set.new(n)
+	# (v3 budget: one mesh for what casts a shadow and one for what does not: the gatehouse, its towers, bays and piers
+	# are seen together from the outer yard, and as pieces they were forty objects more than the old barbican)
+	s.merge = true
 	# the gatehouse on the forecourt, and the passage behind it: two vaulted bays (the passage floor is 5.2 m wide and
 	# climbs a metre; the bays stand on the forecourt's level, their walls run down a metre below their pivots)
 	s.add("hr_fort_gatehouse", Vector3(0, COURT, -126.0))
@@ -64,6 +360,7 @@ static func barbican(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	# what fell from the east tower's head lies at its foot
 	_heap(s, "fort_thin_straight_04_rubble", Vector3(10.4, COURT, -123.6), 200.0, 0.55)
 	s.commit()
+	_blocks(n, COURT, [[10.4, -123.0, 7, 1.9], [-9.0, -124.2, 4, 1.6], [6.0, -119.0, 3, 2.2]], 21, 3.6, [Vector3(-9.5, 0, -116.0)])
 	_solid(n, [[Vector3(-6.4, 9.0, -127.3), Vector3(3.4, 9.0, 2.6)], [Vector3(6.4, 9.0, -127.3), Vector3(3.4, 9.0, 2.6)],
 		[Vector3(-3.55, 8.0, -132.4), Vector3(1.1, 7.0, 12.0)], [Vector3(3.55, 8.0, -132.4), Vector3(1.1, 7.0, 12.0)],
 		[Vector3(-7.6, 8.0, -128.4), Vector3(6.0, 7.0, 2.0)], [Vector3(10.6, 8.0, -128.4), Vector3(12.0, 7.0, 2.0)],
@@ -91,9 +388,14 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	var past: bool = not Game.run.is_empty() and int(Game.run.get("stage", 0)) >= 4
 	var s := WorldKit.Set.new(n)
 	# west: the curtain (battered face to the hill) with the wall-walk arcade inside it, and the postern across the lane
+	# (v3: the sun stands in the south-east. The west curtain, the inner wall and the towers throw their shadows out of
+	# the yard, on the hill and beyond the wall, where nothing is seen: they are not drawn into the shadow maps. The east
+	# curtain, the south wall, the gatehouse, the arcade and the passage are.)
+	s.shadows = false
 	s.add("fort_thin_straight_02", Vector3(-17.56, YARD, -157.0), -90.0)
 	# (v2, the Courtyard is Fallen: this half run is down to its lower courses, what fell lies at its foot)
 	s.add("fort_thin_straight_04_broken", Vector3(-17.56, YARD, -145.0), -90.0)
+	s.shadows = true
 	_heap(s, "fort_thin_straight_04_rubble", Vector3(-15.5, YARD, -142.0), -90.0, 0.62)
 	s.add("fort_walkway_straight_01", Vector3(-15.5, YARD, -157.0), -90.0)
 	s.add("fort_thin_gate_01", Vector3(-16.25, YARD, -135.6))
@@ -106,26 +408,36 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	s.add("fort_thin_straight_03", Vector3(14.06, YARD, -149.0), 90.0)
 	for z: float in [-143.0, -149.0, -155.0]:
 		s.add("hr_fort_pier", Vector3(12.0, YARD, z), -90.0)
+	s.shadows = false
 	s.add("hr_tech_seam_panel", Vector3(12.0, YARD, -146.0), -90.0)
 	s.add("hr_tech_junction", Vector3(12.0, YARD + 5.0, -146.0), -90.0)
 	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 5.0, -148.3), -90.0, 0.42)
 	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 5.0, -145.4), -90.0, 0.42)
 	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 3.9, -154.2), -90.0)
 	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 3.9, -142.2), -90.0, 1.0)
+	s.shadows = true
 	s.add("hr_tech_engine_node", Vector3(8.8, YARD, -152.6), 20.0)
 	# north: the inner wall, its gatehouse, the towers at its ends
 	s.add("hr_fort_gatehouse", Vector3(0, YARD, -156.9))
-	s.add("fort_thick_straight_02", Vector3(-16.5, YARD, -157.2))
+	s.shadows = false
+	s.add("fort_thick_straight_01", Vector3(-16.5, YARD, -157.2))
 	# (v2: the inner wall's east end fallen into the yard's corner; the rubble piece turned so it lies on this side)
 	s.add("fort_thick_straight_01_broken", Vector3(4.5, YARD, -157.2))
 	_heap(s, "fort_thick_straight_01_rubble", Vector3(11.6, YARD, -154.6), 180.0, 0.8)
+	s.shadows = true
 	# fallen masonry in the open yard: merlons and coping off the inner wall, short of the road through
 	_heap(s, "fort_thin_straight_04_rubble", Vector3(-8.4, YARD, -153.4), 35.0, 0.5)
 	_heap(s, "fort_thin_straight_01_rubble", Vector3(5.6, YARD, -154.8), 160.0, 0.42)
+	# (v3) lengths of wall that came down whole: one off the west curtain lying out into the yard, one off the inner
+	# wall beside the gate
+	s.add("fort_fallen_a", Vector3(-11.2, YARD, -149.4), 75.0)
+	s.add("fort_fallen_b", Vector3(-9.5, YARD, -155.7), 90.0, 0.8)
+	s.shadows = false
 	s.add("fort_tower_round", Vector3(-22.0, YARD - 1.0, -160.5))
 	s.add("fort_tower_round", Vector3(20.5, YARD - 1.0, -160.5), 40.0)
 	for sx: float in [-1.0, 1.0]:
 		s.add("hr_tech_lamp", Vector3(sx * 4.0, YARD + 3.3, -156.76))
+	s.shadows = true
 	route._lamp(n, Vector3(-4.0, YARD + 3.0, -156.1), Color("#ffd9a0"), 1.3, 7.0)
 	route._lamp(n, Vector3(4.0, YARD + 3.0, -156.1), Color("#ffd9a0"), 1.3, 7.0)
 	# the winch (its wheel where the knight turns it) and the well
@@ -140,15 +452,20 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	var rocks := WorldKit.Set.new(n)
 	rocks.shadows = false
 	# [piece, x, z, yaw, scale, how far its foot is sunk]
-	for r: Array in [["cliff_nama_b", -29.0, -150.0, 85.0, 2.0, 3.0], ["rock_face_b", -30.0, -131.0, 110.0, 3.2, 4.0],
+	# (v3: one face that continues along the hill above the west curtain, `cliff_run_a`, in place of three of the five;
+	# the other scans stand further back up the hill. Each is taken into the ground at its foot.)
+	for r: Array in [["cliff_run_a", -27.5, -150.0, 90.0, 1.0, 2.5], ["rock_face_b", -31.0, -127.0, 110.0, 3.2, 4.0],
 			["cliff_mountain", -37.0, -172.0, 200.0, 2.0, 5.0], ["cliff_nama_a", -41.0, -112.0, 140.0, 3.0, 4.0],
-			["rock_face_a", -47.0, -142.0, 60.0, 3.0, 4.0], ["cliff_nama_a", -24.0, -164.0, 250.0, 1.6, 2.0]]:
-		rocks.add(str(r[0]), Vector3(float(r[1]), CourtRoute.terrain(float(r[1]), float(r[2])) - float(r[5]), float(r[2])), float(r[3]), float(r[4]))
+			["rock_face_a", -47.0, -142.0, 60.0, 3.0, 4.0]]:
+		cliff(rocks, str(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
+	rocks.ground = []
 	# two outcrops the yard was built round, in its corners
 	rocks.add("boulder_b", Vector3(-12.9, YARD - 0.35, -139.6), 15.0, 0.95)
 	rocks.add("boulder_c", Vector3(10.6, YARD - 0.5, -138.6), 250.0, 0.7)
 	rocks.commit()
-	_solid(n, [[Vector3(-16.5, 9.0, -148.0), Vector3(2.0, 7.0, 18.0)], [Vector3(-14.4, 8.5, -151.0), Vector3(2.2, 6.2, 12.0)],
+	_blocks(n, YARD, [[-14.6, -143.0, 7, 1.8], [11.6, -141.6, 7, 1.7], [10.8, -155.0, 6, 1.6], [-6.5, -154.5, 6, 1.8], [5.8, -154.6, 5, 1.5],
+		[-10.5, -150.0, 5, 2.0], [4.5, -148.0, 3, 2.5]], 33, 3.3, [Vector3(-8.8, 0, -144.5), Vector3(8.2, 0, -144.5), Vector3(8.8, 0, -152.6)])
+	_solid(n, [[Vector3(-11.2, 6.0, -149.4), Vector3(2.6, 1.2, 3.0)], [Vector3(-11.4, 6.6, -155.7), Vector3(4.2, 2.4, 2.4)], [Vector3(-16.5, 9.0, -148.0), Vector3(2.0, 7.0, 18.0)], [Vector3(-14.4, 8.5, -151.0), Vector3(2.2, 6.2, 12.0)],
 		[Vector3(13.0, 9.0, -147.0), Vector3(2.0, 7.0, 20.0)], [Vector3(-10.5, 9.0, -158.3), Vector3(12.0, 7.0, 2.6)],
 		[Vector3(10.5, 9.0, -158.3), Vector3(12.0, 7.0, 2.6)], [Vector3(-3.7, 10.0, -158.2), Vector3(1.7, 10.0, 2.6)],
 		[Vector3(3.7, 10.0, -158.2), Vector3(1.7, 10.0, 2.6)], [Vector3(-3.55, 9.0, -168.5), Vector3(1.1, 7.5, 18.0)],
@@ -191,7 +508,7 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 
 ## After the route has committed its floors: the paving and treads take the kit's cobbles.
 static func after(n: Node3D) -> void:
-	for nm: String in ["Pave", "Treads"]:
+	for nm: String in ["Pave", "Treads", "Road"]:
 		var mi := n.get_node_or_null(nm) as MeshInstance3D
 		if mi != null:
 			mi.material_override = WorldKit.material("kit_pave", "fortress", true)
@@ -288,7 +605,7 @@ static func boulders(n: Node3D, xf: Array) -> void:
 				mi.name = "KitBoulder%d_%d" % [i, li]
 				mi.mesh = chain[li]
 				mi.transform = w
-				mi.set_surface_override_material(0, WorldKit.material(WorldKit.slots(names[which])[0], "fortress"))
+				mi.set_surface_override_material(0, WorldKit.grounded(WorldKit.slots(names[which])[0], "fortress", bb.get_center(), 0.5))
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				mi.visibility_range_begin = float(cuts[li])
 				mi.visibility_range_end = float(cuts[li + 1]) if li < chain.size() - 1 else 0.0
@@ -296,7 +613,18 @@ static func boulders(n: Node3D, xf: Array) -> void:
 				mi.visibility_range_end_margin = 2.0 if li < chain.size() - 1 else 0.0
 				n.add_child(mi)
 		else:
-			(batch[which + (0 if size < 0.6 else 3)] as Array).append(w)
+			if size < 0.6:
+				# (v3: the small stones are all one boulder at its lowest level: one draw, not three)
+				var m0 := WorldKit.mesh(names[0])
+				var b0 := m0.get_aabb()
+				var u0 := 1.7 / maxf(b0.size.x, b0.size.z)
+				(batch[0] as Array).append(t * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * u0), -b0.get_center() * u0))
+			else:
+				# (v3 budget: the middling stones one boulder too, turned and sized apart: a draw a call, not three)
+				var m1 := WorldKit.mesh(names[1])
+				var b1 := m1.get_aabb()
+				var u1 := 1.7 / maxf(b1.size.x, b1.size.z)
+				(batch[4] as Array).append(t * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * u1), -b1.get_center() * u1))
 	for b in 6:
 		var list: Array = batch[b]
 		if list.is_empty():
@@ -312,8 +640,103 @@ static func boulders(n: Node3D, xf: Array) -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "KitRocks%d" % b
 		mmi.multimesh = mm
-		mmi.material_override = WorldKit.material(WorldKit.slots(nm)[0], "fortress")
+		# (v3: each stone's foot taken into the ground; a stone's middle lies at the ground)
+		mmi.material_override = WorldKit.grounded(WorldKit.slots(nm)[0], "fortress", WorldKit.mesh(nm).get_aabb().get_center(), 0.16 if b < 3 else 0.3)
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if b < 3:
-			mmi.visibility_range_end = 60.0
+		mmi.visibility_range_end = 60.0 if b < 3 else 140.0
 		n.add_child(mmi)
+
+# ---------------------------------------------------------------- vegetation (v3)
+## A batch of the route's grass cards (two crossed quads a tuft) redrawn with the kit's grass: the same places and
+## sizes, the card mesh and the foliage shader, one of the atlas's four tufts each (`mix`: the share of tall grass, low
+## grass, dry grass with seed heads, weeds). Still one draw.
+static func turf(mi: MultiMeshInstance3D, mix: Array) -> void:
+	var card := WorldKit.mesh("veg_grass_card")
+	var old := mi.multimesh
+	if card == null or old == null:
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = old.use_colors
+	mm.use_custom_data = true
+	mm.mesh = card
+	mm.instance_count = old.instance_count
+	for i in old.instance_count:
+		var t := old.get_instance_transform(i)
+		mm.set_instance_transform(i, t)
+		if old.use_colors:
+			var c := old.get_instance_color(i)
+			# (the route's tints were made for a painted card: pulled most of the way back to the scan's own colour)
+			mm.set_instance_color(i, Color(lerpf(1.0, c.r, 0.45), lerpf(1.0, c.g, 0.45), lerpf(1.0, c.b, 0.45), 1.0))
+		var h := fposmod(sin(floorf(t.origin.x * 4.0) * 12.99 + floorf(t.origin.z * 4.0) * 78.23) * 43758.5, 1.0)
+		var cell := 0
+		var acc := 0.0
+		for k in mix.size():
+			acc += float(mix[k])
+			if h <= acc:
+				cell = k
+				break
+		mm.set_instance_custom_data(i, Color((cell + 0.5) / 4.0, fposmod(h * 7.0, 1.0), 0, 0))
+	mi.multimesh = mm
+	mi.material_override = WorldKit.material("kit_veg_b", "fortress", true)
+	# (leaves keep the open sky's ambient light and take nothing from a section's reflection probe: LightProbes.keep_foliage)
+	mi.layers = LightProbes.FAR
+
+static var _ivy: Array = []
+
+static func ivy_add(top: Vector3, right: Vector3, down: Vector3, face: Vector3, r: float) -> void:
+	_ivy.append([top, right, down, face, r])
+
+## The ivy gathered while a section was dressed, as one mesh (one draw): each place a 2 x 2 m kit panel stretched to
+## the place's width and drop, one of the three panels by chance (hanging strands where it is narrow and long).
+static func ivy_flush(parent: Node3D) -> void:
+	if _ivy.is_empty():
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for e: Array in _ivy:
+		var right: Vector3 = e[1]
+		var down: Vector3 = e[2]
+		var face: Vector3 = (e[3] as Vector3).normalized()
+		var r := float(e[4])
+		var piece := "veg_ivy_c" if down.length() > right.length() * 1.5 else ("veg_ivy_a" if r < 0.55 else "veg_ivy_b")
+		var m := WorldKit.mesh(piece)
+		if m == null:
+			continue
+		var b := Basis(-right * 0.5, -down * 0.5, face)
+		st.append_from(m, 0, Transform3D(b, (e[0] as Vector3) + face * 0.03))
+	_ivy.clear()
+	var mi := MeshInstance3D.new()
+	mi.name = "KitIvy"
+	mi.mesh = st.commit()
+	mi.material_override = WorldKit.material("kit_veg_a", "fortress")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 90.0
+	mi.layers = LightProbes.FAR
+	parent.add_child(mi)
+
+## A dead tree of the kit where the route stood its own model: `h` high at `pos`.
+static func tree(n: Node3D, h: float, pos: Vector3, yaw_deg: float) -> Node3D:
+	var piece := "veg_dead_tree_a" if fposmod(pos.x * 3.7 + pos.z, 2.0) < 1.2 else "veg_dead_tree_b"
+	var m := WorldKit.mesh(piece)
+	var host := Node3D.new()
+	host.name = "KitTree"
+	n.add_child(host)
+	if m == null:
+		return host
+	var sc := h / m.get_aabb().size.y
+	host.transform = WorldKit.xf(pos, yaw_deg, sc)
+	var chain: Array = [m] + WorldKit.lods(piece)
+	var names: Array = WorldKit.slots(piece)
+	var cuts: Array = [0.0, 28.0, 70.0, 0.0]
+	for li in chain.size():
+		var mi := MeshInstance3D.new()
+		mi.mesh = chain[li]
+		for i in mini(names.size(), (chain[li] as Mesh).get_surface_count()):
+			mi.set_surface_override_material(i, WorldKit.material(names[i], "fortress"))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if li == 0 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_begin = float(cuts[li])
+		mi.visibility_range_end = float(cuts[li + 1]) if li < chain.size() - 1 else 0.0
+		mi.layers = LightProbes.FAR
+		host.add_child(mi)
+	return host

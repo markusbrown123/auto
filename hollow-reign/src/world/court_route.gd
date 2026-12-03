@@ -476,10 +476,14 @@ func _build(i: int) -> void:
 	var pave := Highland._flat_tool()
 	var steps := Highland._flat_tool()
 	# Dev (`--worldkit`, docs/WORLD_BUILDER.md): the barbican and the winch yard built from the World Builder's kit.
-	var kit := WorldKit.on() and WorldKit.available() and (i == 2 or i == 3)
+	var kit := WorldKit.on() and WorldKit.available() and i <= 3
 	match i:
-		0: await _hill(n, k)
-		1: await _outer(n, k)
+		0:
+			if kit: await KitSection.hill(self, n, k)
+			else: await _hill(n, k)
+		1:
+			if kit: await KitSection.outer(self, n, k)
+			else: await _outer(n, k)
 		2:
 			if kit: await KitSection.barbican(self, n, k)
 			else: await _barbican(n, k)
@@ -540,6 +544,8 @@ func _prop(n: Node3D, id: String, h: float, pos: Vector3, yaw: float, sink: floa
 	await _tick()
 	if not is_instance_valid(n):
 		return null
+	if id == "road_dead_tree" and WorldKit.on() and WorldKit.available():
+		return KitSection.tree(n, h, pos, yaw)
 	Future.into = n
 	var r := Future.prop(arena, id, h, pos, yaw, sink, cast)
 	Future.into = null
@@ -766,6 +772,8 @@ func _tufts(n: Node3D, x0: float, x1: float, z0: float, z1: float, count: int, s
 	mi.name = "Tufts"
 	mi.multimesh = mm
 	mi.material_override = _mat("grass")
+	if WorldKit.on() and WorldKit.available():
+		KitSection.turf(mi, [0.4, 0.2, 0.3, 0.1])
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 60.0
 	n.add_child(mi)
@@ -836,6 +844,8 @@ func _clutter(n: Node3D, x0: float, x1: float, z0: float, z1: float, seed_n: int
 	mi.name = "JointTurf"
 	mi.multimesh = mm
 	mi.material_override = _mat("grass")
+	if WorldKit.on() and WorldKit.available():
+		KitSection.turf(mi, [0.15, 0.6, 0.1, 0.15])
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 50.0
 	n.add_child(mi)

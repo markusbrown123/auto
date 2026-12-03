@@ -7,6 +7,7 @@ K = os.path.join(ROOT, "art", "world_kit")
 fort = json.load(open(os.path.join(K, "fort_pieces.json")))
 custom = json.load(open(os.path.join(K, "custom_pieces.json")))
 rocks = {os.path.basename(p)[5:-5]: json.load(open(p)) for p in sorted(glob.glob(os.path.join(K, "rock_*.json")))}
+veg = json.load(open(os.path.join(K, "veg_pieces.json")))
 lib = json.load(open(os.path.join(ROOT, "assets", "world", "kit", "materials.json")))
 FORT_WHAT = {"tower_round": "Round tower with a battered foot and a ring of merlons", "stairs_straight": "Stair up to the wall-walk against a wall, one run",
              "thick_corner": "Corner of the thick (battered) curtain", "thick_end": "End of a thick curtain", "thick_straight_01": "Thick curtain, full run, embrasures and merlons",
@@ -16,9 +17,16 @@ FORT_WHAT = {"tower_round": "Round tower with a battered foot and a ring of merl
              "thin_straight_04": "Thin curtain, half run, merlons", "walkway_corner": "Wall-walk corner (stands behind a curtain corner)", "walkway_end": "Wall-walk end",
              "walkway_straight_01": "Wall-walk, full run, with a plastered arcade of three arches under it", "walkway_straight_02": "Wall-walk, full run, plain"}
 
+d_of = {n: d.get("damage_of", "") for n, d in fort.items()}
+
+
 def what_fort(n):
     if n.endswith("_broken"):
         return "Damage state of `%s`: cut along broken courses, the rubble core showing (slot kit_core)" % n[:-7]
+    if n.startswith("fort_fallen_"):
+        return "A length of wall that came down whole, lying on its face (v3; cut from `%s`)" % d_of.get(n, "")
+    if n.startswith("fort_block_"):
+        return "A loose fallen block (v3): scattered in numbers, merged into one mesh by `KitSection._blocks`"
     if n.endswith("_rubble"):
         return "What fell from `%s`: its own blocks heaped at its foot; also stands alone as fallen masonry" % n[:-7]
     for k in sorted(FORT_WHAT, key=len, reverse=True):
@@ -49,7 +57,7 @@ out = ["# World Builder kit: catalogue", "",
        "- **Sockets** are named snap points in the engine's axes (x, y up, z), metres from the pivot.",
        "- Thumbnails: the fort's from the untouched 4K source in Blender, ours from the linked 1K maps in Blender (not engine renders).", "",
        "%d pieces: %d from Poly Haven's Modular Fort 01 (CC0), %d of our own (Blender, `art/world_kit/hr_kit_custom.blend`), %d scanned cliffs and boulders (Poly Haven, CC0)." % (
-           len(fort) + len(custom) + len(rocks), len(fort), len(custom), len(rocks)), ""]
+           len(fort) + len(custom) + len(rocks) + len(veg), len(fort), len(custom), len(rocks)) + " %d vegetation pieces (ambientCG leaf and grass scans, CC0, on our own cards)." % len(veg), ""]
 HEAD = ["| | Piece | Environment | Size (m) | Triangles | Col | Sockets | Materials |", "|---|---|---|---|---|---|---|---|"]
 out += ["## Modular Fort 01 (Poly Haven, CC0), rescaled to the 6 m module", "",
         "Thick family x %.4f (14.563 m -> 12 m), thin family x %.4f (14.82 m -> 12 m). Pivot: the start of the piece at ground level on the" % (12 / 14.563, 12 / 14.82),
@@ -65,11 +73,18 @@ out += ["", "## Scanned rock (two 2 x 2 atlases: four scans share one 1K set of 
 for n, d in rocks.items():
     d = dict(d)
     out.append(row(n, d, d["what"] + " (%d triangles in the scan)" % d["source_tris"], d["env"]))
+out += ["", "## Vegetation (v3): alpha cards from two 1K atlases, dead trees", "",
+        "`src/world/kit_foliage.gdshader`: alpha test, two-sided, wind by vertex colour (red) or, for batched grass, by height up the card.", ""] + HEAD
+for n, d in sorted(veg.items()):
+    d = dict(d); d.setdefault("lod1", d["tris"]); d.setdefault("lod2", d["lod1"])
+    out.append(row(n, d, d.get("what", ""), d.get("env", "fortress, forest")))
 out += ["", "## Material library", "", "One shader (`src/world/kit_surface.gdshader`): albedo, normal, ORM on UV0; a unique mask on UV1; the detail layer of the materials pass.",
         "A region (fortress, citadel, tech, underground, forest: `WorldKit.REGIONS`) tints and ages the same maps.", "",
         "| Slot | Surface | Environments | Source (CC0) | Tiers built | Phone default | Tile (m) | Mask | Detail |", "|---|---|---|---|---|---|---|---|---|"]
 for n, m in lib["materials"].items():
-    if "atlas" in m:
+    if m.get("kind") == "foliage":
+        src = "ambientCG LeafSet017, Foliage001, Foliage002, Foliage003 (see SOURCES.md)"
+    elif "atlas" in m:
         src = ", ".join("[%s](https://polyhaven.com/a/%s)" % (a, a) for a in m["atlas"])
     else:
         src = "[%s](%s)" % (m["asset"], ("https://polyhaven.com/a/" if m["lib"] == "polyhaven" else "https://ambientcg.com/a/") + m["asset"])

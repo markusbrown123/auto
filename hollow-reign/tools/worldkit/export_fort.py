@@ -174,6 +174,7 @@ def tris(ob):
 # everything above the profile is cut away along broken courses; what was cut away lies at the wall's foot as rubble.
 BREACHES = {"fort_thin_straight_01": {"a": 0.3, "b": 0.85, "depth": 0.72, "seed": 3, "kind": "breach"},     # a breach in the middle of a run
             "fort_thick_straight_01": {"a": 0.5, "b": 1.1, "depth": 0.62, "seed": 11, "kind": "end"},      # the run's end fallen
+            "fort_thick_straight_01@b": {"a": -0.1, "b": 0.45, "depth": 0.7, "seed": 5, "kind": "start"},    # the run's start fallen (v3: the outer wall's breach, east side; written as `..._broken_b`, `..._rubble_b`)
             "fort_thin_straight_04": {"a": -0.1, "b": 1.1, "depth": 0.45, "seed": 7, "kind": "flat"}}     # a half run down to its lower courses
 
 
@@ -210,11 +211,36 @@ def cut(me, co, no, core):
     return out[0], out[1]
 
 
-def join(name, meshes, mats):
+COURSE = 0.38      # the height of a course of the fort's masonry, to which a break is stepped
+
+
+def roughen(bm, core, rng, amount=0.09, passes=2, least=0.3):
+    """A broken face is not a plane: the cut faces (material `core`) are divided twice and what lies inside them is
+    pushed in and out, the more the further from the face's edge (the edge itself stays, so the wall's faces still meet
+    it)."""
+    for _ in range(passes):
+        es = [e for e in bm.edges if len(e.link_faces) == 2 and all(f.material_index == core for f in e.link_faces) and e.calc_length() > least]
+        if not es:
+            break
+        bmesh.ops.subdivide_edges(bm, edges=es, cuts=1)
+        bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    for v in bm.verts:
+        if v.link_faces and all(f.material_index == core for f in v.link_faces) and not v.is_boundary:
+            n = Vector()
+            for f in v.link_faces:
+                n += f.normal
+            if n.length > 1e-5:
+                n.normalize()
+                v.co += n * rng.uniform(-amount, amount * 0.45) + Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * amount * 0.3
+
+
+def join(name, meshes, mats, rough=None, core=-1, passes=2):
     bm = bmesh.new()
     for me in meshes:
         bm.from_mesh(me)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    if rough is not None:
+        roughen(bm, core, rough, passes=passes, least=0.42 if passes > 1 else 0.45)
     res = bpy.data.meshes.new(name)
     bm.to_mesh(res); bm.free()
     for mt in mats:
@@ -252,7 +278,16 @@ def rubble(name, fallen, spec, y_face, x0, x1, core, mats):
     parts.sort(key=lambda m: -vol(m))
     xm, half = (x0 + x1) * 0.5, (x1 - x0) * 0.5
     placed = []
-    for i, me in enumerate(parts[:30]):
+    # the loose blocks (`fort_block_a` ..): three middling parts kept as they are, each lying on a face at the origin
+    loose = []
+    for me in [m for m in parts if 0.12 < vol(m) < 0.9][:3]:
+        c2 = me.copy()
+        vs = [v.co for v in c2.vertices]
+        c = sum(vs, Vector()) / len(vs)
+        c2.transform(Matrix.Rotation(rng.choice((0.0, 1.5708, 3.1416)), 4, "X") @ Matrix.Translation(-c))
+        c2.transform(Matrix.Translation((0, 0, -min(v.co.z for v in c2.vertices))))
+        loose.append(c2)
+    for i, me in enumerate(parts[:22]):
         vs = [v.co for v in me.vertices]
         c = sum(vs, Vector()) / len(vs)
         rot = Matrix.Rotation(rng.uniform(0, 6.283), 4, "Z") @ Matrix.Rotation(rng.choice((0.0, 1.5708, 3.1416)) + rng.uniform(-0.35, 0.35), 4, "X") @ Matrix.Rotation(rng.uniform(-0.3, 0.3), 4, "Y")
@@ -265,84 +300,131 @@ def rubble(name, fallen, spec, y_face, x0, x1, core, mats):
         pz = (max(0.0, 0.8 - 0.4 * w - 0.4 * abs(u)) if i >= 8 else 0.0) - zmin - 0.05
         me.transform(Matrix.Translation((px, py, pz)))
         placed.append(me)
-    return join(name, placed, mats), len(placed)
+    return join(name, placed, mats, rng, core, 1), len(placed), loose
 
 
 def broken(objs, info):
     import random
     for o in objs:
         piece = "fort_" + o.name[len(PREFIX):].replace("wall_", "")
-        if piece not in BREACHES:
-            continue
-        spec = BREACHES[piece]
-        rng = random.Random(spec["seed"])
-        n = make(o)
-        me = n.data
-        if kit_mat("kit_core") not in list(me.materials):
-            me.materials.append(kit_mat("kit_core"))
-        core = list(me.materials).index(kit_mat("kit_core"))
-        mats = list(me.materials)
-        vs = [v.co.copy() for v in me.vertices]
-        mn = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
-        mx = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
-        L, H = mx.x - mn.x, mx.z
-        x0, x1 = mn.x + spec["a"] * L, mn.x + spec["b"] * L
-        low = H * (1.0 - spec["depth"])
-        # the wall in upright strips across the breach, each strip broken off at its own height
-        xs = []
-        x = x0
-        while x < min(x1, mx.x - 0.15):
-            if x > mn.x + 0.15:
-                xs.append(x)
-            x += rng.uniform(0.45, 1.05)
-        if x1 < mx.x - 0.15:
-            xs.append(x1)
-        strips, rest = [], me
-        for x in xs:
-            a, rest = cut(rest, Vector((x, 0, 0)), Vector((1.0, rng.uniform(-0.12, 0.12), rng.uniform(-0.1, 0.1))).normalized(), core)
-            strips.append(a)
-        strips.append(rest)
-        stand, fallen = [], []
-        for i, st in enumerate(strips):
-            sv = [v.co for v in st.vertices]
-            if not sv:
+        for key in sorted(BREACHES):
+            if key.split("@")[0] != piece:
                 continue
-            cx = (min(v.x for v in sv) + max(v.x for v in sv)) * 0.5
-            if cx < x0 or cx > x1:
-                stand.append(st); continue
-            t = (cx - x0) / max(x1 - x0, 0.01)
-            if spec["kind"] == "flat":
-                z = low + rng.uniform(-0.5, 0.8)
-            elif spec["kind"] == "end":
-                z = H - (H - low) * min(1.0, t * 1.8) + rng.uniform(-0.35, 0.35)
-            else:
-                z = low + (H - low) * abs(2.0 * t - 1.0) ** 1.5 + rng.uniform(-0.35, 0.35)
-            if z > H - 0.25:
-                stand.append(st); continue
-            a, b = cut(st, Vector((cx, 0, max(0.6, z))), Vector((rng.uniform(-0.18, 0.18), rng.uniform(-0.15, 0.15), 1.0)).normalized(), core)
-            stand.append(a); fallen.append(b)
-        bname, rname = piece + "_broken", piece + "_rubble"
-        b = join(bname, stand, mats)
-        # the battered outer face looks along -Y in Blender (+Z in the engine): the heap lies on the yard side, +Y
-        r, blocks = rubble(rname, fallen, spec, 1.0, max(x0, mn.x), min(x1, mx.x), core, mats)
-        # collision: what still stands either side of the breach and under it
-        sv = [v.co.copy() for v in b.data.vertices]
-        groups = [[v for v in sv if v.x <= x0 + 0.05], [v for v in sv if v.x >= x1 - 0.05], [v for v in sv if v.z <= max(low, 0.8) + 0.05]]
-        cols = [h for h in (hull("%s_col%d-convcolonly" % (bname, i), g) for i, g in enumerate(groups)) if h]
-        rcol = hull("%s_col0-convcolonly" % rname, [v.co.copy() for v in r.data.vertices if v.co.z < 0.7])
-        for ob, extra in ((b, cols), (r, [rcol] if rcol else [])):
-            bpy.ops.object.select_all(action="DESELECT")
-            for x in [ob] + extra:
-                x.select_set(True)
-            bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, ob.name + ".glb"), export_format="GLB", use_selection=True,
-                                      export_image_format="NONE", export_yup=True, export_apply=False, export_tangents=False,
-                                      export_normals=True, export_texcoords=True, export_animations=False, export_extras=False)
-            vv = [v.co for v in ob.data.vertices]
-            info[ob.name] = {"source": o.name, "scale": round(family_scale(o.name), 5), "tris": tris(ob), "lod1": tris(ob), "lod2": tris(ob),
-                             "min": [round(min(v[i] for v in vv), 3) for i in range(3)], "max": [round(max(v[i] for v in vv), 3) for i in range(3)],
-                             "collision": len(extra), "collision_tris": sum(tris(c) for c in extra), "sockets": {},
-                             "materials": [m.name for m in ob.data.materials], "damage_of": piece}
-            print("DAMAGE %-36s tris %5d  col %d%s  x %.2f..%.2f" % (ob.name, tris(ob), len(extra), "  blocks %d" % blocks if ob is r else "", mn.x, mx.x))
+            spec = BREACHES[key]
+            tag = ("_" + key.split("@")[1]) if "@" in key else ""
+            rng = random.Random(spec["seed"])
+            n = make(o)
+            me = n.data
+            if kit_mat("kit_core") not in list(me.materials):
+                me.materials.append(kit_mat("kit_core"))
+            core = list(me.materials).index(kit_mat("kit_core"))
+            mats = list(me.materials)
+            vs = [v.co.copy() for v in me.vertices]
+            mn = Vector((min(v.x for v in vs), min(v.y for v in vs), min(v.z for v in vs)))
+            mx = Vector((max(v.x for v in vs), max(v.y for v in vs), max(v.z for v in vs)))
+            L, H = mx.x - mn.x, mx.z
+            x0, x1 = mn.x + spec["a"] * L, mn.x + spec["b"] * L
+            low = H * (1.0 - spec["depth"])
+            # the wall in upright strips across the breach, each strip broken off at its own height
+            xs = []
+            x = x0
+            while x < min(x1, mx.x - 0.15):
+                if x > mn.x + 0.15:
+                    xs.append(x)
+                x += rng.uniform(0.34, 0.85)
+            if x1 < mx.x - 0.15:
+                xs.append(x1)
+            # the standing wall either side of the breach is cracked through: a section of it leans (cut free below)
+            lean = [x for x in (x0 - 1.5, x1 + 1.2) if mn.x + 0.6 < x < mx.x - 0.6 and spec["kind"] != "flat"]
+            xs = sorted(xs + lean)
+            strips, rest = [], me
+            for x in xs:
+                a, rest = cut(rest, Vector((x, 0, 0)), Vector((1.0, rng.uniform(-0.12, 0.12), rng.uniform(-0.1, 0.1))).normalized(), core)
+                strips.append(a)
+            strips.append(rest)
+            stand, fallen = [], []
+            for i, st in enumerate(strips):
+                sv = [v.co for v in st.vertices]
+                if not sv:
+                    continue
+                cx = (min(v.x for v in sv) + max(v.x for v in sv)) * 0.5
+                if cx < x0 or cx > x1:
+                    near = min(abs(cx - x0), abs(cx - x1))
+                    if lean and near < 1.6 and (max(v.x for v in sv) - min(v.x for v in sv)) < 2.0:
+                        # the cracked section beside the breach: leaning out of the wall's line and toward the gap
+                        side = 1.0 if cx < x0 else -1.0
+                        piv = Matrix.Translation((cx, (mn.y + mx.y) * 0.5, 0.0))
+                        st.transform(piv @ Matrix.Rotation(math.radians(rng.uniform(2.6, 4.2)) * rng.choice((-1.0, 1.0)), 4, "X")
+                                     @ Matrix.Rotation(math.radians(rng.uniform(1.2, 2.4)) * side, 4, "Y") @ piv.inverted())
+                    elif (max(v.x for v in sv) - min(v.x for v in sv)) > 2.5:
+                        # a crack through what stands: the upper part slipped a hand's breadth along a slanting break
+                        a, b = cut(st, Vector((cx, 0, H * rng.uniform(0.42, 0.6))), Vector((rng.choice((-0.55, 0.55)), rng.uniform(-0.1, 0.1), 1.0)).normalized(), core)
+                        b.transform(Matrix.Translation((rng.uniform(-0.05, 0.05), rng.choice((-0.07, 0.07)), -0.035)))
+                        stand.append(a); st = b
+                    stand.append(st); continue
+                t = (cx - x0) / max(x1 - x0, 0.01)
+                if spec["kind"] == "flat":
+                    z = low + rng.uniform(-0.5, 0.8)
+                elif spec["kind"] in ("end", "start"):
+                    z = H - (H - low) * min(1.0, (t if spec["kind"] == "end" else 1.0 - t) * 1.8) + rng.uniform(-0.35, 0.35)
+                else:
+                    z = low + (H - low) * abs(2.0 * t - 1.0) ** 1.5 + rng.uniform(-0.35, 0.35)
+                if z > H - 0.25:
+                    stand.append(st); continue
+                # (broken along the courses: the height stepped to the masonry's joints, the break itself near level)
+                z = round(z / COURSE) * COURSE + rng.uniform(-0.04, 0.04)
+                a, b = cut(st, Vector((cx, 0, max(0.6, z))), Vector((rng.uniform(-0.07, 0.07), rng.uniform(-0.1, 0.1), 1.0)).normalized(), core)
+                stand.append(a); fallen.append(b)
+            fallen = [m for m in fallen if len(m.polygons) >= 4]
+            bname, rname = piece + "_broken" + tag, piece + "_rubble" + tag
+            b = join(bname, stand, mats, rng, core, 2 if "thin" in piece else 1)
+            # the battered outer face looks along -Y in Blender (+Z in the engine): the heap lies on the yard side, +Y
+            # a length of the wall that came down whole (`fort_fallen_*`): the largest neighbouring fallen strips, lying on
+            # their face at the origin
+            chunk = None
+            if spec["kind"] != "flat" and len(fallen) >= 5:
+                def hgt(m):
+                    return max(v.co.z for v in m.vertices) - min(v.co.z for v in m.vertices)
+                k = max(range(len(fallen) - 4), key=lambda j: sum(hgt(fallen[j + i]) for i in range(5)))
+                cms = [fallen[k + j].copy() for j in range(5)]
+                allv = [v.co for m in cms for v in m.vertices]
+                c = Vector((sum(v.x for v in allv) / len(allv), (mn.y + mx.y) * 0.5, min(v.z for v in allv)))
+                lay = Matrix.Rotation(math.radians(-76.0), 4, "X") @ Matrix.Translation(-c)
+                for j, m in enumerate(cms):
+                    m.transform(lay)
+                    m.transform(Matrix.Translation(((j - 2) * 0.05, 0, 0)) @ Matrix.Rotation(math.radians((j - 2) * 1.8), 4, "Z"))
+                zl = min(v.co.z for m in cms for v in m.vertices)
+                for m in cms:
+                    m.transform(Matrix.Translation((0, 0, -zl - 0.12)))
+                chunk = join("fort_fallen_" + {"breach": "a", "end": "b", "start": "c"}[spec["kind"]], cms, mats, rng, core, 1)
+            r, blocks, loose = rubble(rname, fallen, spec, 1.0, max(x0, mn.x), min(x1, mx.x), core, mats)
+            extra_pieces = [(chunk, [])] if chunk else []
+            if spec["kind"] == "breach":
+                extra_pieces += [(join("fort_block_" + "abc"[j], [m], mats, rng, core, 1), []) for j, m in enumerate(loose)]
+            # collision: what still stands either side of the breach and under it
+            sv = [v.co.copy() for v in b.data.vertices]
+            groups = [[v for v in sv if v.x <= x0 + 0.05], [v for v in sv if v.x >= x1 - 0.05], [v for v in sv if v.z <= max(low, 0.8) + 0.05]]
+            cols = [h for h in (hull("%s_col%d-convcolonly" % (bname, i), g) for i, g in enumerate(groups)) if h]
+            rcol = hull("%s_col0-convcolonly" % rname, [v.co.copy() for v in r.data.vertices if v.co.z < 0.7])
+            # the heap's far level: what is seen across a yard (the nearer one is used within about 16 m)
+            md = r.modifiers.new("d", "DECIMATE"); md.ratio = 0.3
+            dg = bpy.context.evaluated_depsgraph_get()
+            r1 = bpy.data.objects.new(rname + "_lod1", bpy.data.meshes.new_from_object(r.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg))
+            r.modifiers.clear()
+            bpy.context.scene.collection.objects.link(r1)
+            for ob, extra in [(b, cols), (r, ([rcol] if rcol else []) + [r1])] + extra_pieces:
+                bpy.ops.object.select_all(action="DESELECT")
+                for x in [ob] + extra:
+                    x.select_set(True)
+                bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, ob.name + ".glb"), export_format="GLB", use_selection=True,
+                                          export_image_format="NONE", export_yup=True, export_apply=False, export_tangents=False,
+                                          export_normals=True, export_texcoords=True, export_animations=False, export_extras=False)
+                vv = [v.co for v in ob.data.vertices]
+                info[ob.name] = {"source": o.name, "scale": round(family_scale(o.name), 5), "tris": tris(ob), "lod1": tris(ob), "lod2": tris(ob),
+                                 "min": [round(min(v[i] for v in vv), 3) for i in range(3)], "max": [round(max(v[i] for v in vv), 3) for i in range(3)],
+                                 "collision": len([c for c in extra if "_col" in c.name]), "collision_tris": sum(tris(c) for c in extra if "_col" in c.name), "sockets": {},
+                                 "materials": [m.name for m in ob.data.materials], "damage_of": piece}
+                print("DAMAGE %-36s tris %5d  col %d%s  x %.2f..%.2f" % (ob.name, tris(ob), len(extra), "  blocks %d" % blocks if ob is r else "", mn.x, mx.x))
 
 
 def main():

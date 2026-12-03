@@ -21,7 +21,7 @@ const GRID := 1.0
 const MODULE := 6.0
 ## What a region does to the library's surfaces: tint by slot ("" = all), mask strengths (leaks, stains, moss).
 const REGIONS := {
-	"fortress": {"tint": {"": Color(1.12, 1.09, 1.04), "kit_ashlar": Color(0.74, 0.72, 0.69), "kit_marble": Color(0.9, 0.89, 0.86), "kit_pave": Color(0.72, 0.7, 0.68), "kit_bronze": Color(0.85, 0.8, 0.72), "kit_ceramic": Color(0.8, 0.78, 0.73), "kit_core": Color(0.62, 0.58, 0.52), "kit_rocks_a": Color(0.95, 0.93, 0.88), "kit_rocks_b": Color(0.95, 0.93, 0.88)}, "mask": Vector3(0.55, 0.8, 0.6), "rock_moss": 0.85},
+	"fortress": {"tint": {"": Color(1.12, 1.09, 1.04), "kit_ashlar": Color(0.74, 0.72, 0.69), "kit_marble": Color(0.9, 0.89, 0.86), "kit_pave": Color(0.72, 0.7, 0.68), "kit_bronze": Color(0.85, 0.8, 0.72), "kit_ceramic": Color(0.8, 0.78, 0.73), "kit_core": Color(0.62, 0.58, 0.52), "kit_bark": Color(0.78, 0.76, 0.74), "kit_rocks_a": Color(0.95, 0.93, 0.88), "kit_rocks_b": Color(0.95, 0.93, 0.88)}, "mask": Vector3(0.55, 0.8, 0.6), "rock_moss": 0.85},
 	"citadel": {"tint": {"": Color(1.0, 1.0, 1.0), "kit_ashlar": Color(1.16, 1.2, 1.28), "kit_marble": Color(1.2, 1.25, 1.34), "kit_bronze": Color(1.1, 0.95, 0.7)}, "mask": Vector3(0.12, 0.25, 0.05)},
 	"tech": {"tint": {"": Color(0.8, 0.82, 0.86), "kit_ashlar": Color(0.5, 0.52, 0.56), "kit_bronze": Color(0.85, 0.75, 0.6), "kit_ceramic": Color(0.92, 0.93, 0.95)}, "mask": Vector3(0.3, 0.9, 0.0)},
 	"underground": {"tint": {"": Color(0.62, 0.66, 0.7), "kit_core": Color(0.4, 0.42, 0.45)}, "mask": Vector3(0.9, 1.0, 0.8)},
@@ -34,8 +34,16 @@ static var _meshes: Dictionary = {}
 static var _slots: Dictionary = {}
 static var _lods: Dictionary = {}
 
+## The dev flag `--worldkit`, or the setting "Rebuilt fortress" (Game.settings.worldkit), read when the Courtyard is
+## built (every caller asks at build time).
 static func on() -> bool:
-	return OS.get_cmdline_user_args().has("--worldkit")
+	if OS.get_cmdline_user_args().has("--worldkit"):
+		return true
+	var tree := Engine.get_main_loop() as SceneTree
+	var g: Node = tree.root.get_node_or_null("Game") if tree != null else null
+	if g != null and g.get("settings") is Dictionary:
+		return bool((g.get("settings") as Dictionary).get("worldkit", false))
+	return false
 
 static func split() -> bool:
 	return not OS.get_cmdline_user_args().has("--kitmerge")
@@ -86,6 +94,17 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		m = g
 	elif slot == "kit_dark":
 		m = Look.flat(Color(0.015, 0.015, 0.018), 1.0)
+	elif slot.begins_with("kit_veg"):
+		# vegetation cards (kit_foliage.gdshader); `world_uv` here means a batched card (MultiMesh: cell and phase from
+		# the instance)
+		var f := ShaderMaterial.new()
+		f.shader = load("res://src/world/kit_foliage.gdshader")
+		f.set_shader_parameter("albedo_tex", _tex("%stex/%s_albedo_1k.png" % [DIR, slot]))
+		var vt: Color = (reg.get("veg", Color(1.25, 1.3, 1.1)) as Color)
+		f.set_shader_parameter("tint", Vector3(vt.r, vt.g, vt.b))
+		f.set_shader_parameter("batched", 1.0 if world_uv else 0.0)
+		f.set_shader_parameter("sky_fill", 0.0 if region == "underground" else 0.22)
+		m = f
 	else:
 		var src := "kit_ashlar" if slot == "kit_marble" else slot
 		if slot == "kit_core":
@@ -126,9 +145,25 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			# scanned rock: turf and moss on what faces up (the hill's own green), the detail layer finer (the scans' own
 			# unwraps are one 512 cell each: the detail carries the close view)
 			s.set_shader_parameter("up_moss", float(reg.get("rock_moss", 0.0)))
-			s.set_shader_parameter("detail_scale", 6.0)
-			s.set_shader_parameter("detail", 0.7)
+			# (v3) the close view is a tiling rock layer from the world's axes (tools/worldkit/build_rock_detail.py)
+			s.set_shader_parameter("detail_tex", _tex(DIR + "tex/kit_rock_detail_512.png"))
+			s.set_shader_parameter("detail_tri", 1.0)
+			s.set_shader_parameter("detail", 1.0)
 		m = s
+	_mats[key] = m
+	return m
+
+## A scanned rock's material with its foot taken into the ground (kit_surface.gdshader, `ground_*`): `at` is where the
+## ground meets the piece, in the piece's own space; `slope` how the ground rises a metre along the world's x and z;
+## `blend` how far up the turf creeps. One material a distinct setting (rounded), shared by all that have it.
+static func grounded(slot: String, region: String, at: Vector3, blend: float, slope: Vector2 = Vector2.ZERO) -> Material:
+	var key := "%s|%s|g%.1f,%.1f,%.1f|%.1f|%.2f,%.2f" % [slot, region, at.x, at.y, at.z, blend, slope.x, slope.y]
+	if _mats.has(key):
+		return _mats[key]
+	var m := material(slot, region).duplicate() as ShaderMaterial
+	m.set_shader_parameter("ground_at", at)
+	m.set_shader_parameter("ground_slope", slope)
+	m.set_shader_parameter("ground_blend", blend)
 	_mats[key] = m
 	return m
 
@@ -197,11 +232,15 @@ class Set:
 	var tools := {}        # slot -> SurfaceTool
 	var count := 0
 	var tris := 0
-	var shadows := true    # false: nothing of this set is drawn into the sun's shadow maps (distant cliffs)
+	var shadows := true    # false: what is added while it is false is not drawn into the sun's shadow maps (distant
+	                       # cliffs; walls whose shadow falls outside the yard; small fittings)
 
 	func _init(parent: Node3D, reg: String = "fortress") -> void:
 		into = parent
 		region = reg
+
+	var merge := false       # true: one mesh a material for the whole set (a draw a material; no per-piece culling or LOD)
+	var ground: Array = []   # [local ground point, blend (m), slope] for the next pieces added (scanned rocks; `grounded`)
 
 	func add(piece: String, at: Vector3, yaw_deg: float = 0.0, scale: float = 1.0, reg: String = "") -> void:
 		var m := WorldKit.mesh(piece)
@@ -212,10 +251,17 @@ class Set:
 		var names: Array = WorldKit.slots(piece)
 		count += 1
 		var r := region if reg == "" else reg
-		if WorldKit.split():
+		# (fallen masonry lies low: nothing of it is drawn into the sun's shadow maps)
+		var low := not shadows or piece.ends_with("_rubble") or piece.contains("_rubble_")
+		# (v3 budget: an object of its own is what has its own levels of detail in its file (the scanned rocks, the
+		# rubble heaps) and what casts a shadow: a lamp's shadow pass then draws the pieces in its reach, not the yard.
+		# What casts none (added with `shadows` off) goes into one mesh; with `merge`, everything does.)
+		if WorldKit.split() and not merge and (not low or not WorldKit.lods(piece).is_empty()):
 			# (a scanned rock: its three explicit levels swapped by distance, the distances growing with its size)
 			var chain: Array = [m] + WorldKit.lods(piece)
-			var d1 := maxf(16.0, m.get_aabb().get_longest_axis_size() * scale * 4.0)
+			# (a cliff run is long, not big: its distances go by its height)
+			var bb := m.get_aabb()
+			var d1 := maxf(16.0, (bb.size.y * 3.0 if bb.size.x > bb.size.y * 2.5 else bb.get_longest_axis_size() * 4.0) * scale)
 			var cuts: Array = [0.0, d1, d1 * 2.6, 0.0]
 			for li in chain.size():
 				var mi := MeshInstance3D.new()
@@ -223,9 +269,13 @@ class Set:
 				mi.mesh = chain[li]
 				mi.transform = x
 				for i in names.size():
-					mi.set_surface_override_material(i, WorldKit.material(names[i], r))
-				if not shadows:
+					mi.set_surface_override_material(i, WorldKit.material(names[i], r) if ground.is_empty() else WorldKit.grounded(names[i], r, ground[0], ground[1], ground[2]))
+				if low:
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if chain.size() == 1:
+					# (v3 budget: masonry drops to its imported lower levels sooner; it is drawn again in every shadow pass
+					# that reaches it, so this is the cheapest hundred thousand primitives in the yard)
+					mi.lod_bias = 0.6
 				if chain.size() > 1:
 					mi.visibility_range_begin = float(cuts[li])
 					mi.visibility_range_end = float(cuts[li + 1]) if li < chain.size() - 1 else 0.0
@@ -234,7 +284,7 @@ class Set:
 				into.add_child(mi)
 			return
 		for i in names.size():
-			var key := "%s|%s" % [names[i], r]
+			var key := "%s|%s%s" % [names[i], r, "|low" if low else ""]
 			if not tools.has(key):
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -242,13 +292,24 @@ class Set:
 			(tools[key] as SurfaceTool).append_from(m, i, x)
 
 	func commit() -> void:
+		# (v3 budget: what is merged is two objects, not one a material: what casts a shadow, and what does not (lamps'
+		# glow, the walls' broken core, rubble, fittings, what was added with `shadows` off); a surface a material)
+		var groups := {}
 		for key: String in tools:
 			var parts := key.split("|")
+			var low: bool = parts[0] == "kit_glow" or parts.size() > 2 or parts[0] == "kit_core" or (merge and (parts[0] == "kit_bronze" or parts[0] == "kit_ceramic"))
+			if not groups.has(low):
+				groups[low] = [ArrayMesh.new(), []]
+			(tools[key] as SurfaceTool).commit(groups[low][0] as ArrayMesh)
+			(groups[low][1] as Array).append(WorldKit.material(parts[0], parts[1]))
+		for low: bool in groups:
 			var mi := MeshInstance3D.new()
-			mi.name = "Kit_" + parts[0].trim_prefix("kit_") + ("" if parts[1] == region else "_" + parts[1])
-			mi.mesh = (tools[key] as SurfaceTool).commit()
-			mi.material_override = WorldKit.material(parts[0], parts[1])
-			if parts[0] == "kit_glow" or not shadows:
+			mi.name = "Kit_low" if low else "Kit_cast"
+			mi.mesh = groups[low][0]
+			var mats: Array = groups[low][1]
+			for i in mats.size():
+				mi.set_surface_override_material(i, mats[i])
+			if low:
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			into.add_child(mi)
 			tris += mi.mesh.get_faces().size() / 3

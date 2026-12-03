@@ -33,14 +33,22 @@ uniform float ao_amount = 1.0;
 uniform float ao_light = 0.35;
 uniform float detail = 0.0;
 uniform float detail_scale = 0.8;
+uniform float detail_tri = 0.0;      // scanned rock: the detail from the world's three axes, `detail_m` metres a repeat
+uniform float detail_m = 1.4;
+uniform vec3 ground_at = vec3(0.0);  // scanned rock set into ground: where the ground meets it, in the piece's own space,
+uniform vec2 ground_slope = vec2(0.0);   // how the ground rises along the world's x and z from there,
+uniform float ground_blend = 0.0;        // and how far up the rock the turf and earth creep (m; 0: none)
 uniform vec3 emissive : source_color = vec3(0.0);
 
 varying vec3 wpos;
 varying vec3 wnrm;
+varying float ground_h;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 g = (MODEL_MATRIX * vec4(ground_at, 1.0)).xyz;
+	ground_h = wpos.y - (g.y + dot(ground_slope, wpos.xz - g.xz));
 }
 
 void fragment() {
@@ -73,7 +81,25 @@ void fragment() {
 		alb = mix(alb, up_color, g);
 		r = mix(r, 0.95, g);
 	}
-	if (detail > 0.0) {
+	if (detail_tri > 0.5) {
+		// (v3) the scans are soft close up (one 512 cell each): a tiling rock layer from the world's axes, so it is as
+		// sharp on a stretched face as on a boulder and unbroken from one rock to the next
+		vec3 n = normalize(wnrm);
+		vec3 bw = pow(abs(n), vec3(4.0));
+		bw /= (bw.x + bw.y + bw.z);
+		vec3 q = wpos / detail_m;
+		vec4 d = (texture(detail_tex, q.zy) * bw.x + texture(detail_tex, q.xz) * bw.y + texture(detail_tex, q.xy) * bw.z - 0.5) * detail;
+		nm.xy = clamp(nm.xy + d.xy, 0.0, 1.0);
+		r += d.z;
+		alb *= 1.0 + d.w * 1.6;
+		if (ground_blend > 0.0) {
+			// the foot of the rock taken into the ground: turf and earth creep up it, further in the hollows of the detail
+			float gb = (1.0 - smoothstep(0.0, ground_blend, ground_h + d.w * ground_blend * 1.5)) * 0.92;
+			alb = mix(alb, up_color * (1.0 + d.w), gb);
+			r = mix(r, 0.95, gb);
+			nm.xy = mix(nm.xy, vec2(0.5), gb * 0.6);
+		}
+	} else if (detail > 0.0) {
 		vec4 d = (texture(detail_tex, uv * (world_uv > 0.5 ? tile_m : 3.3) * detail_scale) - 0.5) * detail;
 		nm.xy = clamp(nm.xy + d.xy, 0.0, 1.0);
 		r += d.z;

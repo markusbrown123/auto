@@ -1,5 +1,77 @@
 {
  "assets": {
+  "Foliage001": {
+   "authors": [
+    "ambientCG (Lennart Demes)"
+   ],
+   "files": [
+    {
+     "md5": "7101a6c7df6565ba8babbd890eec57cf",
+     "path": "Foliage001_2K-JPG.zip",
+     "size": 12221503,
+     "url": "https://ambientcg.com/get?file=Foliage001_2K-JPG.zip"
+    }
+   ],
+   "lib": "ambientcg",
+   "licence": "CC0 1.0",
+   "name": "Foliage001",
+   "page": "https://ambientcg.com/a/Foliage001",
+   "res": "2k"
+  },
+  "Foliage002": {
+   "authors": [
+    "ambientCG (Lennart Demes)"
+   ],
+   "files": [
+    {
+     "md5": "00e5909326e765872da397cf3cc73c91",
+     "path": "Foliage002_2K-JPG.zip",
+     "size": 9235597,
+     "url": "https://ambientcg.com/get?file=Foliage002_2K-JPG.zip"
+    }
+   ],
+   "lib": "ambientcg",
+   "licence": "CC0 1.0",
+   "name": "Foliage002",
+   "page": "https://ambientcg.com/a/Foliage002",
+   "res": "2k"
+  },
+  "Foliage003": {
+   "authors": [
+    "ambientCG (Lennart Demes)"
+   ],
+   "files": [
+    {
+     "md5": "563ee438399712f6a3b56c53dc93c5ae",
+     "path": "Foliage003_2K-JPG.zip",
+     "size": 9520978,
+     "url": "https://ambientcg.com/get?file=Foliage003_2K-JPG.zip"
+    }
+   ],
+   "lib": "ambientcg",
+   "licence": "CC0 1.0",
+   "name": "Foliage003",
+   "page": "https://ambientcg.com/a/Foliage003",
+   "res": "2k"
+  },
+  "LeafSet017": {
+   "authors": [
+    "ambientCG (Lennart Demes)"
+   ],
+   "files": [
+    {
+     "md5": "246bf7cb89b70b6e56cf24b2d4daa38b",
+     "path": "LeafSet017_2K-JPG.zip",
+     "size": 11557785,
+     "url": "https://ambientcg.com/get?file=LeafSet017_2K-JPG.zip"
+    }
+   ],
+   "lib": "ambientcg",
+   "licence": "CC0 1.0",
+   "name": "LeafSet017",
+   "page": "https://ambientcg.com/a/LeafSet017",
+   "res": "2k"
+  },
   "Metal017": {
    "authors": [
     "ambientCG (Lennart Demes)"
@@ -162,6 +234,112 @@
    "licence": "CC0 1.0",
    "name": "Cobblestone Large 01",
    "page": "https://polyhaven.com/a/cobblestone_large_01",
+   "res": "4k"
+  },
+  "dead_tree_trunk": {
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "files": [
+    {
+     "md5": "e382606e1091e3029951c11381ca73dc",
+     "path": "dead_tree_trunk_4k.blend",
+     "size": 4790650,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/dead_tree_trunk/dead_tree_trunk_4k.blend"
+    },
+    {
+     "md5": "6b2658241d41fa84b9e04242125fdb80",
+     "path": "textures/dead_tree_trunk_diff_4k.jpg",
+     "size": 8678984,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/dead_tree_trunk/dead_tree_trunk_diff_4k.jpg"
+    },
+    {
+     "md5": "7dafdf5a6501aa2594617094efef7706",
+     "path": "textures/dead_tree_trunk_nor_gl_4k.exr",
+     "size": 25092742,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/dead_tree_trunk/dead_tree_trunk_nor_gl_4k.exr"
+    },
+    {
+     "md5": "ffa6c75e2a6d5e767aa48588682fa2d2",
+     "path": "textures/dead_tree_trunk_rough_4k.exr",
+     "size": 12937114,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/dead_tree_trunk/dead_tree_trunk_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Dead Tree Trunk",
+   "page": "https://polyhaven.com/a/dead_tree_trunk",
+   "res": "4k"
+  },
+  "dead_tree_trunk_02": {
+   "authors": [
+    "Jenelle van Heerden",
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "e2105d0fd14f180fd61f1a0c3f54f6c1",
+     "path": "dead_tree_trunk_02_4k.blend",
+     "size": 5754673,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/dead_tree_trunk_02/dead_tree_trunk_02_4k.blend"
+    },
+    {
+     "md5": "18799a317938922eeb16f793df49958e",
+     "path": "textures/dead_tree_trunk_02_diff_4k.jpg",
+     "size": 12850600,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/dead_tree_trunk_02/dead_tree_trunk_02_diff_4k.jpg"
+    },
+    {
+     "md5": "6a885656954ae35da2e12083c8fe19b3",
+     "path": "textures/dead_tree_trunk_02_nor_gl_4k.exr",
+     "size": 39843477,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/dead_tree_trunk_02/dead_tree_trunk_02_nor_gl_4k.exr"
+    },
+    {
+     "md5": "3c79d7cca730378a583fc252dc365dc5",
+     "path": "textures/dead_tree_trunk_02_rough_4k.exr",
+     "size": 5840712,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/dead_tree_trunk_02/dead_tree_trunk_02_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Dead Tree Trunk 02",
+   "page": "https://polyhaven.com/a/dead_tree_trunk_02",
+   "res": "4k"
+  },
+  "dry_branches_medium_01": {
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "7d5dd3e22bc18fb2e8f5fb72babd92e4",
+     "path": "dry_branches_medium_01_4k.blend",
+     "size": 768122,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/dry_branches_medium_01/dry_branches_medium_01_4k.blend"
+    },
+    {
+     "md5": "27f64a3213491b3ea99436b40ad23137",
+     "path": "textures/dry_branches_medium_01_diff_4k.jpg",
+     "size": 10185598,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/dry_branches_medium_01/dry_branches_medium_01_diff_4k.jpg"
+    },
+    {
+     "md5": "46fd950c76106f204d38ed2647a602f9",
+     "path": "textures/dry_branches_medium_01_nor_gl_4k.exr",
+     "size": 35384252,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/dry_branches_medium_01/dry_branches_medium_01_nor_gl_4k.exr"
+    },
+    {
+     "md5": "e72db0d5612c4feb7d8b1e8581005d9e",
+     "path": "textures/dry_branches_medium_01_rough_4k.exr",
+     "size": 12602798,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/4k/dry_branches_medium_01/dry_branches_medium_01_rough_4k.exr"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Dry Branches Medium 01",
+   "page": "https://polyhaven.com/a/dry_branches_medium_01",
    "res": "4k"
   },
   "marble_01": {
@@ -537,6 +715,36 @@
    "name": "Rock Face 02",
    "page": "https://polyhaven.com/a/rock_face_02",
    "res": "4k"
+  },
+  "rock_face_03": {
+   "authors": [
+    "Dario Barresi",
+    "Rico Cilliers"
+   ],
+   "files": [
+    {
+     "md5": "657add9e8a8dffaeed19bdfc58078b59",
+     "path": "textures/rock_face_03_diff_2k.jpg",
+     "size": 3814362,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_diff_2k.jpg"
+    },
+    {
+     "md5": "279b33e71ae6275cafa24e6597024c98",
+     "path": "textures/rock_face_03_nor_gl_2k.jpg",
+     "size": 4473242,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_nor_gl_2k.jpg"
+    },
+    {
+     "md5": "f7999b2d14ebbea91e1a5adfb7beabc3",
+     "path": "textures/rock_face_03_arm_2k.jpg",
+     "size": 3215097,
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_arm_2k.jpg"
+    }
+   ],
+   "licence": "CC0 1.0",
+   "name": "Rock Face 03",
+   "page": "https://polyhaven.com/a/rock_face_03",
+   "res": "2k"
   }
  },
  "licence": "CC0 1.0 (https://polyhaven.com/license)"

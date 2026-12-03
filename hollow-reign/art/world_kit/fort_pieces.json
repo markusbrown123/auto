@@ -1,4 +1,160 @@
 {
+ "fort_block_a": {
+  "collision": 0,
+  "collision_tris": 0,
+  "damage_of": "fort_thin_straight_01",
+  "lod1": 210,
+  "lod2": 210,
+  "materials": [
+   "kit_wall",
+   "kit_trim",
+   "kit_core"
+  ],
+  "max": [
+   0.608,
+   0.335,
+   0.992
+  ],
+  "min": [
+   -0.286,
+   -0.605,
+   -0.007
+  ],
+  "scale": 0.80972,
+  "sockets": {},
+  "source": "modular_fort_01_wall_thin_straight_01",
+  "tris": 210
+ },
+ "fort_block_b": {
+  "collision": 0,
+  "collision_tris": 0,
+  "damage_of": "fort_thin_straight_01",
+  "lod1": 155,
+  "lod2": 155,
+  "materials": [
+   "kit_wall",
+   "kit_trim",
+   "kit_core"
+  ],
+  "max": [
+   0.577,
+   0.358,
+   0.947
+  ],
+  "min": [
+   -0.483,
+   -0.373,
+   0.0
+  ],
+  "scale": 0.80972,
+  "sockets": {},
+  "source": "modular_fort_01_wall_thin_straight_01",
+  "tris": 155
+ },
+ "fort_block_c": {
+  "collision": 0,
+  "collision_tris": 0,
+  "damage_of": "fort_thin_straight_01",
+  "lod1": 174,
+  "lod2": 174,
+  "materials": [
+   "kit_wall",
+   "kit_trim",
+   "kit_core"
+  ],
+  "max": [
+   0.302,
+   0.618,
+   0.965
+  ],
+  "min": [
+   -0.403,
+   -0.374,
+   0.0
+  ],
+  "scale": 0.80972,
+  "sockets": {},
+  "source": "modular_fort_01_wall_thin_straight_01",
+  "tris": 174
+ },
+ "fort_fallen_a": {
+  "collision": 0,
+  "collision_tris": 0,
+  "damage_of": "fort_thin_straight_01",
+  "lod1": 1698,
+  "lod2": 1698,
+  "materials": [
+   "kit_wall",
+   "kit_trim",
+   "kit_core"
+  ],
+  "max": [
+   1.84,
+   5.153,
+   2.272
+  ],
+  "min": [
+   -1.552,
+   -0.179,
+   -0.12
+  ],
+  "scale": 0.80972,
+  "sockets": {},
+  "source": "modular_fort_01_wall_thin_straight_01",
+  "tris": 1698
+ },
+ "fort_fallen_b": {
+  "collision": 0,
+  "collision_tris": 0,
+  "damage_of": "fort_thick_straight_01",
+  "lod1": 2690,
+  "lod2": 2690,
+  "materials": [
+   "kit_wall",
+   "kit_trim",
+   "kit_core"
+  ],
+  "max": [
+   1.344,
+   4.921,
+   3.544
+  ],
+  "min": [
+   -1.409,
+   -0.054,
+   -0.12
+  ],
+  "scale": 0.82401,
+  "sockets": {},
+  "source": "modular_fort_01_wall_thick_straight_01",
+  "tris": 2690
+ },
+ "fort_fallen_c": {
+  "collision": 0,
+  "collision_tris": 0,
+  "damage_of": "fort_thick_straight_01",
+  "lod1": 2095,
+  "lod2": 2095,
+  "materials": [
+   "kit_wall",
+   "kit_trim",
+   "kit_core"
+  ],
+  "max": [
+   1.88,
+   5.251,
+   3.625
+  ],
+  "min": [
+   -1.387,
+   -0.033,
+   -0.12
+  ],
+  "scale": 0.82401,
+  "sockets": {},
+  "source": "modular_fort_01_wall_thick_straight_01",
+  "tris": 2095
+ },
  "fort_stairs_straight_01": {
   "collision": 1,
   "collision_tris": 40,
@@ -169,8 +325,8 @@
   "collision": 2,
   "collision_tris": 80,
   "damage_of": "fort_thick_straight_01",
-  "lod1": 2275,
-  "lod2": 2275,
+  "lod1": 3959,
+  "lod2": 3959,
   "materials": [
    "kit_wall",
    "kit_trim",
@@ -178,44 +334,96 @@
   ],
   "max": [
    12.0,
-   3.438,
-   7.025
+   3.454,
+   7.094
   ],
   "min": [
-   0.0,
+   -0.022,
    -0.0,
-   0.0
+   -0.133
   ],
   "scale": 0.82401,
   "sockets": {},
   "source": "modular_fort_01_wall_thick_straight_01",
-  "tris": 2275
+  "tris": 3959
  },
- "fort_thick_straight_01_rubble": {
-  "collision": 1,
-  "collision_tris": 40,
+ "fort_thick_straight_01_broken_b": {
+  "collision": 2,
+  "collision_tris": 80,
   "damage_of": "fort_thick_straight_01",
-  "lod1": 3554,
-  "lod2": 3554,
+  "lod1": 3921,
+  "lod2": 3921,
   "materials": [
    "kit_wall",
    "kit_trim",
    "kit_core"
   ],
   "max": [
-   13.264,
-   5.43,
-   2.801
+   12.0,
+   3.702,
+   6.99
   ],
   "min": [
-   5.041,
-   -0.262,
-   -0.05
+   -0.083,
+   -0.0,
+   -0.093
   ],
   "scale": 0.82401,
   "sockets": {},
   "source": "modular_fort_01_wall_thick_straight_01",
-  "tris": 3554
+  "tris": 3921
+ },
+ "fort_thick_straight_01_rubble": {
+  "collision": 1,
+  "collision_tris": 40,
+  "damage_of": "fort_thick_straight_01",
+  "lod1": 3471,
+  "lod2": 3471,
+  "materials": [
+   "kit_wall",
+   "kit_trim",
+   "kit_core"
+  ],
+  "max": [
+   13.243,
+   5.185,
+   2.306
+  ],
+  "min": [
+   5.467,
+   -0.04,
+   -0.103
+  ],
+  "scale": 0.82401,
+  "sockets": {},
+  "source": "modular_fort_01_wall_thick_straight_01",
+  "tris": 3471
+ },
+ "fort_thick_straight_01_rubble_b": {
+  "collision": 1,
+  "collision_tris": 40,
+  "damage_of": "fort_thick_straight_01",
+  "lod1": 3299,
+  "lod2": 3299,
+  "materials": [
+   "kit_wall",
+   "kit_trim",
+   "kit_core"
+  ],
+  "max": [
+   5.173,
+   4.706,
+   2.482
+  ],
+  "min": [
+   0.134,
+   -0.04,
+   -0.075
+  ],
+  "scale": 0.82401,
+  "sockets": {},
+  "source": "modular_fort_01_wall_thick_straight_01",
+  "tris": 3299
  },
  "fort_thick_straight_02": {
   "collision": 1,
@@ -420,55 +628,55 @@
  },
  "fort_thin_straight_01_broken": {
   "collision": 3,
-  "collision_tris": 114,
+  "collision_tris": 120,
   "damage_of": "fort_thin_straight_01",
-  "lod1": 1424,
-  "lod2": 1424,
+  "lod1": 3397,
+  "lod2": 3397,
   "materials": [
    "kit_wall",
    "kit_trim",
    "kit_core"
   ],
   "max": [
-   12.0,
-   2.065,
+   11.999,
+   2.403,
    6.968
   ],
   "min": [
    -0.0,
    0.0,
-   -0.0
+   -0.081
   ],
   "scale": 0.80972,
   "sockets": {},
   "source": "modular_fort_01_wall_thin_straight_01",
-  "tris": 1424
+  "tris": 3397
  },
  "fort_thin_straight_01_rubble": {
   "collision": 1,
   "collision_tris": 40,
   "damage_of": "fort_thin_straight_01",
-  "lod1": 2824,
-  "lod2": 2824,
+  "lod1": 2816,
+  "lod2": 2816,
   "materials": [
    "kit_wall",
    "kit_trim",
    "kit_core"
   ],
   "max": [
-   10.534,
-   5.589,
-   2.46
+   9.756,
+   6.542,
+   2.015
   ],
   "min": [
-   3.399,
-   0.326,
-   -0.05
+   2.853,
+   0.017,
+   -0.087
   ],
   "scale": 0.80972,
   "sockets": {},
   "source": "modular_fort_01_wall_thin_straight_01",
-  "tris": 2824
+  "tris": 2816
  },
  "fort_thin_straight_02": {
   "collision": 1,
@@ -579,8 +787,8 @@
   "collision": 1,
   "collision_tris": 40,
   "damage_of": "fort_thin_straight_04",
-  "lod1": 300,
-  "lod2": 300,
+  "lod1": 1922,
+  "lod2": 1922,
   "materials": [
    "kit_wall",
    "kit_trim",
@@ -588,8 +796,8 @@
   ],
   "max": [
    6.0,
-   2.065,
-   4.713
+   2.089,
+   4.597
   ],
   "min": [
    0.0,
@@ -599,33 +807,33 @@
   "scale": 0.80972,
   "sockets": {},
   "source": "modular_fort_01_wall_thin_straight_04",
-  "tris": 300
+  "tris": 1922
  },
  "fort_thin_straight_04_rubble": {
   "collision": 1,
   "collision_tris": 40,
   "damage_of": "fort_thin_straight_04",
-  "lod1": 2010,
-  "lod2": 2010,
+  "lod1": 2315,
+  "lod2": 2315,
   "materials": [
    "kit_wall",
    "kit_trim",
    "kit_core"
   ],
   "max": [
-   5.609,
-   6.193,
-   1.696
+   5.788,
+   5.298,
+   1.674
   ],
   "min": [
-   -0.283,
-   -0.177,
-   -0.05
+   -0.119,
+   0.162,
+   -0.066
   ],
   "scale": 0.80972,
   "sockets": {},
   "source": "modular_fort_01_wall_thin_straight_04",
-  "tris": 2010
+  "tris": 2315
  },
  "fort_tower_round": {
   "collision": 1,

@@ -1,0 +1,51 @@
+shader_type spatial;
+// The World Builder's vegetation (docs/WORLD_BUILDER.md section 9): alpha cards from the two atlases of
+// tools/worldkit/build_veg_atlas.py. Cut out by an alpha test (no blending: it sorts and shadows like stone), lit from
+// both sides with the normal leaned to the sky so a card does not go black edge-on, a little light through the leaf.
+// Wind: a vertex moves by its weight, which is the vertex colour's red (authored in Blender: 0 at a wall or a trunk,
+// 1 at a twig's tip), or for batched grass (`batched`) the height up the card. A batched card takes one of the atlas's
+// four cells from its instance's custom data (x) and its phase from y; its instance colour tints it.
+// Nothing here is particular to this engine: the Unreal material is a masked two-sided foliage material with
+// SimpleGrassWind on the same vertex colour.
+render_mode cull_disabled, diffuse_burley, specular_disabled, world_vertex_coords;
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform vec3 tint : source_color = vec3(1.0);
+uniform float batched = 0.0;
+uniform float wind = 1.0;
+uniform float scissor = 0.38;
+uniform float through = 0.35;
+uniform float lean = 0.55;
+// Shade: a leaf in shadow is lit by the sky through and round it, which the engine's one ambient term (made for stone
+// five times as pale) leaves near black. `sky_fill` gives the leaf that light itself; 0 underground.
+uniform float sky_fill = 0.3;
+
+varying vec3 inst_tint;
+
+void vertex() {
+	float w = COLOR.r;
+	inst_tint = vec3(1.0);
+	float phase = 0.0;
+	if (batched > 0.5) {
+		w = pow(1.0 - UV.y, 1.5);
+		float cell = floor(clamp(INSTANCE_CUSTOM.x, 0.0, 0.999) * 4.0);
+		UV = (UV + vec2(mod(cell, 2.0), floor(cell * 0.5))) * 0.5;
+		phase = INSTANCE_CUSTOM.y * 6.283;
+		inst_tint = COLOR.rgb;
+	}
+	// (world_vertex_coords: VERTEX and NORMAL are the world's here)
+	float t = TIME * 1.6 + VERTEX.x * 0.6 + VERTEX.z * 0.8 + phase;
+	// a slow lean and a quick flutter
+	VERTEX += vec3(sin(t) * 0.06 + sin(t * 3.1) * 0.015, 0.0, cos(t * 0.8) * 0.04 + sin(t * 2.7) * 0.012) * w * wind;
+	NORMAL = normalize(mix(normalize(NORMAL), vec3(0.0, 1.0, 0.0), lean));
+}
+
+void fragment() {
+	vec4 c = texture(albedo_tex, UV);
+	ALBEDO = c.rgb * tint * inst_tint;
+	ALPHA = c.a;
+	ALPHA_SCISSOR_THRESHOLD = scissor;
+	ROUGHNESS = 0.85;
+	BACKLIGHT = c.rgb * tint * through;
+	EMISSION = c.rgb * tint * inst_tint * sky_fill;
+}

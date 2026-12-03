@@ -2,8 +2,12 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-03T02:58:03Z",
- "state": "idle",
- "last_job": "1130_172812_mp2_yard_old",
- "last_result": "render: timeout: still running after 240 s (the limit for this job's render), 0 of 4 stills done, still in scene init (nothing captured yet)"
+ "updated_utc": "2026-12-03T03:11:04Z",
+ "state": "working",
+ "job": "1203_031025_wb_v3_a",
+ "attempt": 1,
+ "claimed": true,
+ "priority": 6,
+ "stage": "checkout",
+ "stage_started_utc": "2026-12-03T03:11:03Z"
 }

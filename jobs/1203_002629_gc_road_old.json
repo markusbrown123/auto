@@ -1,0 +1,21 @@
+{
+ "name": "gc_road_old",
+ "kind": "film",
+ "frames": 1800,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "eab7918f732c124cdedf24f9b4f509ccfcbbf5e7",
+ "wav": true,
+ "args": [
+  "--screen=routewalk",
+  "--from=1",
+  "--until=3",
+  "--fight",
+  "--bot=3",
+  "--body=f",
+  "--oldtiming",
+  "--oldfoes"
+ ],
+ "priority": 8
+}

@@ -1,0 +1,21 @@
+{
+ "name": "wb_v3f_passage",
+ "kind": "film",
+ "frames": 3600,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "5fca28bb97bbe6b2ac1a5457ef2b1cb1922ff4b1",
+ "wav": true,
+ "args": [
+  "--screen=routewalk",
+  "--from=5",
+  "--until=8",
+  "--body=m",
+  "--worldkit",
+  "--fight",
+  "--bot=3"
+ ],
+ "method": "mobile",
+ "priority": 6
+}

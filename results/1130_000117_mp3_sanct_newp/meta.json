@@ -1,0 +1,29 @@
+{
+ "id": "1130_000117_mp3_sanct_newp",
+ "name": "mp3_sanct_newp",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "priority": 10,
+ "started_utc": "2026-12-03T00:43:22Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 240,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "1f678f1c9a0d97646464b125591957985680024a",
+ "import_s": 188.8,
+ "render_s": 7.2,
+ "godot_rc": 0,
+ "res_actual": "1920x1080",
+ "ok": true,
+ "attempts": 1,
+ "total_s": 197.0,
+ "finished_utc": "2026-12-03T00:46:39Z"
+}

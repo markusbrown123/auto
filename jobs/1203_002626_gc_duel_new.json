@@ -1,0 +1,20 @@
+{
+ "name": "gc_duel_new",
+ "kind": "film",
+ "frames": 1200,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "eab7918f732c124cdedf24f9b4f509ccfcbbf5e7",
+ "wav": true,
+ "args": [
+  "--demo=ashen_sentinel",
+  "--bot=3",
+  "--skip_intro",
+  "--body=m",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass"
+ ],
+ "priority": 8
+}

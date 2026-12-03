@@ -40,4 +40,4 @@ Tools: Blender 4.2.9 LTS (GPL; official Linux build from download.blender.org, i
 
 Our own work (ours, no outside licence): `art/world_kit/hr_kit_custom.blend` and the pieces exported from it, everything in `tools/worldkit/`, `src/world/world_kit.gd`, `kit_section.gd`, `kit_surface.gdshader`, `kit_foliage.gdshader`; the vegetation cards and dead trees
 (`art/world_kit/hr_kit_veg.blend`, built by `tools/worldkit/build_veg.py`; the twig card is drawn, not scanned); the cliff run `cliff_run_a` (the four scans of kit_rocks_a set end to end,
-`tools/worldkit/build_cliff_run.py`); the damage states, fallen lengths and loose blocks cut from Modular Fort 01's walls (`export_fort.py --broken`).
+`tools/worldkit/build_cliff_run.py`; v4: `cliff_run_b`, `cliff_run_c`, the same four scans in other orders); the trim sheet `kit_hrtrim` (v4: bands of moulded stone made from Marble 01's maps and profiles drawn in `tools/worldkit/build_trim.py`; nothing new downloaded); the damage states, fallen lengths and loose blocks cut from Modular Fort 01's walls (`export_fort.py --broken`).

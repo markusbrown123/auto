@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6h1uy7ctpjiw"
-path.s3tc="res://.godot/imported/kit_plaster_orm_512.jpg-25368d1740a46d94ee6148ec30d2983e.s3tc.ctex"
-path.etc2="res://.godot/imported/kit_plaster_orm_512.jpg-25368d1740a46d94ee6148ec30d2983e.etc2.ctex"
+uid="uid://b5m0uwmowhice"
+path.s3tc="res://.godot/imported/kit_hrtrim_orm_512.jpg-85241a57029a5b4a8f7826c5ff9567e5.s3tc.ctex"
+path.etc2="res://.godot/imported/kit_hrtrim_orm_512.jpg-85241a57029a5b4a8f7826c5ff9567e5.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/world/kit/tex/kit_plaster_orm_512.jpg"
-dest_files=["res://.godot/imported/kit_plaster_orm_512.jpg-25368d1740a46d94ee6148ec30d2983e.s3tc.ctex", "res://.godot/imported/kit_plaster_orm_512.jpg-25368d1740a46d94ee6148ec30d2983e.etc2.ctex"]
+source_file="res://assets/world/kit/tex/kit_hrtrim_orm_512.jpg"
+dest_files=["res://.godot/imported/kit_hrtrim_orm_512.jpg-85241a57029a5b4a8f7826c5ff9567e5.s3tc.ctex", "res://.godot/imported/kit_hrtrim_orm_512.jpg-85241a57029a5b4a8f7826c5ff9567e5.etc2.ctex"]
 
 [params]
 

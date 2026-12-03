@@ -122,6 +122,8 @@ if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     want = sys.argv[1:]
     for name, m in LIB["materials"].items():
+        if m.get("kind") == "made" or "maps" in m:
+            continue          # (made by its own script, or drawn with another surface's maps)
         if not want or name in want:
             build(name, m)
     if not want or "kit_fort_mask" in want:

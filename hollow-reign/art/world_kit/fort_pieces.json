@@ -13,12 +13,12 @@
   "max": [
    0.608,
    0.335,
-   0.992
+   0.993
   ],
   "min": [
-   -0.286,
+   -0.293,
    -0.605,
-   -0.007
+   -0.024
   ],
   "scale": 0.80972,
   "sockets": {},
@@ -38,13 +38,13 @@
   ],
   "max": [
    0.577,
-   0.358,
-   0.947
+   0.384,
+   0.956
   ],
   "min": [
    -0.483,
-   -0.373,
-   0.0
+   -0.355,
+   -0.012
   ],
   "scale": 0.80972,
   "sockets": {},
@@ -68,7 +68,7 @@
    0.965
   ],
   "min": [
-   -0.403,
+   -0.41,
    -0.374,
    0.0
   ],
@@ -81,79 +81,79 @@
   "collision": 0,
   "collision_tris": 0,
   "damage_of": "fort_thin_straight_01",
-  "lod1": 1698,
-  "lod2": 1698,
+  "lod1": 3603,
+  "lod2": 3603,
   "materials": [
    "kit_wall",
    "kit_trim",
    "kit_core"
   ],
   "max": [
-   1.84,
-   5.153,
-   2.272
+   2.73,
+   5.954,
+   1.0
   ],
   "min": [
-   -1.552,
-   -0.179,
-   -0.12
+   -2.918,
+   -0.903,
+   -0.279
   ],
   "scale": 0.80972,
   "sockets": {},
   "source": "modular_fort_01_wall_thin_straight_01",
-  "tris": 1698
+  "tris": 3603
  },
  "fort_fallen_b": {
   "collision": 0,
   "collision_tris": 0,
   "damage_of": "fort_thick_straight_01",
-  "lod1": 2690,
-  "lod2": 2690,
+  "lod1": 5692,
+  "lod2": 5692,
   "materials": [
    "kit_wall",
    "kit_trim",
    "kit_core"
   ],
   "max": [
-   1.344,
-   4.921,
-   3.544
+   2.336,
+   5.802,
+   1.354
   ],
   "min": [
-   -1.409,
-   -0.054,
-   -0.12
+   -2.55,
+   -0.825,
+   -0.302
   ],
   "scale": 0.82401,
   "sockets": {},
   "source": "modular_fort_01_wall_thick_straight_01",
-  "tris": 2690
+  "tris": 5692
  },
  "fort_fallen_c": {
   "collision": 0,
   "collision_tris": 0,
   "damage_of": "fort_thick_straight_01",
-  "lod1": 2095,
-  "lod2": 2095,
+  "lod1": 3937,
+  "lod2": 3937,
   "materials": [
    "kit_wall",
    "kit_trim",
    "kit_core"
   ],
   "max": [
-   1.88,
-   5.251,
-   3.625
+   2.88,
+   6.168,
+   1.312
   ],
   "min": [
-   -1.387,
-   -0.033,
-   -0.12
+   -2.575,
+   -0.897,
+   -0.308
   ],
   "scale": 0.82401,
   "sockets": {},
   "source": "modular_fort_01_wall_thick_straight_01",
-  "tris": 2095
+  "tris": 3937
  },
  "fort_stairs_straight_01": {
   "collision": 1,

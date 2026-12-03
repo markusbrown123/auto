@@ -303,6 +303,69 @@ def rubble(name, fallen, spec, y_face, x0, x1, core, mats):
     return join(name, placed, mats, rng, core, 1), len(placed), loose
 
 
+def collapse(cms, core, seed, zb):
+    """(v4) A length of wall that came down is not a box on its side: the strips are broken across (two or three
+    lengths each), every length settles on its own (tilted, sunk a little, pushed apart so the breaks open), and the
+    corner lengths and some of the edge ones go to pieces: blocks strewn round the fall. `zb`: the ground the fall lies
+    on. Returns the meshes."""
+    import random
+    rg = random.Random(seed)
+    allv = [v.co for m in cms for v in m.vertices]
+    cx, cy = sum(v.x for v in allv) / len(allv), sum(v.y for v in allv) / len(allv)
+    slabs, bits = [], []
+    for j, m in enumerate(cms):
+        ys = [v.co.y for v in m.vertices]
+        y0, y1 = min(ys), max(ys)
+        n = rg.choice((2, 3, 3))
+        rest, segs = m, []
+        for i in range(1, n):
+            yc = y0 + (y1 - y0) * (i / n + rg.uniform(-0.1, 0.1))
+            a, rest = cut(rest, Vector((0, yc, 0)), Vector((rg.uniform(-0.25, 0.25), 1.0, rg.uniform(-0.2, 0.2))).normalized(), core)
+            segs.append(a)
+        segs.append(rest)
+        for i, sg in enumerate(segs):
+            if len(sg.polygons) < 4:
+                continue
+            vs = [v.co for v in sg.vertices]
+            c = sum(vs, Vector()) / len(vs)
+            edge = int(j in (0, len(cms) - 1)) + int(i in (0, len(segs) - 1))
+            if edge == 2 or (edge == 1 and rg.random() < 0.3):
+                bits.append(sg)
+                continue
+            t = 0.07 + 0.08 * edge
+            rot = Matrix.Rotation(rg.uniform(-t, t), 4, "X") @ Matrix.Rotation(rg.uniform(-t, t), 4, "Y") @ Matrix.Rotation(rg.uniform(-0.07, 0.07), 4, "Z")
+            sg.transform(Matrix.Translation(c) @ rot @ Matrix.Translation(-c))
+            zmin = min(v.co.z for v in sg.vertices)
+            sg.transform(Matrix.Translation(((c.x - cx) * 0.12 + rg.uniform(-0.04, 0.04), (c.y - cy) * 0.1 + rg.uniform(-0.05, 0.05), zb - rg.uniform(0.0, 0.2) - zmin)))
+            slabs.append(sg)
+    # the lengths that went to pieces: blocks (random planes, the cuts capped with the core), each on a face, strewn
+    # outward from where its length lay
+    for _ in range(2):
+        nxt = []
+        for me in bits:
+            vs = [v.co for v in me.vertices]
+            ext = Vector((max(v.x for v in vs) - min(v.x for v in vs), max(v.y for v in vs) - min(v.y for v in vs), max(v.z for v in vs) - min(v.z for v in vs)))
+            if max(ext) < 0.8 or len(vs) < 8:
+                nxt.append(me)
+                continue
+            c = sum(vs, Vector()) / len(vs)
+            ax = max(range(3), key=lambda k: ext[k])
+            no = Vector((rg.uniform(-0.35, 0.35), rg.uniform(-0.35, 0.35), rg.uniform(-0.35, 0.35)))
+            no[ax] = 1.0
+            nxt += [x for x in cut(me, c, no.normalized(), core) if len(x.polygons) >= 4]
+        bits = nxt
+    for me in bits[:26]:
+        vs = [v.co for v in me.vertices]
+        c = sum(vs, Vector()) / len(vs)
+        rot = Matrix.Rotation(rg.uniform(0, 6.283), 4, "Z") @ Matrix.Rotation(rg.choice((0.0, 1.5708, 3.1416)) + rg.uniform(-0.3, 0.3), 4, "X") @ Matrix.Rotation(rg.uniform(-0.25, 0.25), 4, "Y")
+        me.transform(rot @ Matrix.Translation(-c))
+        out = Vector((c.x - cx, c.y - cy, 0))
+        out = out.normalized() * rg.uniform(0.2, 1.5) if out.length > 1e-3 else Vector()
+        me.transform(Matrix.Translation((c.x + out.x, c.y + out.y, zb + 0.06 - min(v.co.z for v in me.vertices))))
+        slabs.append(me)
+    return slabs
+
+
 def broken(objs, info):
     import random
     for o in objs:
@@ -388,12 +451,17 @@ def broken(objs, info):
                 k = max(range(len(fallen) - 4), key=lambda j: sum(hgt(fallen[j + i]) for i in range(5)))
                 cms = [fallen[k + j].copy() for j in range(5)]
                 allv = [v.co for m in cms for v in m.vertices]
-                c = Vector((sum(v.x for v in allv) / len(allv), (mn.y + mx.y) * 0.5, min(v.z for v in allv)))
-                lay = Matrix.Rotation(math.radians(-76.0), 4, "X") @ Matrix.Translation(-c)
+                # (v4: what lies there is the wall's face and the stone behind it, not its whole depth: as a slab 3.4 m
+                # thick it was a box of wall on its side. The depth is drawn in towards the outer face first.)
+                thin = min(1.0, 1.25 / (mx.y - mn.y))
+                for m in cms:
+                    m.transform(Matrix.Translation((0, mn.y, 0)) @ Matrix.Diagonal((1.0, thin, 1.0, 1.0)) @ Matrix.Translation((0, -mn.y, 0)))
+                c = Vector((sum(v.x for v in allv) / len(allv), mn.y + (mx.y - mn.y) * 0.5 * thin, min(v.z for v in allv)))
+                lay = Matrix.Rotation(math.radians(-82.0), 4, "X") @ Matrix.Translation(-c)
                 for j, m in enumerate(cms):
                     m.transform(lay)
-                    m.transform(Matrix.Translation(((j - 2) * 0.05, 0, 0)) @ Matrix.Rotation(math.radians((j - 2) * 1.8), 4, "Z"))
                 zl = min(v.co.z for m in cms for v in m.vertices)
+                cms = collapse(cms, core, spec["seed"] * 13 + 5, zl)
                 for m in cms:
                     m.transform(Matrix.Translation((0, 0, -zl - 0.12)))
                 chunk = join("fort_fallen_" + {"breach": "a", "end": "b", "start": "c"}[spec["kind"]], cms, mats, rng, core, 1)

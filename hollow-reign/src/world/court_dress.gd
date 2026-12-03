@@ -666,7 +666,10 @@ static func build(route: CourtRoute, i: int, host: Node3D, walls: Array = []) ->
 		return
 	match i:
 		0: _hill(B, rng, route, d, weeds)
-		1: _outer(B, rng, route, d, weeds)
+		1:
+			_outer(B, rng, route, d, weeds)
+			if host.has_node("KitSolid"):
+				KitSection.dress(B, rng, 1)      # (`--worldkit`)
 		2, 3:
 			if host.has_node("KitSolid"):
 				KitSection.dress(B, rng, i)      # (`--worldkit`: the section is the World Builder's, its dressing with it)

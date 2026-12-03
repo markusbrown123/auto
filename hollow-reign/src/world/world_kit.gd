@@ -23,6 +23,8 @@ const MODULE := 6.0
 const REGIONS := {
 	"fortress": {"tint": {"": Color(1.12, 1.09, 1.04), "kit_ashlar": Color(0.74, 0.72, 0.69), "kit_marble": Color(0.9, 0.89, 0.86), "kit_pave": Color(0.72, 0.7, 0.68), "kit_bronze": Color(0.85, 0.8, 0.72), "kit_ceramic": Color(0.8, 0.78, 0.73), "kit_core": Color(0.62, 0.58, 0.52), "kit_bark": Color(0.78, 0.76, 0.74), "kit_rocks_a": Color(0.95, 0.93, 0.88), "kit_rocks_b": Color(0.95, 0.93, 0.88)}, "mask": Vector3(0.55, 0.8, 0.6), "rock_moss": 0.85},
 	"citadel": {"tint": {"": Color(1.0, 1.0, 1.0), "kit_ashlar": Color(1.16, 1.2, 1.28), "kit_marble": Color(1.2, 1.25, 1.34), "kit_bronze": Color(1.1, 0.95, 0.7)}, "mask": Vector3(0.12, 0.25, 0.05)},
+	# (v4) the Ring's boundary stones standing in the fortress: its pale stone, weathered and grown over (they stood out chalk-white)
+	"relic": {"tint": {"": Color(0.8, 0.79, 0.74), "kit_marble": Color(0.7, 0.69, 0.64), "kit_bronze": Color(0.7, 0.62, 0.5)}, "mask": Vector3(0.75, 0.9, 0.85)},
 	"tech": {"tint": {"": Color(0.8, 0.82, 0.86), "kit_ashlar": Color(0.5, 0.52, 0.56), "kit_bronze": Color(0.85, 0.75, 0.6), "kit_ceramic": Color(0.92, 0.93, 0.95)}, "mask": Vector3(0.3, 0.9, 0.0)},
 	"underground": {"tint": {"": Color(0.62, 0.66, 0.7), "kit_core": Color(0.4, 0.42, 0.45)}, "mask": Vector3(0.9, 1.0, 0.8)},
 	"forest": {"tint": {"": Color(0.85, 0.9, 0.8)}, "mask": Vector3(0.6, 0.8, 1.0), "rock_moss": 1.0},
@@ -47,6 +49,51 @@ static func on() -> bool:
 
 static func split() -> bool:
 	return not OS.get_cmdline_user_args().has("--kitmerge")
+
+## (v4) Merged sets cast their shadows by a coarse proxy (Set.commit); `--kitnoproxy` turns it off, to compare.
+static func proxy() -> bool:
+	return not OS.get_cmdline_user_args().has("--kitnoproxy")
+
+static var _coarse: Dictionary = {}
+
+## (v4) A piece at the coarsest level of detail its import made that still has a fifth of its triangles (its own mesh
+## if the import made none): for a far stand-in (Set.far_at). One mesh a piece, kept.
+static func coarse(piece: String) -> Mesh:
+	if _coarse.has(piece):
+		return _coarse[piece]
+	var m := mesh(piece)
+	var out: Mesh = m
+	if m is ArrayMesh:
+		var am := ArrayMesh.new()
+		for i in m.get_surface_count():
+			var arr := m.surface_get_arrays(i)
+			var full: int = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+			# (the import's levels are only on the rendering server: index bytes, 16 bits a vertex up to 65535 vertices)
+			var sd: Dictionary = RenderingServer.mesh_get_surface(m.get_rid(), i)
+			var wide: bool = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() > 65535
+			var best := PackedInt32Array()
+			for l: Dictionary in sd.get("lods", []):
+				var raw: PackedByteArray = l.index_data
+				var n := raw.size() / (4 if wide else 2)
+				if n * 5 >= full and (best.is_empty() or n < best.size()):
+					best = raw.to_int32_array() if wide else PackedInt32Array()
+					if not wide:
+						best.resize(n)
+						for j in n:
+							best[j] = raw.decode_u16(j * 2)
+			var st := SurfaceTool.new()
+			if not best.is_empty():
+				arr[Mesh.ARRAY_INDEX] = best
+			st.create_from_arrays(arr)
+			if not best.is_empty():
+				# (drop the vertices the coarse level leaves out)
+				st.deindex()
+				st.index()
+			st.set_material(m.surface_get_material(i))
+			st.commit(am)
+		out = am
+	_coarse[piece] = out
+	return out
 
 static func available() -> bool:
 	return ResourceLoader.exists(DIR + "meshes/fort_thin_straight_01.glb")
@@ -115,6 +162,8 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			src = "kit_wall"
 			world_uv = true
 		var d: Dictionary = lib().materials.get(src, {})
+		# (v4) a surface drawn with another's map set (`maps`: the plaster with the wall's, limewashed by its tint)
+		src = str(d.get("maps", src))
 		var s := ShaderMaterial.new()
 		s.shader = load("res://src/world/kit_surface.gdshader")
 		var t := _tier(d)
@@ -122,7 +171,10 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		s.set_shader_parameter("normal_tex", _tex("%stex/%s_normal_%s.jpg" % [DIR, src, t]))
 		s.set_shader_parameter("orm_tex", _tex("%stex/%s_orm_%s.jpg" % [DIR, src, t]))
 		var tints: Dictionary = reg.tint
-		var tint: Color = tints.get(slot, tints.get("", Color.WHITE))
+		var tint: Color = tints.get("kit_ashlar" if slot == "kit_hrtrim" else slot, tints.get("", Color.WHITE))
+		if slot == "kit_plaster":
+			tint = tint * Color(1.22, 1.2, 1.14)
+			s.set_shader_parameter("normal_scale", 0.55)
 		s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		s.set_shader_parameter("tile_m", maxf(float(d.get("tile_m", 4.0)), 0.5))
 		s.set_shader_parameter("world_uv", 1.0 if world_uv else 0.0)
@@ -141,6 +193,10 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		if d.has("detail") and not Look.oldmat:
 			s.set_shader_parameter("detail_tex", _tex("res://assets/textures/detail/detail_%s.png" % d.detail))
 			s.set_shader_parameter("detail", 0.5)
+		if slot == "kit_pave" and world_uv and region == "fortress":
+			# (v4) a yard's paving: grime, the walked way, moss, damp and standing water (kit_surface.gdshader `yard`)
+			s.set_shader_parameter("yard", 1.0)
+			s.set_shader_parameter("yard_tex", _tex(DIR + "tex/kit_rock_detail_512.png"))
 		if slot == "kit_ceramic":
 			s.set_shader_parameter("rough_add", 0.12)
 		if slot.begins_with("kit_rocks"):
@@ -150,6 +206,7 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			# (v3) the close view is a tiling rock layer from the world's axes (tools/worldkit/build_rock_detail.py)
 			s.set_shader_parameter("detail_tex", _tex(DIR + "tex/kit_rock_detail_512.png"))
 			s.set_shader_parameter("detail_tri", 1.0)
+			s.set_shader_parameter("detail_m", 1.1)
 			s.set_shader_parameter("detail", 1.0)
 		m = s
 	_mats[key] = m
@@ -242,6 +299,13 @@ class Set:
 		region = reg
 
 	var merge := false       # true: one mesh a material for the whole set (a draw a material; no per-piece culling or LOD)
+	var far_at := 0.0        # (v4) over 0: beyond this many metres from the set's middle its own pieces are not drawn;
+	                         # one mesh stands in for them all, shadowless, at their coarse levels (`_far`, commit)
+	var _far: Array = []     # [mesh, transform, slots, region, [the piece's instances]]
+	var _cast: Array = []    # (v4) [piece, transform, cell] of what is merged and casts a shadow (commit: its shadow proxy)
+	var cell_off := 0.0      # (where a band's edge lies: band = floor((z + cell_off) / cell))
+	var cell := 0.0          # (v4) over 0, with `merge`: the merged meshes are cut in bands this deep along z, so that
+	                         # the part of a long yard behind the camera is not drawn (a merged mesh is culled whole)
 	var ground: Array = []   # [local ground point, blend (m), slope] for the next pieces added (scanned rocks; `grounded`)
 
 	func add(piece: String, at: Vector3, yaw_deg: float = 0.0, scale: float = 1.0, reg: String = "") -> void:
@@ -265,8 +329,12 @@ class Set:
 			var bb := m.get_aabb()
 			var d1 := maxf(16.0, (bb.size.y * 3.0 if bb.size.x > bb.size.y * 2.5 else bb.get_longest_axis_size() * 4.0) * scale)
 			var cuts: Array = [0.0, d1, d1 * 2.6, 0.0]
+			var mine: Array = []
+			if far_at > 0.0 and not OS.get_cmdline_user_args().has("--kitnofar"):
+				_far.append([chain[chain.size() - 1] if chain.size() > 1 else WorldKit.coarse(piece), x, names, r, mine])
 			for li in chain.size():
 				var mi := MeshInstance3D.new()
+				mine.append(mi)
 				mi.name = "%s_%d%s" % [piece, count, "" if li == 0 else "_lod%d" % li]
 				mi.mesh = chain[li]
 				mi.transform = x
@@ -285,8 +353,13 @@ class Set:
 					mi.visibility_range_end_margin = 2.0 if li < chain.size() - 1 else 0.0
 				into.add_child(mi)
 			return
+		var band := int(floor((at.z + cell_off) / cell)) if cell > 0.0 else 0
+		if not low and WorldKit.proxy():
+			_cast.append([piece, x, band])
+		if low and far_at > 0.0 and not merge and not OS.get_cmdline_user_args().has("--kitnofar"):
+			_far.append([WorldKit.coarse(piece), x, names, r, []])
 		for i in names.size():
-			var key := "%s|%s%s" % [names[i], r, "|low" if low else ""]
+			var key := "%s|%s|%d%s" % [names[i], r, band, "|low" if low else ""]
 			if not tools.has(key):
 				var st := SurfaceTool.new()
 				st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -299,20 +372,88 @@ class Set:
 		var groups := {}
 		for key: String in tools:
 			var parts := key.split("|")
-			var low: bool = parts[0] == "kit_glow" or parts.size() > 2 or parts[0] == "kit_core" or (merge and (parts[0] == "kit_bronze" or parts[0] == "kit_ceramic"))
-			if not groups.has(low):
-				groups[low] = [ArrayMesh.new(), []]
-			(tools[key] as SurfaceTool).commit(groups[low][0] as ArrayMesh)
-			(groups[low][1] as Array).append(WorldKit.material(parts[0], parts[1]))
-		for low: bool in groups:
+			var is_low: bool = parts[0] == "kit_glow" or parts.size() > 3 or parts[0] == "kit_core" or (merge and (parts[0] == "kit_bronze" or parts[0] == "kit_ceramic"))
+			var gk := "%s%s" % ["L" if is_low else "C", parts[2]]
+			if not groups.has(gk):
+				groups[gk] = [ArrayMesh.new(), []]
+			(tools[key] as SurfaceTool).commit(groups[gk][0] as ArrayMesh)
+			(groups[gk][1] as Array).append(WorldKit.material(parts[0], parts[1]))
+		var lows: Array = []
+		for gk: String in groups:
+			var low: bool = gk.begins_with("L")
 			var mi := MeshInstance3D.new()
 			mi.name = "Kit_low" if low else "Kit_cast"
-			mi.mesh = groups[low][0]
-			var mats: Array = groups[low][1]
+			if low:
+				lows.append(mi)
+			mi.mesh = groups[gk][0]
+			var mats: Array = groups[gk][1]
 			for i in mats.size():
 				mi.set_surface_override_material(i, mats[i])
-			if low:
+			if low or not _cast.is_empty():
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			into.add_child(mi)
 			tris += mi.mesh.get_faces().size() / 3
 		tools.clear()
+		if not _cast.is_empty():
+			# (v4 budget) a merged mesh has no levels of detail, and every shadow pass that reaches it (the sun's
+			# cascades, each brazier's) drew all of it: the forecourt's 780 thousand primitives. Its shadow is cast by a
+			# proxy instead: the same pieces at the coarse level their import made (WorldKit.coarse), one surface, drawn
+			# only into shadow maps.
+			var sts2 := {}
+			for e: Array in _cast:
+				if not sts2.has(e[2]):
+					var st := SurfaceTool.new()
+					st.begin(Mesh.PRIMITIVE_TRIANGLES)
+					sts2[e[2]] = st
+				var cm := WorldKit.coarse(e[0])
+				for i in cm.get_surface_count():
+					var sm := cm.surface_get_material(i)
+					var slot: String = sm.resource_name if sm != null else ""
+					if slot == "kit_glow" or slot == "kit_core" or slot == "kit_bronze" or slot == "kit_ceramic":
+						continue
+					(sts2[e[2]] as SurfaceTool).append_from(cm, i, e[1])
+			for b: int in sts2:
+				var sh := MeshInstance3D.new()
+				sh.name = "Kit_shadow"
+				sh.mesh = (sts2[b] as SurfaceTool).commit()
+				sh.material_override = WorldKit.material("kit_dark", "fortress")
+				sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+				into.add_child(sh)
+			_cast.clear()
+		if not _far.is_empty():
+			# (v4) the far stand-in: seen from another yard, the set is one object and no shadow pass. Its pieces hang on
+			# it (`visibility_parent`): they are drawn only while it is not.
+			var sts := {}
+			var order: Array = []
+			for e: Array in _far:
+				var fm: Mesh = e[0]
+				for i in fm.get_surface_count():
+					var sm := fm.surface_get_material(i)
+					var slot: String = sm.resource_name if sm != null and sm.resource_name != "" else str((e[2] as Array)[mini(i, (e[2] as Array).size() - 1)])
+					var key := "%s|%s" % [slot, e[3]]
+					if not sts.has(key):
+						var st := SurfaceTool.new()
+						st.begin(Mesh.PRIMITIVE_TRIANGLES)
+						sts[key] = st
+						order.append(key)
+					(sts[key] as SurfaceTool).append_from(fm, i, e[1])
+			var am := ArrayMesh.new()
+			var far := MeshInstance3D.new()
+			far.name = "Kit_far"
+			for key: String in order:
+				(sts[key] as SurfaceTool).commit(am)
+			far.mesh = am
+			for i in order.size():
+				var parts := (order[i] as String).split("|")
+				far.set_surface_override_material(i, WorldKit.material(parts[0], parts[1]))
+			far.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			# (the range is measured to the mesh's middle; the pieces' own ranges to theirs)
+			far.visibility_range_begin = far_at
+			far.visibility_range_begin_margin = 2.0
+			into.add_child(far)
+			for e: Array in _far:
+				for mi: MeshInstance3D in e[4]:
+					mi.visibility_parent = mi.get_path_to(far)
+			for mi: MeshInstance3D in lows:
+				mi.visibility_parent = mi.get_path_to(far)
+			_far.clear()

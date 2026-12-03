@@ -21,7 +21,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BLEND = os.path.join(ROOT, "art", "world_kit", "hr_kit_custom.blend")
 LIB = json.load(open(os.path.join(ROOT, "assets", "world", "kit", "materials.json")))["materials"]
 TEX = os.path.join(ROOT, "assets", "world", "kit", "tex")
-MAT_ORDER = ["kit_wall", "kit_ashlar", "kit_trim", "kit_bronze", "kit_ceramic", "kit_marble", "kit_glow", "kit_plaster", "kit_bark", "kit_rock", "kit_pave", "kit_dark"]
+MAT_ORDER = ["kit_wall", "kit_ashlar", "kit_trim", "kit_bronze", "kit_ceramic", "kit_marble", "kit_glow", "kit_plaster", "kit_bark", "kit_rock", "kit_pave", "kit_dark", "kit_hrtrim"]
+# (v4) our own trim sheet (tools/worldkit/build_trim.py): band -> (v0, v1) up the sheet; one repeat along U is TRIM_U m
+TRIM = {"slab": (0.0, 0.30), "cornice": (0.30, 0.62), "string": (0.62, 0.84), "fillet": (0.84, 1.0)}
+TRIM_U = 2.4
 TAU = math.tau
 
 
@@ -550,11 +553,58 @@ def pieces():
 
 
 # ---------------------------------------------------------------- UVs and the scene
+def trim_uv(bm):
+    """(v4) The trim sheet: every narrow dressed face (kit_ashlar, up to 0.62 m across, at least half as long again,
+    both its long edges real edges of the piece: not a facet of a round shaft, not a strip of a larger flat face) is
+    laid on the band of its width, along U in metres, and takes the slot kit_hrtrim. What is left of the ashlar (broad
+    faces) stays box-mapped. Returns how many faces were laid."""
+    uvl = bm.loops.layers.uv.get("UVMap_00") or bm.loops.layers.uv.new("UVMap_00")
+    ash, tr = MAT_ORDER.index("kit_ashlar"), MAT_ORDER.index("kit_hrtrim")
+    count = 0
+    for f in bm.faces:
+        if f.material_index != ash or len(f.verts) != 4:
+            continue
+        es = sorted(f.edges, key=lambda e: -e.calc_length())
+        long_e = es[:2]
+        axis = (long_e[0].verts[1].co - long_e[0].verts[0].co)
+        if axis.length < 1e-4:
+            continue
+        axis.normalize()
+        # (a canonical way along: up, else along +X, else +Y, so neighbouring bands run the same way)
+        k = max(range(3), key=lambda i: abs(axis[i]))
+        if axis[k] < 0:
+            axis = -axis
+        side = f.normal.cross(axis)
+        if side.length < 1e-4:
+            continue
+        side.normalize()
+        if abs(side.z) > 0.5 and side.z < 0:
+            side = -side
+        us = [v.co.dot(axis) for v in f.verts]
+        ss = [v.co.dot(side) for v in f.verts]
+        L, h = max(us) - min(us), max(ss) - min(ss)
+        if h > 0.62 or h < 0.04 or L < h * 1.5 or L < 0.4:
+            continue
+        if any(len(e.link_faces) == 2 and e.calc_face_angle(0.0) < math.radians(35) for e in long_e):
+            continue
+        band = "slab" if abs(f.normal.z) > 0.75 else ("fillet" if h <= 0.16 else ("string" if h <= 0.34 else "cornice"))
+        v0, v1 = TRIM[band]
+        pad = 1.5 / 512.0
+        s0 = min(ss)
+        for lp in f.loops:
+            lp[uvl].uv = (lp.vert.co.dot(axis) / TRIM_U, v0 + pad + (lp.vert.co.dot(side) - s0) / h * (v1 - v0 - 2 * pad))
+        f.material_index = tr
+        count += 1
+    return count
+
+
 def box_uv(me):
     """UV0: each face mapped flat along its dominant axis, in metres over the material's tile size."""
     uv = me.uv_layers.new(name="UVMap_00") if "UVMap_00" not in me.uv_layers else me.uv_layers["UVMap_00"]
     tiles = [LIB.get(m.name, {}).get("tile_m", 1.5) or 1.5 if m else 1.5 for m in me.materials]
     for poly in me.polygons:
+        if me.materials[poly.material_index] and me.materials[poly.material_index].name == "kit_hrtrim":
+            continue          # (laid on the trim sheet by trim_uv)
         n = poly.normal
         ax = max(range(3), key=lambda i: abs(n[i]))
         t = tiles[poly.material_index] if poly.material_index < len(tiles) else 1.5
@@ -605,6 +655,8 @@ def main():
         for e in bm.edges:
             if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > math.radians(35):
                 e.smooth = False
+        bm.normal_update()
+        ntrim = trim_uv(bm)
         me = bpy.data.meshes.new(p.name)
         used = sorted({f.material_index for f in bm.faces})
         remap = {old: new for new, old in enumerate(used)}
@@ -644,7 +696,7 @@ def main():
         dims = ob.dimensions
         ob.location = (round(x + dims.x * 0.5 + 1.0), 0, 0)
         x = ob.location.x + dims.x * 0.5 + 1.0
-        print("BUILT %-26s %5d faces  %.2f x %.2f x %.2f m" % (p.name, len(me.polygons), dims.x, dims.y, dims.z))
+        print("BUILT %-26s %5d faces (%d on the trim sheet)  %.2f x %.2f x %.2f m" % (p.name, len(me.polygons), ntrim, dims.x, dims.y, dims.z))
     os.makedirs(os.path.dirname(BLEND), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=BLEND, compress=True, relative_remap=True)
     print("saved", BLEND, os.path.getsize(BLEND))

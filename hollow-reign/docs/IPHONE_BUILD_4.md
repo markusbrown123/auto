@@ -46,11 +46,13 @@ peak memory) and copies it. Paste it into chat after a session.
 ## Known limits in this build
 - **Revised Chapter I** is partly unvoiced: new and changed lines show as subtitles over silence until recording is
   approved. Relic models are placeholders.
-- **Rebuilt fortress** (World Builder third pass): the outer yard is rebuilt too, so old and new stone no longer meet;
-  ivy, grass and dead trees are new scanned cards that move in the wind; breaches are broken in steps with fallen stone.
-  The outer yard is barer than before (no puddles or guardhouse ivy) and the fallen wall lengths look blunt. It draws
-  more than the old Courtyard: winch-yard geometry is close to its limit and the forecourt is over it, so watch the
-  frame rate there. Its textures add about 27 MB on the phone.
+- **Rebuilt fortress** (World Builder fourth pass): the outer yard has puddles, damp, moss and a walked way in its
+  paving again, ivy on the guardhouse and the gate, and chips of stone on the flags; fallen wall lengths are broken
+  slabs and strewn blocks; gate, towers and piers have moulded stone bands. Known limits: the guardhouse is a plain
+  room under a flat slab; puddles mirror only the sky's light; the winch yard's west and north walls cast no sun
+  shadow. It still draws more than the old Courtyard in places: the barbican seen from the forecourt is over our
+  geometry line (the old one is close to it too), so watch the frame rate there. Its textures add about 27 MB on the
+  phone. None of this has run on a phone.
 - **Reflection probes** made scenery lose sunlight on the software renderer used for our captures. Whether the iPhone
   shows them correctly is exactly what this build checks: if surfaces look dark or flat, turn them off and say so.
 - **The forge with Progression v2:** while Orren speaks as you open it, the four tracks may scroll a little until he

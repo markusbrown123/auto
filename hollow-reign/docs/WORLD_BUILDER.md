@@ -7,6 +7,17 @@ existing fortress beside it, the measured cost, and a plain answer.
 **Nothing was bought, no account was made, no credits were spent.** Every outside asset is CC0 (`art/world_kit/SOURCES.md`).
 Nothing here has run on a phone. The default game is untouched: the section only appears with the dev flag `--worldkit`.
 
+## Version 4 in one paragraph (2026-12-03, later the same day)
+
+The owner's order of work puts the Courtyard third, after combat, and names what v3 left wrong: **section 10**.
+The outer yard has its growth and water back (puddles, damp, a walked way, moss in the joints, ivy on the guardhouse,
+the guard post, the stair and the gate, chips of stone on the flags). The fallen wall lengths are broken slabs with
+strewn blocks, not a box of wall on its side. Our own pieces have a trim sheet (`kit_hrtrim`, made from the CC0
+ashlar); the plaster shares the wall's maps, so phone textures stay at **27.0 MB** computed. The forecourt views draw
+110 to 130 thousand primitives fewer than v3 and the outer-yard view is back under 393 objects; **the barbican view
+from the forecourt is still over 550k (651k; the old fortress draws 588k there)**. Each yard has its own cliff run.
+Sheets (before, v3, v4): `marketing/world_builder/v4/` (software renderer) and `marketing/world_builder/rtx/v4/`.
+
 ## Version 3 in one paragraph (2026-12-03)
 
 The owner decided against buying the fortress pack; this pass takes the free route as far as it goes: **section 9**.
@@ -627,3 +638,66 @@ v3 352 / 648k (383 in the earlier run). One frame each; the same run-to-run swin
 **In one line:** the free route now gives a fortress that is built, overgrown and broken, at 27 MB of textures.
 What still separates it from a premium kit is, in order: sculpted damage, the close-up finish of our own pieces (the
 trim sheet), and plants that grow on the architecture.
+
+## 10. Version 4: the owner's fix list (2026-12-03)
+
+CC0 only, nothing bought, nothing run on a phone. Still behind `--worldkit` / the setting "Rebuilt fortress".
+
+### 10.1 What changed, in the owner's order
+
+| Item | What was done | Where |
+|---|---|---|
+| **1. Outer-yard dressing** | The yard's paving has a second layer in the kit's shader (`yard`): trodden-in grime in broad patches, a paler walked way down the middle, moss in the joints and over whole stones off the way, damp, and standing water in the hollows (smooth, dark, the sky's reflection held down as the old paving did). It is on every yard's paving, not the climbing road. Ivy hangs on the guardhouse (two faces and a fringe over its eave), the guard post, the stair's side, the west wall, the gatehouse's face and its flank wall; the route's own sheets that hung in the air under the kit's arches are no longer hung. Chips of stone lie over the flags. The stairs are dressed stone, not cobbles on edge. The two boundary stones are weathered and stained (`REGIONS.relic`), not chalk-white | `src/world/kit_surface.gdshader`, `WorldKit.material`, `KitSection.dress(…, 1)`, `KitSection.ivy_add`, `KitSection.after` |
+| **2. Fallen wall lengths** | `collapse()` in the exporter: the wall's depth is drawn in to its face and the stone behind it (1.25 m, it was 3.4 m lying as a block), each strip is broken across in two or three, every length settles on its own (tilted, sunk, pushed apart so the breaks open), and the corner lengths and some edge ones go to blocks strewn outward. 3.6k to 5.7k triangles each (they were 1.7k to 2.7k) | `tools/worldkit/export_fort.py --broken` |
+| **3. Shared material and trim sheet** | `kit_hrtrim`: one 512 set, four bands along U (slab, cornice, string, fillet), each a course of stones with its joints, worn arrises and occlusion, made from the ashlar by `tools/worldkit/build_trim.py`. `build_custom.py` (`trim_uv`) lays every narrow dressed face of our pieces on the band of its width: 615 faces (gatehouse 156, gate tower 264, vault bays 58 and 74, pier 13, well 20, iris door, seam panel, winch). The plaster slot is drawn with the wall's maps under a limewash tint; its own six files are deleted | `assets/world/kit/tex/kit_hrtrim_*`, `assets/world/kit/materials.json` (`maps`) |
+| **4. Geometry cost** | (a) A merged set casts its shadow by a proxy: the same pieces at the coarse level their import made, one surface, drawn only into shadow maps (about 40k primitives a view). (b) The outer yard's merged meshes are cut in two bands (yard, lane): from the forecourt the yard behind the camera is not drawn. (c) The winch yard has a far stand-in: beyond 40 m from its middle its pieces and its shadowless mesh are not drawn; one shadowless mesh of their coarse levels stands in (`visibility_parent`) | `WorldKit.Set` (`_cast`, `cell`, `far_at`), `WorldKit.coarse` |
+| **5. Cliffs, rocks, flecks** | Three cliff runs from the same four scans in other orders, heights, turns and steps (`cliff_run_a` on the causeway, `_b` above the outer yard, `_c` above the winch yard). The rock detail layer is finer (1.1 m a repeat) and up to 1.9 times stronger within 12 m, with no more samples. The dark flecks over the ridge were the dead trees' third level (16 to 28 triangles of bough, no tree): trees now keep their second level to the horizon | `tools/worldkit/build_cliff_run.py -- --variant b|c`, `KitSection.tree` |
+| **6. Seams, floaters, repetition** | Found on the eleven cameras: ivy sheets in the air under the gate arch and the inner gate (removed), the pale milestones (weathered), the stair (dressed stone, darker). **Not done: sun shadows from the winch yard's west and north walls and towers.** It is not cheap (each is drawn again in every cascade) and their shadows fall outside the yard with the sun where it is | |
+
+### 10.2 Cost (software renderer, 1920x1080, one frame a view; objects / primitives)
+
+| View | BEFORE | v3 | v4 |
+|---|---|---|---|
+| gate_passage (barbican from the forecourt) | 302 / 588k | 334 / 783k | **306 / 651k** |
+| forecourt (from the stair head) | | 292 / 636k | **264 / 522k** |
+| barbican_inside | | 270 / 478k | 268 / 405k |
+| outer_yard | 365 / 482k | 426 / 669k | **386 / 562k** |
+| skyline | | 374 / 628k | 341 / 522k |
+| winch_yard | 224 / 494k | 269 / 502k | 238 / 615k (see below) |
+| yard_wide | | 215 / 514k | 183 / 538k |
+| inner_gate | | 189 / 378k | 158 / 389k |
+| gate_passage_inside | | 174 / 403k | 142 / 398k |
+| west_wall | | 148 / 415k | 152 / 394k |
+| wall_section | | 74 / 153k | 74 / 153k |
+
+- **The counters have two states.** The same build with the same picture reads either about 30 objects fewer and
+  100k primitives more, or the reverse (winch yard: 267 / 478k and 238 / 521k in two runs at 960x540 minutes apart; the
+  RTX worker showed the same in v3). The winch-yard row above is the other state from v3's, not a regression: inside
+  the yard v4 draws what v3 drew (the far stand-in is hidden there) plus the heavier fallen lengths.
+- Measured one change at a time at 960x540 (same state): the shadow proxy saves 40k primitives in each of the five
+  forecourt and outer-yard views; the two bands and hiding the winch yard's shadowless mesh a further 14k to 52k; the
+  far stand-in takes 60 to 70 objects out of those views.
+- **Not met: under 550k for the barbican seen from the forecourt.** 651k against v3's 783k; the old fortress is 588k
+  there. Three characters in that view are 95k triangles before any shadow pass; the rest is the sun's cascades
+  drawing the hill, the yard and the gate again.
+- Texture memory on a phone, computed as before: **27.0 MB**, unchanged (the plaster's 512 set out, the trim sheet's
+  512 set in).
+- RTX worker numbers: section 10.3.
+
+### 10.3 Sheets, the walk and the RTX frames
+
+`marketing/world_builder/v4/cmp_<view>.jpg`: BEFORE, v3, v4 on the software renderer (which draws leaves in shade
+nearly black; judge vegetation and water on the RTX sheets). `marketing/world_builder/rtx/v4/`: the same from the
+owner's RTX worker when the queued jobs have run (the commit that adds them says so).
+
+### 10.4 Still open
+
+- The guardhouse is still a plain room under a flat slab; it has ivy now, not a roof.
+- The puddles are a layer in the shader: they do not follow the paving's real hollows and nothing is reflected in them
+  but the sky's light.
+- The trim sheet is laid by rule (a face's width), not by hand: a round tower's ring is laid facet by facet, so its
+  joints do not run on round it.
+- The barbican view's primitives (above). The next cut there is not in the kit: it is the sun's shadow distance and
+  the characters' own levels of detail.
+- Sun shadows from the winch yard's west and north walls and towers (10.1, item 6).
+

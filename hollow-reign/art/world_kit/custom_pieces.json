@@ -156,7 +156,8 @@
    "kit_ashlar",
    "kit_bronze",
    "kit_pave",
-   "kit_dark"
+   "kit_dark",
+   "kit_hrtrim"
   ],
   "max": [
    3.95,
@@ -194,7 +195,8 @@
    "kit_ashlar",
    "kit_bronze",
    "kit_ceramic",
-   "kit_glow"
+   "kit_glow",
+   "kit_hrtrim"
   ],
   "max": [
    4.75,
@@ -242,7 +244,8 @@
    "kit_ashlar",
    "kit_bronze",
    "kit_ceramic",
-   "kit_glow"
+   "kit_glow",
+   "kit_hrtrim"
   ],
   "max": [
    0.8,
@@ -304,7 +307,8 @@
    "kit_ashlar",
    "kit_bronze",
    "kit_ceramic",
-   "kit_dark"
+   "kit_dark",
+   "kit_hrtrim"
   ],
   "max": [
    6.0,
@@ -347,7 +351,8 @@
    "kit_ashlar",
    "kit_bronze",
    "kit_ceramic",
-   "kit_dark"
+   "kit_dark",
+   "kit_hrtrim"
   ],
   "max": [
    6.0,
@@ -388,7 +393,8 @@
   "materials": [
    "kit_ashlar",
    "kit_bronze",
-   "kit_ceramic"
+   "kit_ceramic",
+   "kit_hrtrim"
   ],
   "max": [
    1.28,
@@ -419,7 +425,8 @@
    "kit_ashlar",
    "kit_bronze",
    "kit_ceramic",
-   "kit_glow"
+   "kit_glow",
+   "kit_hrtrim"
   ],
   "max": [
    2.3,
@@ -595,7 +602,8 @@
    "kit_ashlar",
    "kit_bronze",
    "kit_ceramic",
-   "kit_glow"
+   "kit_glow",
+   "kit_hrtrim"
   ],
   "max": [
    2.0,
@@ -702,7 +710,8 @@
    "kit_ashlar",
    "kit_bronze",
    "kit_ceramic",
-   "kit_glow"
+   "kit_glow",
+   "kit_hrtrim"
   ],
   "max": [
    0.9,

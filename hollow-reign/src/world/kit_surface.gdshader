@@ -38,6 +38,9 @@ uniform float detail_m = 1.4;
 uniform vec3 ground_at = vec3(0.0);  // scanned rock set into ground: where the ground meets it, in the piece's own space,
 uniform vec2 ground_slope = vec2(0.0);   // how the ground rises along the world's x and z from there,
 uniform float ground_blend = 0.0;        // and how far up the rock the turf and earth creep (m; 0: none)
+uniform float yard = 0.0;            // (v4) a yard's paving: grime, a walked way, moss in the joints, damp and standing water,
+uniform sampler2D yard_tex : filter_linear_mipmap, repeat_enable;   // from the world's x and z (broad noise: this texture's alpha)
+uniform float way_x = 0.0;           // where the walked way runs (world x)
 uniform vec3 emissive : source_color = vec3(0.0);
 
 varying vec3 wpos;
@@ -88,7 +91,9 @@ void fragment() {
 		vec3 bw = pow(abs(n), vec3(4.0));
 		bw /= (bw.x + bw.y + bw.z);
 		vec3 q = wpos / detail_m;
-		vec4 d = (texture(detail_tex, q.zy) * bw.x + texture(detail_tex, q.xz) * bw.y + texture(detail_tex, q.xy) * bw.z - 0.5) * detail;
+		// (v4: stronger within a few metres, where the scan's own cell runs out; no more samples)
+		float close = 1.0 - smoothstep(3.0, 12.0, length(VERTEX));
+		vec4 d = (texture(detail_tex, q.zy) * bw.x + texture(detail_tex, q.xz) * bw.y + texture(detail_tex, q.xy) * bw.z - 0.5) * detail * (1.0 + 0.9 * close);
 		nm.xy = clamp(nm.xy + d.xy, 0.0, 1.0);
 		r += d.z;
 		alb *= 1.0 + d.w * 1.6;
@@ -105,12 +110,42 @@ void fragment() {
 		r += d.z;
 		alb *= 1.0 + d.w * 1.2;
 	}
+	float spec = 0.5;
+	float water = 0.0;
+	if (yard > 0.5 && wnrm.y > 0.6) {
+		float a1 = texture(yard_tex, wpos.xz * 0.027).a;
+		float a2 = texture(yard_tex, wpos.zx * 0.0101 + vec2(0.2, 0.9)).a;
+		float worn = 1.0 - smoothstep(1.2, 3.8, abs(wpos.x - way_x));
+		float joint = 1.0 - smoothstep(0.5, 0.9, ao);
+		// trodden-in dirt in broad patches, less on the walked way, which is paler and smoother
+		float grime = smoothstep(0.485, 0.525, a2 * 0.6 + a1 * 0.4);
+		alb = mix(alb, alb * vec3(0.5, 0.47, 0.43), grime * 0.8 * (1.0 - worn * 0.6));
+		alb = mix(alb, alb * 1.12 + 0.01, worn * 0.4);
+		r -= worn * 0.08;
+		// moss: in the joints everywhere off the way, over whole stones in patches
+		float patchy = smoothstep(0.505, 0.535, a1 * 0.5 + (1.0 - a2) * 0.5) * (1.0 - worn);
+		float mossy = clamp(patchy * (0.3 + 0.7 * joint) + joint * 0.35 * (1.0 - worn), 0.0, 1.0);
+		alb = mix(alb, moss_color * (0.7 + 1.2 * a1), mossy * 0.8);
+		r = mix(r, 0.95, mossy * 0.7);
+		// damp, and standing water in the hollows (the joints fill first): smooth, dark, flat
+		float pv = (a1 + a2) * 0.5 - worn * 0.004 + joint * 0.004;
+		float damp = smoothstep(0.532, 0.545, pv);
+		float pud = smoothstep(0.5455, 0.548, pv);
+		alb *= mix(1.0, 0.62, damp);
+		alb = mix(alb, alb * 0.6, pud);
+		r = mix(r, 0.55, damp);
+		r = mix(r, 0.1, pud);
+		nm = mix(nm, vec3(0.5, 0.5, 1.0), pud);
+		// (only the sky is there to be mirrored: its reflection is held down, or a puddle reads as a sheet of snow)
+		water = pud;
+	}
+	SPECULAR = spec;
 	ALBEDO = alb;
 	ROUGHNESS = clamp(r, 0.05, 1.0);
 	METALLIC = orm.b * metal_mul;
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = normal_scale;
-	AO = mix(1.0, ao, ao_amount);
+	AO = mix(1.0, ao, ao_amount) * (1.0 - 0.55 * water);
 	AO_LIGHT_AFFECT = ao_light;
 	EMISSION = emissive;
 }

@@ -9,17 +9,24 @@ face about 36 m long and 9 m high that continues, with one material (the atlas),
 a hull for collision. It looks along -Y in Blender (+Z in the engine): place it with its back to the hill.
 Writes assets/world/kit/meshes/cliff_run_a.glb and art/world_kit/rock_cliff_run_a.json.
 """
-import bpy, bmesh, os, json, math, random
+import bpy, bmesh, os, json, math, random, sys
 from mathutils import Vector, Matrix
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MESH = os.path.join(ROOT, "assets", "world", "kit", "meshes")
-ORDER = ["cliff_nama_a", "cliff_mountain", "rock_face_a", "rock_face_b"]
-H, OVERLAP, NAME = 9.0, 0.38, "cliff_run_a"
+# (v4) `-- --variant b|c`: other runs of the same four scans, in another order, at other heights, turns and steps, so
+# that two lengths of cliff side by side are not one cliff twice (cliff_run_b, cliff_run_c)
+VARIANT = sys.argv[sys.argv.index("--variant") + 1] if "--variant" in sys.argv else "a"
+ORDER, H, OVERLAP, SEED, TURN, TALL, STEP = {
+    "a": (["cliff_nama_a", "cliff_mountain", "rock_face_a", "rock_face_b"], 9.0, 0.38, 5, (-7.0, 6.0, -5.0, 8.0), (0.9, 1.18, 0.98, 1.1), (0.0, 0.9, -0.2, 0.8)),
+    "b": (["rock_face_b", "cliff_nama_a", "rock_face_a", "cliff_mountain"], 8.2, 0.42, 23, (9.0, -4.0, 11.0, -8.0), (1.2, 0.86, 1.08, 0.94), (0.6, -0.3, 1.1, 0.0)),
+    "c": (["cliff_mountain", "rock_face_a", "rock_face_b", "cliff_nama_a"], 10.0, 0.34, 41, (-10.0, 5.0, 3.0, -9.0), (1.0, 1.22, 0.84, 1.12), (0.2, 1.2, 0.5, -0.4)),
+}[VARIANT]
+NAME = "cliff_run_" + VARIANT
 LODS = (("tris", 9000, ""), ("lod1", 3000, "_lod1"), ("lod2", 900, "_lod2"))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-rng = random.Random(5)
+rng = random.Random(SEED)
 bm = bmesh.new()
 x = 0.0
 mat = None
@@ -34,16 +41,16 @@ for k, piece in enumerate(ORDER):
     for p in me.polygons:
         n += p.normal * p.area
     yaw = math.atan2(n.x, -n.y)                       # turn the mean normal to -Y
-    me.transform(Matrix.Rotation(-yaw + math.radians((-7.0, 6.0, -5.0, 8.0)[k]), 4, "Z"))
+    me.transform(Matrix.Rotation(-yaw + math.radians(TURN[k]), 4, "Z"))
     vs = [v.co for v in me.vertices]
-    s = H / (max(v.z for v in vs) - min(v.z for v in vs)) * (0.9, 1.18, 0.98, 1.1)[k]
+    s = H / (max(v.z for v in vs) - min(v.z for v in vs)) * TALL[k]
     me.transform(Matrix.Scale(s, 4))
     vs = [v.co for v in me.vertices]
     w = max(v.x for v in vs) - min(v.x for v in vs)
     # the front faces on one line (the median of the nearest fifth, so a single spur does not set it), give or take
     ys = sorted(v.y for v in vs)
     front = ys[len(ys) // 10]
-    me.transform(Matrix.Translation((x - min(v.x for v in vs), -front + (0.0, 0.9, -0.2, 0.8)[k], -min(v.z for v in vs) - rng.uniform(0.0, 0.5))))
+    me.transform(Matrix.Translation((x - min(v.x for v in vs), -front + STEP[k], -min(v.z for v in vs) - rng.uniform(0.0, 0.5))))
     bm.from_mesh(me)
     x += w * (1.0 - OVERLAP)
     for n2 in [n3 for n3 in bpy.data.objects if n3 not in before]:

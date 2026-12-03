@@ -35,6 +35,9 @@ fi
 WHO=ages; if want "$@"; then
 	$ST shots "$T/ages" 1.0,1.2 --mode=ages --chars=orren_18,orren_40,orren_64 --noblink --views=face,bust
 	cp "$T/ages/00_face.png" "$M/orren_ages_faces.png"; cp "$T/ages/01_bust.png" "$M/orren_ages_busts.png"
+	# the concept sheet shows Orren old: the 64 variant is the fair comparison
+	$ST shots "$T/o64" 1.0 --char=orren_64 --noblink --views=bust
+	ffmpeg -y -loglevel error -i marketing/concepts_r1/img/05_c6_orren_b.jpg -i "$T/o64/00_bust.png" -filter_complex "[0]crop=800:750:1120:0,scale=-1:720[a];[1]scale=-1:720[b];[a][b]hstack" -frames:v 1 "$M/orren_64_vs_concept.png"
 fi
 WHO=monarch; if want "$@"; then
 	one monarch res://assets/models/forgotten_monarch.glb marketing/concepts_r1/img/02_c1_monarch_b.jpg 800:750:1120:0

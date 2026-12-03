@@ -687,8 +687,35 @@ CC0 only, nothing bought, nothing run on a phone. Still behind `--worldkit` / th
 ### 10.3 Sheets, the walk and the RTX frames
 
 `marketing/world_builder/v4/cmp_<view>.jpg`: BEFORE, v3, v4 on the software renderer (which draws leaves in shade
-nearly black; judge vegetation and water on the RTX sheets). `marketing/world_builder/rtx/v4/`: the same from the
-owner's RTX worker when the queued jobs have run (the commit that adds them says so).
+nearly black; judge vegetation and water on the RTX sheets).
+
+**Real-GPU frames:** `marketing/world_builder/rtx/v4/cmp_<view>.jpg` are the same eleven cameras on the owner's RTX
+worker (Mobile renderer, 1920 x 1080): BEFORE at eab7918, v3 at 26503c6, v4 at 77e6fa4 (jobs `wb_v4_a`, `wb_v4_b`).
+`<view>_v4.jpg` beside them are the v4 frames alone. `rtx/v4/walk_worldkit_v4_rtx.mp4` is the dev walk from the
+rubble yard through the guardhouse, the barbican and the winch yard into the gate passage (job `wb_v4_walk`, 120 s,
+1280 x 720 from the GPU's 1080p, with sound).
+
+The RTX worker's counters, objects / primitives:
+
+| View | BEFORE | v3 | v4 |
+|---|---|---|---|
+| gate_passage (barbican from the forecourt) | 262 / 576k | 278 / 769k | **283 / 644k** |
+| forecourt | 258 / 445k | 267 / 630k | 254 / 517k |
+| barbican_inside | 200 / 270k | 212 / 465k | 244 / 395k |
+| outer_yard | 309 / 477k | 352 / 648k | 349 / 553k |
+| skyline | 275 / 411k | 311 / 615k | 314 / 516k |
+| winch_yard | 205 / 487k | 265 / 497k | 263 / 506k |
+| wall_section | 68 / 96k | 74 / 153k | 74 / 153k |
+| yard_wide | 167 / 448k | 212 / 514k | 209 / 433k |
+| inner_gate | 150 / 346k | 188 / 378k | 188 / 378k |
+| gate_passage_inside | 138 / 344k | 172 / 402k | 171 / 402k |
+| west_wall | 128 / 211k | 146 / 414k | 150 / 394k |
+
+The five forecourt and outer-yard views are 70k to 125k primitives lighter than v3 on the real GPU as on the software
+renderer; the barbican view is 644k there, the same miss as 10.2's 651k. What the frames show that the software ones
+do not: the ivy is green and lit, the yard's damp reads as dark wet stone in shade, and **the standing water in full
+sun reads as pale grey patches, not as water** (outer_yard): it mirrors the sky's brightness flat. The guardhouse's
+flat slab is the weakest thing in the outer-yard frame.
 
 ### 10.4 Still open
 

@@ -1,0 +1,218 @@
+{
+ "id": "elin",
+ "name": "Elin Marrek",
+ "height": 1.74,
+ "jaw_deg": {
+  "jawOpen": 33.29,
+  "viseme_PP": 8.04,
+  "viseme_FF": -0.37,
+  "viseme_TH": 2.93,
+  "viseme_DD": 1.87,
+  "viseme_kk": 4.18,
+  "viseme_CH": 0.31,
+  "viseme_nn": 2.12,
+  "viseme_aa": 18.66,
+  "viseme_E": 1.39,
+  "viseme_O": -0.27
+ },
+ "shapes": [
+  "eyeBlinkLeft",
+  "eyeBlinkRight",
+  "eyeSquintLeft",
+  "eyeSquintRight",
+  "eyeWideLeft",
+  "eyeWideRight",
+  "browDownLeft",
+  "browDownRight",
+  "browInnerUp",
+  "browOuterUpLeft",
+  "browOuterUpRight",
+  "jawOpen",
+  "mouthSmileLeft",
+  "mouthSmileRight",
+  "mouthFrownLeft",
+  "mouthFrownRight",
+  "mouthPressLeft",
+  "mouthPressRight",
+  "cheekSquintLeft",
+  "cheekSquintRight",
+  "noseSneerLeft",
+  "noseSneerRight",
+  "viseme_PP",
+  "viseme_FF",
+  "viseme_TH",
+  "viseme_DD",
+  "viseme_kk",
+  "viseme_CH",
+  "viseme_SS",
+  "viseme_nn",
+  "viseme_RR",
+  "viseme_aa",
+  "viseme_E",
+  "viseme_I",
+  "viseme_O",
+  "viseme_U"
+ ],
+ "eye_distance": 0.059087302535772324,
+ "materials": {
+  "cloth_a": {
+   "kind": "cloth",
+   "albedo": "elin_cloth_a_albedo.png",
+   "normal": "elin_cloth_a_normal.png",
+   "orm": "elin_cloth_a_orm.png",
+   "metal": 1.0,
+   "spec": 0.3,
+   "two_sided": true
+  },
+  "suit": {
+   "kind": "pbr",
+   "albedo": "res://assets/models/knight_m_garrison_Color_24bdc188-7da0-4935-98ac-5b43b3389634.jpg",
+   "normal": "res://assets/models/knight_m_garrison_NormalGL_24bdc188-7da0-4935-98ac-5b43b3389634.png",
+   "orm": "res://assets/models/knight_m_garrison_ORM_24bdc188-7da0-4935-98ac-5b43b3389634.jpg",
+   "metal": 0.75,
+   "source": "assets/models/knight_m_garrison.glb",
+   "tint": [
+    1.5,
+    1.5,
+    1.5
+   ]
+  },
+  "skin_head": {
+   "kind": "skin",
+   "albedo": "elin_head_albedo.png",
+   "normal": "elin_head_normal.png",
+   "rsa": "elin_head_rsa.png"
+  },
+  "skin_body": {
+   "kind": "skin",
+   "albedo": "elin_body_albedo.png",
+   "normal": "elin_body_normal.png",
+   "rsa": "elin_body_rsa.png"
+  },
+  "eye": {
+   "kind": "eye",
+   "albedo": "elin_eye.png",
+   "tint": [
+    0.8,
+    0.88,
+    0.95
+   ]
+  },
+  "teeth": {
+   "kind": "teeth",
+   "albedo": "elin_teeth.png"
+  },
+  "tongue": {
+   "kind": "teeth",
+   "albedo": "elin_tongue.png"
+  },
+  "brow": {
+   "kind": "alpha",
+   "albedo": "elin_brow.png",
+   "tint": [
+    0.2,
+    0.1,
+    0.07
+   ],
+   "tex_color": -1.0,
+   "alpha_cut": 0.3,
+   "shine": 0.08
+  },
+  "lash": {
+   "kind": "alpha",
+   "albedo": "elin_lash.png",
+   "tint": [
+    0.05,
+    0.04,
+    0.04
+   ],
+   "tex_color": -1.0,
+   "alpha_cut": 0.3,
+   "shine": 0.08
+  },
+  "hairmesh": {
+   "kind": "alpha",
+   "albedo": "elin_hair.png",
+   "tint": [
+    0.42,
+    0.24,
+    0.19
+   ],
+   "tex_color": 1.0,
+   "alpha_cut": 0.35,
+   "shine": 0.05,
+   "rough": 0.7
+  }
+ },
+ "meshes": {
+  "Head": {
+   "tris": 7698,
+   "verts": 3934,
+   "material": "skin_head",
+   "shapes": 36
+  },
+  "Body": {
+   "tris": 1074,
+   "verts": 697,
+   "material": "skin_body",
+   "shapes": 0
+  },
+  "eyes_low-poly": {
+   "tris": 172,
+   "verts": 96,
+   "material": "eye",
+   "shapes": 0
+  },
+  "teeth_teeth_base": {
+   "tris": 1566,
+   "verts": 993,
+   "material": "teeth",
+   "shapes": 0
+  },
+  "tongue_tongue01": {
+   "tris": 448,
+   "verts": 226,
+   "material": "tongue",
+   "shapes": 0
+  },
+  "eyebrows_eyebrow006": {
+   "tris": 192,
+   "verts": 124,
+   "material": "brow",
+   "shapes": 16
+  },
+  "eyelashes_eyelashes01": {
+   "tris": 368,
+   "verts": 250,
+   "material": "lash",
+   "shapes": 16
+  },
+  "hair_braid01": {
+   "tris": 5518,
+   "verts": 4493,
+   "material": "hairmesh",
+   "shapes": 0
+  },
+  "Gambeson": {
+   "tris": 666,
+   "verts": 389,
+   "material": "cloth_a",
+   "shapes": 0
+  },
+  "Boots": {
+   "tris": 4720,
+   "verts": 2384,
+   "material": "cloth_a",
+   "shapes": 0
+  },
+  "Armor": {
+   "tris": 24512,
+   "verts": 12578,
+   "material": "suit",
+   "shapes": 0
+  }
+ },
+ "sources": {},
+ "tris": 46934,
+ "lod1_tris": 9991
+}

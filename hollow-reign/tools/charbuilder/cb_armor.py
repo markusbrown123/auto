@@ -243,18 +243,18 @@ def build(ctx):
     rc = cfg.get("recolor")
     if rc and col and not ctx["notex"]:
         a = T.load(col)[..., :3]
-        o = T.load(orm)[..., :3] if orm else np.zeros_like(a)
         lum = (a ** 2.2) @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
-        metal = T.smooth(o[..., 2], float(rc.get("metal_from", 0.35)), float(rc.get("metal_from", 0.35)) + 0.25)
+        # the suit's own paint decides: very dark is cloth and gaps, warm and saturated is trim, the rest is plate
         sat = a.max(-1) - a.min(-1)
-        gold = metal * T.smooth(sat, float(rc.get("gold_sat", 0.10)), float(rc.get("gold_sat", 0.10)) + 0.12) if rc.get("gold_keeps_trim", True) else metal
-        l = np.clip(lum * float(rc.get("gain", 1.6)), 0, 1)[..., None]
+        plate_w = T.smooth(lum, float(rc.get("plate_from", 0.012)), float(rc.get("plate_from", 0.012)) + 0.04)[..., None]
+        gold = (T.smooth(sat, float(rc.get("gold_sat", 0.16)), float(rc.get("gold_sat", 0.16)) + 0.10) * (a[..., 0] > a[..., 2] * 1.25))[..., None]
+        l = np.clip(lum * float(rc.get("gain", 6.0)), 0, 1)[..., None] ** 0.6
         cloth = np.array(rc.get("cloth", [0.82, 0.78, 0.68]), dtype=np.float32) ** 2.2
         plate = np.array(rc.get("plate", [0.86, 0.83, 0.74]), dtype=np.float32) ** 2.2
         trim = np.array(rc.get("gold", [0.95, 0.72, 0.30]), dtype=np.float32) ** 2.2
         lift = float(rc.get("lift", 0.25))
-        c = (cloth * (lift + (1 - lift) * l)) * (1 - metal[..., None]) + (plate * (lift + (1 - lift) * l)) * metal[..., None]
-        c = c * (1 - gold[..., None]) + trim * (0.15 + l * 1.3) * gold[..., None]
+        c = cloth * (0.4 + l) * (1 - plate_w) + plate * (lift + (1 - lift) * l) * plate_w
+        c = c * (1 - gold) + trim * (0.35 + l) * gold
         keep_ = float(rc.get("keep", 0.0))
         c = np.clip(c, 0, 1) ** (1 / 2.2) * (1 - keep_) + a * keep_
         name = "%s_suit_albedo.png" % ctx["cid"]

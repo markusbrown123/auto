@@ -71,6 +71,16 @@ func _ready() -> void:
 		_:
 			_light(str(_args.get("light", "studio")))
 			_add(str(_args.get("char", "orren_40")), Vector3.ZERO, str(_args.get("pose", "idle")))
+	if _args.has("exprs"):
+		# one expression per shot, in order (--exprs=warm,stern,.. with --at=..): each is set a moment before its shot
+		var ex: PackedStringArray = str(_args.exprs).split(",")
+		for i in mini(ex.size(), _shots.size()):
+			var en: String = ex[i]
+			_at(float(_shots[i]) - 0.35, func() -> void:
+				for a2: Dictionary in _actors:
+					var c2: CharModel = a2.cm
+					if c2 and c2.face:
+						c2.face.express(en, 0.08))
 	for a: Dictionary in _actors:
 		var cm: CharModel = a.cm
 		if cm and cm.face:
@@ -196,7 +206,7 @@ func _hall() -> void:
 	var k := OmniLight3D.new()
 	k.position = Vector3(0.9, 2.3, 1.7)
 	k.light_color = Color(1.0, 0.86, 0.7)
-	k.light_energy = float(_args.get("key", "2.2"))
+	k.light_energy = float(_args.get("key", "1.3"))
 	k.omni_range = 6.0
 	k.shadow_enabled = true
 	add_child(k)
@@ -297,11 +307,13 @@ func _frame(spin: float) -> void:
 			if hb >= 0:
 				var hp: Vector3 = (cmv.skel.global_transform * cmv.skel.get_bone_global_pose(hb)).origin
 				var sc: float = h / 1.8
-				target = hp + Vector3(0, (0.085 if not vname.begins_with("bust") else -0.03) * sc, 0)
+				var hbas: Basis = (cmv.skel.global_transform * cmv.skel.get_bone_global_pose(hb)).basis.orthonormalized()
+				# (the head bone sits at the top of the neck: the face is up and forward of it, along the head's own axes)
+				target = hp + (hbas.y * 0.075 + hbas.z * 0.05) * sc if not vname.begins_with("bust") else hp + hbas.y * -0.02 * sc
 				break
 	var dist: float = float(v[1]) * (1.0 + 0.45 * (_actors.size() - 1) if _mode in ["ages", "compare"] else 1.0)
 	if _mode == "ages" and vname.begins_with("face"):
-		dist = 1.25
+		dist = 2.0
 	var yaw: float = deg_to_rad(float(v[2])) + spin + (float(a.yaw) - PI)
 	if _mode == "lamphouse":
 		yaw = deg_to_rad(float(v[2])) + spin          # Orren faces +Z in the workshop

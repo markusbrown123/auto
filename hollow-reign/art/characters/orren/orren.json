@@ -27,10 +27,12 @@
  "beard_cards": {"count": 2000, "length": 0.012, "width": 0.006, "lift": 20, "color": [0.33, 0.18, 0.105], "grey": 0.2},
  "variants": {
   "18": {"macros": {"age": 0.34, "muscle": 0.6, "weight": 0.66}, "skin": {"base": "young_caucasian_male", "age": 0.05, "ruddy": 0.5,
-         "beard": {"grey": 0.0, "paint": 0.45, "line": 0.25}, "hair_paint": {"recede": 0.0, "crown": 0.0, "grey": 0.0, "paint": 0.85}}},
+         "beard": {"grey": 0.0, "paint": 0.45, "line": 0.25}, "hair_paint": {"recede": 0.0, "crown": 0.0, "grey": 0.0, "paint": 0.85}},
+         "beard_cards": {"count": 900, "length": 0.008, "grey": 0.0}, "hair_cards": {"grey": 0.0}},
   "40": {},
   "64": {"macros": {"age": 0.86, "muscle": 0.6, "weight": 0.86}, "skin": {"base": "old_caucasian_male", "age": 0.92, "ruddy": 0.7,
          "beard": {"grey": 1.0, "color": [0.7, 0.68, 0.64]}, "hair_paint": {"recede": 0.9, "crown": 0.9, "grey": 1.0, "color": [0.7, 0.68, 0.64]}},
-         "hair_color": [0.72, 0.70, 0.66]}
+         "hair_color": [0.72, 0.70, 0.66], "brow_color": [0.62, 0.60, 0.57],
+         "beard_cards": {"color": [0.66, 0.64, 0.60], "grey": 0.0, "length": 0.016}, "hair_cards": {"color": [0.62, 0.60, 0.57], "grey": 0.0}}
  }
 }

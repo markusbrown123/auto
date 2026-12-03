@@ -1,0 +1,276 @@
+{
+ "id": "orren_18",
+ "name": "Orren Calder",
+ "height": 1.8,
+ "jaw_deg": {
+  "jawOpen": 41.08,
+  "viseme_PP": 11.79,
+  "viseme_FF": -1.01,
+  "viseme_TH": 4.58,
+  "viseme_DD": 2.87,
+  "viseme_kk": 6.01,
+  "viseme_CH": 0.49,
+  "viseme_nn": 2.86,
+  "viseme_aa": 25.25,
+  "viseme_E": 2.45,
+  "viseme_I": -0.43,
+  "viseme_O": 1.43
+ },
+ "shapes": [
+  "eyeBlinkLeft",
+  "eyeBlinkRight",
+  "eyeSquintLeft",
+  "eyeSquintRight",
+  "eyeWideLeft",
+  "eyeWideRight",
+  "browDownLeft",
+  "browDownRight",
+  "browInnerUp",
+  "browOuterUpLeft",
+  "browOuterUpRight",
+  "jawOpen",
+  "mouthSmileLeft",
+  "mouthSmileRight",
+  "mouthFrownLeft",
+  "mouthFrownRight",
+  "mouthPressLeft",
+  "mouthPressRight",
+  "cheekSquintLeft",
+  "cheekSquintRight",
+  "noseSneerLeft",
+  "noseSneerRight",
+  "viseme_PP",
+  "viseme_FF",
+  "viseme_TH",
+  "viseme_DD",
+  "viseme_kk",
+  "viseme_CH",
+  "viseme_SS",
+  "viseme_nn",
+  "viseme_RR",
+  "viseme_aa",
+  "viseme_E",
+  "viseme_I",
+  "viseme_O",
+  "viseme_U"
+ ],
+ "eye_distance": 0.059297602623701096,
+ "materials": {
+  "cloth_a": {
+   "kind": "cloth",
+   "albedo": "orren_18_cloth_a_albedo.png",
+   "normal": "orren_18_cloth_a_normal.png",
+   "orm": "orren_18_cloth_a_orm.png",
+   "metal": 1.0,
+   "spec": 0.3,
+   "two_sided": true
+  },
+  "cloth_b": {
+   "kind": "cloth",
+   "albedo": "orren_18_cloth_b_albedo.png",
+   "normal": "orren_18_cloth_b_normal.png",
+   "orm": "orren_18_cloth_b_orm.png",
+   "metal": 1.0,
+   "spec": 0.3,
+   "two_sided": true
+  },
+  "cloth_apron": {
+   "kind": "cloth",
+   "albedo": "orren_18_cloth_apron_albedo.png",
+   "normal": "orren_18_cloth_apron_normal.png",
+   "orm": "orren_18_cloth_apron_orm.png",
+   "metal": 1.0,
+   "spec": 0.3,
+   "two_sided": true
+  },
+  "cloth_cap": {
+   "kind": "cloth",
+   "albedo": "orren_18_cloth_cap_albedo.png",
+   "normal": "orren_18_cloth_cap_normal.png",
+   "orm": "orren_18_cloth_cap_orm.png",
+   "metal": 1.0,
+   "spec": 0.3,
+   "two_sided": true
+  },
+  "beard": {
+   "kind": "cards",
+   "albedo": "orren_18_strands.png",
+   "tint": [
+    0.33,
+    0.18,
+    0.105
+   ],
+   "grey": 0.0,
+   "alpha_cut": 0.3,
+   "rough": 0.6,
+   "shine": 0.18
+  },
+  "hair": {
+   "kind": "cards",
+   "albedo": "orren_18_strands.png",
+   "tint": [
+    0.33,
+    0.18,
+    0.1
+   ],
+   "grey": 0.0,
+   "alpha_cut": 0.3,
+   "rough": 0.6,
+   "shine": 0.18
+  },
+  "skin_head": {
+   "kind": "skin",
+   "albedo": "orren_18_head_albedo.png",
+   "normal": "orren_18_head_normal.png",
+   "rsa": "orren_18_head_rsa.png"
+  },
+  "skin_body": {
+   "kind": "skin",
+   "albedo": "orren_18_body_albedo.png",
+   "normal": "orren_18_body_normal.png",
+   "rsa": "orren_18_body_rsa.png"
+  },
+  "eye": {
+   "kind": "eye",
+   "albedo": "orren_18_eye.png",
+   "tint": [
+    1,
+    1,
+    1
+   ]
+  },
+  "teeth": {
+   "kind": "teeth",
+   "albedo": "orren_18_teeth.png"
+  },
+  "tongue": {
+   "kind": "teeth",
+   "albedo": "orren_18_tongue.png"
+  },
+  "brow": {
+   "kind": "alpha",
+   "albedo": "orren_18_brow.png",
+   "tint": [
+    0.42,
+    0.2,
+    0.1
+   ],
+   "tex_color": -1.0,
+   "alpha_cut": 0.3,
+   "shine": 0.08
+  },
+  "lash": {
+   "kind": "alpha",
+   "albedo": "orren_18_lash.png",
+   "tint": [
+    0.05,
+    0.04,
+    0.04
+   ],
+   "tex_color": -1.0,
+   "alpha_cut": 0.3,
+   "shine": 0.08
+  }
+ },
+ "meshes": {
+  "Head": {
+   "tris": 7698,
+   "verts": 3934,
+   "material": "skin_head",
+   "shapes": 36
+  },
+  "Body": {
+   "tris": 8116,
+   "verts": 4191,
+   "material": "skin_body",
+   "shapes": 0
+  },
+  "eyes_low-poly": {
+   "tris": 172,
+   "verts": 96,
+   "material": "eye",
+   "shapes": 0
+  },
+  "teeth_teeth_base": {
+   "tris": 1565,
+   "verts": 996,
+   "material": "teeth",
+   "shapes": 0
+  },
+  "tongue_tongue01": {
+   "tris": 448,
+   "verts": 226,
+   "material": "tongue",
+   "shapes": 0
+  },
+  "eyebrows_eyebrow010": {
+   "tris": 192,
+   "verts": 124,
+   "material": "brow",
+   "shapes": 16
+  },
+  "eyelashes_eyelashes01": {
+   "tris": 368,
+   "verts": 250,
+   "material": "lash",
+   "shapes": 16
+  },
+  "Shirt": {
+   "tris": 4190,
+   "verts": 2165,
+   "material": "cloth_a",
+   "shapes": 0
+  },
+  "Trousers": {
+   "tris": 3142,
+   "verts": 1618,
+   "material": "cloth_a",
+   "shapes": 0
+  },
+  "Boots": {
+   "tris": 4608,
+   "verts": 2326,
+   "material": "cloth_a",
+   "shapes": 0
+  },
+  "Waistcoat": {
+   "tris": 2174,
+   "verts": 1152,
+   "material": "cloth_b",
+   "shapes": 0
+  },
+  "Apron": {
+   "tris": 696,
+   "verts": 390,
+   "material": "cloth_apron",
+   "shapes": 0
+  },
+  "Belt": {
+   "tris": 160,
+   "verts": 130,
+   "material": "cloth_b",
+   "shapes": 0
+  },
+  "Cap": {
+   "tris": 480,
+   "verts": 277,
+   "material": "cloth_cap",
+   "shapes": 0
+  },
+  "Beard": {
+   "tris": 1800,
+   "verts": 3600,
+   "material": "beard",
+   "shapes": 31
+  },
+  "Hair_cards": {
+   "tris": 3600,
+   "verts": 7200,
+   "material": "hair",
+   "shapes": 9
+  }
+ },
+ "sources": {},
+ "tris": 39409,
+ "lod1_tris": 9988
+}

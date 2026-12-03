@@ -1,0 +1,27 @@
+{
+ "name": "elin",
+ "display": "Elin Marrek",
+ "height_m": 1.74,
+ "macros": {"gender": 0.0, "age": 0.58, "muscle": 0.82, "weight": 0.52, "height": 0.56, "proportions": 0.5,
+            "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+ "targets": {
+  "head/head-square": 0.35, "head/head-scale-vert-incr": 0.2,
+  "nose/nose-scale-vert-incr": 0.3, "nose/nose-hump-incr": 0.3, "nose/nose-width1-incr": 0.2,
+  "mouth/mouth-scale-horiz-incr": 0.3, "mouth/mouth-upperlip-height-decr": 0.4, "mouth/mouth-lowerlip-height-decr": 0.3,
+  "cheek/cheek-bones-incr": 0.6, "cheek/cheek-volume-decr": 0.4,
+  "chin/chin-width-incr": 0.45, "chin/chin-jaw-drop-incr": 0.25, "chin/chin-prominent-incr": 0.2,
+  "eyebrows/eyebrows-trans-down": 0.45, "eyebrows/eyebrows-angle-down": 0.2,
+  "neck/neck-scale-horiz-incr": 0.3
+ },
+ "parts": {"eyes": "low-poly", "teeth": "teeth_base", "tongue": "tongue01", "eyebrows": "eyebrow006", "eyelashes": "eyelashes01", "hair": "braid01"},
+ "eyes": {"color": "grey", "tint": [0.8, 0.88, 0.95]},
+ "hair_color": [0.20, 0.10, 0.07],
+ "hair_tint": [0.42, 0.24, 0.19],
+ "hair_tris": 9000,
+ "body_size": 512, "cloth_sizes": {"a": 1024},
+ "skin": {"base": "middleage_caucasian_female", "age": 0.42, "tone": [0.90, 0.84, 0.79], "ruddy": 0.5, "blotch": 0.45, "freckles": 0.75, "wrinkles": 0.8,
+          "lip_tint": 0.2},
+ "clothes": [{"type": "gambeson", "collar": 0.02, "sleeve": 0.0, "above": 0.08}, {"type": "boots", "top": 0.42, "offset": 0.016, "min": 0.012}],
+ "armor": {"suit": "assets/models/knight_m_garrison.glb", "remove": ["Head"], "remove_w": 0.45, "skin_above": -0.07, "girth": 0.94, "boots_top": 0.5, "metal": 0.75, "tint": [1.5, 1.5, 1.5]},
+ "variants": {"": {}}
+}

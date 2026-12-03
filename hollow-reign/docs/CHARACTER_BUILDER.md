@@ -175,6 +175,23 @@ superhivemarket.com/products/humgen3d (read 2026-12-03).
   repository must stay self-contained, do not buy it: spend the effort on a sculpt pass and a face-weighted UV
   layout on the free base instead.
 
-## Results
+## Results and review set
 
-See the tables and image paths in `marketing/char_builder/README.md`.
+`marketing/char_builder/README.md` lists every still, sheet, comparison and clip, the cost table and the verdict.
+`tools/charbuilder/evidence.sh` renders the set again; `tools/charbuilder/report.py` prints the cost table.
+
+Short form: the pipeline works end to end and three characters speak, blink and fight on the knights' skeleton, at
+41,000 to 47,000 triangles (LOD1 10,000). They are not realistic. The faces are generic, hair is the weakest part,
+and costume fidelity to the concept sheets is below the current models.
+
+## Next steps, in order of value
+
+1. Merge meshes that share a material at export (Orren 16 draw calls to about 10) and keep only jaw-driven shapes
+   on beard cards (10 MB of shape data to about 4).
+2. A face-weighted head UV layout: about twice the facial texel density for the same 2048 set.
+3. A sculpt pass per hero head in the saved `.blend` (the build would then read the sculpted base instead of
+   regenerating it): the only free way to a likeness.
+4. Proper garment meshes for hero costumes (Orren's cap and quilted jerkin, the Monarch's cuirass, tabard and
+   cloak) modelled once in Blender and fitted with the armour refit path, which already accepts any skinned mesh.
+5. Conversation idles: the stage uses the knights' unarmed idle, which is wrong for a smith and a statesman.
+6. Have someone watch the two dialogue clips with sound before lip sync is called acceptable.

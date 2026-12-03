@@ -1,0 +1,29 @@
+{
+ "name": "monarch",
+ "display": "Aldous Meridan, the Forgotten Monarch",
+ "height_m": 1.90,
+ "macros": {"gender": 1.0, "age": 0.82, "muscle": 0.55, "weight": 0.45, "height": 0.72, "proportions": 0.6,
+            "race": {"asian": 0.0, "caucasian": 1.0, "african": 0.0}},
+ "targets": {
+  "head/head-rectangular": 0.5, "head/head-scale-vert-incr": 0.35,
+  "nose/nose-scale-vert-incr": 0.45, "nose/nose-hump-incr": 0.45, "nose/nose-point-down": 0.3,
+  "mouth/mouth-scale-horiz-incr": 0.2, "mouth/mouth-upperlip-height-decr": 0.6, "mouth/mouth-lowerlip-height-decr": 0.45, "mouth/mouth-angles-down": 0.5,
+  "cheek/cheek-bones-incr": 0.7, "cheek/cheek-volume-decr": 0.75,
+  "chin/chin-prominent-incr": 0.3, "chin/chin-jaw-drop-incr": 0.3,
+  "eyebrows/eyebrows-trans-down": 0.55, "eyebrows/eyebrows-angle-down": 0.3,
+  "forehead/forehead-scale-vert-incr": 0.4
+ },
+ "parts": {"eyes": "low-poly", "teeth": "teeth_base", "tongue": "tongue01", "eyebrows": "eyebrow003", "eyelashes": "eyelashes01"},
+ "eyes": {"color": "grey", "tint": [0.8, 0.86, 0.95]},
+ "hair_color": [0.55, 0.54, 0.52],
+ "body_size": 1024, "cloth_sizes": {"a": 512, "cloak": 1024, "circlet": 256},
+ "skin": {"base": "old_caucasian_male", "age": 0.8, "tone": [0.88, 0.84, 0.82], "saturation": 0.8, "ruddy": 0.3, "blotch": 0.5, "freckles": 0.2, "eyebags": 0.8,
+          "hair_paint": {"recede": 0.75, "crown": 0.2, "color": [0.55, 0.54, 0.52], "grey": 1.0, "paint": 0.8},
+          "seams": [{"points": [[0.98, -0.55, 0.1], [0.92, -0.2, -0.75], [0.62, 0.0, -1.55], [0.45, 0.05, -2.3]], "width": 0.012, "depth": 0.8, "stitch": 0.09},
+                    {"points": [[-0.75, 0.25, -2.45], [0.0, 0.42, -2.6], [0.75, 0.25, -2.45]], "width": 0.010, "depth": 0.6, "stitch": 0.11}]},
+ "hair_cards": {"count": 3200, "length": 0.020, "width": 0.008, "lift": 8, "color": [0.50, 0.49, 0.47], "grey": 0.0},
+ "clothes": [{"type": "gambeson", "collar": 0.02, "sleeve": 0.0, "above": 0.08, "look": {"color": [0.10, 0.10, 0.11]}}, {"type": "circlet"}, {"type": "cloak", "top": 0.07, "bottom": -0.30, "bib": 0.21, "width": 0.14, "offset": 0.075}],
+ "armor": {"suit": "assets/models/knight_m_regal.glb", "remove": ["Head", "LeftHand", "RightHand"], "remove_w": 0.45, "skin_above": -0.07, "keep_hands": true, "metal": 0.35,
+           "recolor": {"cloth": [0.16, 0.18, 0.30], "plate": [0.90, 0.87, 0.78], "gold": [0.95, 0.74, 0.32], "gain": 6.0, "lift": 0.35}},
+ "variants": {"": {}}
+}

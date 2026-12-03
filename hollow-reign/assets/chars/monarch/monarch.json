@@ -1,0 +1,236 @@
+{
+ "id": "monarch",
+ "name": "Aldous Meridan, the Forgotten Monarch",
+ "height": 1.9,
+ "jaw_deg": {
+  "jawOpen": 35.09,
+  "viseme_PP": 9.95,
+  "viseme_FF": -0.54,
+  "viseme_TH": 3.4,
+  "viseme_DD": 2.38,
+  "viseme_kk": 5.4,
+  "viseme_nn": 2.28,
+  "viseme_aa": 20.78,
+  "viseme_E": 1.5,
+  "viseme_I": -0.37
+ },
+ "shapes": [
+  "eyeBlinkLeft",
+  "eyeBlinkRight",
+  "eyeSquintLeft",
+  "eyeSquintRight",
+  "eyeWideLeft",
+  "eyeWideRight",
+  "browDownLeft",
+  "browDownRight",
+  "browInnerUp",
+  "browOuterUpLeft",
+  "browOuterUpRight",
+  "jawOpen",
+  "mouthSmileLeft",
+  "mouthSmileRight",
+  "mouthFrownLeft",
+  "mouthFrownRight",
+  "mouthPressLeft",
+  "mouthPressRight",
+  "cheekSquintLeft",
+  "cheekSquintRight",
+  "noseSneerLeft",
+  "noseSneerRight",
+  "viseme_PP",
+  "viseme_FF",
+  "viseme_TH",
+  "viseme_DD",
+  "viseme_kk",
+  "viseme_CH",
+  "viseme_SS",
+  "viseme_nn",
+  "viseme_RR",
+  "viseme_aa",
+  "viseme_E",
+  "viseme_I",
+  "viseme_O",
+  "viseme_U"
+ ],
+ "eye_distance": 0.06558366119861603,
+ "materials": {
+  "cloth_a": {
+   "kind": "cloth",
+   "albedo": "monarch_cloth_a_albedo.png",
+   "normal": "monarch_cloth_a_normal.png",
+   "orm": "monarch_cloth_a_orm.png",
+   "metal": 1.0,
+   "spec": 0.3,
+   "two_sided": true
+  },
+  "cloth_circlet": {
+   "kind": "cloth",
+   "albedo": "monarch_cloth_circlet_albedo.png",
+   "normal": "monarch_cloth_circlet_normal.png",
+   "orm": "monarch_cloth_circlet_orm.png",
+   "metal": 1.0,
+   "spec": 0.3,
+   "two_sided": true
+  },
+  "cloth_cloak": {
+   "kind": "cloth",
+   "albedo": "monarch_cloth_cloak_albedo.png",
+   "normal": "monarch_cloth_cloak_normal.png",
+   "orm": "monarch_cloth_cloak_orm.png",
+   "metal": 1.0,
+   "spec": 0.3,
+   "two_sided": true
+  },
+  "suit": {
+   "kind": "pbr",
+   "albedo": "monarch_suit_albedo.png",
+   "normal": "res://assets/models/knight_m_regal_NormalGL_1a7628c1-12e7-4f42-bffa-8843be12a3d7.png",
+   "orm": "res://assets/models/knight_m_regal_ORM_1a7628c1-12e7-4f42-bffa-8843be12a3d7.jpg",
+   "metal": 0.35,
+   "source": "assets/models/knight_m_regal.glb"
+  },
+  "hair": {
+   "kind": "cards",
+   "albedo": "monarch_strands.png",
+   "tint": [
+    0.5,
+    0.49,
+    0.47
+   ],
+   "grey": 0.0,
+   "alpha_cut": 0.3,
+   "rough": 0.6,
+   "shine": 0.18
+  },
+  "skin_head": {
+   "kind": "skin",
+   "albedo": "monarch_head_albedo.png",
+   "normal": "monarch_head_normal.png",
+   "rsa": "monarch_head_rsa.png"
+  },
+  "skin_body": {
+   "kind": "skin",
+   "albedo": "monarch_body_albedo.png",
+   "normal": "monarch_body_normal.png",
+   "rsa": "monarch_body_rsa.png"
+  },
+  "eye": {
+   "kind": "eye",
+   "albedo": "monarch_eye.png",
+   "tint": [
+    0.8,
+    0.86,
+    0.95
+   ]
+  },
+  "teeth": {
+   "kind": "teeth",
+   "albedo": "monarch_teeth.png"
+  },
+  "tongue": {
+   "kind": "teeth",
+   "albedo": "monarch_tongue.png"
+  },
+  "brow": {
+   "kind": "alpha",
+   "albedo": "monarch_brow.png",
+   "tint": [
+    0.55,
+    0.54,
+    0.52
+   ],
+   "tex_color": -1.0,
+   "alpha_cut": 0.3,
+   "shine": 0.08
+  },
+  "lash": {
+   "kind": "alpha",
+   "albedo": "monarch_lash.png",
+   "tint": [
+    0.05,
+    0.04,
+    0.04
+   ],
+   "tex_color": -1.0,
+   "alpha_cut": 0.3,
+   "shine": 0.08
+  }
+ },
+ "meshes": {
+  "Head": {
+   "tris": 7698,
+   "verts": 3934,
+   "material": "skin_head",
+   "shapes": 36
+  },
+  "Body": {
+   "tris": 6484,
+   "verts": 3463,
+   "material": "skin_body",
+   "shapes": 0
+  },
+  "eyes_low-poly": {
+   "tris": 172,
+   "verts": 96,
+   "material": "eye",
+   "shapes": 0
+  },
+  "teeth_teeth_base": {
+   "tris": 1566,
+   "verts": 993,
+   "material": "teeth",
+   "shapes": 0
+  },
+  "tongue_tongue01": {
+   "tris": 448,
+   "verts": 226,
+   "material": "tongue",
+   "shapes": 0
+  },
+  "eyebrows_eyebrow003": {
+   "tris": 192,
+   "verts": 124,
+   "material": "brow",
+   "shapes": 19
+  },
+  "eyelashes_eyelashes01": {
+   "tris": 368,
+   "verts": 250,
+   "material": "lash",
+   "shapes": 16
+  },
+  "Gambeson": {
+   "tris": 560,
+   "verts": 335,
+   "material": "cloth_a",
+   "shapes": 0
+  },
+  "Circlet": {
+   "tris": 64,
+   "verts": 64,
+   "material": "cloth_circlet",
+   "shapes": 0
+  },
+  "Cloak": {
+   "tris": 696,
+   "verts": 390,
+   "material": "cloth_cloak",
+   "shapes": 0
+  },
+  "Armor": {
+   "tris": 21430,
+   "verts": 10994,
+   "material": "suit",
+   "shapes": 0
+  },
+  "Hair_cards": {
+   "tris": 6400,
+   "verts": 12800,
+   "material": "hair",
+   "shapes": 10
+  }
+ },
+ "sources": {},
+ "tris": 46078,
+ "lod1_tris": 10042
+}

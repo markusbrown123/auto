@@ -1,11 +1,24 @@
 # Development backlog
 
 ## Checkpoint — read this first when resuming
-Last written 2026-11-26, end of the continuous pass. No background jobs are outstanding: all 42 kit models, three dragons and the road re-film are finished and committed.
-Next actions, in order:
-1. `tools/test.sh` (all five suites, about 6–8 minutes; run in the background) — confirm the result recorded in `DEVELOPMENT_STATUS.md` still holds.
-2. `tools/visual_test.sh --update` if `tests/golden/` is empty, look at the images, commit; afterwards run `tools/visual_test.sh` with each change.
-3. Take the first TODO/DOING row below. Biggest remaining gaps: directional sword-arm animation (needs a paid library — owner decision), voice recording after the owner picks a cast, remaining demonstration recordings, per-boss pattern widening (Widow, Beast, Frost King), story scenes listed under F4.
+Last written 2026-12-03. The owner's revised priorities are in `docs/OWNER_DECISIONS_2026-11-30.md`, "Later decisions",
+last entry: Infinity Blade I is the model, combat first, the world over faces, no purchases. The Character Builder is
+frozen (kept, not developed). Testing foundation: the iPhone playtest build at 9c68a31 (`docs/IPHONE_BUILD_4.md`).
+Order of work:
+1. The owner's iPhone playtest of 9c68a31 (waiting on the owner's Mac and phone; read the performance reports when they
+   arrive).
+2. Combat, camera and movement faults, verified through play-driven captures (section L below).
+3. Courtyard polish and mobile performance: outer-yard dressing, the blunt broken walls, the trim sheet, forecourt
+   geometry, close cliffs and plants, seams, floating and repeated pieces (World Builder v4).
+4. Progression v2, equipment and new enemy behaviour integrated and made the default, with fallbacks kept.
+5. The revised Chapter I with simple cinematic presentation (Infinity Blade I style: short shots, subtitles, existing
+   takes, little exposition).
+6. Chapter I perfected through repeated human playtests. 7. The Blackwood and other regions. 8. The generational story
+   and endings. 9. Campaign testing and final polish.
+
+## L. Combat, camera and movement (owner, 2026-12-03) — the most important part of the game
+- [doing] Play-driven audit of every foe, both bodies and every weapon class with the intended defaults (revised timing,
+  new foes, new animation), fixing what the captures show; see the agent report when it lands.
 
 ## A. First encounter to standard (Fallen Courtyard, Ashen Sentinel)
 | # | Task | Status |

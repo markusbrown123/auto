@@ -1,0 +1,27 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1920×1080 @ 30 FPS...
+ROUTEWALK stop 2: taking The Rampart Stair (fight)
+ROUTEWALK press CONTINUE frame=764
+--------------------------------------------------------------------------------
+Done recording movie at path: ~\hr-worker\tmp\1203_002629_gc_road_old\movie.avi
+1800 frames at 30 FPS (movie length: 00:01:00:00), recorded in 00:01:14 (81% of real-time speed).
+CPU render time: 1.63 seconds (average: 0.91 ms/frame)
+GPU render time: 4.12 seconds (average: 2.29 ms/frame)
+Encoding time: 39.52 seconds (average: 21.95 ms/frame)
+--------------------------------------------------------------------------------
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+
+---worker---
+1203_002629_gc_road_old on rtx (Windows AMD64), ok
+limits (s): {"checkout": 900, "encode": 150, "import": 600, "render": 570, "texture_import": 900, "upload": 600}
+[attempt 1] import: exit code 0 after 186.7 s
+[attempt 1] render: exit code 0 after 76.5 s
+[attempt 1] encode: exit code 0 after 26.2 s
+[attempt 1] encode: exit code 0 after 1.0 s

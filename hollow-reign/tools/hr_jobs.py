@@ -15,6 +15,8 @@ the development checkout.
     hr_jobs.py retry ID [ID ...]             # queue a failed, poisoned or cancelled job again (attempt count reset)
 submit / shots / bench take --priority N. A job a worker gave up on (three attempts) is never taken again without `retry`.
     hr_jobs.py fetch [ID ...] [--to DIR]     # copy results out (default: the scratch dir)
+    hr_jobs.py wait ID [ID ...] [--timeout=S] # block (no AI polling) until every job is done, failed or cancelled;
+                                             # prints one JSON line per job. Run it as a background shell command.
 The job is pinned to the development branch's current commit unless --sha is given (push first)."""
 import argparse, json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -260,7 +262,26 @@ def _lock():
     return f
 
 
+def wait(ids, limit):
+    """Sleep-polls the queue locally (taking the lock only to read it) and prints one JSON line per job when all are
+    finished, so a coordinator is woken once instead of checking a render again and again."""
+    end = time.time() + (limit or 6 * 3600)
+    while True:
+        held = _lock()
+        tree()
+        st = {j: _state(j) for j in ids}
+        held.close()
+        if all(s[0] in ("ok", "fail", "cancelled") for s in st.values()) or time.time() > end:
+            for j, (s, d) in st.items():
+                print(json.dumps({"job": j, "state": s, "error": str(d.get("error", ""))[:300] if s != "ok" else ""}))
+            sys.exit(0 if all(s[0] == "ok" for s in st.values()) else 1)
+        time.sleep(60)
+
+
 def main():
+    if sys.argv[1:2] == ["wait"]:
+        lim = [int(x.split("=", 1)[1]) for x in sys.argv if x.startswith("--timeout=")]
+        return wait([x for x in sys.argv[2:] if not x.startswith("--")], lim[0] if lim else 0)
     _held = _lock()
     a = sys.argv[1:]
     game = a[a.index("--") + 1:] if "--" in a else []

@@ -36,8 +36,14 @@ Original premium iOS sword-combat game in **Godot 4.6** (GDScript, Mobile render
 - Bring back only identity changes, significant extra spending (one consolidated recommendation), major technical
   risk, or schedule changes. Reviews are rendered footage, voice comparisons, playable builds and before/after.
 
+## Usage (owner, 2026-12-04; overrides the model section below)
+- Follow `USAGE_POLICY.md`: Sonnet by default, Haiku for routine, Opus/Fable only for hard problems or after two
+  failed Sonnet attempts; at most two workstreams; name the model on every Agent call; 85 % weekly target.
+- Start from `PROJECT_STATE.md` and `TASK_QUEUE.md`; find code through `SYSTEM_INDEX.md`; record repeats in
+  `LESSONS_LEARNED.md`. Use `tools/test_brief.sh`, `tools/check_brief.sh`, `tools/hr_jobs.py wait`.
+
 ## Models and subagents (owner, 2026-11-29)
-- Opus 5.5 is the primary development and coordination model.
+- (Superseded 2026-12-04 by `USAGE_POLICY.md`.) Opus 5.5 was the primary development and coordination model.
 - Delegate to the Fable 5.2 subagents in `/.claude/agents/` (repo root) when Fable can meaningfully improve quality,
   solve a hard problem or save time. No need to ask the owner each time; stay within the existing subscription. Never
   enable additional paid usage without the owner's approval.

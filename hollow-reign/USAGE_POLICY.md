@@ -1,0 +1,53 @@
+# Usage policy (owner, 2026-12-04; permanent)
+
+Goal: continuous development all week on the existing subscription. No purchases, extra usage, paid API calls or
+subscriptions. Quality assurance is not weakened to save usage.
+
+## 1. Budget
+- Target at most **85 %** of the weekly allowance; **15 %** is an emergency reserve (a broken build, a blocking bug).
+- Even pace: by day *d* of the reset cycle (1 to 7), weekly use should be at most about `d × 12 %`. Ahead of pace →
+  one workstream, Sonnet only, scripts for everything routine. At 85 % → no optional cloud work until the reset.
+- **Where the numbers come from:** Claude Code's `/usage` (weekly %, 5-hour %, reset times, per-model limits where
+  shown). An agent inside a cloud session cannot read these meters, so they are **unavailable to Claude** unless the
+  owner pastes them. Until then work conservatively (one workstream, Sonnet). Never invent a percentage; local token
+  counts (`tools/usage_audit.py`) are for relative comparison only and do not convert to subscription percent.
+- Before launching substantial work: check the last `/usage` figure in `USAGE_LOG.jsonl` and the pace rule above.
+
+## 2. Model routing (every Agent call names its model; the repository default for unnamed subagents is Sonnet)
+| Work | Model | Effort |
+|---|---|---|
+| Summaries, log reading, file organisation, repetitive edits, doc updates | Haiku | low |
+| Ordinary development: gameplay, UI, GDScript, tools, tests, debugging, render review of a contact sheet | **Sonnet** | default |
+| Architecture, risky migrations, significant creative/story work, a bug Sonnet failed twice | Opus | default |
+| Hard animation/graphics problems after Sonnet failed twice; independent visual QC before a release | Fable (the `fable-*` agents) | default |
+| Coordinator (this role) | Sonnet; Opus only for planning sessions | default |
+Raise reasoning effort only for the second attempt at a failed fix.
+
+## 3. Agents
+- At most **two** active development workstreams. No agent only to monitor another.
+- Each brief: one task, its files, deliverables, acceptance check, and a retry limit (two attempts at one approach,
+  then report). One item per agent; it commits, reports in under 20 lines, and ends.
+- Separate file ownership; a shared file means one agent at a time.
+- Agents do not poll renders: `tools/hr_jobs.py wait ID... ` as a background shell command wakes them once.
+
+## 4. Context
+- New focused session per task; carry state in `PROJECT_STATE.md` and `TASK_QUEUE.md`, not in conversation history.
+  Before ending or compacting: update those two files (task, changed files, test result, open problems, next action).
+- Soft cap ~150k tokens of context per session or agent; past it, write the handoff and start fresh.
+- Look things up through `SYSTEM_INDEX.md`; read by `grep -n` and line range. Never read the whole of
+  `fighter_rig.gd` (4,951 lines), the story bible or the backlog for a small fix.
+- Command output: use `tools/test_brief.sh`, `tools/check_brief.sh`, `| tail`, `| grep`. Nothing over ~200 lines.
+
+## 5. Images
+- Numeric checks first (feel suite, budgets, trace diffs). Then **one** contact sheet per check, 640×360 tiles unless
+  material detail is the question. Do not re-open an image already judged; write the verdict down instead.
+
+## 6. Reporting
+- To the owner: completed work, evidence, blockers, next action. No repeats of what was already said.
+- Weekly (on the reset): one `USAGE_LOG.jsonl` "week" line: `/usage` figures if given, `tools/usage_audit.py --since=`
+  totals, and outcomes (commits, verified bugs fixed from `docs/BUG_REGISTER.md`, features done, builds delivered,
+  hours lost to repeated failures). Adjust this policy from it.
+
+## 7. Local fallback
+Plan and status: `docs/LOCAL_MODEL.md`. Local AI edits only on separate branches, through normal review and tests.
+Never on the RTX render worker while it renders, never touching the Mac's iPhone build setup.

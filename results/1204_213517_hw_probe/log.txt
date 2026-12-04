@@ -1,4 +1,0 @@
-
----worker---
-1204_213517_hw_probe on rtx (Windows AMD64), ok
-limits (s): {"checkout": 900, "encode": 120, "import": 600, "render": 1800, "texture_import": 900, "upload": 600}

@@ -1,0 +1,21 @@
+{
+ "name": "wb_v6a_grey",
+ "kind": "shots",
+ "at": "3,3.5",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "1a6bfb966284513d5cd6bd5fe0ac9674c2d7e38e",
+ "args": [
+  "--screen=routewalk",
+  "--body=m",
+  "--nohud",
+  "--camfov=55",
+  "--worldkit",
+  "--slategrey",
+  "--from=2",
+  "--until=4",
+  "--camat=-3,9,-88;4,7.5,-90",
+  "--camlook=-12,6,-102;-4,6,-110"
+ ],
+ "priority": 6
+}

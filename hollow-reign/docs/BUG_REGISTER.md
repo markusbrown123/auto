@@ -521,3 +521,8 @@ has run on an iPhone and nobody has listened to the sound. `--evlog` (dev) print
 | CF14 | B | Foe guard meets the knight's cut by snapping its blade 0.65 m in one frame (the pin taken at the clash) | `--feel_debug` POP traces, `au=parry` | ease the pin in over 2-3 frames before the hit-stop |
 | CF15 | C | Knight blade still pops 0.6-0.8 m at a downward cut's floor contact and at the end of some follow-throughs | POP traces (FOLLOW/GUARD) | floor guard and whole-body release eased like CF7 |
 | CF16 | C | Twin blades' first cut from rest arrives 0.9 m short on the R cut (6-frame contact, 4.5 m/s step cap) | `feel_after_latency_twin.txt` | allow a faster first step for twin blades only |
+| CF17 | B | With twin blades the knight presses in to about 1.26 m (centres) of the Hollow Soldier: the two bodies nearly touch, and a parried foe's spent blade lies 0.15-0.23 m from the knight's spine (`--bladelog`, once 0.21 m of blade past it) | `after_hollow_soldier_m_dual.jpg` 5.6-7.2 s | a minimum body spacing in `_cut_back` (trunk radii of both), and the CF8 stand-up for a spent foe's blade too |
+
+RTX before/after of the same bot fight (Sentinel, sword, seed 7): `rtx_before_sentinel_sword_b3737fb.jpg`,
+`rtx_after_sentinel_sword_0fc476c.jpg` (videos: render queue jobs `1203_233644_feel_before_sentinel_sword`,
+`1204_001316_feel_after_sentinel_sword`).

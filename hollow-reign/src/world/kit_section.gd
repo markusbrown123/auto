@@ -450,7 +450,7 @@ static func _chipped(st: SurfaceTool, size: Vector3, at: Vector3, basis: Basis, 
 	var knock := rng.randi_range(0, 23)       # (a block in three has a corner knocked off)
 	for ci in 8:
 		var sg := Vector3(1 if ci & 1 else -1, 1 if ci & 2 else -1, 1 if ci & 4 else -1)
-		var big := 2.6 if ci == knock else 1.0
+		var big := 1.9 if ci == knock else 1.0
 		var cs := []
 		for ax in 3:
 			var c := c0 * rng.randf_range(0.35, 1.6) * big
@@ -788,7 +788,8 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	for cn: Array in [[Vector3(-16.25, 3.2, -95.75), Vector3(1, 0, 0), Vector3(0, 0, -1)], [Vector3(-7.75, 3.2, -95.75), Vector3(-1, 0, 0), Vector3(0, 0, -1)],
 			[Vector3(-16.25, 3.2, -106.25), Vector3(1, 0, 0), Vector3(0, 0, 1)], [Vector3(-7.75, 3.2, -106.25), Vector3(-1, 0, 0), Vector3(0, 0, 1)]]:
 		_quoins(qst, cn[0], 4.2, cn[1], cn[2], qrng)
-	_append(bx, "kit_ashlar", qst)
+	# (the coping's weathered grey: in the cream ashlar's colour they stood out from the rubble as a pasted-on column)
+	_append(bx, "kit_cope", qst)
 	# (v5: a roof on it. It was a flat slab.)
 	_roof(bx, gh + Vector3(0, 4.2, 0), 4.25, 10.5, 32.0, 5203)
 	# (v7) the doorway's frame: oak posts and a lintel proud of the wall, so the jamb is not a black strip
@@ -1109,14 +1110,15 @@ static func far(host: Node3D) -> void:
 	# (court_stone.gdshader `haze`; the material is every court wall's, so a copy)
 	# (its spires are of both far tools, the pale and the alloy; at 0.55 on the pale alone no change showed on the RTX
 	# worker)
+	# (v11: hazed toward any colour they still read near white on the RTX worker: the scene's fog lays the pale sky over
+	# them whatever their albedo. kit_far.gdshader draws them in a plain grey under a veil of its own)
 	for fu: String in ["Fu_pale_far", "Fu_alloy_far"]:
 		var pale := host.get_node_or_null(fu) as MeshInstance3D
-		if pale != null and pale.material_override is ShaderMaterial:
-			var hm := pale.material_override.duplicate() as ShaderMaterial
-			hm.set_shader_parameter("haze", 0.75)
-			# (v11: hazed toward a pale air (0.66, 0.73, 0.79) they still read near white on the RTX worker; toward the
-			# far hills' own blue-grey they stand back as distant stone)
-			hm.set_shader_parameter("haze_col", Color(0.34, 0.38, 0.44))
+		if pale != null:
+			var hm := ShaderMaterial.new()
+			hm.shader = load("res://src/world/kit_far.gdshader")
+			if fu == "Fu_alloy_far":
+				hm.set_shader_parameter("stone", Color(0.3, 0.31, 0.33))
 			pale.material_override = hm
 	var m := WorldKit.mesh("hr_ring_standing_stone")
 	if m == null:
@@ -1133,17 +1135,13 @@ static func far(host: Node3D) -> void:
 	var mi := MultiMeshInstance3D.new()
 	mi.name = "KitRing"
 	mi.multimesh = mm
-	var names: Array = WorldKit.slots("hr_ring_standing_stone")
-	# (a MultiMesh draws one material per surface of its mesh: the slots' own, in the citadel's pale tint)
-	var dm := m.duplicate() as Mesh
-	for i in names.size():
-		# (v2: v1's pale citadel tint glowed in the haze; a weathered grey that the fog then lifts, as it does the keep)
-		var sm := WorldKit.material(names[i], "fortress").duplicate() as Material
-		if sm is ShaderMaterial:
-			(sm as ShaderMaterial).set_shader_parameter("tint", Vector3(0.36, 0.39, 0.43))
-			(sm as ShaderMaterial).set_shader_parameter("mask_on", 0.0)
-		dm.surface_set_material(i, sm)
-	mm.mesh = dm
+	# (v2: v1's pale citadel tint glowed in the haze; a weathered grey that the fog then lifts, as it does the keep)
+	# (v11: 300 to 700 m off, the fog lifted them to the pale columns seen behind the gate towers whatever their tint.
+	# The far citadel's material: a grey under a veil of its own, kit_far.gdshader)
+	var rm := ShaderMaterial.new()
+	rm.shader = load("res://src/world/kit_far.gdshader")
+	rm.set_shader_parameter("stone", Color(0.36, 0.38, 0.41))
+	mi.material_override = rm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 500.0
 	host.add_child(mi)

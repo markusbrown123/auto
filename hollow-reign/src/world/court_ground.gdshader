@@ -88,27 +88,34 @@ void fragment() {
 		vec4 kd2 = texture(kit_detail, wpos.zy / 3.7 + 0.31) * w.x + texture(kit_detail, wpos.xz / 3.7 + 0.31) * w.y + texture(kit_detail, wpos.xy / 3.7 + 0.31) * w.z;
 		float along = w.x > w.z ? wpos.z : wpos.x;
 		float steep = 1.0 - smoothstep(0.4, 0.75, up);
-		float rl = dot(rock, vec3(0.3, 0.5, 0.2));
-		rock = mix(rock, vec3(rl) * vec3(0.95, 0.95, 0.94), 0.7) * (1.0 + (kd.a - 0.5) * 1.6 + (kd2.a - 0.5) * 1.0);
+		// (the floor texture's own light and dark, ten metres across, read as pale blotches on a black face: not used.
+		// Colours here are linear, as ALBEDO is: 0.075 is a mid-dark grey stone)
+		// Patches of tone a few metres across instead, and the rock layer's grain at full strength)
+		float pt = texture(noise_tex, vec2(along * 0.09, wpos.y * 0.14) + vec2(0.23, 0.61)).r;
+		float rl = 0.075 * (0.8 + 0.4 * pt + (bed - 0.5) * 0.3) * (1.0 - streak * (1.0 - up) * 0.35);
+		rock = vec3(rl, rl * 0.99, rl * 0.95) * (1.0 + (kd.a - 0.5) * 3.2 + (kd2.a - 0.5) * 2.4);
 		float warp = texture(noise_tex, vec2(along * 0.013, wpos.y * 0.021) + vec2(0.11, 0.53)).r;
-		float by = wpos.y * 1.25 + along * 0.045 + warp * 5.0;
+		float by = wpos.y * 0.9 + along * 0.045 + warp * 5.0;
 		float bi = floor(by);
 		float bf = fract(by);
 		float tone = fract(sin(bi * 12.9898 + 4.1) * 43758.5453);
-		rock *= 1.0 + (tone - 0.5) * 0.36 * steep;
-		float joint = smoothstep(0.84, 0.95, bf) * (1.0 - smoothstep(0.95, 1.0, bf));
+		rock *= 1.0 + (tone - 0.5) * 0.7 * steep;
+		// (a joint the same thin dark line under every bed read as a map's contours: soft, and broken along its length)
+		float jv = smoothstep(0.3, 0.55, texture(noise_tex, vec2(along * 0.07, bi * 0.37)).r);
+		float joint = smoothstep(0.78, 0.94, bf) * (1.0 - smoothstep(0.96, 1.0, bf)) * jv;
 		float lip = (1.0 - smoothstep(0.0, 0.16, bf));
-		rock *= (1.0 - joint * 0.55 * steep) * (1.0 + lip * 0.14 * steep);
+		rock *= (1.0 - joint * 0.45 * steep) * (1.0 + lip * 0.12 * steep);
 		float fq = texture(noise_tex, vec2(along * 0.043, wpos.y * 0.011) + vec2(0.37, 0.11)).r;
 		float crack = (1.0 - smoothstep(0.003, 0.016, abs(fq - 0.5))) * smoothstep(0.42, 0.6, texture(noise_tex, vec2(along * 0.031, wpos.y * 0.05) + vec2(0.71, 0.29)).r);
-		rock *= 1.0 - crack * 0.7 * steep;
+		rock *= 1.0 - crack * 0.5 * steep;
 		// lichen sparse and grey, a dark wash where water runs down a face
-		rock = mix(rock, vec3(0.5, 0.52, 0.44) * (0.6 + 0.3 * n3), smoothstep(0.66, 0.74, lc * 0.6 + lc2 * 0.5) * 0.25 * steep);
+		rock = mix(rock, vec3(0.16, 0.17, 0.13) * (0.6 + 0.3 * n3), smoothstep(0.66, 0.74, lc * 0.6 + lc2 * 0.5) * 0.25 * steep);
 		// scree and dark earth at a face's foot: grey stones in it, thinning out onto the turf
-		vec3 scree = mix(vec3(0.17, 0.15, 0.12), vec3(0.4, 0.39, 0.37), smoothstep(0.52, 0.6, kd.a + (kd2.a - 0.5) * 0.6)) * (0.8 + 0.4 * n3);
+		vec3 scree = mix(vec3(0.035, 0.03, 0.022), vec3(0.12, 0.115, 0.105), smoothstep(0.52, 0.6, kd.a + (kd2.a - 0.5) * 0.6)) * (0.8 + 0.4 * n3);
 		dirt = mix(dirt * 0.62, scree, 0.75);
-		t_turf = smoothstep(0.72, 0.86, up + (n2 - 0.5) * 0.12);
-		t_earth = smoothstep(0.58, 0.72, up + (n1 - 0.5) * 0.1) * (1.0 - t_turf);
+		// (at 0.72 the hill's upper slope went grey scree from the road: turf holds a little steeper than before instead)
+		t_turf = smoothstep(0.64, 0.8, up + (n2 - 0.5) * 0.12);
+		t_earth = smoothstep(0.5, 0.64, up + (n1 - 0.5) * 0.1) * (1.0 - t_turf);
 		kd_n = kd.rgb;
 		if (has_lut > 0.5) {
 			vec3 rt2 = route_at(route_lut, wpos.z);

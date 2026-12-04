@@ -256,8 +256,8 @@ void fragment() {
 	AO = mix(mix(1.0, ao, ao_amount), 0.1, water);
 	AO_LIGHT_AFFECT = ao_light;
 	// (v10) the sky in standing water: one tint, by Fresnel's law (the engine's own reflection held down under it)
-	// (v11: held under 0.3: at a grazing angle across the yard a pool in a wall's shade mirrored the pale sky near the
+	// (v11: held under 0.2: at a grazing angle across the yard a pool in a wall's shade mirrored the pale sky near the
 	// horizon at nearly its full strength, far brighter than the stone round it, and read as snow)
-	float fres = min(0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0), 0.3);
+	float fres = min(0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0), 0.2);
 	EMISSION = emissive + water_tint * fres * water_sky * sky_seen * water;
 }

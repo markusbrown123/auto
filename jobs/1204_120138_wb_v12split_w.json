@@ -1,0 +1,22 @@
+{
+ "name": "wb_v12split_w",
+ "kind": "shots",
+ "at": "3",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "02390119d0a1db9cda470fb5300a9ddadbcc1ec7",
+ "args": [
+  "--screen=routewalk",
+  "--body=m",
+  "--nohud",
+  "--camfov=55",
+  "--worldkit",
+  "--want=4:gate_colossus",
+  "--from=3",
+  "--until=5",
+  "--camat=4.5,7.8,-139",
+  "--camlook=-3,6.3,-150",
+  "--split=Section0,Section1,Section2,Section3,Section4,Section5,Far,Armature,Props,Dress,Section3/Dress,Section2/Dress,Section1/Dress,KitIvy,Tufts,JointTurf,KitFootTurf,Kit_far,Kit_low,Kit_shadow,Kit_cast,Rocks,Section3/Rocks,Winch,Section3/cliff,Section3/rock_face,Section3/boulder,Section3/fort_,Section3/hr_,Section3/Ground,Section4/Fu_,~Section1,~Section2,~Section3,~Armature,~Props,~Winch,~Section4"
+ ],
+ "priority": 7
+}

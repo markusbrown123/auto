@@ -907,11 +907,14 @@ static func far(host: Node3D) -> void:
 		orbit.mesh = soft
 	# (v10) the pale citadel's spires behind the gate: toward the air's colour, their shading flattened
 	# (court_stone.gdshader `haze`; the material is every court wall's, so a copy)
-	var pale := host.get_node_or_null("Fu_pale_far") as MeshInstance3D
-	if pale != null and pale.material_override is ShaderMaterial:
-		var hm := pale.material_override.duplicate() as ShaderMaterial
-		hm.set_shader_parameter("haze", 0.55)
-		pale.material_override = hm
+	# (its spires are of both far tools, the pale and the alloy; at 0.55 on the pale alone no change showed on the RTX
+	# worker)
+	for fu: String in ["Fu_pale_far", "Fu_alloy_far"]:
+		var pale := host.get_node_or_null(fu) as MeshInstance3D
+		if pale != null and pale.material_override is ShaderMaterial:
+			var hm := pale.material_override.duplicate() as ShaderMaterial
+			hm.set_shader_parameter("haze", 0.75)
+			pale.material_override = hm
 	var m := WorldKit.mesh("hr_ring_standing_stone")
 	if m == null:
 		return

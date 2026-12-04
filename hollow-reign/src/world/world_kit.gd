@@ -21,7 +21,7 @@ const GRID := 1.0
 const MODULE := 6.0
 ## What a region does to the library's surfaces: tint by slot ("" = all), mask strengths (leaks, stains, moss).
 const REGIONS := {
-	"fortress": {"tint": {"": Color(1.12, 1.09, 1.04), "kit_ashlar": Color(0.74, 0.72, 0.69), "kit_marble": Color(0.9, 0.89, 0.86), "kit_pave": Color(0.72, 0.7, 0.68), "kit_bronze": Color(0.85, 0.8, 0.72), "kit_ceramic": Color(0.8, 0.78, 0.73), "kit_core": Color(0.62, 0.58, 0.52), "kit_bark": Color(0.78, 0.76, 0.74), "kit_slate": Color(0.45, 0.49, 0.57), "kit_timber": Color(0.5, 0.43, 0.36), "kit_rocks_a": Color(0.95, 0.93, 0.88), "kit_rocks_b": Color(0.95, 0.93, 0.88)}, "mask": Vector3(0.55, 0.8, 0.6), "rock_moss": 0.85},
+	"fortress": {"tint": {"": Color(1.12, 1.09, 1.04), "kit_ashlar": Color(0.74, 0.72, 0.69), "kit_marble": Color(0.9, 0.89, 0.86), "kit_pave": Color(0.72, 0.7, 0.68), "kit_bronze": Color(0.85, 0.8, 0.72), "kit_ceramic": Color(0.8, 0.78, 0.73), "kit_core": Color(0.62, 0.58, 0.52), "kit_bark": Color(0.78, 0.76, 0.74), "kit_slate": Color(0.24, 0.27, 0.33), "kit_timber": Color(0.5, 0.43, 0.36), "kit_rocks_a": Color(0.95, 0.93, 0.88), "kit_rocks_b": Color(0.95, 0.93, 0.88)}, "mask": Vector3(0.55, 0.8, 0.6), "rock_moss": 0.85},
 	"citadel": {"tint": {"": Color(1.0, 1.0, 1.0), "kit_ashlar": Color(1.16, 1.2, 1.28), "kit_marble": Color(1.2, 1.25, 1.34), "kit_bronze": Color(1.1, 0.95, 0.7)}, "mask": Vector3(0.12, 0.25, 0.05)},
 	# (v4) the Ring's boundary stones standing in the fortress: its pale stone, weathered and grown over (they stood out chalk-white)
 	"relic": {"tint": {"": Color(0.8, 0.79, 0.74), "kit_marble": Color(0.7, 0.69, 0.64), "kit_bronze": Color(0.7, 0.62, 0.5)}, "mask": Vector3(0.75, 0.9, 0.85)},

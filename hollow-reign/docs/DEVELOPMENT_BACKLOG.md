@@ -38,6 +38,8 @@ Order of work:
   full-suite foe pops Colossus 5 → 0, Soldier 7 → 1); CF25 the twin last-instant dodge graze (new with pass 3's bow:
   the bow eases out while the knight dodges a blow not yet past); CF23 the feel test's hips and legs are as wide as
   their armour (Colossus twin cuts now at the body).
+- [open] CF26 the knight's lunging front leg stands against the Sentinel's legs at 12.2-13.3 s of the seed-7 fight
+  (the spacing floor keeps only the trunks apart); the camera cannot show floor that is not there.
 - [open] CF23 cuts still off the body: the axe under the Colossus' hips, a greatsword cut beside the Soldier after a
   block, and the first twin cut after a dodge on the Sentinel (the cost of CF25); CF15 knight floor-contact and
   follow-through pops. Not yet felt on a phone.

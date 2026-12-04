@@ -1,0 +1,19 @@
+{
+ "name": "wb_v5f_walk",
+ "kind": "film",
+ "frames": 3600,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "15973ba83866401970006f700d04ba7b94dc2ea2",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--from=1",
+  "--until=4",
+  "--body=m",
+  "--nohud",
+  "--worldkit"
+ ],
+ "priority": 5
+}

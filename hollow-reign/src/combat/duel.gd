@@ -1576,7 +1576,8 @@ func _begin_finisher(d: Dictionary) -> void:
 
 var _dev_hp := 0.0
 ## (dev, `--bladelog`) every frame the foe's blade is inside the knight: how near the blade passes the line of the
-## knight's spine, how much of it is beyond that line, and what both are doing.
+## knight's spine, how much of it is beyond that line, and what both are doing; and every frame the two bodies stand
+## within 2 cm of each other (`BODYLOG`, the CF17 spacing floor)
 static var _blade_log := OS.get_cmdline_user_args().has("--bladelog")
 var _last_result := ""
 func _blade_log_tick() -> void:
@@ -1584,6 +1585,10 @@ func _blade_log_tick() -> void:
 	var k: float = player_rig.scale.y
 	var a0: Vector3 = f.weapon_r.global_position
 	var a1: Vector3 = f.blade_tip()
+	if FighterRig.owned and player_rig is FighterRig:
+		var bg := FighterRig.body_gap(player_rig, f)
+		if bg < 0.02:
+			print("BODYLOG t %.2f %s: trunks %.2f m apart over the ground, centres %.2f m, p_back %.2f f_back %.2f" % [sim.time, DuelSim.B.keys()[sim.b_state], bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back])
 	var near := Geometry3D.get_closest_points_between_segments(a0, a1, player_rig.global_position + Vector3(0, 0.95 * k, 0), player_rig.global_position + Vector3(0, 1.6 * k, 0))
 	var d: float = (near[0] as Vector3).distance_to(near[1])
 	if d < 0.26:

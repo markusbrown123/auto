@@ -1,0 +1,241 @@
+Coverage, feel pass 11 (the duel lens): the same 48 seeded bot fights as feel10_coverage_before_after.txt (seed 7, --bot=3, --combat_feel, 900 frames at 30 fps or to the fight's end), 6 Chapter I foes x 4 weapons x both bodies.
+Before: the pass-10 lens, filmed at the same build with --oldlens. After: the duel lens (CamDirector._duel_station), ea2a415.
+The bot's fights are not seeded outside --feeltrace, so a count moves by a frame or two between two runs of the same build.
+
+World-space columns as in pass 10 (legs | pose | foe blade | frames the figures overlap on screen, SCREENLOG):
+TOTALS  pass 10 as recorded (7620f82): legs<0 71 parts<0 10  bow>35 1083 >45 0 >60 0 foeblade 294 scr 3191 body 0
+TOTALS  before (--oldlens, this run):  legs<0 70 parts<0 9  bow>35 1083 >45 0 >60 0 foeblade 293 scr 3190 body 0
+TOTALS  after (the duel lens):         legs<0 72 parts<0 10  bow>35 1083 >45 0 >60 0 foeblade 285 scr 1363 body 0
+
+Frames the two figures overlap on screen, by foe (8 fights each), before -> after:
+  ashen_sentinel    791 ->  182   (per fight 66-133 -> 11-34)
+  banneret          197 ->  134   (per fight 4-56 -> 0-45)
+  gate_colossus     802 ->  175   (per fight 50-157 -> 10-40)
+  hollow_soldier    220 ->  123   (per fight 10-45 -> 2-31)
+  pike_sergeant     182 ->   64   (per fight 3-51 -> 0-25)
+  rampart_brute     998 ->  685   (per fight 88-163 -> 42-128)
+
+The lens log (--lenslog, LENSLOG; cam_director.gd `lens_seen`), every frame of the fight:
+  ovl       frames the two figures as drawn (FighterRig.silhouette) overlap on the picture, measured after the lens has moved (SCREENLOG measures before)
+  core      the same without the upper arms (an arm reaching for the other is over it from any side while a blow is struck)
+  gap<.02w  frames with under 2% of the frame's width of clear air between them
+  med gapw  the median clear air between them, share of the frame's width
+  bear      degrees the lens stands round from the line between the two (0 behind the knight, 90 square from the side)
+  kh        the knight's height, share of the frame's; >1: frames he is taller than the frame
+  feetout / fheadout   frames the knight's feet / the foe's head are out of the frame
+  yv        degrees a second the view turns (shake included): 99th centile, greatest, frames over 120
+  windup read share   frames the foe's blade is drawn back for a blow (sim WINDUP, rig WINDUP or THRUST_WINDUP), and the share on which
+            the wind-up can be read: weapon hand and point inside the frame, the blade not over the knight's figure, the lens no further round than 70 degrees
+
+TOTALS before: TOTAL n 34222 ovl 2920 thin 5857 meangapw 0.089 khbig 6819 feetout 29993 fheadout 61 yv>120 188 windup 9270 read 8636 (0.932); core ovl 1017
+        unreadable wind-up frames by cause: {'knight': 557, 'side': 30, 'round': 25, 'top': 22}
+        view's turn, deg/s: median 10, 90th centile 41, 99th 100, greatest 286; frames at 60 or more 1710
+TOTALS after:  TOTAL n 34222 ovl 1286 thin 3463 meangapw 0.102 khbig 0 feetout 277 fheadout 0 yv>120 0 windup 9270 read 8857 (0.955); core ovl 173
+        unreadable wind-up frames by cause: {'knight': 311, 'round': 60, 'top': 42}
+        view's turn, deg/s: median 6, 90th centile 26, 99th 68, greatest 94; frames at 60 or more 553
+  (round: the lens past 70 degrees; side / top: the hand or the point past that edge of the frame; knight: the blade over the knight's figure)
+  (feetout after: 277 frames, nearly all in the blade-lock shot (264 of 268 in the run before this one), which is not the duel lens's)
+
+BEFORE (--oldlens), world-space
+run                                   n | legs: floor min  <0  parts min  <0 trunks centres | pose: swing max >35 >45 >60 headmin tip<.3 | foeblade in-world(not STRIKE) all<0 | scr body
+ashen_sentinel_w_ashen_great_f      900 |  0.05(f891)   0   0.17(f507)   0  0.53  1.76 |  255  39  27   0   0  1.40   3 |   3   3 |  66   0
+ashen_sentinel_w_ashen_great_m      900 | -0.12(f601)   1   0.15(f601)   0  0.40  1.68 |  255  43  50   0   0  1.29   0 |   3   3 |  92   0
+ashen_sentinel_w_rusted_sword_f     900 | -0.28(f460)   4   0.01(f460)   0  0.45  1.52 |  293  35   0   0   0  1.35   1 |   5   5 |  92   0
+ashen_sentinel_w_rusted_sword_m     900 | -0.37(f460)   5  -0.12(f460)   1  0.39  1.43 |  293  41  32   0   0  1.25   1 |   8   8 |  93   0
+ashen_sentinel_w_twin_fangs_f       900 | -0.22(f218)   1   0.03(f218)   0  0.47  1.35 |  145  32   0   0   0  1.46   0 |   2   2 | 107   0
+ashen_sentinel_w_twin_fangs_m       900 | -0.17(f218)   2   0.10(f218)   0  0.35  1.30 |  145  34   0   0   0  1.37   0 |   2   2 | 114   0
+ashen_sentinel_w_woodcutter_f       900 | -0.11(f731)   1   0.12(f731)   0  0.45  1.48 |  261  36   2   0   0  1.36   0 |   3   3 |  94   0
+ashen_sentinel_w_woodcutter_m       900 | -0.15(f731)   1   0.14(f731)   0  0.39  1.39 |  261  40  25   0   0  1.25   0 |   6   6 | 133   0
+banneret_w_ashen_great_f            571 |  0.13(f415)   0   0.22(f400)   0  0.32  1.24 |  174  42  34   0   0  1.35   1 |   5  10 |   4   0
+banneret_w_ashen_great_m            571 |  0.12(f194)   0   0.15(f412)   0  0.23  1.20 |  174  43  52   0   0  1.27   6 |   7  11 |  21   0
+banneret_w_rusted_sword_f           578 |  0.03(f97)   0   0.17(f97)   0  0.36  1.38 |  156  38   7   0   0  1.37   3 |   6  10 |   9   0
+banneret_w_rusted_sword_m           578 |  0.06(f97)   0   0.17(f97)   0  0.17  1.32 |  156  42  52   0   0  1.26   0 |  10  14 |  25   0
+banneret_w_twin_fangs_f             433 | -0.12(f90)   2   0.09(f172)   0  0.12  1.28 |   81  37   4   0   0  1.27   0 |   4   6 |  12   0
+banneret_w_twin_fangs_m             433 | -0.20(f90)   1   0.05(f172)   0  0.06  1.26 |   81  42  11   0   0  1.16   0 |   5   8 |  26   0
+banneret_w_woodcutter_f             900 |  0.03(f365)   0   0.15(f428)   0  0.29  1.25 |  207  38   4   0   0  1.39   0 |  10  13 |  44   0
+banneret_w_woodcutter_m             900 |  0.03(f608)   0   0.11(f436)   0  0.09  1.22 |  207  41  71   0   0  1.25   0 |  17  22 |  56   0
+gate_colossus_w_ashen_great_f       900 | -0.01(f806)   1   0.04(f269)   0  0.62  1.93 |  154  36   3   0   0  1.40   2 |   6   6 |  50   0
+gate_colossus_w_ashen_great_m       900 |  0.03(f269)   0   0.03(f269)   0  0.52  1.88 |  154  40  33   0   0  1.29   8 |   6   6 |  85   0
+gate_colossus_w_rusted_sword_f      900 | -0.05(f214)   1   0.18(f214)   0  0.49  1.59 |  272  35   0   0   0  1.35   1 |   8   9 | 129   0
+gate_colossus_w_rusted_sword_m      900 | -0.06(f214)   1   0.13(f603)   0  0.48  1.45 |  272  41  30   0   0  1.25   3 |   7   8 | 157   0
+gate_colossus_w_twin_fangs_f        821 | -0.08(f127)   4   0.09(f572)   0  0.48  1.40 |  179  32   0   0   0  1.35   0 |   5   5 |  73   0
+gate_colossus_w_twin_fangs_m        821 | -0.13(f572)   3   0.09(f572)   0  0.48  1.40 |  179  34   0   0   0  1.32   0 |   4   5 |  99   0
+gate_colossus_w_woodcutter_f        900 |  0.02(f382)   0   0.18(f565)   0  0.41  1.57 |  230  36   3   0   0  1.36   0 |   6   6 |  88   0
+gate_colossus_w_woodcutter_m        900 |  0.03(f530)   0   0.17(f565)   0  0.40  1.45 |  230  40  21   0   0  1.25   0 |   6   6 | 121   0
+hollow_soldier_w_ashen_great_f      518 |  0.04(f114)   0   0.08(f114)   0  0.28  1.39 |  158  41  26   0   0  1.39   2 |  11  11 |  20   0
+hollow_soldier_w_ashen_great_m      518 |  0.04(f206)   0   0.13(f124)   0  0.21  1.24 |  158  43  39   0   0  1.29   1 |  14  15 |  18   0
+hollow_soldier_w_rusted_sword_f     594 | -0.02(f113)   1   0.07(f113)   0  0.27  1.25 |  197  40  14   0   0  1.36   0 |   5   7 |  31   0
+hollow_soldier_w_rusted_sword_m     594 | -0.01(f165)   2   0.06(f112)   0  0.16  1.10 |  197  43  53   0   0  1.27   0 |   6   8 |  45   0
+hollow_soldier_w_twin_fangs_f       219 | -0.27(f97)   3  -0.10(f97)   1  0.23  1.27 |   94  34   0   0   0  1.33   0 |   6   6 |  20   0
+hollow_soldier_w_twin_fangs_m       219 | -0.24(f97)   3  -0.11(f97)   1  0.06  1.17 |   94  39  10   0   0  1.27   0 |   6   7 |  40   0
+hollow_soldier_w_woodcutter_f       627 |  0.05(f132)   0   0.14(f242)   0  0.27  1.10 |  181  39   3   0   0  1.38   1 |   6   8 |  10   0
+hollow_soldier_w_woodcutter_m       627 |  0.04(f233)   0   0.10(f233)   0  0.17  1.08 |  181  41  42   0   0  1.28   0 |   6   9 |  36   0
+pike_sergeant_w_ashen_great_f       725 | -0.10(f503)   2  -0.06(f503)   1  0.50  1.37 |  208  42  25   0   0  1.39   4 |  12  12 |  16   0
+pike_sergeant_w_ashen_great_m       725 | -0.13(f503)   1  -0.08(f503)   1  0.34  1.36 |  208  43  52   0   0  1.28   1 |   7   8 |  27   0
+pike_sergeant_w_rusted_sword_f      498 | -0.08(f198)   3   0.06(f496)   0  0.54  1.33 |  185  41   4   0   0  1.33   0 |   4   4 |   3   0
+pike_sergeant_w_rusted_sword_m      498 | -0.03(f198)   1   0.08(f319)   0  0.44  1.31 |  185  44  63   0   0  1.22   0 |   6   7 |  31   0
+pike_sergeant_w_twin_fangs_f        474 | -0.30(f259)   3  -0.12(f259)   2  0.27  1.36 |   88  38  14   0   0  1.29   0 |   3   3 |  13   0
+pike_sergeant_w_twin_fangs_m        474 | -0.22(f259)   3  -0.14(f259)   2  0.21  1.33 |   88  44  35   0   0  1.21   1 |   4   5 |  30   0
+pike_sergeant_w_woodcutter_f        669 | -0.04(f266)   1   0.06(f266)   0  0.38  1.39 |  201  41  13   0   0  1.36   0 |  13  13 |  11   0
+pike_sergeant_w_woodcutter_m        669 | -0.06(f405)   1   0.06(f405)   0  0.19  1.31 |  201  42  48   0   0  1.28   2 |  13  14 |  51   0
+rampart_brute_w_ashen_great_f       900 | -0.08(f699)   1   0.11(f193)   0  0.23  1.52 |  259  41  19   0   0  1.39   7 |   3   5 | 102   0
+rampart_brute_w_ashen_great_m       900 | -0.16(f699)   1   0.07(f699)   0  0.17  1.48 |  259  43  43   0   0  1.29   3 |   4   8 | 129   0
+rampart_brute_w_rusted_sword_f      900 | -0.09(f194)   3   0.08(f202)   0  0.19  1.43 |  287  38   7   0   0  1.35   2 |   4   5 | 151   0
+rampart_brute_w_rusted_sword_m      900 | -0.07(f194)   1   0.11(f194)   0  0.10  1.35 |  287  42  70   0   0  1.25   1 |   6   7 | 163   0
+rampart_brute_w_twin_fangs_f        508 | -0.06(f106)   3   0.14(f449)   0  0.09  1.42 |  142  36   4   0   0  1.27   0 |   0   0 |  88   0
+rampart_brute_w_twin_fangs_m        508 | -0.03(f106)   2   0.15(f460)   0  0.08  1.42 |  142  42   5   0   0  1.17   0 |   1   1 | 100   0
+rampart_brute_w_woodcutter_f        900 | -0.02(f165)   3   0.03(f165)   0  0.06  1.47 |  239  36   1   0   0  1.35   0 |   3   4 | 119   0
+rampart_brute_w_woodcutter_m        900 | -0.34(f707)   4   0.05(f707)   0  0.06  1.36 |  239  40  32   0   0  1.24   0 |   6   6 | 146   0
+
+AFTER (the duel lens), world-space
+run                                   n | legs: floor min  <0  parts min  <0 trunks centres | pose: swing max >35 >45 >60 headmin tip<.3 | foeblade in-world(not STRIKE) all<0 | scr body
+ashen_sentinel_w_ashen_great_f      900 |  0.05(f891)   0   0.17(f507)   0  0.53  1.76 |  255  39  27   0   0  1.40   3 |   3   3 |  11   0
+ashen_sentinel_w_ashen_great_m      900 | -0.12(f601)   1   0.18(f123)   0  0.40  1.68 |  255  43  50   0   0  1.29   0 |   2   2 |  20   0
+ashen_sentinel_w_rusted_sword_f     900 | -0.28(f460)   4  -0.01(f460)   1  0.45  1.52 |  293  35   0   0   0  1.35   1 |   5   5 |  29   0
+ashen_sentinel_w_rusted_sword_m     900 | -0.37(f460)   5  -0.12(f460)   1  0.39  1.43 |  293  41  32   0   0  1.25   1 |   5   5 |  29   0
+ashen_sentinel_w_twin_fangs_f       900 | -0.22(f218)   1   0.03(f218)   0  0.47  1.35 |  145  32   0   0   0  1.46   0 |   2   2 |  11   0
+ashen_sentinel_w_twin_fangs_m       900 | -0.17(f218)   2   0.10(f218)   0  0.35  1.30 |  145  34   0   0   0  1.37   0 |   2   2 |  24   0
+ashen_sentinel_w_woodcutter_f       900 | -0.11(f731)   1   0.12(f731)   0  0.45  1.48 |  261  36   2   0   0  1.36   0 |   3   3 |  24   0
+ashen_sentinel_w_woodcutter_m       900 | -0.15(f731)   1   0.17(f120)   0  0.39  1.39 |  261  40  25   0   0  1.25   0 |   5   5 |  34   0
+banneret_w_ashen_great_f            571 |  0.13(f415)   0   0.22(f400)   0  0.32  1.24 |  174  42  34   0   0  1.35   1 |   5  10 |   0   0
+banneret_w_ashen_great_m            571 |  0.12(f194)   0   0.15(f412)   0  0.23  1.20 |  174  43  52   0   0  1.27   6 |   7  11 |  12   0
+banneret_w_rusted_sword_f           578 |  0.03(f97)   0   0.17(f97)   0  0.36  1.37 |  156  38   7   0   0  1.37   3 |   6  10 |   6   0
+banneret_w_rusted_sword_m           578 |  0.06(f97)   0   0.17(f97)   0  0.17  1.32 |  156  42  52   0   0  1.26   0 |  10  14 |  22   0
+banneret_w_twin_fangs_f             433 | -0.12(f90)   2   0.09(f172)   0  0.12  1.28 |   81  37   4   0   0  1.27   0 |   4   6 |  10   0
+banneret_w_twin_fangs_m             433 | -0.20(f90)   1   0.05(f172)   0  0.06  1.26 |   81  42  11   0   0  1.16   0 |   5   8 |  18   0
+banneret_w_woodcutter_f             900 |  0.04(f365)   0   0.15(f428)   0  0.29  1.25 |  207  38   4   0   0  1.39   0 |  11  14 |  21   0
+banneret_w_woodcutter_m             900 |  0.03(f608)   0   0.11(f436)   0  0.09  1.22 |  207  41  71   0   0  1.25   0 |  17  22 |  45   0
+gate_colossus_w_ashen_great_f       900 | -0.01(f806)   1   0.04(f269)   0  0.62  1.93 |  154  36   3   0   0  1.40   2 |   6   6 |  10   0
+gate_colossus_w_ashen_great_m       900 | -0.03(f414)   1   0.03(f269)   0  0.52  1.88 |  154  40  33   0   0  1.29   8 |   6   6 |  15   0
+gate_colossus_w_rusted_sword_f      900 | -0.05(f214)   1   0.18(f214)   0  0.49  1.59 |  272  35   0   0   0  1.35   1 |   7   8 |  19   0
+gate_colossus_w_rusted_sword_m      900 | -0.06(f214)   1   0.13(f603)   0  0.48  1.45 |  272  41  30   0   0  1.25   3 |   7   8 |  35   0
+gate_colossus_w_twin_fangs_f        821 | -0.08(f127)   4   0.09(f572)   0  0.48  1.40 |  179  32   0   0   0  1.35   0 |   5   5 |  15   0
+gate_colossus_w_twin_fangs_m        821 | -0.13(f572)   3   0.09(f572)   0  0.48  1.40 |  179  34   0   0   0  1.32   0 |   4   5 |  26   0
+gate_colossus_w_woodcutter_f        900 |  0.02(f382)   0   0.18(f565)   0  0.41  1.57 |  230  36   3   0   0  1.36   0 |   6   6 |  15   0
+gate_colossus_w_woodcutter_m        900 |  0.03(f530)   0   0.17(f565)   0  0.40  1.43 |  230  40  21   0   0  1.25   0 |   6   6 |  40   0
+hollow_soldier_w_ashen_great_f      518 | -0.03(f354)   1   0.05(f354)   0  0.28  1.43 |  158  41  26   0   0  1.39   2 |  12  12 |  12   0
+hollow_soldier_w_ashen_great_m      518 |  0.01(f354)   0   0.09(f354)   0  0.21  1.37 |  158  43  40   0   0  1.29   1 |  14  15 |  18   0
+hollow_soldier_w_rusted_sword_f     594 | -0.02(f113)   1   0.07(f113)   0  0.27  1.25 |  197  40  14   0   0  1.36   0 |   5   7 |  15   0
+hollow_soldier_w_rusted_sword_m     594 | -0.01(f165)   2   0.06(f112)   0  0.16  1.10 |  197  43  53   0   0  1.27   0 |   6   8 |  31   0
+hollow_soldier_w_twin_fangs_f       219 | -0.27(f97)   3  -0.10(f97)   1  0.23  1.27 |   94  34   0   0   0  1.33   0 |   6   6 |   3   0
+hollow_soldier_w_twin_fangs_m       219 | -0.24(f97)   3  -0.11(f97)   1  0.06  1.17 |   94  39  10   0   0  1.27   0 |   5   6 |  29   0
+hollow_soldier_w_woodcutter_f       627 |  0.05(f132)   0   0.14(f242)   0  0.27  1.10 |  181  39   3   0   0  1.38   1 |   6   8 |   2   0
+hollow_soldier_w_woodcutter_m       627 |  0.04(f233)   0   0.10(f233)   0  0.17  1.08 |  181  41  42   0   0  1.28   0 |   6   9 |  13   0
+pike_sergeant_w_ashen_great_f       725 | -0.12(f503)   2  -0.07(f503)   1  0.49  1.37 |  208  42  25   0   0  1.39   4 |   9   9 |   4   0
+pike_sergeant_w_ashen_great_m       725 | -0.12(f503)   2  -0.07(f503)   1  0.34  1.36 |  208  43  51   0   0  1.28   1 |   7   8 |   9   0
+pike_sergeant_w_rusted_sword_f      498 | -0.08(f198)   3   0.06(f496)   0  0.54  1.33 |  185  41   4   0   0  1.33   0 |   4   4 |   0   0
+pike_sergeant_w_rusted_sword_m      498 | -0.02(f198)   1   0.07(f319)   0  0.43  1.31 |  185  44  63   0   0  1.22   0 |   6   7 |  11   0
+pike_sergeant_w_twin_fangs_f        474 | -0.30(f259)   3  -0.12(f259)   2  0.27  1.36 |   88  38  14   0   0  1.29   0 |   3   3 |   2   0
+pike_sergeant_w_twin_fangs_m        474 | -0.22(f259)   3  -0.14(f259)   2  0.21  1.33 |   88  44  35   0   0  1.22   1 |   4   5 |  12   0
+pike_sergeant_w_woodcutter_f        669 |  0.03(f182)   0   0.09(f417)   0  0.38  1.39 |  201  41  13   0   0  1.36   0 |  14  14 |   1   0
+pike_sergeant_w_woodcutter_m        669 | -0.06(f405)   1   0.07(f405)   0  0.19  1.31 |  201  42  48   0   0  1.28   2 |  13  14 |  25   0
+rampart_brute_w_ashen_great_f       900 | -0.08(f699)   1   0.12(f193)   0  0.23  1.52 |  259  41  19   0   0  1.39   7 |   3   5 |  75   0
+rampart_brute_w_ashen_great_m       900 | -0.16(f699)   1   0.07(f699)   0  0.17  1.48 |  259  43  43   0   0  1.29   3 |   4   8 |  93   0
+rampart_brute_w_rusted_sword_f      900 | -0.09(f194)   3   0.08(f202)   0  0.19  1.43 |  287  38   7   0   0  1.35   2 |   4   5 | 117   0
+rampart_brute_w_rusted_sword_m      900 | -0.07(f194)   1   0.11(f194)   0  0.10  1.35 |  287  42  70   0   0  1.25   1 |   6   7 | 128   0
+rampart_brute_w_twin_fangs_f        508 | -0.06(f106)   3   0.14(f449)   0  0.09  1.42 |  142  36   4   0   0  1.27   0 |   0   0 |  42   0
+rampart_brute_w_twin_fangs_m        508 | -0.03(f106)   2   0.15(f460)   0  0.08  1.42 |  142  42   5   0   0  1.17   0 |   1   1 |  52   0
+rampart_brute_w_woodcutter_f        900 | -0.03(f165)   3   0.04(f165)   0  0.06  1.46 |  239  36   1   0   0  1.35   0 |   3   4 |  80   0
+rampart_brute_w_woodcutter_m        900 | -0.34(f707)   4   0.06(f107)   0  0.06  1.36 |  239  40  32   0   0  1.24   0 |   5   5 |  98   0
+
+BEFORE (--oldlens), the lens log
+run                                   n | ovl gap<.02w med gapw | bear med max | kh max >1 feetout fheadout | yv p99 max >120 cv max | windup read share
+ashen_sentinel_w_ashen_great_f      899 |  64  157  0.077 |  49.1  64.8 | 1.20  80  859    0 |  90.7  203.5   1 24.67 |  252  240 0.95
+ashen_sentinel_w_ashen_great_m      899 |  86  182  0.072 |  49.5  66.8 | 1.10  29  849    0 |  88.3  211.4   4 22.34 |  252  241 0.96
+ashen_sentinel_w_rusted_sword_f     899 |  85  178  0.071 |  51.4  70.6 | 1.33  46  863    0 |  91.5  150.5   3 27.11 |  249  231 0.93
+ashen_sentinel_w_rusted_sword_m     899 |  86  214  0.067 |  52.0  71.6 | 1.03   5  820    0 |  89.4  155.9   3 27.77 |  249  233 0.94
+ashen_sentinel_w_twin_fangs_f       899 |  93  138  0.108 |  45.1  78.8 | 1.42  64  861    0 | 156.4  285.2  12 29.97 |  223  219 0.98
+ashen_sentinel_w_twin_fangs_m       899 | 108  154  0.106 |  46.7  81.8 | 1.13  22  799    0 | 139.2  286.0  12 31.49 |  223  220 0.99
+ashen_sentinel_w_woodcutter_f       899 |  79  226  0.066 |  52.8  69.3 | 1.88  66  746    0 | 112.8  236.8   7 31.87 |  247  220 0.89
+ashen_sentinel_w_woodcutter_m       899 | 124  252  0.063 |  53.6  70.2 | 1.96  24  717    0 | 132.5  220.8  10 32.48 |  247  218 0.88
+banneret_w_ashen_great_f            570 |   0   18  0.096 |  54.2  66.4 | 1.70 296  564    0 |  85.9  145.9   2 21.70 |  154  148 0.96
+banneret_w_ashen_great_m            570 |  14   50  0.081 |  56.5  67.2 | 1.58 206  533    0 |  93.9  161.6   2 19.53 |  154  139 0.90
+banneret_w_rusted_sword_f           577 |   6   27  0.104 |  51.7  72.0 | 1.64 274  559    0 |  98.8  170.3   2 24.49 |  185  178 0.96
+banneret_w_rusted_sword_m           577 |  21   53  0.093 |  54.7  73.5 | 1.50 187  547    0 |  95.2  223.3   3 27.26 |  185  161 0.87
+banneret_w_twin_fangs_f             432 |  12   29  0.084 |  54.1  71.5 | 1.45 240  422    0 |  99.7  124.7   1 19.68 |  149  146 0.98
+banneret_w_twin_fangs_m             432 |  24   49  0.073 |  57.5  72.1 | 1.29 138  394    0 |  99.3  261.5   2 23.25 |  149  122 0.82
+banneret_w_woodcutter_f             899 |  34   69  0.080 |  55.1  76.6 | 1.61 424  838    0 | 110.0  167.2   3 21.35 |  269  246 0.91
+banneret_w_woodcutter_m             899 |  52  105  0.072 |  57.2  78.7 | 1.43 248  796    0 |  95.8  162.4   3 21.18 |  269  223 0.83
+gate_colossus_w_ashen_great_f       899 |  43  102  0.089 |  43.6  82.4 | 1.07  19  828    0 |  99.6  176.7   2 13.08 |  310  293 0.95
+gate_colossus_w_ashen_great_m       899 |  82  117  0.089 |  44.0  82.4 | 1.00   0  819    0 |  99.0  174.4   1 12.83 |  310  294 0.95
+gate_colossus_w_rusted_sword_f      899 | 124  190  0.075 |  46.6  71.2 | 1.13  16  827    0 |  95.0  263.0   6 18.25 |  271  257 0.95
+gate_colossus_w_rusted_sword_m      899 | 152  239  0.073 |  48.1  70.8 | 1.01   1  809    0 |  91.9  253.2   4 22.54 |  271  256 0.94
+gate_colossus_w_twin_fangs_f        820 |  70  135  0.087 |  44.8  67.1 | 1.06  10  735    0 | 104.0  276.8   7 18.89 |  270  255 0.94
+gate_colossus_w_twin_fangs_m        820 |  96  159  0.083 |  46.5  67.9 | 0.98   0  727    0 |  97.5  274.9   6 24.47 |  270  256 0.95
+gate_colossus_w_woodcutter_f        899 |  83  145  0.104 |  44.3  70.1 | 1.04  13  773    0 |  93.2  182.6   3 14.39 |  241  234 0.97
+gate_colossus_w_woodcutter_m        899 | 117  170  0.101 |  45.3  71.1 | 1.01   1  768    0 |  91.8  159.1   3 14.18 |  241  234 0.97
+hollow_soldier_w_ashen_great_f      517 |  18   50  0.096 |  58.1  70.3 | 1.44 280  492    0 |  87.5  175.7   3 15.54 |  115   97 0.84
+hollow_soldier_w_ashen_great_m      517 |  17   59  0.081 |  59.6  71.7 | 1.36 171  480    0 |  83.3  195.0   3 13.55 |  115   90 0.78
+hollow_soldier_w_rusted_sword_f     593 |  25   48  0.074 |  58.7  74.3 | 1.69 310  581    0 | 106.4  174.8   4 24.44 |  138  125 0.91
+hollow_soldier_w_rusted_sword_m     593 |  41   98  0.071 |  60.4  78.3 | 1.54 246  520    0 | 117.8  182.2   5 24.82 |  138  122 0.88
+hollow_soldier_w_twin_fangs_f       218 |  17   38  0.063 |  58.2  72.7 | 1.59 106  181    0 |  92.3  148.2   1 17.61 |   52   51 0.98
+hollow_soldier_w_twin_fangs_m       218 |  34   80  0.034 |  60.1  74.3 | 1.30  82  145    0 | 122.3  144.7   3 20.36 |   52   43 0.83
+hollow_soldier_w_woodcutter_f       626 |   4   51  0.067 |  59.7  77.7 | 1.59 406  594    0 | 100.2  199.3   5 21.98 |  144  128 0.89
+hollow_soldier_w_woodcutter_m       626 |  32   95  0.055 |  62.2  80.8 | 1.47 241  558    0 | 101.2  197.4   4 22.32 |  144  131 0.91
+pike_sergeant_w_ashen_great_f       724 |  11   54  0.089 |  54.0  69.3 | 1.82 391  693    0 |  84.7  121.6   1 18.07 |  148  143 0.97
+pike_sergeant_w_ashen_great_m       724 |  20   78  0.085 |  54.9  69.8 | 1.70 266  696    0 |  88.1  163.0   2 20.30 |  148  143 0.97
+pike_sergeant_w_rusted_sword_f      497 |   1   26  0.070 |  55.3  69.5 | 1.54 191  470    0 |  99.2  211.6   3 19.22 |   72   71 0.99
+pike_sergeant_w_rusted_sword_m      497 |  28   77  0.054 |  57.8  72.3 | 1.52 125  441    0 | 103.8  191.5   4 23.45 |   72   71 0.99
+pike_sergeant_w_twin_fangs_f        473 |   9   48  0.103 |  51.5  74.0 | 1.37 177  452   20 | 119.2  170.2   4 18.71 |  145  140 0.97
+pike_sergeant_w_twin_fangs_m        473 |  25   55  0.101 |  52.1  75.3 | 1.27 141  441   19 | 114.8  173.7   4 18.74 |  145  124 0.86
+pike_sergeant_w_woodcutter_f        668 |   5   35  0.098 |  51.8  72.8 | 1.60 318  642   11 | 105.2  239.6   4 24.64 |  141  136 0.96
+pike_sergeant_w_woodcutter_m        668 |  32   96  0.096 |  53.7  76.2 | 1.50 224  609   11 | 104.1  216.5   4 21.73 |  141  122 0.87
+rampart_brute_w_ashen_great_f       899 | 101  196  0.057 |  53.0  91.8 | 1.56 201  757    0 |  92.5  180.2   2 17.89 |  230  230 1.00
+rampart_brute_w_ashen_great_m       899 | 119  264  0.052 |  53.7  92.2 | 1.29 115  698    0 |  83.1  222.5   4 18.49 |  230  221 0.96
+rampart_brute_w_rusted_sword_f      899 | 143  257  0.040 |  56.1  88.6 | 1.35  86  657    0 | 101.8  188.8   6 19.69 |  270  241 0.89
+rampart_brute_w_rusted_sword_m      899 | 154  300  0.035 |  57.8  86.5 | 1.17  18  560    0 | 106.7  195.4   6 20.47 |  270  246 0.91
+rampart_brute_w_twin_fangs_f        507 |  80  125  0.049 |  53.9  90.7 | 1.15  93  318    0 |  91.0  235.5   3 21.60 |  139  135 0.97
+rampart_brute_w_twin_fangs_m        507 |  97  157  0.042 |  55.1  91.0 | 1.08  35  286    0 | 124.7  208.6   6 15.12 |  139  130 0.94
+rampart_brute_w_woodcutter_f        899 | 115  186  0.058 |  53.1  95.9 | 1.30 155  667    0 |  88.9  209.8   3 19.67 |  221  216 0.98
+rampart_brute_w_woodcutter_m        899 | 137  226  0.053 |  54.7  95.4 | 1.10  32  602    0 |  91.2  239.4   2 16.55 |  221  216 0.98
+
+AFTER (the duel lens), the lens log
+run                                   n | ovl gap<.02w med gapw | bear med max | kh max >1 feetout fheadout | yv p99 max >120 cv max | windup read share
+ashen_sentinel_w_ashen_great_f      899 |  11   78  0.092 |  61.7  78.2 | 0.70   0    1    0 |  59.5   70.5   0  7.15 |  252  240 0.95
+ashen_sentinel_w_ashen_great_m      899 |  18   94  0.090 |  62.1  79.4 | 0.69   0    0    0 |  60.1   71.0   0  7.42 |  252  241 0.96
+ashen_sentinel_w_rusted_sword_f     899 |  28   83  0.089 |  63.1  84.0 | 0.69   0    0    0 |  61.0   71.5   0  7.12 |  249  232 0.93
+ashen_sentinel_w_rusted_sword_m     899 |  27   84  0.088 |  63.4  84.0 | 0.69   0    0    0 |  61.9   74.7   0  7.19 |  249  231 0.93
+ashen_sentinel_w_twin_fangs_f       899 |   7   43  0.145 |  60.5  79.0 | 0.85   0   68    0 |  67.1   91.9   0 13.47 |  223  220 0.99
+ashen_sentinel_w_twin_fangs_m       899 |  20   60  0.159 |  60.2  81.8 | 0.83   0   69    0 |  68.2   91.0   0 13.65 |  223  220 0.99
+ashen_sentinel_w_woodcutter_f       899 |  22   80  0.087 |  64.9  82.6 | 0.70   0    0    0 |  90.0   90.0   0 12.05 |  247  219 0.89
+ashen_sentinel_w_woodcutter_m       899 |  30  118  0.084 |  64.9  82.2 | 0.69   0    0    0 |  90.0   90.0   0 12.03 |  247  221 0.89
+banneret_w_ashen_great_f            570 |   0   11  0.086 |  62.7  76.5 | 0.70   0    0    0 |  48.1   68.7   0  4.08 |  154  154 1.00
+banneret_w_ashen_great_m            570 |  10   38  0.074 |  63.4  76.4 | 0.68   0    0    0 |  57.1   68.2   0  4.49 |  154  153 0.99
+banneret_w_rusted_sword_f           577 |   4   28  0.087 |  62.1  78.6 | 0.72   0    0    0 |  55.1   66.6   0  4.38 |  185  185 1.00
+banneret_w_rusted_sword_m           577 |  21   52  0.084 |  62.5  78.2 | 0.68   0    0    0 |  59.3   68.7   0  4.62 |  185  182 0.98
+banneret_w_twin_fangs_f             432 |  10   23  0.072 |  63.6  78.5 | 0.71   0    0    0 |  63.3   68.3   0  4.92 |  149  149 1.00
+banneret_w_twin_fangs_m             432 |  18   36  0.072 |  63.7  79.4 | 0.68   0    0    0 |  61.0   68.5   0  4.98 |  149  146 0.98
+banneret_w_woodcutter_f             899 |  21   50  0.074 |  63.2  84.7 | 0.73   0    0    0 |  62.1   69.7   0  5.98 |  269  262 0.97
+banneret_w_woodcutter_m             899 |  44  104  0.068 |  63.2  84.8 | 0.71   0    0    0 |  60.3   69.1   0  6.38 |  269  259 0.96
+gate_colossus_w_ashen_great_f       899 |  10   39  0.103 |  60.1  82.4 | 0.78   0   67    0 |  86.4   93.6   0 16.07 |  310  297 0.96
+gate_colossus_w_ashen_great_m       899 |  14   83  0.103 |  60.0  82.4 | 0.74   0   67    0 |  83.1   93.7   0 16.02 |  310  297 0.96
+gate_colossus_w_rusted_sword_f      899 |  16   96  0.093 |  62.9  84.9 | 0.61   0    0    0 |  90.0   90.0   0 12.36 |  271  256 0.94
+gate_colossus_w_rusted_sword_m      899 |  31  140  0.090 |  63.0  84.3 | 0.62   0    0    0 |  90.0   90.0   0 12.40 |  271  255 0.94
+gate_colossus_w_twin_fangs_f        820 |  15   64  0.102 |  61.9  80.0 | 0.63   0    0    0 |  73.0   83.8   0  8.72 |  270  255 0.94
+gate_colossus_w_twin_fangs_m        820 |  26  104  0.101 |  62.1  79.7 | 0.62   0    0    0 |  75.7   87.5   0  9.25 |  270  256 0.95
+gate_colossus_w_woodcutter_f        899 |  13   75  0.125 |  60.1  84.5 | 0.61   0    0    0 |  71.5   90.0   0 12.25 |  241  231 0.96
+gate_colossus_w_woodcutter_m        899 |  39  104  0.123 |  60.4  84.2 | 0.62   0    0    0 |  85.5   90.0   0 11.87 |  241  230 0.95
+hollow_soldier_w_ashen_great_f      517 |  11   41  0.078 |  64.8  82.3 | 0.70   0    0    0 |  51.5   67.1   0  4.67 |  115   97 0.84
+hollow_soldier_w_ashen_great_m      517 |  18   59  0.069 |  66.4  82.8 | 0.68   0    0    0 |  46.1   54.6   0  4.74 |  115   94 0.82
+hollow_soldier_w_rusted_sword_f     593 |  13   42  0.069 |  66.6  86.3 | 0.75   0    0    0 |  58.3   63.5   0  6.42 |  138  127 0.92
+hollow_soldier_w_rusted_sword_m     593 |  31   75  0.063 |  68.3  86.0 | 0.70   0    0    0 |  64.4   71.9   0  6.88 |  138  123 0.89
+hollow_soldier_w_twin_fangs_f       218 |   3   28  0.059 |  63.9  79.7 | 0.69   0    0    0 |  62.5   71.0   0  4.41 |   52   51 0.98
+hollow_soldier_w_twin_fangs_m       218 |  24   72  0.038 |  65.1  80.1 | 0.68   0    0    0 |  68.8   71.3   0  4.69 |   52   48 0.92
+hollow_soldier_w_woodcutter_f       626 |   2   15  0.059 |  68.8  86.0 | 0.73   0    0    0 |  60.7   70.0   0  6.20 |  144  135 0.94
+hollow_soldier_w_woodcutter_m       626 |  13   71  0.049 |  69.7  86.3 | 0.69   0    0    0 |  65.7   71.9   0  6.29 |  144  137 0.95
+pike_sergeant_w_ashen_great_f       724 |   4   17  0.083 |  63.3  83.5 | 0.73   0    1    0 |  56.6   66.5   0  5.32 |  148  145 0.98
+pike_sergeant_w_ashen_great_m       724 |   9   43  0.080 |  64.5  83.5 | 0.69   0    0    0 |  57.6   65.2   0  5.42 |  148  143 0.97
+pike_sergeant_w_rusted_sword_f      497 |   0    9  0.067 |  66.9  86.0 | 0.73   0    0    0 |  56.8   71.2   0  6.43 |   72   71 0.99
+pike_sergeant_w_rusted_sword_m      497 |   9   49  0.061 |  67.1  84.4 | 0.70   0    0    0 |  63.4   72.1   0  6.13 |   72   71 0.99
+pike_sergeant_w_twin_fangs_f        473 |   2   30  0.094 |  61.5  82.3 | 0.75   0    1    0 |  62.3   69.7   0  6.80 |  145  140 0.97
+pike_sergeant_w_twin_fangs_m        473 |  11   37  0.096 |  61.7  82.2 | 0.71   0    0    0 |  58.8   68.8   0  6.97 |  145  140 0.97
+pike_sergeant_w_woodcutter_f        668 |   0   12  0.086 |  62.5  85.2 | 0.73   0    0    0 |  55.7   64.7   0  6.55 |  141  136 0.96
+pike_sergeant_w_woodcutter_m        668 |  23   60  0.085 |  62.5  85.6 | 0.70   0    0    0 |  54.2   68.5   0  6.66 |  141  137 0.97
+rampart_brute_w_ashen_great_f       899 |  72  123  0.071 |  62.8  92.1 | 0.75   0    2    0 |  90.0   90.0   0  8.64 |  230  229 1.00
+rampart_brute_w_ashen_great_m       899 |  91  134  0.069 |  62.6  92.5 | 0.72   0    1    0 |  90.0   90.0   0  8.67 |  230  228 0.99
+rampart_brute_w_rusted_sword_f      899 | 111  174  0.052 |  64.5  91.8 | 0.71   0    0    0 |  90.0   90.0   0 11.73 |  270  253 0.94
+rampart_brute_w_rusted_sword_m      899 | 122  197  0.048 |  64.8  91.6 | 0.70   0    0    0 |  90.0   90.0   0 11.88 |  270  257 0.95
+rampart_brute_w_twin_fangs_f        507 |  40   90  0.062 |  62.8  90.8 | 0.70   0    0    0 |  90.0   90.0   0  8.80 |  139  134 0.96
+rampart_brute_w_twin_fangs_m        507 |  50  110  0.053 |  62.1  90.9 | 0.70   0    0    0 |  90.0   90.0   0  8.88 |  139  134 0.96
+rampart_brute_w_woodcutter_f        899 |  78  132  0.077 |  63.3  95.7 | 0.73   0    0    0 |  90.0   90.0   0 11.70 |  221  218 0.99
+rampart_brute_w_woodcutter_m        899 |  94  156  0.074 |  63.3  95.2 | 0.70   0    0    0 |  90.0   90.0   0 11.86 |  221  218 0.99

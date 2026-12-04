@@ -81,9 +81,17 @@ Order of work:
   the three later foes 73 of 74 at the body, worst 0.07 m). Original three foes 98 of 98, worst 0.04. All behind
   `FighterRig.feel`; the seven switch-off traces still equal 9c68a31. Dev: `--oldwind`. Evidence:
   `marketing/combat_feel_pass/feel10_*`, `rtx_before10_*`, `rtx_after10_*`.
-- [open] CF43 the Rampart Breaker and the Sentinel still overlap the knight on screen in the opening shot (the lens,
-  not a floor). CF15 remaining knight pops (a greatsword hand jump; cause not found). CF36 the scabbard's length. Not
-  yet felt on a phone.
+- [done 2026-12-04, pass 11] CF43 the duel lens (`CamDirector._duel_station`): the fight is filmed from a bearing off
+  the line between the two (56 degrees at rest, to 64 while the foe can strike, to 82 while it is open), going round
+  only until 0.18 of the frame is clear between them; aim and field of view solved so feet, head and a raised blade
+  stay in frame; the view's turn held to 90 degrees a second. 48 fights, old lens -> new at the same build: frames the
+  figures overlap 3190 -> 1363 (bodies without the arms 1017 -> 173), knight taller than the frame 6819 -> 0, turns
+  over 120 degrees a second 188 -> 0, wind-up readable 93.2% -> 95.5%. World-space totals, the punish matrix (98 of
+  98) and the seven switch-off traces unchanged. Dev: `--oldlens`, `--lenslog`. Evidence:
+  `marketing/combat_feel_pass/feel11_*`, `rtx_before11_*`, `rtx_after11_*`. `docs/CAMERA_BIBLE.md` not yet updated.
+- [open] CF43 residue: the Rampart Breaker's weapon arm still crosses the knight on 42-128 frames a fight; the figures
+  are smaller than in pass 10 and the blade-lock shot crops the knight's feet. CF15 remaining knight pops (a greatsword
+  hand jump; cause not found). CF36 the scabbard's length. Not yet felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

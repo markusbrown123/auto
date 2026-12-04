@@ -31,9 +31,16 @@ Order of work:
   arm at contact: 91 of 98 punish cuts at the body, was 72), CF16 the step into a cut at up to 9 m/s, CF21 foe blade
   wind-up pops (clearance turn rate-limited; Soldier foe pops 52 → 7), CF22 the duel camera keeps the two bodies
   apart on screen (seed-7 Sentinel fight: 26 overlapping frames → 0).
-- [open] CF23 three punish cuts still off the body (axe under a giant's hips, a wide greatsword cut, twin on the
-  Colossus 0.08-0.15 m); CF24 foe pops on the first crossfade frame; CF25 twin last-instant dodge grazed 0.03 m;
-  CF15 knight floor-contact pops. Not yet felt on a phone.
+- [done 2026-12-04, pass 5] CF22b the camera's on-screen check measures the whole figures at the size their armour
+  is drawn (it had read the SURGE frames, knight against the Sentinel's legs, as 0.06-0.16 rad clear), and the lens
+  separates on it; CF24 foe pops on the first crossfade frame (one frame's time per drawn frame, changes of pose eased
+  from the pose as last drawn, a foe's crossfade from its blade before its own clearances, the pin let go over 0.07 s:
+  full-suite foe pops Colossus 5 → 0, Soldier 7 → 1); CF25 the twin last-instant dodge graze (new with pass 3's bow:
+  the bow eases out while the knight dodges a blow not yet past); CF23 the feel test's hips and legs are as wide as
+  their armour (Colossus twin cuts now at the body).
+- [open] CF23 cuts still off the body: the axe under the Colossus' hips, a greatsword cut beside the Soldier after a
+  block, and the first twin cut after a dodge on the Sentinel (the cost of CF25); CF15 knight floor-contact and
+  follow-through pops. Not yet felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

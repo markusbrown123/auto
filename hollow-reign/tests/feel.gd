@@ -391,11 +391,14 @@ func _body_gap(attacker, target, arms := false) -> float:
 	var b: Vector3 = attacker.blade_tip()
 	var g: Transform3D = target.body.global_transform
 	var r: float = 0.07 * target.scale.x
+	# the hips and legs as drawn: each part as wide as the armour that bone carries (the Colossus' tassets and thigh
+	# plates, where an axe cut under the hips met steel the bare 7 cm legs left 0.1-0.4 m off, CF23)
+	var sil: Array = target.silhouette(true)
+	for i: int in FighterRig.SIL_PARTS.size():
+		if i < sil.size() and str(FighterRig.SIL_PARTS[i][0]) in ["Hips", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg", "LeftFoot", "RightFoot"]:
+			var cs := Geometry3D.get_closest_points_between_segments(a, b, sil[i][0], sil[i][1])
+			best = minf(best, cs[0].distance_to(cs[1]) - float(sil[i][2]))
 	for side: String in ["Left", "Right"]:
-		var pts: Array = [g * target.skin.point(side + "UpLeg"), g * target.skin.point(side + "Leg"), g * target.skin.point(side + "Foot")]
-		for k: int in 2:
-			var cp := Geometry3D.get_closest_points_between_segments(a, b, pts[k], pts[k + 1])
-			best = minf(best, cp[0].distance_to(cp[1]) - r)
 		if not arms:
 			continue
 		# (and the shoulder and upper arm, pauldron included: a wide foe is cut there)

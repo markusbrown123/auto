@@ -974,32 +974,79 @@ func body_radius() -> float:
 const BODY_ARMOUR := 0.1      # metres of pauldron, plate and cloth outside the shoulder joints
 
 ## The figure as the camera sees it, without the forearms and the weapon (a cut crossing the other body is the hit):
-## [world point, radius] for the trunk, head, shoulders and legs, armour included.
+## capsules [world a, world b, radius] along the trunk, neck, head, upper arms and legs, each as wide as the outermost
+## points of the armour that bone carries (`SkinDriver.outline`), so a bulky foe's thighs and pauldrons count at their
+## drawn size. (Balls at the joints with set radii missed the thighs between hip and knee and the Sentinel's armour:
+## the knight's body stood against his legs on screen while they measured 0.06-0.16 rad apart, feel pass 5.)
+const SIL_PARTS := [["Hips", "Spine2", ["Hips"]], ["Spine2", "Neck", ["Spine2"]], ["Head", "", ["Head"]],
+	["LeftArm", "LeftForeArm", ["LeftShoulder", "LeftArm"]], ["RightArm", "RightForeArm", ["RightShoulder", "RightArm"]],
+	["LeftUpLeg", "LeftLeg", ["LeftUpLeg"]], ["RightUpLeg", "RightLeg", ["RightUpLeg"]],
+	["LeftLeg", "LeftFoot", ["LeftLeg"]], ["RightLeg", "RightFoot", ["RightLeg"]], ["LeftFoot", "", ["LeftFoot"]], ["RightFoot", "", ["RightFoot"]]]
 const SIL_JOINTS := {"Hips": 0.15, "Spine2": 0.15, "Neck": 0.12, "Head": 0.13, "LeftArm": BODY_ARMOUR, "RightArm": BODY_ARMOUR,
 	"LeftUpLeg": 0.1, "RightUpLeg": 0.1, "LeftLeg": 0.09, "RightLeg": 0.09, "LeftFoot": 0.08, "RightFoot": 0.08}
-func silhouette() -> Array:
+var _sil: Array = []
+var _sil_frame := -1
+func silhouette(fresh := false) -> Array:
+	var fr := Engine.get_process_frames()
+	if fr == _sil_frame and not fresh:
+		return _sil
+	_sil_frame = fr
 	var out: Array = []
 	if skin and skin.ok:
 		var g := body.global_transform
-		for n: String in SIL_JOINTS:
-			out.append([g * skin.point(n), float(SIL_JOINTS[n]) * scale.x])
+		for part: Array in SIL_PARTS:
+			var pts := PackedVector3Array()
+			for n: String in part[2]:
+				pts.append_array(skin.outline(n))
+			var a := skin.point(part[0])
+			var b := skin.point(part[1]) if part[1] != "" else a
+			if pts.is_empty():
+				out.append([g * a, g * b, float(SIL_JOINTS.get(part[0], 0.1)) * scale.x])
+				continue
+			if part[1] == "":
+				# a part without a bone beyond it (head, foot): a ball round the middle of its armour
+				a = Vector3.ZERO
+				for p: Vector3 in pts:
+					a += p / pts.size()
+				b = a
+			var r := 0.0
+			for p: Vector3 in pts:
+				r = maxf(r, p.distance_to(Geometry3D.get_closest_point_to_segment(p, a, b)))
+			out.append([g * a, g * b, r * scale.x])
 	else:
 		var l := trunk_line()
-		out.append([l[0], body_radius()])
-		out.append([l[1], body_radius()])
+		out.append([l[0], l[1], body_radius()])
+	_sil = out
 	return out
 
-## The clear angle (radians) between two silhouettes as seen from `eye`: the nearest any part of one comes to any part
-## of the other on the screen, each a ball of its radius; negative: they overlap on screen.
+## The clear angle (about radians) between two silhouettes as seen from `eye`: the nearest any part of one comes to any
+## part of the other on the picture, each capsule projected onto the plane one metre out along the view between the two
+## figures; negative: they overlap on screen.
 static func screen_gap(eye: Vector3, a: Array, b: Array) -> float:
+	var mid := Vector3.ZERO
+	for c: Array in a + b:
+		mid += ((c[0] as Vector3) + (c[1] as Vector3)) * 0.5 / float(a.size() + b.size())
+	var fwd := (mid - eye).normalized()
+	var right := fwd.cross(Vector3.UP).normalized()
+	var up := right.cross(fwd)
+	var fa := _on_picture(eye, fwd, right, up, a)
+	var fb := _on_picture(eye, fwd, right, up, b)
 	var best := INF
-	for p: Array in a:
-		var va: Vector3 = (p[0] as Vector3) - eye
-		var wa := atan(float(p[1]) / maxf(va.length(), 0.3))
-		for q: Array in b:
-			var vb: Vector3 = (q[0] as Vector3) - eye
-			best = minf(best, va.angle_to(vb) - wa - atan(float(q[1]) / maxf(vb.length(), 0.3)))
+	for x: Array in fa:
+		for y: Array in fb:
+			var c := Geometry2D.get_closest_points_between_segments(x[0], x[1], y[0], y[1])
+			best = minf(best, c[0].distance_to(c[1]) - float(x[2]) - float(y[2]))
 	return best
+
+static func _on_picture(eye: Vector3, fwd: Vector3, right: Vector3, up: Vector3, caps: Array) -> Array:
+	var out: Array = []
+	for c: Array in caps:
+		var va: Vector3 = (c[0] as Vector3) - eye
+		var vb: Vector3 = (c[1] as Vector3) - eye
+		var da := maxf(va.dot(fwd), 0.3)
+		var db := maxf(vb.dot(fwd), 0.3)
+		out.append([Vector2(va.dot(right), va.dot(up)) / da, Vector2(vb.dot(right), vb.dot(up)) / db, float(c[2]) / minf(da, db)])
+	return out
 
 ## The trunk as drawn, hips to neck, in world space.
 func trunk_line() -> Array:
@@ -1556,7 +1603,31 @@ func _solve(dt: float) -> void:
 		if skin:
 			skin.flash(_flash)
 
+## The frame's time for the pose stages (crossfades, pins, rate limits, clip clocks). An event that takes its pose at once
+## (clash, bind, bite, halt) re-poses within the frame; with the polish on, that spends no further time, so three such
+## calls no longer run a crossfade three frames on in one drawn frame (CF24).
+var _pdt := 0.0
+var _pdt_frame := -1
+var _drawn_dir_r := Vector3.ZERO
+var _drawn_dir_l := Vector3.ZERO
+var _drawn_unstood := Vector3.ZERO
+var _raw_r := Vector3.ZERO          # the blade before the wielder's own clearances and the stand, as last posed
+var _drawn_raw_r := Vector3.ZERO
 func _pose() -> void:
+	_pdt = get_process_delta_time()
+	if owned and polish:
+		var fr := Engine.get_process_frames()
+		if fr == _pdt_frame:
+			_pdt = 0.0
+		else:
+			# (the blade as last drawn: a change of pose begun later in this frame eases from it, `_xfade`)
+			_drawn_dir_r = _last_dir_r
+			_drawn_dir_l = _last_dir_l
+			_drawn_unstood = _dir_r_unstood
+			_drawn_raw_r = _raw_r
+		_pdt_frame = fr
+		if skin:
+			skin.xf_drawn = true
 	body.position = _root + _lag + Vector3(0, _dock_lift - (0.022 * _impact_s if loco else 0.032 * _impact), 0)      # (a footfall has weight: the body gives a little as the foot lands)
 	body.rotation.y = _lag_yaw + _face_off
 	var pel := Vector3(0, 0.96 - _crouch * 0.6, 0)
@@ -1575,14 +1646,25 @@ func _pose() -> void:
 	var reach := (UPPER + FORE) * arm_scale - 0.015
 	if _pin_t > 0.0:
 		# contact: for a moment the blade is held exactly where it met the other weapon
-		_pin_t -= get_process_delta_time() * time_scale
+		_pin_t -= _pdt * time_scale
 		_hand = _pin_hand
 		_blade = _pin_blade
 		if _pin_in < 1.0:
-			_pin_in = minf(1.0, _pin_in + get_process_delta_time() / CLASH_IN)
+			_pin_in = minf(1.0, _pin_in + _pdt / CLASH_IN)
 			var u := smoothstep(0.0, 1.0, _pin_in)
 			_hand = _pin_from_hand.lerp(_pin_hand, u)
 			_blade = _pin_from_blade.slerp(_pin_blade, u).normalized() if _pin_from_blade.dot(_pin_blade) > -0.99 else _pin_blade
+		if _pin_t <= 0.0 and owned and mirror < 0.0 and polish:
+			# (and let go of as it was taken: the guard came back to its own place in one frame, 0.2 m of hand and
+			# 0.26 m of point, at the end of a blade lock, feel pass 5, CF24)
+			_pin_out = 0.0
+			_pin_out_hand = _hand
+			_pin_out_blade = _blade
+	elif _pin_out < 1.0:
+		_pin_out = minf(1.0, _pin_out + _pdt / CLASH_IN)
+		var u2 := smoothstep(0.0, 1.0, _pin_out)
+		_hand = _pin_out_hand.lerp(_hand, u2)
+		_blade = _pin_out_blade.slerp(_blade, u2).normalized() if _pin_out_blade.dot(_blade) > -0.99 else _blade
 	var hr := sh_r + (_hand - sh_r).limit_length(reach)
 	_arm("r", sh_r, hr, Vector3(0.7, -0.8, 0.35))
 	weapon_r.transform = Transform3D(_basis_y(_blade, Vector3(0, 0, -1) if absf(_blade.z) < 0.9 else Vector3.RIGHT), hr)
@@ -1616,7 +1698,7 @@ func _pose() -> void:
 				hl = Vector3(-0.28, 0.95 + _breathe_y() * 0.5, -0.08)      # at ease: the arm hangs, the board along the leg
 		if _brace_t > 0.0:
 			# the shield goes to where the blow lands, then is driven back toward the body by it
-			_brace_t -= get_process_delta_time() * time_scale
+			_brace_t -= _pdt * time_scale
 			var k := clampf(_brace_t / 0.3, 0.0, 1.0)
 			hl = _brace_at + Vector3(0, -0.04, 0.16) * (1.0 - k)
 	else:
@@ -1674,7 +1756,7 @@ func _pose() -> void:
 		var pinned := _pin_t > 0.0 or _brace_t > 0.0
 		var hands: Dictionary = skin.drive({"pelvis": pel + Vector3(0, 0.06, 0), "pelvis_rot": Basis.from_euler(pelvis.rotation), "chest_rot": cb,
 			"head_rot": Basis.from_euler(head.rotation), "hand_r": hr, "hand_l": hl2, "ankle_r": _ankle.r, "ankle_l": _ankle.l,
-			"follow_r": 0.0 if _pin_t > 0.0 else 1.0, "follow_l": 0.0 if pinned else 1.0, "settle": true, "dt": get_process_delta_time() * time_scale})
+			"follow_r": 0.0 if _pin_t > 0.0 else smoothstep(0.0, 1.0, _pin_out), "follow_l": 0.0 if pinned else 1.0, "settle": true, "dt": _pdt * time_scale})
 		_fit_props(hands)
 		if _relic:
 			# hung from the belt just outside whatever armour this suit has at the hip; it turns and travels with the hips
@@ -1825,7 +1907,7 @@ func _fit_props(hands: Dictionary) -> void:
 		# 4, CF21: the Hollow Soldier's ss_cut_r2 coming past its own arm)
 		var dev := Quaternion(raw.normalized(), dir.normalized()) if raw.dot(dir) > -0.99 else _clear_q
 		var step := (_clear_q.inverse() * dev).get_angle()
-		var most := CLEAR_RATE * get_process_delta_time()
+		var most := CLEAR_RATE * _pdt
 		if step > most:
 			dev = _clear_q.slerp(dev, most / step)
 		_clear_q = dev
@@ -1844,7 +1926,7 @@ func _fit_props(hands: Dictionary) -> void:
 					need = i / 5.0
 					if not _blade_in(hands.r, dir.slerp(Vector3.UP, need), opp, 0.25, -0.3):
 						break
-		_stand_w = move_toward(_stand_w, need, get_process_delta_time() * (5.0 if need > _stand_w else 2.5))
+		_stand_w = move_toward(_stand_w, need, _pdt * (5.0 if need > _stand_w else 2.5))
 		_dir_r_unstood = dir
 		if _stand_w > 0.0:
 			dir = dir.slerp(Vector3.UP, _stand_w)
@@ -1854,7 +1936,7 @@ func _fit_props(hands: Dictionary) -> void:
 		# one frame (feel pass: 1-2.7 m one-frame jumps of a greatsword's point on the way back to guard; 0.9 m in the
 		# Gate Colossus' wind-up)
 		var turn := _last_dir_r.angle_to(dir)
-		var most := TIP_SPEED_MAX / maxf(weapon_len, 0.5) * get_process_delta_time()
+		var most := TIP_SPEED_MAX / maxf(weapon_len, 0.5) * _pdt
 		if turn > most and turn < PI - 0.01:
 			dir = _last_dir_r.slerp(dir, most / turn)
 	dir = _off_floor(hands.r, dir, weapon_len, _pommel)
@@ -1865,6 +1947,7 @@ func _fit_props(hands: Dictionary) -> void:
 		pr = skin.grip("Right", dir)
 	weapon_r.transform = Transform3D(_held_basis("Right", dir), pr)
 	_last_dir_r = dir
+	_raw_r = raw
 	# --- left hand
 	if two_handed:
 		weapon_l.position = pr
@@ -2089,7 +2172,7 @@ func _pick_clip() -> void:
 	var t := 0.0
 	var w := 0.0
 	var full := false
-	var dtt := get_process_delta_time() * time_scale
+	var dtt := _pdt * time_scale
 	skin.clip_travel = 1.0
 	skin.clip2 = ""
 	skin.clip2_mix = 0.0
@@ -2335,6 +2418,9 @@ const AU_PITCH_MIN := -0.2    # and straighten up for a taller opponent
 var _clear_q := Quaternion.IDENTITY      # the turn a foe's own-body clearances last gave its blade
 var _dir_r_unstood := Vector3.ZERO      # a foe's blade this frame before it was stood out of the knight's way
 const CLEAR_RATE := 6.0       # rad/s that turn may change by
+var _pin_out := 1.0           # 0..1 over CLASH_IN after a foe's pin is let go
+var _pin_out_hand := Vector3.ZERO
+var _pin_out_blade := Vector3.UP
 const AU_REACH_MAX := 0.4     # metres (per scale) a cut's hands may be carried past the clip toward the body it meets
 const AU_REACH_BITE := 0.05   # metres inside the body's surface the reached blade is aimed
 
@@ -2430,12 +2516,23 @@ func _au_pick(label: String, finish_kind: String) -> Array:
 	return spec
 
 func _xfade(dur: float) -> void:
-	_xf_dir_r = _last_dir_r
-	if owned and mirror < 0.0 and polish and _stand_w > 0.0 and _dir_r_unstood != Vector3.ZERO:
+	# A change begun after this frame's pose was already taken (a clash pins the guard to the contact, then the foe's
+	# counter starts in the same frame) eases from the blade and skeleton as last drawn, not from the pose taken
+	# mid-frame that was never shown: that jumped the Colossus' hand 0.6 m at the counter's first frame (CF24).
+	var mid := owned and polish and _pdt_frame == Engine.get_process_frames()
+	_xf_dir_r = _drawn_dir_r if mid else _last_dir_r
+	var unstood := _drawn_unstood if mid else _dir_r_unstood
+	if owned and mirror < 0.0 and polish and _stand_w > 0.0 and unstood != Vector3.ZERO:
 		# (from the blade as the pose had it before it was stood out of the knight's way: the stand is still applied on
 		# top, so starting from the stood blade lifted it twice, 0.29 m in a frame on the way back to guard, CF21)
-		_xf_dir_r = _dir_r_unstood
-	_xf_dir_l = _last_dir_l
+		_xf_dir_r = unstood
+	var raw := _drawn_raw_r if mid else _raw_r
+	if owned and mirror < 0.0 and polish and mode != Mode.DEAD and raw != Vector3.ZERO:
+		# (and before its own clearances: those are turned on top at no more than CLEAR_RATE, from the turn they gave
+		# the frame before, so starting from the cleared blade turned it by them twice, 0.45 m at the Colossus' change
+		# from a hit back to guard, CF24)
+		_xf_dir_r = raw
+	_xf_dir_l = _drawn_dir_l if mid else _last_dir_l
 	skin.crossfade(dur)
 
 ## `strike_from` and `hit_at`: seconds from now at which the blade starts into the blow and at which it lands.
@@ -2816,6 +2913,12 @@ func _au_update(dt: float) -> void:
 			return
 	var prev := _au_t
 	_au_t += dt
+	if mirror < 0.0:
+		# a blow bowed toward the knight's chest straightens as the knight sidesteps out from under it: aimed where they
+		# stood, it grazed a last-instant dodge 3 cm deep (feel pass 5, CF25; the bow is CF13's)
+		# (only until the blow is past: held on through the recovery, the trunk stood back upright where the knight's
+		# first cut after the dodge was aimed, 0.24 m off the Sentinel)
+		_bow_k = move_toward(_bow_k, 0.0 if _opponent_dodging() and _au_t < float(_au.hit) + 0.1 else 1.0, dt * 10.0)
 	if float(_au.freeze) >= 0.0 or dt <= 0.0 or not auto_bite or _pin_t > 0.0 or _au_t <= float(_au.from):
 		return
 	# the blade stops in the first body it meets, as the procedural cut does: the clip is walked in small steps
@@ -2831,9 +2934,9 @@ func _au_update(dt: float) -> void:
 		var hd: Dictionary = skin.clip_hand(str(_au.clip), ct, "Right", float(_au.roll), float(_au.travel))
 		var hp: Vector3 = hd.p
 		var ha: Vector3 = hd.axis
-		if float(_au.get("pitch", 0.0)) != 0.0:
+		if _pitch_now() != 0.0:
 			# (as drawn: bowed into the blow about the lower spine)
-			var bow := Basis(Vector3.RIGHT, -float(_au.pitch))
+			var bow := Basis(Vector3.RIGHT, -_pitch_now())
 			var piv := Vector3(0, AU_PITCH_PIVOT, 0)
 			hp = piv + bow * (hp - piv)
 			ha = bow * ha
@@ -2851,6 +2954,16 @@ func _au_update(dt: float) -> void:
 ## short blade or a short clip on a giant, whom the body spacing keeps a shoulder's width off, otherwise cut the air in
 ## front of him (feel pass 4, CF20: twin blades 0.16-0.49 m short of the Sentinel and Colossus). The arm straightens and
 ## the collar gives toward the body over the stroke, holds through the contact and comes back after it.
+var _bow_k := 1.0              # share of its bow a foe's blow keeps (eased out while the knight dodges)
+func _pitch_now() -> float:
+	return float(_au.get("pitch", 0.0)) * (_bow_k if mirror < 0.0 else 1.0)
+
+func _opponent_dodging() -> bool:
+	for c: Node in get_parent().get_children():
+		if c != self and c is FighterRig and (c as FighterRig).mode == Mode.DODGE:
+			return true
+	return false
+
 func _au_reach() -> Vector3:
 	if not _au.has("pc"):
 		return Vector3.ZERO
@@ -2920,7 +3033,7 @@ func _au_apply() -> void:
 	skin.clip_travel = float(_au.travel)
 	skin.clip_look = true
 	skin.clip_roll = float(_au.roll)
-	skin.clip_pitch = float(_au.get("pitch", 0.0))
+	skin.clip_pitch = _pitch_now()
 	skin.clip_reach = _au_reach()
 	skin.arm_r = 0.0 if _pin_t > 0.0 else 1.0
 	skin.arm_l = 0.0 if _brace_t > 0.0 else float(_au.arm_l)
@@ -2959,7 +3072,7 @@ func _au_other() -> void:
 	var n := ""
 	var t := 0.0
 	var k := au_set()
-	var dtt := get_process_delta_time() * time_scale
+	var dtt := _pdt * time_scale
 	skin.clip_head = false
 	if authored and use_clips and test_clip == "" and skin.ok and mode != Mode.DEAD:
 		if mode == Mode.DODGE and _dg_on():
@@ -4265,7 +4378,7 @@ func _join_apply(n: String) -> void:
 		return
 	skin.clip2_for = n
 	skin.clip2_legs = true      # (the pack's start and stop stand bladed, on guard: their legs and the hips' rise and fall are taken, the trunk stays the walk's)
-	_jn_t += get_process_delta_time() * time_scale
+	_jn_t += _pdt * time_scale
 	if _jn == "start":
 		skin.clip2 = START_CLIP
 		skin.clip2_t = skin.clip_time_at(START_CLIP, _jn_d)

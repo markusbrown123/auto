@@ -180,6 +180,12 @@ func _limb(up: String, mid: String, end: String, target: Vector3, pole: Vector3,
 ## settle (bool: a body that has fallen is lowered onto the floor as well as lifted out of it).
 ## Returns the hands' final positions in that same space: {r, l}.
 func drive(j: Dictionary) -> Dictionary:
+	if xf_drawn and _drive_frame != Engine.get_process_frames():
+		_drive_frame = Engine.get_process_frames()
+		for b: String in CLIP_BONES:
+			if bone.has(b):
+				_drawn_rot[b] = skel.get_bone_pose_rotation(bone[b])
+		_drawn_hips = skel.get_bone_pose_position(bone["Hips"])
 	var to_skel: Transform3D = (root.transform * (root.global_transform.affine_inverse() * skel.global_transform)).affine_inverse()
 	var q := to_skel.basis.orthonormalized()
 	var qi := q.inverse()
@@ -306,12 +312,20 @@ var _xf_dur := 0.0
 var _xf_rot := {}             # bone name -> local rotation when the change began
 var _xf_hips := Vector3.ZERO
 
+## (`xf_drawn`, set by the rig with the polish on: a change begun after this frame's first drive() eases from the pose
+## as last drawn, kept at that first drive, not from one taken mid-frame and never shown, CF24)
+var xf_drawn := false
+var _drawn_rot := {}
+var _drawn_hips := Vector3.ZERO
+var _drive_frame := -1
+
 func crossfade(dur: float) -> void:
+	var mid := xf_drawn and _drive_frame == Engine.get_process_frames() and not _drawn_rot.is_empty()
 	_xf_rot.clear()
 	for b: String in CLIP_BONES:
 		if bone.has(b):
-			_xf_rot[b] = skel.get_bone_pose_rotation(bone[b])
-	_xf_hips = skel.get_bone_pose_position(bone["Hips"])
+			_xf_rot[b] = _drawn_rot[b] if mid and _drawn_rot.has(b) else skel.get_bone_pose_rotation(bone[b])
+	_xf_hips = _drawn_hips if mid else skel.get_bone_pose_position(bone["Hips"])
 	_xf_dur = maxf(dur, 0.001)
 	_xf_left = _xf_dur
 
@@ -595,6 +609,16 @@ func extent(name: String, dir: Vector3) -> float:
 	for p in pts:
 		m = maxf(m, (t.basis * p).dot(dir))
 	return m
+
+## The outermost points of what the named bone carries (the worn armour where measured), as posed, in rig body space.
+func outline(name: String) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	if not bone.has(name):
+		return out
+	var t := _back * skel.get_bone_global_pose(bone[name])
+	for p: Vector3 in _contact.get(name, PackedVector3Array()):
+		out.append(t * p)
+	return out
 
 ## A bone's frame in rig body space (no scale).
 func frame(name: String) -> Transform3D:

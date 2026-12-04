@@ -338,10 +338,14 @@ const OPEN_IN := 12.0         # 1/s: how fast the knight closes on an opening (t
 var _p_back_drawn := 0.0      # where the knight and the foe stood when the poses now drawn were taken
 var _f_back_drawn := 0.0
 const BODY_ROOM := 0.06       # metres kept between the two trunks over the ground (FighterRig.body_radius each)
+const HEAD_ROOM := 0.65       # metres the knight's trunk stays short of an open foe's head along the line between them
 const LEG_ROOM := 0.2         # metres of floor kept between the knight's foremost leg and the foe's legs, along the line between them (0.08 read as toe to toe)
 const LEG_EASE := 1.5         # m/s: how fast the room a stride needed is given back
 static var leg_floor: bool = not OS.get_cmdline_user_args().has("--nolegfloor")      # (dev: the trunks-only spacing of feel pass 3, to compare)
 var _in_tick := false         # the rules are being advanced (what they start now starts at the end of this frame)
+const WIND_ROOM := 0.3        # metres of floor between a foe's legs and the knight's as it steps in to strike
+const WIND_MAX := 0.3         # metres at most it stands off its own striking distance for that
+var _wind_need := -1e9
 var _leg_need := -1e9         # p_back + f_back at which the legs last stood LEG_ROOM apart (eased down)
 const GUARD_MEET := 0.3       # metres in front of the body a foe's raised guard meets a cut
 const CUT_ROOM := 0.18        # metres past the blade's reach (per foe scale) that the step aims for
@@ -807,6 +811,10 @@ func _footwork(dt: float) -> void:
 				# prowling: turn about the player, holding its preferred distance
 				ring += ring_dir * float(foot.circle) * late * dt
 				f_back_t = (1.7 if sim.b_far else float(foot.keep) * KEEP_CLOSE / late)
+				if FighterRig.owned and FighterRig.feel and not FighterRig.old_wind and not sim.b_far and sim.p_state == DuelSim.P.SWING and not sim.p_swing.get("landed", true):
+					# (its opening just over, a cut already on its way: it does not walk out from under the blade. The Pike
+					# Sergeant went back to pike range, 1.3 m, while twin blades the rules landed cut the air 0.34 m short: CF41)
+					f_back_t = minf(f_back_t, f_back)
 			DuelSim.B.WINDUP:
 				# step to exactly striking distance, so the blade arrives where the knight is
 				f_back_t = clampf(foe_rig.reach() + 0.22 - gap - p_back, (0.8 + 0.35 * float(foe.rig.scale) - gap - p_back) if FighterRig.feel else -1.0, 1.4) if foe_rig is FighterRig else 0.05
@@ -837,11 +845,27 @@ func _footwork(dt: float) -> void:
 			p_back_t = minf(p_back_t, _cut_back(_cut_reach if _cut_reach > 0.0 else player_rig.reach()))
 		elif FighterRig.feel and sim.b_state in [DuelSim.B.IDLE, DuelSim.B.WINDUP] and sim.p_state != DuelSim.P.SWING:
 			p_back_t = maxf(p_back_t, 0.0)      # the opening is over: the knight gives back the ground (a wind-up swung through one left standing close)
+		if FighterRig.owned and FighterRig.feel and not FighterRig.old_wind and sim.p_state == DuelSim.P.ADVANCE and foe_rig is FighterRig:
+			# (the knight going after a foe that has backed off: the ground is covered in the advance, and the foe has done
+			# backing. It was still going back, to 1.2 m and more, and the knight still stood where they were when the
+			# first cut was thrown: a pace a frame could not close it, and twin blades the rules landed on the Pike
+			# Sergeant cut the air 0.34 m short, the trunks a metre apart: CF41, feel pass 10)
+			p_back_t = minf(p_back_t, _cut_back(_cut_reach if _cut_reach > 0.0 else player_rig.reach()))
+			f_back_t = minf(f_back_t, f_back)
 		if FighterRig.feel and foe_rig is FighterRig:
 			(foe_rig as FighterRig).clear_spent = sim.boss_open() and (p_back < -0.25 or sim.p_state == DuelSim.P.SWING)
 	# (a knight who steps in to cut during the wind-up closes at 6 a second: the foe makes its room as fast, or its
 	# blade, measured for the distance it wanted, came down a pace beyond them)
 	var away := 7.0 if (FighterRig.owned and stage == Stage.FIGHT and sim.b_state == DuelSim.B.WINDUP) else 3.0
+	if FighterRig.owned and FighterRig.feel and leg_floor and not FighterRig.old_wind and stage == Stage.FIGHT and foe_rig is FighterRig and player_rig is FighterRig:
+		# (a foe stepping in to strike stops with floor to be seen between its legs and the knight's, as the knight does
+		# stepping in to cut: the Rampart Breaker, short in the arm and broad, wound up toe to toe, 0.06 m of floor
+		# between their feet, and the two read as one mass from behind the knight: CF43, feel pass 10. No more than
+		# WIND_MAX past its striking distance: the arm reaches the rest, `FighterRig._au_reach`)
+		var wneed := _p_back_drawn + _f_back_drawn + WIND_ROOM - FighterRig.line_gap(player_rig, foe_rig)
+		_wind_need = maxf(wneed, _wind_need - LEG_EASE * dt) if sim.b_state == DuelSim.B.WINDUP and not sim.b_far else -1e9
+		if _wind_need > -1e8:
+			f_back_t = maxf(f_back_t, minf(_wind_need - p_back, _strike_back + WIND_MAX))
 	f_back = lerpf(f_back, f_back_t, 1.0 - exp(-dt * (5.0 if f_back_t < f_back else away)))
 	var stumble: float = player_rig.react_frac() if not _p_react.is_empty() else -1.0
 	if stumble >= 0.0:
@@ -861,6 +885,12 @@ func _footwork(dt: float) -> void:
 		# each, are BODY_ROOM apart over the ground, whatever the cut, the lean or the foe's step (feel pass 3, CF17: the
 		# knight pressed into the Sentinel during combos, up to 0.14 m inside the foe with twin blades)
 		var floor_back := _p_back_drawn + BODY_ROOM - FighterRig.body_gap(player_rig, foe_rig) - (f_back - _f_back_drawn)
+		if sim.boss_open() and not FighterRig.old_wind:
+			# (nor under its chin: a giant spent in a deep thrust is bowed over its front leg, head and shoulders a pace
+			# ahead of its hips, and the knight who stepped in to its trunk stood against its front in the picture, his
+			# cutting arm in its shoulder, with the trunks' and the legs' floors both kept: CF39, feel pass 10)
+			# (a giant's: a man-sized foe leaning into its lunge does not stand over him)
+			floor_back = maxf(floor_back, _p_back_drawn + HEAD_ROOM * minf((foe_rig as FighterRig)._mass() / 0.6, 1.0) - FighterRig.head_gap(player_rig, foe_rig) - (f_back - _f_back_drawn))
 		p_back = maxf(p_back, floor_back)
 		p_back_t = maxf(p_back_t, floor_back)
 		# and the knight's step in stops with floor to be seen between its foremost foot, knee or hip and the foe's legs,
@@ -1691,23 +1721,49 @@ func _blade_log_tick() -> void:
 		if cam != null:
 			# (and as the player sees them: the clear angle between the two figures, legs and hips included, from the lens)
 			var sep := FighterRig.screen_gap(cam.global_position, player_rig.silhouette(), f.silhouette())
+			if OS.get_cmdline_user_args().has("--sidelog"):
+				# (which parts stand over each other seen square from the side: along the line between the two, and in height)
+				var u3: Vector3 = (f.global_position - player_rig.global_position).normalized()
+				var sp: Array = player_rig.silhouette()
+				var sq: Array = f.silhouette()
+				var bestg := 1e9
+				var bi := 0
+				var bj := 0
+				for i2: int in sp.size():
+					for j2: int in sq.size():
+						var a2: Array = sp[i2]
+						var b2: Array = sq[j2]
+						var cq := Geometry2D.get_closest_points_between_segments(Vector2((a2[0] as Vector3).dot(u3), (a2[0] as Vector3).y), Vector2((a2[1] as Vector3).dot(u3), (a2[1] as Vector3).y) + Vector2(0.001, 0), Vector2((b2[0] as Vector3).dot(u3), (b2[0] as Vector3).y), Vector2((b2[1] as Vector3).dot(u3), (b2[1] as Vector3).y) + Vector2(0.001, 0))
+						var gq: float = cq[0].distance_to(cq[1]) - float(a2[2]) - float(b2[2])
+						if gq < bestg:
+							bestg = gq
+							bi = i2
+							bj = j2
+				print("SIDELOG f%d: from the side %.2f m between the knight's %s and the foe's %s" % [Engine.get_process_frames(), bestg, FighterRig.SIL_PARTS[bi][0], FighterRig.SIL_PARTS[bj][0]])
 			if sep < 0.0 or OS.get_cmdline_user_args().has("--screenall"):
 				print("SCREENLOG f%d t %.2f %s shot %s: bodies overlap on screen by %.3f rad" % [Engine.get_process_frames(), sim.time, DuelSim.B.keys()[sim.b_state], director.shot if director != null else "-", -sep])
 		if OS.get_cmdline_user_args().has("--leglog"):
 			# (and the legs: the floor between the knight's foremost leg and the foe's along the line between them, CF26)
-			print("LEGLOG f%d t %.2f %s p %s: floor between the legs %.2f m, nearest parts %.2f m (%s), trunks %.2f, centres %.2f, p_back %.2f f_back %.2f" % [Engine.get_process_frames(), sim.time, DuelSim.B.keys()[sim.b_state], DuelSim.P.keys()[sim.p_state], FighterRig.line_gap(player_rig, f), FighterRig.figure_gap(player_rig, f), FighterRig.fig_pair, bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back])
+			print("LEGLOG f%d t %.2f %s p %s: floor between the legs %.2f m, nearest parts %.2f m (%s), trunks %.2f, centres %.2f, p_back %.2f f_back %.2f head %.2f" % [Engine.get_process_frames(), sim.time, DuelSim.B.keys()[sim.b_state], DuelSim.P.keys()[sim.p_state], FighterRig.line_gap(player_rig, f), FighterRig.figure_gap(player_rig, f), FighterRig.fig_pair, bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back, FighterRig.head_gap(player_rig, f)])
 		if OS.get_cmdline_user_args().has("--poselog"):
 			# (and the knight's posture: how far the trunk is pitched forward, where the blade and its point are)
 			var pr := player_rig as FighterRig
 			var cn: Dictionary = pr.cut_now()
 			print("POSELOG f%d t %.2f %s p %s clip %s@%.2f: trunk %.0f deg, hips %.2f head %.2f hand %.2f tip %.2f m up, lean %.2f drive %.2f" % [Engine.get_process_frames(), sim.time, DuelSim.B.keys()[sim.b_state], DuelSim.P.keys()[sim.p_state], str(cn.get("clip", "-")), float(cn.get("t", 0.0)), rad_to_deg(pr.trunk_pitch()), pr.skin.point("Hips").y, pr.skin.point("Head").y, pr.weapon_r.global_position.y - pr.global_position.y, pr.blade_tip().y - pr.global_position.y, pr._cut_lean, pr._cut_drive])
 			var fbl := 1e9
-			for c: Array in pr.silhouette():
+			var fpart := -1
+			var fwhere := 0.0
+			var sil_p: Array = pr.silhouette()
+			for ci: int in sil_p.size():
+				var c: Array = sil_p[ci]
 				var cp := Geometry3D.get_closest_points_between_segments(a0, a1, c[0], c[1])
-				fbl = minf(fbl, (cp[0] as Vector3).distance_to(cp[1]) - float(c[2]))
+				if (cp[0] as Vector3).distance_to(cp[1]) - float(c[2]) < fbl:
+					fbl = (cp[0] as Vector3).distance_to(cp[1]) - float(c[2])
+					fpart = ci
+					fwhere = (cp[0] as Vector3).distance_to(a0) / maxf(a0.distance_to(a1), 0.01)
 			var fsc: float = FighterRig.screen_gap(cam.global_position, pr.silhouette(), [[a0.lerp(a1, 0.25), a1, 0.04 * f.scale.x]]) if cam != null else 1.0
 			if fbl < 0.05 or fsc < 0.0:
-				print("FOEBLADE f%d %s foe %s: its blade %.2f m from the knight's figure, %.3f rad clear of it on screen, stood %.2f" % [Engine.get_process_frames(), DuelSim.B.keys()[sim.b_state], FighterRig.Mode.keys()[f.mode], fbl, fsc, f._stand_w])
+				print("FOEBLADE f%d %s foe %s: its blade %.2f m from the knight's figure, %.3f rad clear of it on screen, stood %.2f in %.2f, clip %s@%.2f p %s part %s at %.2f of the blade" % [Engine.get_process_frames(), DuelSim.B.keys()[sim.b_state], FighterRig.Mode.keys()[f.mode], fbl, fsc, f._stand_w, f._hand_in, f.skin.clip, f.skin.clip_t, DuelSim.P.keys()[sim.p_state], str(FighterRig.SIL_PARTS[fpart][0]) if fpart >= 0 and fpart < FighterRig.SIL_PARTS.size() else "-", fwhere])
 		if bg < 0.02:
 			print("BODYLOG t %.2f %s: trunks %.2f m apart over the ground, centres %.2f m, p_back %.2f f_back %.2f" % [sim.time, DuelSim.B.keys()[sim.b_state], bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back])
 	var near := Geometry3D.get_closest_points_between_segments(a0, a1, player_rig.global_position + Vector3(0, 0.95 * k, 0), player_rig.global_position + Vector3(0, 1.6 * k, 0))

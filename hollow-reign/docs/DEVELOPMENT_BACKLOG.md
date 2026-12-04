@@ -73,10 +73,17 @@ Order of work:
   (punish matrix on the first three foes 98 of 98, worst 0.06 m; body f 94 of 98, worst 0.14), CF15 the return to
   guard's point held to 18 m/s (partly). All behind `FighterRig.feel`; the seven switch-off traces still equal 9c68a31.
   Evidence: `marketing/combat_feel_pass/feel9_*`, `rtx_before9_*`, `rtx_after9_*`.
-- [open] CF41 twin blades off the body on the Banneret and the Pike Sergeant (two feel FAILs, there before this
-  pass). CF42 a foe's blade inside the knight's figure in locked blades and wind-ups. CF43 the Rampart Breaker and the
-  knight crowded on screen. CF15 remaining knight pops (a greatsword hand jump). CF36 the scabbard's length. Not yet
-  felt on a phone.
+- [done 2026-12-04, pass 10] CF42 a foe's blade is kept out of the knight's figure in the wind-up, in locked blades
+  and while spent (whole figure as drawn, a bound blade stood clear, a spent foe's hand drawn in): 48 fights 584 -> 294
+  frames. CF39 the struck knight is rocked back on both feet (feet kept under his hips), and a giant bowed over its
+  thrust holds him short of its head. CF43 a foe stepping in to strike leaves 0.3 m of floor between the legs (Rampart
+  Breaker wind-up 1.54 -> 1.84 m). CF41 twin blades at the body on the Banneret and the Pike Sergeant (no feel FAIL;
+  the three later foes 73 of 74 at the body, worst 0.07 m). Original three foes 98 of 98, worst 0.04. All behind
+  `FighterRig.feel`; the seven switch-off traces still equal 9c68a31. Dev: `--oldwind`. Evidence:
+  `marketing/combat_feel_pass/feel10_*`, `rtx_before10_*`, `rtx_after10_*`.
+- [open] CF43 the Rampart Breaker and the Sentinel still overlap the knight on screen in the opening shot (the lens,
+  not a floor). CF15 remaining knight pops (a greatsword hand jump; cause not found). CF36 the scabbard's length. Not
+  yet felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

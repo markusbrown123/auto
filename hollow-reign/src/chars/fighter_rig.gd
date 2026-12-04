@@ -845,6 +845,7 @@ var _bind_fix := Vector3.ZERO # what the fitted blade was off the crossing by la
 func bind(world_point: Vector3, push: float, hold: float = 0.2, snap: bool = false) -> void:
 	if mode == Mode.DEAD:
 		return
+	var first := _bind_t <= 0.0
 	if _bind_t <= 0.0:
 		_au_stop()
 		if skin != null:
@@ -873,6 +874,18 @@ func bind(world_point: Vector3, push: float, hold: float = 0.2, snap: bool = fal
 	if (hand - shoulder).length() > max_reach:
 		hand = shoulder + (hand - shoulder).normalized() * max_reach
 		dir = (local - hand).normalized()
+	if owned and polish and feel and mirror < 0.0 and not old_wind:
+		# (a foe's long blade laid on the crossing does not go on through it into the knight: a giant's hand is above
+		# the crossing and its blade came down through it into his chest and shoulders, 0.1-0.2 m deep for the whole
+		# lock, CF42. It is stood up until it is clear of his figure; the knight lays his blade on it where it is)
+		var fig := _opp_figure(FIG_ROOM)
+		var need := 0.0
+		for i: int in 6:
+			need = i / 5.0
+			if not _blade_in(hand + _bind_fix, dir.slerp(Vector3.UP, need), fig, 0.05, 0.0):
+				break
+		_bind_stand = need if (first or snap) else move_toward(_bind_stand, need, _pdt * (6.0 if need > _bind_stand else 2.0))
+		dir = dir.slerp(Vector3.UP, _bind_stand)
 	_pin_hand = hand + _bind_fix
 	_pin_blade = dir
 	_pin_t = hold
@@ -883,6 +896,7 @@ func bind(world_point: Vector3, push: float, hold: float = 0.2, snap: bool = fal
 		_pin_true(world_point)
 		_bind_fix += _pin_hand - before
 var _bind_at := Vector3.ZERO
+var _bind_stand := 0.0        # how far a foe's bound blade is stood up out of the knight's figure
 
 func release_bind() -> void:
 	if _bind_t > 0.0:
@@ -929,6 +943,30 @@ func bite(world_point: Vector3, hold: float = BITE_HOLD) -> void:
 	_solve(0.0)
 
 const BITE_HOLD := 0.13
+const HAND_ROOM := 0.12      # and its sword hand
+const HAND_IN_MAX := 0.4     # metres (per scale) a spent foe's hand is drawn in for it
+var _hand_in := 0.0
+const FIG_ROOM := 0.06       # metres a foe's blade, out of its blow, is kept from the knight's arms and legs as drawn
+static var old_wind: bool = OS.get_cmdline_user_args().has("--oldwind")      # (dev: feel pass 9's stand, out of the wind-up and the bind, to compare)
+
+## A blade stood up out of the opponent's figure by `w`: to upright at 1, and past it, back over the wielder's own
+## shoulder, up to 1.6 (the knight right at the hand, an upright blade still in his cutting arm).
+func _stood(dir: Vector3, w: float) -> Vector3:
+	var up := dir.slerp(Vector3.UP, minf(w, 1.0))
+	if w <= 1.0:
+		return up
+	return up.slerp(Vector3(0.0, 0.8, 0.6), (w - 1.0) / 0.6).normalized()
+
+## The other fighter's figure as drawn (trunk, head, arms, legs), each part `room` wider.
+func _opp_figure(room: float) -> Array:
+	var out: Array = []
+	if not is_inside_tree():
+		return out
+	for c: Node in get_parent().get_children():
+		if c != self and c is FighterRig and (c as FighterRig).skin and (c as FighterRig).skin.ok and (c as FighterRig).visible and (c as FighterRig).mode != Mode.DEAD:
+			for part: Array in (c as FighterRig).silhouette():
+				out.append([part[0], part[1], float(part[2]) + room])
+	return out
 const STAND_CLEAR := 0.01    # about radians of picture kept between that blade and the knight's figure
 static var stand_wide: bool = not OS.get_cmdline_user_args().has("--oldstand")      # (dev: the trunk-only clearance, to compare)
 const STAND_ROOM := 0.35     # metres a foe's blade, out of its blow, is kept from the knight's trunk and head
@@ -1076,6 +1114,23 @@ static func body_gap(a: FighterRig, b: FighterRig) -> float:
 			var pb: Vector3 = (lb[0] as Vector3).lerp(lb[1], j / 2.0)
 			best = minf(best, Vector2(pa.x - pb.x, pa.z - pb.z).length())
 	return best - a.body_radius() - b.body_radius()
+
+## How far `a`'s trunk stands short of `b`'s head along the line between the two, over the ground: a foe spent in a
+## deep thrust is bowed forward over its front leg, head and shoulders far ahead of its hips, and the knight who steps
+## in to its trunk stands under its chin.
+static func head_gap(a: FighterRig, b: FighterRig) -> float:
+	if b.skin == null or not b.skin.ok:
+		return 1e9
+	var u := a.global_position - b.global_position
+	u.y = 0.0
+	if u.length() < 0.2:
+		return 1e9
+	u = u.normalized()
+	var near := 1e9
+	for p: Vector3 in a.trunk_line():
+		near = minf(near, (p - b.global_position).dot(u))
+	var hb: Array = b.skin.ball("Head")
+	return near - a.body_radius() - ((b.body.global_transform * (hb[0] as Vector3)) - b.global_position).dot(u) - float(hb[1]) * b.scale.x
 
 ## How far two fighters' lower bodies stand apart in the world, surface to surface, at their armour's size: the nearest
 ## any of `a`'s hips, trunk, legs and feet comes to any of `b`'s legs and feet (`leg_shapes`); negative: one is inside
@@ -2019,18 +2074,23 @@ func _fit_props(hands: Dictionary) -> void:
 		# who has stepped in to cut it: the blade is stood up out of the knight's body, eased in and out (feel pass: the
 		# Gate Colossus' hit reactions laid its greatsword through the trunk of a knight cutting at 1.5 m for 15 frames)
 		var need := 0.0
-		if not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST, Mode.DEAD]):
+		# (a blade being wound up is kept out of the knight's figure too, arms and legs as drawn: a second blow of a
+		# chain gathered from where the first ended, low through his shoulder, CF42, feel pass 10. Only out of the
+		# figure itself, not a pace wide of it and not by the picture, and laid back on the clip's line before the blow)
+		var wind := mode in [Mode.WINDUP, Mode.THRUST_WINDUP] and not old_wind
+		if wind or not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST, Mode.DEAD]):
 			# (nor beside it: 0.2-0.5 m to the knight's side, a long blade still crossed his waist or helmet in the picture
 			# through a whole flurry, feel pass 8; so it is stood up until it passes STAND_ROOM clear of trunk and head)
 			var opp: Array = []
 			for c: Array in _targets():
-				opp.append([c[0], c[1], float(c[2]) * 1.3 + (STAND_ROOM if stand_wide else 0.0)])
+				opp.append([c[0], c[1], float(c[2]) * 1.3 + (STAND_ROOM if stand_wide and not wind else 0.0)])
 			# (and not across him in the picture either: a blade a pace to his side, 0.2-0.6 m from him in the world, is
 			# drawn through his waist by a lens that looks along it)
 			var sil: Array = []
 			var eye := Vector3.ZERO
 			var lens := get_viewport().get_camera_3d() if is_inside_tree() else null
-			if lens != null and stand_wide:
+			var fig: Array = [] if old_wind else _opp_figure(FIG_ROOM)
+			if lens != null and stand_wide and not wind:
 				eye = lens.global_position
 				for c: Node in get_parent().get_children():
 					if c != self and c is FighterRig and (c as FighterRig).skin and (c as FighterRig).skin.ok and (c as FighterRig).visible \
@@ -2038,17 +2098,33 @@ func _fit_props(hands: Dictionary) -> void:
 						sil = (c as FighterRig).silhouette()
 			if not opp.is_empty():
 				var g := body.global_transform
-				for i: int in 6:
+				for i: int in (6 if old_wind else 9):
 					need = i / 5.0
-					var cand := dir.slerp(Vector3.UP, need)
-					if _blade_in(hands.r, cand, opp, 0.25, 0.0):
+					var cand := _stood(dir, need)
+					if _blade_in(hands.r, cand, opp, 0.25, 0.0) or _blade_in(hands.r, cand, fig, 0.05, 0.0):
 						continue
 					if sil.is_empty() or screen_gap(eye, sil, [[g * (hands.r + cand * weapon_len * 0.25), g * (hands.r + cand * weapon_len), 0.04 * scale.x]]) >= STAND_CLEAR:
 						break
-		_stand_w = move_toward(_stand_w, need, _pdt * (7.0 if need > _stand_w else 2.5))
+		if wind:
+			need *= clampf((_dur - _t - 0.04) / 0.2, 0.0, 1.0)
+		if not old_wind:
+			# (and its hand: a foe spent in a deep lunge holds its hilt out where the knight steps in to cut, an upright
+			# blade still in his cutting arm, the Banneret 5-9 frames a cut. The hand is drawn in, toward its own chest)
+			var deep := -1.0
+			if not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST, Mode.DEAD]):
+				var hw: Vector3 = body.global_transform * hands.r
+				for c: Array in _opp_figure(HAND_ROOM):
+					deep = maxf(deep, float(c[2]) - Geometry3D.get_closest_point_to_segment(hw, c[0], c[1]).distance_to(hw))
+			if deep > 0.0:
+				_hand_in = move_toward(_hand_in, minf(_hand_in + deep / maxf(scale.x, 0.01), HAND_IN_MAX), _pdt * 3.0)
+			elif deep < -0.1 * scale.x:
+				_hand_in = move_toward(_hand_in, 0.0, _pdt * (0.8 if deep > -1.0 else 3.0))
+			if _hand_in > 0.0:
+				hands.r = skin.reach_hand("Right", hands.r + Vector3(0.0, 0.0, _hand_in * (1.0 - _sheath_w)))
+		_stand_w = move_toward(_stand_w, need, _pdt * (7.0 if need > _stand_w else 2.5) if old_wind else _pdt * (12.0 if need > _stand_w else (8.0 if wind or mode in [Mode.STRIKE, Mode.THRUST] else 2.5)))
 		_dir_r_unstood = dir
 		if _stand_w > 0.0:
-			dir = dir.slerp(Vector3.UP, _stand_w)
+			dir = _stood(dir, _stand_w)
 	if polish and feel and _pin_t <= 0.0 and mode != Mode.DEAD:
 		# a blade turns no faster than its point can travel: where two poses' clearances of the wielder's own body
 		# disagreed (a long blade brought round from behind the back, or lifted past the head), it flipped 50-130 deg in
@@ -4130,6 +4206,7 @@ func _feet_short() -> void:
 ## that knee as bent as the clip has it, and the other foot comes in under them if its leg would no longer reach. The
 ## trunk and the blow are where they were.
 const TOE_ROOM := 0.05        # metres (per scale) of floor left between a foe's foot and the knight's legs
+const LUNGE_KEEP := 0.1       # metres (per scale) a spent foe's front foot may stand ahead of its own trunk's front
 const TOE_MAX := 0.4          # metres (body space) a foot may be drawn back for it
 const TOE_RATE := 2.5         # m/s (body space) into and out of it
 var _toe := {"Left": 0.0, "Right": 0.0}
@@ -4159,7 +4236,17 @@ func _feet_clear(dt: float) -> void:
 					e = maxf(e, maxf((sh[j][0] as Vector3).dot(u), (sh[j][1] as Vector3).dot(u)) + float(sh[j][2]))
 				# (and its knee: a foot drawn back brings the knee back by about half as much)
 				var th := maxf((sh[2 + i][0] as Vector3).dot(u), (sh[2 + i][1] as Vector3).dot(u)) + float(sh[2 + i][2])
-				want["Left" if i == 0 else "Right"] = clampf(maxf(e - lim, 2.0 * (th - lim)) / maxf(scale.x, 0.01), 0.0, TOE_MAX)
+				var over := maxf(e - lim, 2.0 * (th - lim))
+				if clear_spent and not old_wind and _mass() <= 0.0:
+					# (a foe spent in a deep lunge, the knight coming in to cut it: its front foot stood 0.66 m nearer than
+					# its trunk and the leg floor held the knight that far off, twin blades landing 0.16-0.25 m short of the
+					# Banneret: CF41, feel pass 10. The foot is drawn in to LUNGE_KEEP ahead of its own trunk. A man-sized foe's
+					# only: a giant is cut at the thigh, and with its foot drawn in the knight stood in against its bulk)
+					var front := -1e9
+					for tp: Vector3 in trunk_line():
+						front = maxf(front, tp.dot(u))
+					over = maxf(over, e - (front + body_radius() + LUNGE_KEEP * scale.x))
+				want["Left" if i == 0 else "Right"] = clampf(over / maxf(scale.x, 0.01), 0.0, TOE_MAX)
 	var any := false
 	for side: String in ["Left", "Right"]:
 		_toe[side] = move_toward(float(_toe[side]), float(want[side]), TOE_RATE * dt)
@@ -4199,6 +4286,8 @@ func _feet_clear(dt: float) -> void:
 	_sil_frame = -1      # (the figure as now drawn is measured afresh)
 	_legs_frame = -1
 
+const REEL_STANCE := 0.3      # metres (rig) from the hips, over the ground, a struck knight's feet are kept within
+const REEL_STEP := 0.1        # metres (rig) a struck knight's foot may be from its place before it steps
 const HIT_HOLD := 0.5         # metres (rig) a reeling foe's planted foot may be from the reaction's own before it steps
 func _feet_step(dt: float) -> void:
 	var xf := body.global_transform
@@ -4216,10 +4305,19 @@ func _feet_step(dt: float) -> void:
 	var worst_e := 0.0
 	var busy := false
 	var home := {}
+	# (the knight rocked back by a blow keeps both feet under him: the reactions throw the front leg out straight and
+	# sit the body back over the other, and with the feet planted where they stood that read as a one-legged pose held
+	# for a quarter of a second, not a man taking a heavy blow: CF39, feel pass 10. Each foot's place is kept within
+	# REEL_STANCE of the hips over the ground, and the foot left out in front steps back under him at once)
+	var reel := owned and feel and combat_steps and mirror > 0.0 and _hit_n != "" and _au.is_empty() and not old_wind
 	for side: String in ["Left", "Right"]:
 		var h: Vector3 = skin.point(side + "Foot")
 		h.y = 0.0
 		var hw: Vector3 = xf * h
+		if reel:
+			var hp: Vector3 = xf * skin.point("Hips")
+			var off := Vector2(hw.x - hp.x, hw.z - hp.z).limit_length(REEL_STANCE * s)
+			hw = Vector3(hp.x + off.x, hw.y, hp.z + off.y)
 		home[side] = hw
 		if not _ft.has(side):
 			_ft[side] = {"at": hw, "yaw": yaw_w + skin.foot_yaw(side), "step": false, "t": 0.0, "dur": 0.2, "from": hw, "fyaw": 0.0, "lift": 0.06}
@@ -4236,11 +4334,11 @@ func _feet_step(dt: float) -> void:
 	# through the leg floor in the middle of a flurry, the next cut landing 0.11 m off: CF23, feel pass 9. A foot
 	# left more than HIT_HOLD behind still steps)
 	var hold := owned and feel and combat_steps and mirror < 0.0 and _hit_n != "" and _au.is_empty()
-	if worst != "" and dt > 0.0 and worst_e > (HIT_HOLD if hold else ((0.05 if combat_steps else 0.025) if _ft_still > 0.3 else 0.17)) and (not busy or worst_e > 0.42):
+	if worst != "" and dt > 0.0 and worst_e > (HIT_HOLD if hold else (REEL_STEP if reel else ((0.05 if combat_steps else 0.025) if _ft_still > 0.3 else 0.17))) and (not busy or worst_e > 0.42):
 		var f2: Dictionary = _ft[worst]
 		f2.step = true
 		f2.t = 0.0
-		f2.dur = clampf(0.24 - speed * 0.05, 0.12, 0.24)
+		f2.dur = clampf(0.24 - speed * 0.05, 0.12, 0.24) if not reel else 0.13
 		f2.from = f2.at
 		f2.fyaw = f2.yaw
 		f2.lift = clampf(0.04 + worst_e * 0.2, 0.05, 0.12)

@@ -1,0 +1,11 @@
+{
+ "name": "hw_probe",
+ "kind": "probe",
+ "tag": "rtx",
+ "sha": "c12eb29ed0cd468d15b034cfbba37b97d69697cb",
+ "priority": 5,
+ "godot_args": [
+  "--quit-after",
+  "30"
+ ]
+}

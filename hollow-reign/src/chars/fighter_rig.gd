@@ -638,6 +638,12 @@ func _mass() -> float:
 var _finish := ""
 const FINISH_CLIP := {"Heavy": "sword_attack", "Guard-breaking": "shield_dash", "Counter": "lunge", "Armour-piercing": "lunge",
 	"Critical": "cut_c", "Finisher": "cut_c", "Fast": ""}
+## The cut just begun has had none of this frame's time yet (see `Duel`, "player_swing").
+func cut_late() -> void:
+	var d := get_process_delta_time() * time_scale
+	_t -= d
+	_au_t -= d
+
 func swing(dir: Vector2, time: float, finish: String = "") -> void:
 	if _present == "recall":
 		_present_stop()        # a cut thrown while the weapon is still forming: it is whole at once
@@ -2513,6 +2519,7 @@ var _pin_out := 1.0           # 0..1 over CLASH_IN after a foe's pin is let go
 var _pin_out_hand := Vector3.ZERO
 var _pin_out_blade := Vector3.UP
 const AU_REACH_MAX := 0.4     # metres (per scale) a cut's hands may be carried past the clip toward the body it meets
+const AU_REACH_DROP := 0.25   # metres (per scale) of that the hands may be lowered or raised: a giant's forward thigh is below a cut at the knight's shoulder
 const AU_REACH_BITE := 0.05   # metres inside the body's surface the reached blade is aimed
 
 ## The height (this fighter's own body units) a blow is aimed through: the opponent's chest, or a man's.
@@ -3080,6 +3087,7 @@ func _au_reach() -> Vector3:
 	var pw: Vector3 = g * (_au.pc as Vector3)
 	var aw: Vector3 = g * (_au.pa as Vector3)
 	var d := Vector3.ZERO
+	var drop := 0.0
 	var gap := 1e9
 	for p: Array in parts:
 		# (the blade, hand to the point it meets with, against each part: one already through a part needs no reach)
@@ -3088,15 +3096,21 @@ func _au_reach() -> Vector3:
 		if dd.length() - float(p[2]) < gap:
 			gap = dd.length() - float(p[2])
 			d = Vector3(dd.x, 0.0, dd.z)
-	var move := clampf(minf(gap + AU_REACH_BITE * scale.x, d.length()), 0.0, AU_REACH_MAX * scale.x)      # (over the ground only)
-	if move <= 0.0 or d.length() < 0.001:
+			drop = dd.y / maxf(dd.length(), 0.001)
+	# over the ground first; a part under or over the blade (a giant's forward thigh below a cut at the knight's
+	# shoulder: the sword's fourth cut passed 0.15 m over the Colossus' knee) is come down or up to as well
+	var want := gap + AU_REACH_BITE * scale.x
+	var move := clampf(minf(want, d.length()), 0.0, AU_REACH_MAX * scale.x)
+	var up := clampf(want * drop, -AU_REACH_DROP * scale.x, AU_REACH_DROP * scale.x) if (want > d.length() and want > 0.0) else 0.0
+	_au.reach_miss = maxf(want - Vector2(move, up).length(), 0.0) / maxf(scale.x, 0.01)      # (what the arm is not asked for: the body's, `_feet_short`)
+	if (move <= 0.0 or d.length() < 0.001) and absf(up) < 0.001:
 		_au.reach_v = Vector3.ZERO
 		return Vector3.ZERO
-	var v: Vector3 = g.basis.inverse() * (d.normalized() * move)
+	var v: Vector3 = g.basis.inverse() * ((d.normalized() * move if d.length() >= 0.001 else Vector3.ZERO) + Vector3(0, up, 0))
 	# (never drawn back in: an arm already out is not folded tighter than its elbow allows, so a part nearer than the
 	# blade's point is reached by carrying the hands across, over the ground, by as much as the whole move)
 	if v.z > 0.0:
-		v = Vector3(signf(v.x) * minf(Vector2(v.x, v.z).length(), AU_REACH_MAX), 0.0, 0.0)
+		v = Vector3(signf(v.x) * minf(Vector2(v.x, v.z).length(), AU_REACH_MAX), v.y, 0.0)
 	_au.reach_v = v
 	return v * w
 
@@ -3935,6 +3949,68 @@ func _feet_pass() -> void:
 		2: _feet_dodge()
 		3: _feet_walk(dt)
 		4: _feet_clip(dt)
+	_feet_short()
+
+## A lunge's leading foot stays behind the place its blade meets the body (CF27): the packs' twin-blade cuts stride
+## 0.9 m out from the hips with the hands 0.4 m behind the toes, so a knight who keeps his legs out of a giant's (the
+## duel's leg floor) cut the air in front of him, and one who did not stood beside its shins. The ankle is held
+## STRIDE_BEHIND short of the blade's contact point over the ground, the hips ride higher by what keeps that knee as
+## bent as the clip has it, and the other foot is drawn in under them if its leg would no longer reach. Any blade:
+## a long one meets the body far beyond its wielder's foot and is not touched. And where the cutting arm, at full
+## stretch, still stops short of the place the reach asked for (`_au_reach`), the knight leans in from the hips.
+const STRIDE_BEHIND := 0.3    # metres (body space) the leading ankle stays behind the blade's contact point
+const STRIDE_MIN := 0.12      # ... but no nearer its own hip joint than this, over the ground
+const LEAN_MAX := 0.55        # radians a cut may lean in from the hips
+const LEAN_RATE := 6.0        # rad/s into it
+const LEAN_BACK := 1.5        # rad/s out of it (held through a flurry, not a bow per cut)
+const LEAN_REACH := 0.7       # metres: a body further off than what the arm and this could not give is not leaned at (eased out over 0.3 m more)
+var cut_open := false         # the cut in hand is into an opening (`Duel`): only those lean in
+var _cut_lean := 0.0
+func _feet_short() -> void:
+	var want := 0.0
+	if owned and mirror > 0.0 and _au.has("pc"):
+		var w := smoothstep(float(_au.from), float(_au.hit), _au_t)
+		var lim := -(_au.pc as Vector3).z - STRIDE_BEHIND
+		var rise := 0.0
+		var put := {}
+		for side: String in ["Left", "Right"]:
+			var hip := skin.point(side + "UpLeg")
+			var an := skin.point(side + "Foot")
+			var allow := maxf(lim, -hip.z + STRIDE_MIN)
+			if w <= 0.0 or -an.z <= allow:
+				continue
+			var z2 := -lerpf(-an.z, allow, w)
+			var dy := hip.y - an.y
+			rise = maxf(rise, sqrt(maxf(dy * dy + (an.z - hip.z) * (an.z - hip.z) - (z2 - hip.z) * (z2 - hip.z), dy * dy)) - dy)
+			put[side] = Vector3(an.x, an.y, z2)
+		if not put.is_empty():
+			skin.shift_hips(Vector3(0, rise, 0))
+			for side: String in ["Left", "Right"]:
+				var an2: Vector3 = put.get(side, skin.point(side + "Foot"))
+				if not put.has(side):
+					var hip2 := skin.point(side + "UpLeg")
+					var far := skin.leg_len(side) * 0.98
+					var room := far * far - (an2.x - hip2.x) * (an2.x - hip2.x) - (an2.y - hip2.y) * (an2.y - hip2.y)
+					if (an2.z - hip2.z) * (an2.z - hip2.z) <= room:
+						continue
+					an2.z = hip2.z + signf(an2.z - hip2.z) * sqrt(maxf(room, 0.0))
+				skin.move_foot(side, an2)
+		if cut_open:
+			# (what the arm was not asked for, or could not give, is the body's, as long as a lean can give it at all;
+			# held like the reach through the contact and let go after it)
+			var hit := float(_au.hit)
+			var held := 1.0 if _au_t < hit else 1.0 - smoothstep(hit + 0.12 + float(_au.linger) * 0.4, hit + 0.4 + float(_au.linger) * 0.4, _au_t)
+			var need := (maxf(-skin.reach_short.z, 0.0) + float(_au.get("reach_miss", 0.0))) * held
+			var h := (_au.pc as Vector3).y - skin.point("Hips").y
+			if h > 0.2 and need > 0.0:
+				want = clampf(need / maxf(h, 0.35), 0.0, LEAN_MAX) * clampf(1.0 - (need - LEAN_REACH) / 0.3, 0.0, 1.0)
+	var m := _feet_mode()
+	if m > 1:
+		_cut_lean = 0.0      # (a sidestep, a roll or a foe's blow has its own feet and its own change of pose)
+		return
+	_cut_lean = move_toward(_cut_lean, want, (LEAN_RATE if want > _cut_lean else LEAN_BACK) * get_process_delta_time() * time_scale)
+	if _cut_lean > 0.001:
+		skin.lean_hips(_cut_lean)
 
 func _feet_step(dt: float) -> void:
 	var xf := body.global_transform

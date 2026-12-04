@@ -1,0 +1,100 @@
+seed-7 Ashen Sentinel bot fight, headless 30 fps, --bladelog --leglog (LEGLOG): f354-378 is 11.8-12.6 s (SURGE), f360-402 is 12.0-13.4 s, f389-398 is 13.0-13.3 s (DOUBLE SLASH)
+BEFORE (09f9ec2, sword): see feel6_sentinel_seed7_leglog.txt AFTER
+  f0-9999 (n 430) floor between legs min -0.14 (f220), frames<0: 5, < -0.1: 1 | nearest parts 3D min 0.04, frames<0: 0 | centres min 1.43 | trunks min 0.36
+  f354-378 (n 25) floor between legs min 0.04 (f364), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.32, frames<0: 0 | centres min 1.74 | trunks min 0.65
+  f360-402 (n 43) floor between legs min -0.01 (f392), frames<0: 1, < -0.1: 0 | nearest parts 3D min 0.15, frames<0: 0 | centres min 1.43 | trunks min 0.78
+AFTER (feel pass 7), sword
+  f0-9999 (n 430) floor between legs min -0.03 (f220), frames<0: 1, < -0.1: 0 | nearest parts 3D min 0.12, frames<0: 0 | centres min 1.47 | trunks min 0.33
+  f354-378 (n 25) floor between legs min 0.09 (f354), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.27, frames<0: 0 | centres min 1.86 | trunks min 0.79
+  f360-402 (n 43) floor between legs min 0.11 (f389), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.23, frames<0: 0 | centres min 1.50 | trunks min 0.68
+AFTER (feel pass 7), twin blades (the same seed is another fight: f105-131 is the first flurry)
+  f0-9999 (n 430) floor between legs min -0.08 (f120), frames<0: 2, < -0.1: 0 | nearest parts 3D min 0.05, frames<0: 0 | centres min 2.04 | trunks min 0.53
+
+AFTER, sword, every frame 11.8-13.4 s:
+LEGLOG f354 t 11.05 IDLE p SWING: floor between the legs 0.09 m, nearest parts 0.27 m (foot L/foot R r 0.15/0.34), trunks 0.87, centres 2.10, p_back -1.00 f_back -0.07
+LEGLOG f355 t 11.08 IDLE p SWING: floor between the legs 0.36 m, nearest parts 0.47 m (foot L/foot R r 0.15/0.34), trunks 0.85, centres 2.15, p_back -0.99 f_back -0.04
+LEGLOG f356 t 11.12 IDLE p SWING: floor between the legs 0.36 m, nearest parts 0.47 m (foot L/foot R r 0.15/0.34), trunks 0.90, centres 2.19, p_back -0.97 f_back -0.02
+LEGLOG f357 t 11.15 IDLE p SWING: floor between the legs 0.37 m, nearest parts 0.49 m (foot L/foot R r 0.15/0.34), trunks 0.84, centres 2.24, p_back -0.94 f_back 0.00
+LEGLOG f358 t 11.18 IDLE p FREE: floor between the legs 0.50 m, nearest parts 0.61 m (foot L/foot R r 0.15/0.34), trunks 1.00, centres 2.43, p_back -0.77 f_back 0.03
+LEGLOG f359 t 11.22 STAGGER p SWING: floor between the legs 0.74 m, nearest parts 0.96 m (thigh L/thigh L r 0.16/0.33), trunks 0.79, centres 2.22, p_back -1.07 f_back 0.12
+LEGLOG f360 t 11.23 STAGGER p SWING: floor between the legs 0.58 m, nearest parts 0.89 m (foot L/foot L r 0.15/0.30), trunks 0.96, centres 2.15, p_back -1.18 f_back 0.15
+LEGLOG f361 t 11.24 STAGGER p SWING: floor between the legs 0.46 m, nearest parts 0.81 m (foot L/foot L r 0.15/0.30), trunks 0.96, centres 2.07, p_back -1.28 f_back 0.18
+LEGLOG f362 t 11.25 STAGGER p SWING: floor between the legs 0.34 m, nearest parts 0.73 m (foot L/foot L r 0.15/0.30), trunks 0.94, centres 2.00, p_back -1.39 f_back 0.21
+LEGLOG f363 t 11.26 STAGGER p SWING: floor between the legs 0.22 m, nearest parts 0.66 m (foot L/foot L r 0.15/0.30), trunks 0.96, centres 1.97, p_back -1.44 f_back 0.23
+LEGLOG f364 t 11.27 STAGGER p SWING: floor between the legs 0.17 m, nearest parts 0.62 m (foot L/foot L r 0.15/0.30), trunks 1.01, centres 2.00, p_back -1.43 f_back 0.26
+LEGLOG f365 t 11.29 STAGGER p SWING: floor between the legs 0.17 m, nearest parts 0.61 m (foot L/foot L r 0.15/0.30), trunks 1.04, centres 2.03, p_back -1.43 f_back 0.28
+LEGLOG f366 t 11.30 STAGGER p SWING: floor between the legs 0.18 m, nearest parts 0.61 m (foot L/foot L r 0.15/0.30), trunks 1.05, centres 2.05, p_back -1.43 f_back 0.31
+LEGLOG f367 t 11.31 STAGGER p SWING: floor between the legs 0.18 m, nearest parts 0.61 m (foot L/foot L r 0.15/0.30), trunks 1.06, centres 2.07, p_back -1.44 f_back 0.33
+LEGLOG f368 t 11.32 STAGGER p SWING: floor between the legs 0.17 m, nearest parts 0.61 m (foot L/foot L r 0.15/0.30), trunks 1.09, centres 2.10, p_back -1.43 f_back 0.36
+LEGLOG f369 t 11.33 STAGGER p SWING: floor between the legs 0.18 m, nearest parts 0.61 m (foot L/foot L r 0.15/0.30), trunks 1.11, centres 2.11, p_back -1.44 f_back 0.38
+LEGLOG f370 t 11.34 STAGGER p SWING: floor between the legs 0.26 m, nearest parts 0.65 m (foot L/foot L r 0.15/0.30), trunks 1.10, centres 2.10, p_back -1.53 f_back 0.45
+LEGLOG f371 t 11.34 STAGGER p SWING: floor between the legs 0.45 m, nearest parts 0.76 m (foot L/foot L r 0.15/0.30), trunks 1.10, centres 2.10, p_back -1.54 f_back 0.46
+LEGLOG f372 t 11.35 STAGGER p SWING: floor between the legs 0.36 m, nearest parts 0.70 m (foot L/foot L r 0.15/0.30), trunks 1.10, centres 2.09, p_back -1.54 f_back 0.46
+LEGLOG f373 t 11.36 STAGGER p SWING: floor between the legs 0.38 m, nearest parts 0.71 m (foot L/foot L r 0.15/0.30), trunks 1.08, centres 2.08, p_back -1.58 f_back 0.48
+LEGLOG f374 t 11.37 STAGGER p SWING: floor between the legs 0.58 m, nearest parts 0.84 m (foot L/foot L r 0.15/0.30), trunks 1.06, centres 2.06, p_back -1.62 f_back 0.51
+LEGLOG f375 t 11.40 STAGGER p SWING: floor between the legs 0.78 m, nearest parts 0.91 m (chest/thigh L r 0.19/0.33), trunks 1.02, centres 2.01, p_back -1.73 f_back 0.57
+LEGLOG f376 t 11.44 STAGGER p SWING: floor between the legs 0.96 m, nearest parts 1.02 m (chest/thigh L r 0.19/0.33), trunks 0.98, centres 1.96, p_back -1.84 f_back 0.62
+LEGLOG f377 t 11.47 STAGGER p SWING: floor between the legs 1.08 m, nearest parts 1.04 m (chest/thigh R r 0.19/0.31), trunks 0.93, centres 1.91, p_back -1.94 f_back 0.67
+LEGLOG f378 t 11.50 STAGGER p SWING: floor between the legs 1.12 m, nearest parts 1.03 m (chest/thigh R r 0.19/0.31), trunks 0.94, centres 1.86, p_back -2.04 f_back 0.72
+LEGLOG f379 t 11.54 STAGGER p SWING: floor between the legs 1.01 m, nearest parts 1.09 m (chest/thigh R r 0.19/0.31), trunks 0.99, centres 1.81, p_back -2.13 f_back 0.76
+LEGLOG f380 t 11.57 STAGGER p SWING: floor between the legs 0.91 m, nearest parts 1.08 m (foot R/foot L r 0.15/0.30), trunks 0.99, centres 1.76, p_back -2.22 f_back 0.80
+LEGLOG f381 t 11.60 STAGGER p SWING: floor between the legs 0.85 m, nearest parts 1.01 m (foot R/foot L r 0.15/0.30), trunks 0.96, centres 1.71, p_back -2.36 f_back 0.90
+LEGLOG f382 t 11.60 STAGGER p SWING: floor between the legs 0.73 m, nearest parts 0.89 m (foot R/foot L r 0.15/0.30), trunks 0.96, centres 1.71, p_back -2.36 f_back 0.90
+LEGLOG f383 t 11.60 STAGGER p SWING: floor between the legs 0.72 m, nearest parts 0.89 m (foot R/foot L r 0.15/0.30), trunks 0.96, centres 1.71, p_back -2.37 f_back 0.90
+LEGLOG f384 t 11.61 STAGGER p SWING: floor between the legs 0.72 m, nearest parts 0.89 m (foot R/foot L r 0.15/0.30), trunks 0.95, centres 1.70, p_back -2.37 f_back 0.90
+LEGLOG f385 t 11.64 STAGGER p SWING: floor between the legs 0.72 m, nearest parts 0.89 m (foot R/foot L r 0.15/0.30), trunks 0.90, centres 1.65, p_back -2.46 f_back 0.94
+LEGLOG f386 t 11.67 STAGGER p SWING: floor between the legs 0.65 m, nearest parts 0.83 m (foot R/foot L r 0.15/0.30), trunks 0.83, centres 1.60, p_back -2.55 f_back 0.98
+LEGLOG f387 t 11.71 STAGGER p SWING: floor between the legs 0.54 m, nearest parts 0.63 m (chest/thigh L r 0.19/0.33), trunks 0.72, centres 1.55, p_back -2.63 f_back 1.01
+LEGLOG f388 t 11.74 STAGGER p SWING: floor between the legs 0.38 m, nearest parts 0.48 m (foot L/foot R r 0.15/0.34), trunks 0.73, centres 1.50, p_back -2.71 f_back 1.04
+LEGLOG f389 t 11.77 STAGGER p SWING: floor between the legs 0.11 m, nearest parts 0.23 m (foot L/foot R r 0.15/0.34), trunks 0.89, centres 1.60, p_back -2.64 f_back 1.06
+LEGLOG f390 t 11.81 STAGGER p SWING: floor between the legs 0.17 m, nearest parts 0.31 m (foot L/foot R r 0.15/0.34), trunks 0.91, centres 1.62, p_back -2.64 f_back 1.09
+LEGLOG f391 t 11.84 STAGGER p SWING: floor between the legs 0.25 m, nearest parts 0.37 m (foot L/foot R r 0.15/0.34), trunks 0.77, centres 1.58, p_back -2.77 f_back 1.17
+LEGLOG f392 t 11.84 STAGGER p SWING: floor between the legs 0.14 m, nearest parts 0.28 m (foot L/foot R r 0.15/0.34), trunks 0.80, centres 1.63, p_back -2.71 f_back 1.17
+LEGLOG f393 t 11.84 STAGGER p SWING: floor between the legs 0.20 m, nearest parts 0.32 m (foot L/foot R r 0.15/0.34), trunks 0.77, centres 1.64, p_back -2.71 f_back 1.17
+LEGLOG f394 t 11.87 STAGGER p SWING: floor between the legs 0.20 m, nearest parts 0.32 m (foot L/foot R r 0.15/0.34), trunks 0.77, centres 1.64, p_back -2.74 f_back 1.20
+LEGLOG f395 t 11.91 STAGGER p SWING: floor between the legs 0.15 m, nearest parts 0.28 m (foot L/foot R r 0.15/0.34), trunks 0.81, centres 1.69, p_back -2.71 f_back 1.23
+LEGLOG f396 t 11.94 STAGGER p SWING: floor between the legs 0.21 m, nearest parts 0.35 m (foot L/foot R r 0.15/0.34), trunks 0.75, centres 1.68, p_back -2.75 f_back 1.25
+LEGLOG f397 t 11.97 STAGGER p SWING: floor between the legs 0.26 m, nearest parts 0.38 m (foot L/foot R r 0.15/0.34), trunks 0.70, centres 1.63, p_back -2.82 f_back 1.27
+LEGLOG f398 t 12.01 STAGGER p SWING: floor between the legs 0.21 m, nearest parts 0.31 m (foot L/foot R r 0.15/0.34), trunks 0.76, centres 1.62, p_back -2.85 f_back 1.29
+LEGLOG f399 t 12.04 STAGGER p SWING: floor between the legs 0.35 m, nearest parts 0.45 m (foot L/foot R r 0.15/0.34), trunks 0.72, centres 1.57, p_back -2.92 f_back 1.31
+LEGLOG f400 t 12.07 STAGGER p SWING: floor between the legs 0.41 m, nearest parts 0.54 m (foot L/foot R r 0.15/0.34), trunks 0.70, centres 1.55, p_back -3.00 f_back 1.37
+LEGLOG f401 t 12.08 STAGGER p SWING: floor between the legs 0.73 m, nearest parts 0.83 m (chest/thigh L r 0.19/0.33), trunks 0.68, centres 1.55, p_back -3.01 f_back 1.38
+LEGLOG f402 t 12.08 STAGGER p SWING: floor between the legs 0.72 m, nearest parts 0.82 m (chest/thigh L r 0.19/0.33), trunks 0.70, centres 1.54, p_back -3.01 f_back 1.38
+
+AFTER, twin blades, f100-135:
+LEGLOG f100 t 3.26 RECOVER p HURT: floor between the legs 1.79 m, nearest parts 1.86 m (thigh R/foot L r 0.18/0.30), trunks 2.44, centres 3.25, p_back 0.42 f_back -0.34
+LEGLOG f101 t 3.29 RECOVER p HURT: floor between the legs 1.88 m, nearest parts 1.93 m (thigh R/foot L r 0.18/0.30), trunks 2.43, centres 3.30, p_back 0.47 f_back -0.34
+LEGLOG f102 t 3.33 RECOVER p HURT: floor between the legs 1.98 m, nearest parts 2.02 m (thigh R/foot L r 0.18/0.30), trunks 2.42, centres 3.34, p_back 0.51 f_back -0.34
+LEGLOG f103 t 3.36 RECOVER p HURT: floor between the legs 2.02 m, nearest parts 2.07 m (thigh R/foot L r 0.18/0.30), trunks 2.40, centres 3.37, p_back 0.54 f_back -0.34
+LEGLOG f104 t 3.39 RECOVER p HURT: floor between the legs 2.04 m, nearest parts 2.09 m (thigh R/foot L r 0.18/0.30), trunks 2.38, centres 3.38, p_back 0.55 f_back -0.34
+LEGLOG f105 t 3.43 RECOVER p HURT: floor between the legs 2.00 m, nearest parts 2.04 m (thigh R/foot L r 0.18/0.30), trunks 2.20, centres 3.29, p_back 0.46 f_back -0.34
+LEGLOG f106 t 3.46 RECOVER p FREE: floor between the legs 1.92 m, nearest parts 1.96 m (thigh R/foot L r 0.18/0.30), trunks 1.67, centres 2.81, p_back -0.02 f_back -0.34
+LEGLOG f107 t 3.49 RECOVER p SWING: floor between the legs 0.87 m, nearest parts 0.98 m (foot L/foot L r 0.15/0.30), trunks 1.34, centres 2.51, p_back -0.32 f_back -0.34
+LEGLOG f108 t 3.53 RECOVER p SWING: floor between the legs 0.57 m, nearest parts 0.66 m (foot L/foot L r 0.15/0.30), trunks 0.93, centres 2.21, p_back -0.62 f_back -0.34
+LEGLOG f109 t 3.56 RECOVER p SWING: floor between the legs 0.38 m, nearest parts 0.41 m (foot L/foot L r 0.15/0.30), trunks 0.75, centres 2.09, p_back -0.74 f_back -0.34
+LEGLOG f110 t 3.59 RECOVER p SWING: floor between the legs 0.32 m, nearest parts 0.35 m (foot L/foot L r 0.15/0.30), trunks 0.61, centres 2.04, p_back -0.84 f_back -0.29
+LEGLOG f111 t 3.60 RECOVER p SWING: floor between the legs 0.17 m, nearest parts 0.23 m (foot L/foot L r 0.15/0.30), trunks 0.63, centres 2.07, p_back -0.82 f_back -0.29
+LEGLOG f112 t 3.63 RECOVER p SWING: floor between the legs 0.20 m, nearest parts 0.25 m (foot L/foot L r 0.15/0.30), trunks 0.63, centres 2.07, p_back -0.81 f_back -0.29
+LEGLOG f113 t 3.66 RECOVER p SWING: floor between the legs 0.16 m, nearest parts 0.22 m (foot L/foot L r 0.15/0.30), trunks 0.58, centres 2.11, p_back -0.78 f_back -0.29
+LEGLOG f114 t 3.70 RECOVER p SWING: floor between the legs 0.21 m, nearest parts 0.29 m (foot L/foot L r 0.15/0.30), trunks 0.65, centres 2.10, p_back -0.79 f_back -0.29
+LEGLOG f115 t 3.73 RECOVER p SWING: floor between the legs 0.23 m, nearest parts 0.31 m (foot L/foot L r 0.15/0.30), trunks 0.63, centres 2.07, p_back -0.82 f_back -0.29
+LEGLOG f116 t 3.76 RECOVER p SWING: floor between the legs 0.22 m, nearest parts 0.30 m (foot L/foot L r 0.15/0.30), trunks 0.55, centres 2.05, p_back -0.89 f_back -0.24
+LEGLOG f117 t 3.76 RECOVER p SWING: floor between the legs 0.15 m, nearest parts 0.23 m (foot L/foot L r 0.15/0.30), trunks 0.53, centres 2.10, p_back -0.84 f_back -0.24
+LEGLOG f118 t 3.80 IDLE p SWING: floor between the legs 0.20 m, nearest parts 0.28 m (foot L/foot L r 0.15/0.30), trunks 0.53, centres 2.10, p_back -1.02 f_back -0.05
+LEGLOG f119 t 3.83 IDLE p SWING: floor between the legs -0.02 m, nearest parts 0.07 m (foot L/foot L r 0.15/0.30), trunks 0.70, centres 2.32, p_back -0.97 f_back 0.11
+LEGLOG f120 t 3.86 IDLE p SWING: floor between the legs -0.08 m, nearest parts 0.05 m (foot L/foot L r 0.15/0.30), trunks 1.14, centres 2.60, p_back -0.84 f_back 0.26
+LEGLOG f121 t 3.90 IDLE p SWING: floor between the legs 0.32 m, nearest parts 0.40 m (foot L/foot L r 0.15/0.30), trunks 1.34, centres 2.75, p_back -0.83 f_back 0.40
+LEGLOG f122 t 3.93 IDLE p SWING: floor between the legs 0.73 m, nearest parts 0.77 m (foot L/foot L r 0.15/0.30), trunks 1.44, centres 2.88, p_back -0.82 f_back 0.52
+LEGLOG f123 t 3.96 IDLE p SWING: floor between the legs 1.06 m, nearest parts 1.18 m (foot L/foot R r 0.15/0.34), trunks 1.58, centres 3.01, p_back -0.80 f_back 0.64
+LEGLOG f124 t 4.00 IDLE p FREE: floor between the legs 1.14 m, nearest parts 1.23 m (foot L/foot L r 0.15/0.30), trunks 1.78, centres 3.26, p_back -0.65 f_back 0.74
+LEGLOG f125 t 4.03 IDLE p FREE: floor between the legs 1.34 m, nearest parts 1.37 m (foot L/foot L r 0.15/0.30), trunks 1.98, centres 3.47, p_back -0.53 f_back 0.83
+LEGLOG f126 t 4.06 IDLE p FREE: floor between the legs 1.46 m, nearest parts 1.48 m (foot L/foot L r 0.15/0.30), trunks 2.17, centres 3.65, p_back -0.44 f_back 0.91
+LEGLOG f127 t 4.10 IDLE p FREE: floor between the legs 1.55 m, nearest parts 1.57 m (foot L/foot L r 0.15/0.30), trunks 2.35, centres 3.80, p_back -0.36 f_back 0.99
+LEGLOG f128 t 4.13 IDLE p FREE: floor between the legs 1.63 m, nearest parts 1.65 m (foot L/foot L r 0.15/0.30), trunks 2.47, centres 3.94, p_back -0.29 f_back 1.05
+LEGLOG f129 t 4.16 IDLE p FREE: floor between the legs 1.69 m, nearest parts 1.71 m (foot L/foot L r 0.15/0.30), trunks 2.58, centres 4.05, p_back -0.24 f_back 1.12
+LEGLOG f130 t 4.20 IDLE p FREE: floor between the legs 1.86 m, nearest parts 1.89 m (foot L/foot L r 0.15/0.30), trunks 2.67, centres 4.15, p_back -0.20 f_back 1.17
+LEGLOG f131 t 4.23 IDLE p FREE: floor between the legs 2.15 m, nearest parts 2.19 m (foot L/foot L r 0.15/0.30), trunks 2.75, centres 4.24, p_back -0.16 f_back 1.22
+LEGLOG f132 t 4.26 IDLE p FREE: floor between the legs 2.36 m, nearest parts 2.40 m (foot L/foot L r 0.15/0.30), trunks 2.82, centres 4.31, p_back -0.13 f_back 1.27
+LEGLOG f133 t 4.30 IDLE p FREE: floor between the legs 2.51 m, nearest parts 2.55 m (foot L/foot L r 0.15/0.30), trunks 2.97, centres 4.38, p_back -0.11 f_back 1.31
+LEGLOG f134 t 4.33 IDLE p FREE: floor between the legs 2.51 m, nearest parts 2.54 m (foot L/foot L r 0.15/0.30), trunks 3.09, centres 4.43, p_back -0.09 f_back 1.35
+LEGLOG f135 t 4.36 IDLE p FREE: floor between the legs 2.51 m, nearest parts 2.55 m (foot L/foot L r 0.15/0.30), trunks 3.20, centres 4.48, p_back -0.07 f_back 1.38

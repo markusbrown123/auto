@@ -909,6 +909,7 @@ var clip_roll := 0.0          # radians the sword arm is turned about the line t
 var clip_axis := {}           # "Right"/"Left" -> the way the clip itself points a handle in that hand, this frame
 var clip_pitch := 0.0         # radians a whole-body clip is bowed toward the opponent about the lower spine (+ down)
 var clip_reach := Vector3.ZERO # rig body space: the placed hands of a whole-body clip are carried this far (a cut reaching a body)
+var reach_short := Vector3.ZERO # rig body space: how far the sword hand, its arm at full stretch, stopped short of where `clip_reach` put it
 var roll_chest := false       # `clip_roll` is taken at the chest (both arms together, a two-handed grip), not the sword arm
 const ROLL_CLAVICLE := 0.3    # share of `clip_roll` taken at the collar bone; the rest at the shoulder joint
 ## Rig pass (docs/ANIMATION_AUDIT.md, section 10). A second clip blended with the first, bone by bone, both playing:
@@ -1110,6 +1111,7 @@ func _place_hands(a: Animation, map: Dictionary, t: float, a2: Animation, map2: 
 	var h: float = rest["Hips"].origin.y
 	var hips: Vector3 = skel.get_bone_global_pose(bone["Hips"]).origin
 	var back := _canon.inverse()
+	reach_short = Vector3.ZERO
 	for side: String in ["Left", "Right"]:
 		var bw: float = clip_w
 		var key := "@" + side + "Hand"
@@ -1149,6 +1151,8 @@ func _place_hands(a: Animation, map: Dictionary, t: float, a2: Animation, map2: 
 				skel.set_bone_global_pose(ci, Transform3D(Basis(Quaternion(cl.normalized(), to.normalized())) * cg.basis, cg.origin))
 		var o := _limb(side + "Arm", side + "ForeArm", side + "Hand", goal, pole, 0.985, ELBOW_MIN)
 		skel.set_bone_global_pose(hi, Transform3D(hand.basis, o))
+		if side == "Right" and clip_reach != Vector3.ZERO:
+			reach_short = _back.basis * (goal - o)
 		if dbg_place:
 			print("PLACE %s %s t=%.2f want-got %.3f  before %.3f  reach %.3f of %.3f" % [clip, side, t, (want - o).length(), (want - hand.origin).length(), (want - sh).length(), (rest[side + "ForeArm"].origin - rest[side + "Arm"].origin).length() + (rest[side + "Hand"].origin - rest[side + "ForeArm"].origin).length()])
 
@@ -1278,6 +1282,20 @@ func shift_hips(d: Vector3) -> void:
 	var hi: int = bone["Hips"]
 	var cur := skel.get_bone_global_pose(hi)
 	skel.set_bone_global_pose(hi, Transform3D(cur.basis, cur.origin + _back.affine_inverse().basis * d))
+
+## Hinge the whole body forward at the hips by `a` radians, the feet left as and where they stand.
+func lean_hips(a: float) -> void:
+	var hi: int = bone["Hips"]
+	var feet := {}
+	for side: String in ["Left", "Right"]:
+		feet[side] = skel.get_bone_global_pose(bone[side + "Foot"])
+	var cur := skel.get_bone_global_pose(hi)
+	var ax := (_back.affine_inverse().basis.orthonormalized() * Vector3.RIGHT).normalized()
+	skel.set_bone_global_pose(hi, Transform3D(Basis(ax, -a) * cur.basis, cur.origin))
+	for side: String in ["Left", "Right"]:
+		_leg_to(side, (feet[side] as Transform3D).origin, (feet[side] as Transform3D).basis)
+	if not clip_axis.is_empty():
+		clip_axis = {"Right": hand_axis("Right"), "Left": hand_axis("Left")}      # (the blades go with the hands)
 
 func _leg_to(side: String, ankle: Vector3, basis: Basis) -> void:
 	var fi: int = bone[side + "Foot"]

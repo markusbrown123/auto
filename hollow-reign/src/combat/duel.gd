@@ -338,11 +338,10 @@ const OPEN_IN := 12.0         # 1/s: how fast the knight closes on an opening (t
 var _p_back_drawn := 0.0      # where the knight and the foe stood when the poses now drawn were taken
 var _f_back_drawn := 0.0
 const BODY_ROOM := 0.06       # metres kept between the two trunks over the ground (FighterRig.body_radius each)
-const LEG_ROOM := 0.08        # metres of floor kept between the knight's foremost leg and the foe's legs, along the line between them
-const LEG_SHORT := 0.7        # metres nearer than that a blade too short to reach from there may bring the legs
-const LEG_BLADE := [0.8, 0.88] # metres of blade (per knight's scale): no room kept below the first (twin blades), all of it from the second (an axe)
+const LEG_ROOM := 0.2         # metres of floor kept between the knight's foremost leg and the foe's legs, along the line between them (0.08 read as toe to toe)
 const LEG_EASE := 1.5         # m/s: how fast the room a stride needed is given back
 static var leg_floor: bool = not OS.get_cmdline_user_args().has("--nolegfloor")      # (dev: the trunks-only spacing of feel pass 3, to compare)
+var _in_tick := false         # the rules are being advanced (what they start now starts at the end of this frame)
 var _leg_need := -1e9         # p_back + f_back at which the legs last stood LEG_ROOM apart (eased down)
 const GUARD_MEET := 0.3       # metres in front of the body a foe's raised guard meets a cut
 const CUT_ROOM := 0.18        # metres past the blade's reach (per foe scale) that the step aims for
@@ -759,7 +758,9 @@ func _process(delta: float) -> void:
 		Stage.FIGHT:
 			if bot:
 				bot.tick(dt * ts)
+			_in_tick = true
 			sim.tick(dt * ts)
+			_in_tick = false
 			if _warn_ring_at >= 0.0 and sim.time >= _warn_ring_at and sim.b_state == DuelSim.B.WINDUP:
 				_warn_ring_at = -1.0
 				_ring(foe_rig.blade_mid(), Color(1.0, 0.16, 0.08), 1.2 * float(foe.rig.scale), 0.4)
@@ -858,11 +859,12 @@ func _footwork(dt: float) -> void:
 		# along the line between them (CF26: a lunge's front leg stood beside a staggered Sentinel's, whose trunk leaned
 		# away from the floor above, 0.4-0.66 m past its toes; reach does the rest, `_au_reach`). What a stride needed
 		# is given back at LEG_EASE, so a combo is not a step out and in again for every cut.
+		# (a lean into an opening is let go when the opening is over: the foe is walking off)
+		player_rig.cut_open = player_rig.cut_open and sim.boss_open()
 		if leg_floor:
-			# (a short blade has to come in between a giant's feet to reach its trunk at all: twin blades stood off by
-			# 0.15 m cut 0.2-0.4 m of air in front of the Sentinel and the Colossus, so its legs are let that much nearer)
-			var room := LEG_ROOM - LEG_SHORT * (1.0 - smoothstep(LEG_BLADE[0], LEG_BLADE[1], float(player_rig.weapon_len) / maxf(player_rig.scale.x, 0.01)))
-			var need := _p_back_drawn + _f_back_drawn + room - FighterRig.line_gap(player_rig, foe_rig)
+			# (every blade: a short one's stride is kept behind its own cut and its wielder leans in, `FighterRig._feet_short`,
+			# where it used to be let in between a giant's feet, CF27)
+			var need := _p_back_drawn + _f_back_drawn + LEG_ROOM - FighterRig.line_gap(player_rig, foe_rig)
 			_leg_need = maxf(need, _leg_need - LEG_EASE * dt)
 			# (outside an opening only the step in is held: a foe that comes to the knight to strike is met by the floor above)
 			var leg_back := _leg_need - f_back if sim.boss_open() else minf(_leg_need - f_back, 0.0)
@@ -1113,7 +1115,12 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 				ring_dir = -ring_dir       # comes at you from the other side
 		&"player_swing":
 			# step in until the blade will reach the body
+			player_rig.cut_open = bool(d.get("open", false))
 			player_rig.swing(DuelSim.dir_vec(d.dir), d.time, str(d.get("finish", "")))
+			if _in_tick and FighterRig.owned:
+				# (a cut buffered through a dodge or another cut starts at the end of the rules' own tick and has had none
+				# of this frame's time: its clip, a frame ahead, was through the body the frame before the cut landed)
+				player_rig.cut_late()
 			# (after the swing: the reach is that of the cut chosen; into a raised guard the blade is met in front of the body)
 			p_back_t = _cut_back(player_rig.reach() + (0.0 if d.get("open", false) else GUARD_MEET * float(foe.rig.scale)))
 			_cut_reach = player_rig.reach() if _cut_reach < 0.0 else lerpf(_cut_reach, player_rig.reach(), 0.5)

@@ -502,7 +502,7 @@ func _punish() -> void:
 		measure("punish after %s on %s: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest body to body (shoulder width) m, nearest centre to centre m, knight's blade to body at each landed cut m] %s" % [how, combo.id, str(row)])
 		ok(trunk >= -0.03, "punishing after %s, the knight's body stays out of the foe's (%.2f m)" % [how, trunk])
 		measure("punish after %s: least floor between the knight's foremost leg and the foe's legs while cutting %.2f m, frames more than 0.1 m past them %d" % [how, legs, legs_in])
-		if Duel.leg_floor and float(dt.player_rig.weapon_len) / dt.player_rig.scale.x >= float(Duel.LEG_BLADE[1]):
+		if Duel.leg_floor:
 			# (a frame or two of a new clip's stride may pass before the spacing answers it)
 			ok(legs_in <= 3, "punishing after %s, the knight's front leg stops short of the foe's legs (%d frames past them, least %.2f m)" % [how, legs_in, legs])
 		for g2: float in lands:

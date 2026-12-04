@@ -44,11 +44,16 @@ Order of work:
   (`duel.gd` `LEG_ROOM`, `FighterRig.leg_front` / `leg_back`). Seed-7 Sentinel fight, sword: frames with a leg past the
   foe's 93 → 5 of 430, at SURGE 14 → 0 of 25; centres at SURGE 1.14 → 1.72 m; punish matrix 94 → 92 of 98 at the body,
   worst 0.42 → 0.32 m.
-- [open] CF27 twin blades keep the old spacing (too short to reach a giant from behind its toes); the sword's fourth
-  cut on the Colossus is 0.11-0.15 m off since CF26.
-- [open] CF23 cuts still off the body: the axe under the Colossus' hips, a greatsword cut beside the Soldier after a
-  block, and the first twin cut after a dodge on the Sentinel (the cost of CF25); CF15 knight floor-contact and
-  follow-through pops. Not yet felt on a phone.
+- [done 2026-12-04, pass 7] CF27 twin blades plant short of a giant's legs like every other blade: a lunge's leading
+  foot stays behind the place its own blade meets the body (`FighterRig._feet_short`), the knight leans in from the
+  hips for what a straight arm cannot give, the reach comes down to a forward thigh, and a buffered cut's clip is no
+  longer a frame ahead of the rules (`Duel` "player_swing", `cut_late`). The 0.8 m blade threshold is gone and the
+  floor is 0.2 m (`LEG_ROOM`). Punish matrix 92 → 94 of 98 at the body, worst 0.32 → 0.11 m, no cut more than 0.15 m
+  off, no feel FAIL; twin blades' legs 0.6 m past the foe's toes → 0.08-0.12 m short of them; seed-7 Sentinel fight
+  DOUBLE SLASH floor 0.02-0.10 → 0.11-0.26 m.
+- [open] CF23 four cuts 0.07-0.11 m off, all on the Colossus as its right leg comes forward out of a hit (twin
+  `dw_double` and fifth cut, the sword's second): the foe's feet slide 0.4-0.7 m between hits; hold them through a hit
+  reaction. CF15 knight floor-contact and follow-through pops. Not yet felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

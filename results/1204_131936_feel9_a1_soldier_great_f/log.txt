@@ -1,0 +1,24 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 960×540 @ 30 FPS...
+--------------------------------------------------------------------------------
+Done recording movie at path: ~\hr-worker\tmp\1204_131936_feel9_a1_soldier_great_f\movie.avi
+250 frames at 30 FPS (movie length: 00:00:08:10), recorded in 00:00:10 (80% of real-time speed).
+CPU render time: 0.12 seconds (average: 0.46 ms/frame)
+GPU render time: 0.07 seconds (average: 0.28 ms/frame)
+Encoding time: 1.58 seconds (average: 6.31 ms/frame)
+--------------------------------------------------------------------------------
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+
+---worker---
+1204_131936_feel9_a1_soldier_great_f on rtx (Windows AMD64), ok
+limits (s): {"checkout": 900, "encode": 120, "import": 600, "render": 300, "texture_import": 900, "upload": 600}
+[attempt 1] import: exit code 0 after 183.6 s
+[attempt 1] render: exit code 0 after 12.0 s
+[attempt 1] encode: exit code 0 after 2.0 s

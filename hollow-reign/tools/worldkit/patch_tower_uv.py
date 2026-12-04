@@ -37,6 +37,26 @@ for m in j["meshes"]:
         if "min" in a:
             a["min"] = [float(x) for x in uv.min(0)]; a["max"] = [float(x) for x in uv.max(0)]
         done += 1
+# (v9) the same surface read Poly Haven's wall mask through this piece's own atlas cells: a soot blob, rings and a
+# seam that belong to another mesh. Its mask UV now rests on a clean spot of that mask (no leak, stain or moss).
+CLEAN = (0.7188, 0.8438)
+for m in j["meshes"]:
+    for p in m["primitives"]:
+        if "material" not in p or j["materials"][p["material"]]["name"] != "kit_wall" or "TEXCOORD_1" not in p["attributes"]:
+            continue
+        a = j["accessors"][p["attributes"]["TEXCOORD_1"]]
+        bv = j["bufferViews"][a["bufferView"]]
+        assert a["componentType"] == 5126 and bv.get("byteStride", 0) in (0, 8)
+        off = bin0 + bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+        uv = np.frombuffer(bytes(b[off:off + a["count"] * 8]), dtype="<f4").reshape(-1, 2).copy()
+        if abs(float(uv[:, 0].max()) - float(uv[:, 0].min())) < 1e-4:
+            print("mask already rested"); continue
+        uv[:, 0] = CLEAN[0]
+        uv[:, 1] = CLEAN[1]
+        b[off:off + a["count"] * 8] = uv.astype("<f4").tobytes()
+        if "min" in a:
+            a["min"] = [CLEAN[0], CLEAN[1]]; a["max"] = [CLEAN[0], CLEAN[1]]
+        done += 1
 if done:
     js = json.dumps(j, separators=(",", ":")).encode()
     js += b" " * ((4 - len(js) % 4) % 4)

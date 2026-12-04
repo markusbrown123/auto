@@ -446,13 +446,29 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	# the yard's masonry up each, standing a parapet's height over the treads, coped; and a nosing of dressed stone on
 	# every tread, so the flight is one stone with the coping (the treads themselves are the route's mesh)
 	_raked(bx, "kit_wall", Vector3(11.62, 2.9, -95.0), Vector3(11.62, 2.9, -109.5), 3.85, 8.45, Vector3(0.38, 0, 0))
-	_bx(bx, "kit_cope", Vector3(0.52, 0.14, 15.3), Vector3(11.81, 6.2, -102.25), Basis(Vector3.RIGHT, atan(4.6 / 14.5)))
+	# (v9: the coping in stones a metre or so long with open joints, each a little out of line; a nosing is a square
+	# bar set on its edge, so a tread's edge is a chamfer and not a box's corner)
+	var crng := RandomNumberGenerator.new()
+	crng.seed = 9107
+	var ra := atan(4.6 / 14.5)
+	var t0 := 0.0
+	while t0 < 0.999:
+		var l := minf(crng.randf_range(0.8, 1.3) / 15.21, 1.0 - t0)
+		var tm := t0 + l * 0.5
+		_bx(bx, "kit_cope", Vector3(0.52 + crng.randf_range(-0.02, 0.03), 0.14, l * 15.21 - 0.03), Vector3(11.81, lerpf(3.85, 8.45, tm) + 0.07 + crng.randf_range(-0.008, 0.008), lerpf(-95.0, -109.5, tm)), Basis(Vector3.RIGHT, ra))
+		t0 += l
 	_raked(bx, "kit_wall", Vector3(5.0, 4.2, -114.5), Vector3(12.0, 4.2, -114.5), 5.15, 8.45, Vector3(0, 0, 0.36))
-	_bx(bx, "kit_cope", Vector3(7.8, 0.14, 0.5), Vector3(8.5, 6.85, -114.32), Basis(Vector3.BACK, atan(3.3 / 7.0)))
+	var rb := atan(3.3 / 7.0)
+	t0 = 0.0
+	while t0 < 0.999:
+		var l := minf(crng.randf_range(0.8, 1.3) / 7.74, 1.0 - t0)
+		var tm := t0 + l * 0.5
+		_bx(bx, "kit_cope", Vector3(l * 7.74 - 0.03, 0.14, 0.5 + crng.randf_range(-0.02, 0.03)), Vector3(lerpf(5.0, 12.0, tm), lerpf(5.15, 8.45, tm) + 0.07 + crng.randf_range(-0.008, 0.008), -114.32), Basis(Vector3.BACK, rb))
+		t0 += l
 	for st: int in 23:
-		_bx(bx, "kit_cope", Vector3(2.5, 0.05, 0.1), Vector3(13.25, lerpf(3.2, 7.8, float(st) / 22.0) - 0.012, lerpf(-95.0, -109.5, float(st) / 23.0) + 0.025))
+		_bx(bx, "kit_cope", Vector3(2.5, 0.06, 0.06), Vector3(13.25, lerpf(3.2, 7.8, float(st) / 22.0) - 0.04, lerpf(-95.0, -109.5, float(st) / 23.0) + 0.0), Basis(Vector3.RIGHT, PI * 0.25))
 	for st: int in 16:
-		_bx(bx, "kit_cope", Vector3(0.1, 0.05, 2.5), Vector3(lerpf(5.0, 12.0, float(st) / 16.0) - 0.025, lerpf(4.5, 7.8, float(st) / 15.0) - 0.012, -115.75))
+		_bx(bx, "kit_cope", Vector3(0.06, 0.06, 2.5), Vector3(lerpf(5.0, 12.0, float(st) / 16.0), lerpf(4.5, 7.8, float(st) / 15.0) - 0.04, -115.75), Basis(Vector3.BACK, PI * 0.25))
 	await route._tick()
 	# the guardhouse: a room of its own, its door hanging from one hinge (x -16..-8, z -96..-106)
 	var gh := Vector3(-12.0, 3.2, -101.0)
@@ -726,8 +742,10 @@ static func after(n: Node3D) -> void:
 				_step = WorldKit.material("kit_ashlar", "fortress", true).duplicate()
 				# (trodden: darker than a pier's face. v6: and greyer: in full sun on the RTX worker the cream marble's own
 				# colour made the outer yard's stair a flight of pale sand blocks)
-				(_step as ShaderMaterial).set_shader_parameter("tint", Vector3(0.36, 0.35, 0.335))
-				(_step as ShaderMaterial).set_shader_parameter("desat", 0.75)
+				# (v9: cooler and darker again: flat to the sun they were still cream boxes on the RTX worker)
+				(_step as ShaderMaterial).set_shader_parameter("tint", Vector3(0.25, 0.255, 0.262))
+				(_step as ShaderMaterial).set_shader_parameter("desat", 0.95)
+				(_step as ShaderMaterial).set_shader_parameter("wear", 1.6)
 				(_step as ShaderMaterial).set_shader_parameter("rough_add", 0.15)
 			mi.material_override = _step
 		else:

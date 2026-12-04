@@ -82,8 +82,10 @@ void fragment() {
 	if (wear > 0.0) {
 		vec3 wn = normalize(wnrm);
 		float along = abs(wn.x) > abs(wn.z) ? wpos.z : wpos.x;
-		float n1 = texture(detail_tex, vec2(along, wpos.y) * 0.11).a;
-		float n2 = texture(detail_tex, vec2(along * 0.37 + 0.3, wpos.y * 0.31)).a;
+		// (v9: on what faces up the blotches run over x and z; along one axis alone a stair's treads were plain)
+		vec2 wq = abs(wn.y) > 0.6 ? wpos.xz : vec2(along, wpos.y);
+		float n1 = texture(detail_tex, wq * 0.11).a;
+		float n2 = texture(detail_tex, wq * 0.37 + 0.3).a;
 		float streak = texture(detail_tex, vec2(along * 0.6, wpos.y * 0.035)).a;
 		alb *= 1.0 + ((n1 - 0.5) * 2.4 + (n2 - 0.5) * 1.2) * wear;
 		float run = smoothstep(0.52, 0.66, streak) * (1.0 - abs(wn.y)) * wear;

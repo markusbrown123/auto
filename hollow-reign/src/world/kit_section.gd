@@ -19,8 +19,13 @@ static func _solid(n: Node3D, boxes: Array) -> void:
 	# What the dressing treats as masonry (CourtDress.Bins.solid): the kit's walls as plain boxes, never drawn.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tall: Array = []
 	for b: Array in boxes:
 		Future._box(st, b[1], b[0])
+		if (b[1] as Vector3).y >= 4.0:
+			tall.append(b)
+	# (v12: and what throws its shade over the yards' water, `_shade_set`)
+	_shade[str(n.name)] = tall
 	var mi := MeshInstance3D.new()
 	mi.name = "KitSolid"
 	mi.mesh = st.commit()
@@ -585,6 +590,7 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	cliff(rocks, "cliff_nama_b", 24.0, 67.0, 160.0, 1.1, 2.5)
 	rocks.commit()
 	_feet_flush(route, n, 4102)
+	_ravine(route, n)
 	var at := Vector3(0, 0, 58.6)
 	for sx: float in [-1.0, 1.0]:
 		_bx(bx, "kit_wall", Vector3(3.4, 7.0, 4.6), at + Vector3(sx * 3.6, 2.6, 2.2))
@@ -621,6 +627,13 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 		falls.append(Vector3(x, CourtRoute.terrain(x, z), z))
 		x += 1.0 if x < -26.0 or x > CourtRoute.cliff_x(CourtRoute.RAVINE_Z) - 2.0 else 2.0
 	route._water(n, falls, 3.0)
+	# (v12) the falls' white water greyer and dimmer: down the gorge's shaded wall it was a glowing white ribbon, the
+	# brightest thing in the ravine
+	var wmi := n.get_child(n.get_child_count() - 1) as MeshInstance3D
+	if wmi != null and wmi.material_override is ShaderMaterial:
+		var wm := (wmi.material_override as ShaderMaterial).duplicate() as ShaderMaterial
+		wm.set_shader_parameter("foam", Color(0.44, 0.49, 0.52))
+		wmi.material_override = wm
 	await route._tick()
 	# the bridge's piers (masonry) and rails (bronze); its deck is a floor
 	for z2: float in [-36.0, -43.0, -50.0]:
@@ -652,9 +665,11 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	for i in 26:
 		var rx := rng.randf_range(-70.0, -12.0)
 		var rz := rng.randf_range(-58.0, 64.0)
-		var rs := rng.randf_range(0.8, 3.0)
+		# (v12: a third bigger; the draws from `rng` as they were, so nothing else on the hill moves)
+		var rs0 := rng.randf_range(0.8, 3.0)
+		var rs := rs0 * 1.35
 		stones.append(CourtRoute._rock_at(rng, Vector3(rx, lerpf(_seat(rx, rz, rs * 0.6), CourtRoute.built_y(rx, rz), 0.3) - rs * 0.2, rz), Vector3(rs * 1.3, rs * 0.8, rs)))
-		for k2 in int(rs * 2.5):
+		for k2 in int(rs0 * 2.5):
 			var ta := rng.randf() * TAU
 			_tuft_at(tufts, rng, Vector3(rx + cos(ta) * rs * rng.randf_range(1.0, 1.7), 0, rz + sin(ta) * rs * rng.randf_range(0.9, 1.5)), rng.randf_range(0.7, 1.3))
 	for i in 10:
@@ -665,6 +680,7 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 			stones.append(CourtRoute._rock_at(rng, Vector3(wx, lerpf(_seat(wx, wz, ws * 1.2), CourtRoute.built_y(wx, wz), 0.5) - ws * 0.5, wz), Vector3(ws * 1.5, ws * 1.3, ws)))
 	route._rocks(n, stones)
 	_turf_batch(n, tufts, "KitStoneTurf", [0.3, 0.35, 0.2, 0.15])
+	_hill_outcrops(route, n)
 	await route._tick()
 	# what lies by the road: two dead trees, a dead walker against a slab, a wreck in the turf, a boundary stone
 	await route._prop(n, "road_dead_tree", 7.5, Vector3(-9.0, CourtRoute.terrain(-9.0, 10.0), 10.0), 120.0, 0.0, 1)
@@ -676,6 +692,83 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	s.commit()
 	route._tufts(n, -60.0, 16.0, -62.0, 66.0, 1500, 77)
 	route._lamp(n, Vector3(0.0, 2.6, 53.0), Color("#9ff0e0"), 1.0, 7.0)
+
+## (v12) Outcrops on the hill above the road, scanned faces 4 to 6 m high turned to the road, their feet in the turf:
+## from the road the hill's stones (faceted, 1 to 3 m, most of them 30 m off and more) read as a few pebbles.
+static func _hill_outcrops(route: CourtRoute, n: Node3D) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4121
+	var s := WorldKit.Set.new(n)
+	s.shadows = false
+	var pieces := ["rock_face_a", "cliff_nama_a", "rock_face_b", "cliff_mountain", "rock_face_a", "cliff_nama_a"]
+	var spots := [Vector2(-10, 42), Vector2(-15, 30), Vector2(-5, 17), Vector2(-19, 4), Vector2(-11, -12), Vector2(-24, -22)]
+	for i in spots.size():
+		var sp: Vector2 = spots[i]
+		var m := WorldKit.mesh(pieces[i])
+		if m == null:
+			continue
+		var tall := rng.randf_range(4.0, 6.0)
+		var sc := tall / m.get_aabb().size.y
+		cliff(s, pieces[i], sp.x, sp.y, 90.0 + rng.randf_range(-35.0, 35.0), sc, tall * rng.randf_range(0.36, 0.46))
+	s.ground = []
+	s.commit()
+	_feet_flush(route, n, 4122)
+
+## (v12) The ravine's walls: the land's own gorge is a smooth height field, its beds and joints only painted on
+## (court_ground `kit_rock`). Scanned faces now stand along both its sides in rows, each face its own piece, turned
+## and sized apart: one on the gorge's floor, its fronts a few metres out from the gorge's line, and over its heads a
+## second and, where the wall is tall enough, a third, each set back a little (a ledge where they meet) and tipped out
+## over the gorge. (The long cliff runs were tried first: a run's face curves back along its length, and only its middle
+## stood clear of the wall.)
+const RAVINE_ROW := ["cliff_nama_a", "rock_face_a", "cliff_mountain", "rock_face_b", "cliff_nama_b"]
+
+static func _ravine(route: CourtRoute, n: Node3D) -> void:
+	if OS.get_cmdline_user_args().has("--noravine"):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4111
+	var s := WorldKit.Set.new(n)
+	s.shadows = false
+	var k := 0
+	for side: float in [-1.0, 1.0]:
+		for row in 3:
+			var x := -36.0 + rng.randf_range(0.0, 3.0) + row * 2.5
+			while x < (-1.0 if row == 0 else -6.0 - row * 4.0):
+				var piece: String = RAVINE_ROW[(k * 2 + row + (1 if side > 0.0 else 0)) % RAVINE_ROW.size()]
+				var bb := WorldKit.mesh(piece).get_aabb()
+				var tall := rng.randf_range(6.5, 8.5) if row == 0 else rng.randf_range(5.5, 7.5)
+				var sc := tall / bb.size.y if piece != "cliff_nama_b" else rng.randf_range(0.6, 0.72)
+				var w := bb.size.x * sc
+				var front: float = [rng.randf_range(2.4, 3.2), rng.randf_range(4.4, 5.0), rng.randf_range(6.2, 6.8)][row]
+				var fz := CourtRoute.RAVINE_Z + side * front
+				# (the floor row's foot a metre into the floor at its front; the upper row's on the floor row's heads)
+				var foot := CourtRoute.terrain(x + w * 0.5, fz) - 1.0
+				if row > 0:
+					foot += rng.randf_range(5.0, 6.0) * row
+					if CourtRoute.terrain(x + w * 0.5, CourtRoute.RAVINE_Z + side * 10.0) < foot + 4.0:
+						x += w * 0.8      # (no wall left above the floor row here: leave it)
+						continue
+				_ravine_face(s, piece, x + w * 0.5, side, front, foot, sc, (0.0 if side < 0.0 else 180.0) + rng.randf_range(-14.0, 14.0), 0.0 if row == 0 else rng.randf_range(4.0, 9.0))
+				x += w * rng.randf_range(0.72, 0.85)
+				k += 1
+	s.lean = 0.0
+	s.commit()
+	_feet_flush(route, n, 4109)
+
+## One of the ravine's faces: `piece` with its front `front` metres out from the gorge's line on `side`, its foot at
+## height `foot`.
+static func _ravine_face(s: WorldKit.Set, piece: String, x: float, side: float, front: float, foot: float, sc: float, yaw: float, lean: float) -> void:
+	var m := WorldKit.mesh(piece)
+	if m == null:
+		return
+	var fz := CourtRoute.RAVINE_Z + side * front
+	var at := Vector3(x, foot, fz + side * m.get_aabb().end.z * sc)
+	s.lean = lean
+	s.ground = [Vector3(0, 1.0 / sc, 0), 1.6, Vector2.ZERO] if lean == 0.0 else []
+	s.add(piece, at, yaw, sc)
+	if lean == 0.0:
+		# (the floor row: scree and stones fallen from it at its foot)
+		_foot_of(piece, WorldKit.xf(at, yaw, sc))
 
 ## Section 1 (v3): the outer wall and its breach, the rubble yard, the guard post, the guardhouse, the stair and the
 ## wall-walk's curtain, the lane to the postern. Floors, ways, stops, rooms' insides, lamps and occluders as the route
@@ -851,6 +944,10 @@ static func barbican(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	# (v3 budget: one mesh for what casts a shadow and one for what does not: the gatehouse, its towers, bays and piers
 	# are seen together from the outer yard, and as pieces they were forty objects more than the old barbican)
 	s.merge = true
+	# (v12 budget: the inner bay its own band, z -130 and beyond. As one mesh its bounds reached to the winch yard's
+	# edge, z -138.4, and the whole gatehouse was drawn, and its shadow, from the yard looking away from it.)
+	s.cell = 30.0
+	s.cell_off = 130.0
 	# the gatehouse on the forecourt, and the passage behind it: two vaulted bays (the passage floor is 5.2 m wide and
 	# climbs a metre; the bays stand on the forecourt's level, their walls run down a metre below their pivots)
 	s.add("hr_fort_gatehouse", Vector3(0, COURT, -126.0))
@@ -987,6 +1084,7 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 		_bx(wb, "kit_cope", Vector3(12.2, 0.5, 2.7), Vector3(sx * 10.5, YARD + 0.25, -158.2))
 	_corbels(wb, Vector3(0, YARD, -156.9))
 	_boxes_commit(n, wb, "KitWinchStraps", {"kit_wall": _damp_wall(YARD)})
+	_winch_chain(n)
 	# (v10) the passage floor under the guardian's seat (CourtRoute.ENCOUNTERS, stop 4) and his feet
 	_blot(n, "KitSeatShade", Vector3(1.6, CourtRoute.built_y(1.6, -167.3) + 0.015, -167.3), Vector2(2.6, 3.2), 0.8)
 	s.add("hr_fort_well", Vector3(8.2, YARD, -144.5))
@@ -1052,7 +1150,9 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	var rm := MeshInstance3D.new()
 	rm.name = "KitMurderRoom"
 	rm.mesh = room.commit()
-	rm.material_override = WorldKit.material("kit_wall", "underground", true)
+	# (v12: the yard's rubble, damp at its foot, as the passage's own walls: in the underground's dressed stone, seen
+	# through its door from the passage, it read as one flat tan panel)
+	rm.material_override = _damp_wall(YARD)
 	n.add_child(rm)
 	route._lamp(n, mh + Vector3(0, 2.2, 0), Color("#ffb070"), 0.7, 4.0)
 
@@ -1061,6 +1161,7 @@ static var _dry: Material = null
 static var _step: Material = null
 
 static func after(n: Node3D) -> void:
+	_shade_set(n)
 	for nm: String in ["Pave", "Treads", "Road"]:
 		var mi := n.get_node_or_null(nm) as MeshInstance3D
 		if mi == null:
@@ -1085,6 +1186,40 @@ static func after(n: Node3D) -> void:
 				_dry = WorldKit.material("kit_pave", "fortress", true).duplicate()
 				(_dry as ShaderMaterial).set_shader_parameter("yard", 0.0)
 			mi.material_override = _dry
+
+## (v12) The yards' water told where the walls' shade lies (kit_surface.gdshader `shade_c`): the tall boxes of every
+## section built so far, the guardhouse's with them, and the way to the sun.
+static var _shade: Dictionary = {}
+static func _shade_set(n: Node3D) -> void:
+	var route := n.get_parent() as CourtRoute
+	var pave := WorldKit.material("kit_pave", "fortress", true) as ShaderMaterial
+	if pave == null or route == null or route.arena == null or route.arena.sun == null:
+		return
+	var boxes: Array = []
+	for k: String in _shade:
+		boxes.append_array(_shade[k])
+	if route.sections.has(1):
+		boxes.append([Vector3(-12.0, 6.0, -101.0), Vector3(8.4, 5.6, 10.4)])
+	var c := PackedVector4Array()
+	var h := PackedVector4Array()
+	for b: Array in boxes.slice(0, 28):
+		var at: Vector3 = b[0]
+		var hs: Vector3 = (b[1] as Vector3) * 0.5
+		c.append(Vector4(at.x, at.y, at.z, 0.0))
+		h.append(Vector4(hs.x, hs.y, hs.z, 0.0))
+	var n_ := c.size()
+	while c.size() < 28:
+		c.append(Vector4.ZERO)
+		h.append(Vector4.ZERO)
+	var to := route.arena.sun.basis.z.normalized()
+	# (the shader divides by each part of the way: none of them quite nought)
+	for ax in 3:
+		if absf(to[ax]) < 0.001:
+			to[ax] = 0.001
+	pave.set_shader_parameter("shade_c", c)
+	pave.set_shader_parameter("shade_s", h)
+	pave.set_shader_parameter("shade_n", n_)
+	pave.set_shader_parameter("sun_to", to)
 
 ## The far layer's part: the Ring's standing stones on the high ground beyond the keep, forty of them, a hundred
 ## metres high (docs/STORY_BIBLE.md; the far layer's own keep and sky stay).
@@ -1157,12 +1292,14 @@ static func dress(B: CourtDress.Bins, rng: RandomNumberGenerator, i: int) -> voi
 		# (its south and east faces, a fringe over its eave), on the guard post, the stair's side and the west wall,
 		# and chips of stone over the flags
 		for e: Array in [
-				[Vector3(-7.75, 7.35, -104.3), Vector3(0, 0, 3.2), Vector3(0, -2.4, 0), Vector3(1, 0, 0)],
-				[Vector3(-7.75, 7.35, -96.7), Vector3(0, 0, 1.1), Vector3(0, -3.5, 0), Vector3(1, 0, 0)],
+				# (v12: the hangings by the corners kept off the quoins, sprays and all: hung over them, the ivy showed
+				# through the V between two chamfered blocks as a dark wedge)
+				[Vector3(-7.75, 7.35, -103.8), Vector3(0, 0, 2.2), Vector3(0, -2.4, 0), Vector3(1, 0, 0)],
+				[Vector3(-7.75, 7.35, -97.7), Vector3(0, 0, 1.1), Vector3(0, -3.5, 0), Vector3(1, 0, 0)],
 				[Vector3(-7.26, 7.38, -99.2), Vector3(0, 0, 2.6), Vector3(0, -1.3, 0), Vector3(1, 0, 0)],
 				[Vector3(-9.3, 8.72, -104.6), Vector3(0, 0, 2.4), Vector3(1.78, -1.11, 0), Vector3(0.53, 0.85, 0)],
 				[Vector3(-11.2, 7.35, -95.75), Vector3(4.6, 0, 0), Vector3(0, -3.1, 0), Vector3(0, 0, 1)],
-				[Vector3(-14.9, 7.35, -95.75), Vector3(1.2, 0, 0), Vector3(0, -3.8, 0), Vector3(0, 0, 1)],
+				[Vector3(-14.5, 7.35, -95.75), Vector3(0.9, 0, 0), Vector3(0, -3.8, 0), Vector3(0, 0, 1)],
 				[Vector3(14.0, 7.15, -89.0), Vector3(2.4, 0, 0), Vector3(0, -2.6, 0), Vector3(0, 0, 1)],
 				[Vector3(11.3, 5.45, -100.6), Vector3(0, 0, 3.2), Vector3(0, -2.1, 0), Vector3(-1, 0, 0)],
 				[Vector3(-16.0, 8.7, -88.4), Vector3(0, 0, 4.4), Vector3(0, -3.2, 0), Vector3(1, 0, 0)],
@@ -1192,8 +1329,7 @@ static func dress(B: CourtDress.Bins, rng: RandomNumberGenerator, i: int) -> voi
 		# the winch's chain to the gatehouse, the firewood and stores under the arcade, a cart, the dead
 		# (v10: open links, not CourtDress._chain's plates, which read as a flat black ribbon; and the drum dressed: the
 		# chain's turns wound on it and an iron hoop at each end of the winding)
-		_ring_chain(B, Vector3(-8.8, 7.6, -144.5), Vector3(-3.6, 12.6, -156.8), 0.5, 0.22)
-		_drum(B, Vector3(-8.8, YARD, -144.5))
+		# (v12: the chain and the drum's turns are built with the winch, KitSection._winch_chain)
 		for bp: Array in [[-12.6, -152.3], [-12.0, -153.0], [-12.7, -153.8]]:
 			CourtDress._barrel(B, rng, CourtDress._on(float(bp[0]), float(bp[1])))
 		CourtDress._crate(B, rng, CourtDress._on(-12.4, -150.6), 0.7, 0.4)
@@ -1206,10 +1342,34 @@ static func dress(B: CourtDress.Bins, rng: RandomNumberGenerator, i: int) -> voi
 		CourtDress._bones(B, rng, Vector3(-2.2, 0, -160.2), 4)
 		CourtDress._bones(B, rng, Vector3(2.2, 0, -175.0), 3)
 
+## (v12) The winch's chain to the gatehouse and its turns on the drum, iron of the dressing's props: open links within
+## 30 m, and beyond that a plate a link (a link is then a few pixels long). As section-wide dressing they were eleven
+## thousand triangles drawn from the forecourt and the outer yard.
+static func _winch_chain(n: Node3D) -> void:
+	for far: bool in [false, true]:
+		var ib := CourtDress.Batch.new()
+		_ring_chain(ib, Vector3(-8.8, 7.6, -144.5), Vector3(-3.6, 12.6, -156.8), 0.5, 0.22, far)
+		_drum(ib, Vector3(-8.8, YARD, -144.5), far)
+		for i in ib.c.size():
+			var col := ib.c[i]
+			col.a = float(CourtDress.PROPS["iron"])
+			ib.c[i] = col
+		var mi := MeshInstance3D.new()
+		mi.name = "KitChain_far" if far else "KitChain"
+		mi.mesh = ib.mesh()
+		mi.material_override = CourtDress.mat("props")
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if far:
+			mi.visibility_range_begin = 30.0
+			mi.visibility_range_begin_margin = 2.0
+		else:
+			mi.visibility_range_end = 30.0
+			mi.visibility_range_end_margin = 2.0
+		n.add_child(mi)
+
 ## (v10) A hanging chain of open links `link` long from `a` to `b`, sagging `sag` (CourtDress._chain's curve): each
 ## link a ring of four iron bars, each turned a quarter from the last and through it.
-static func _ring_chain(B: CourtDress.Bins, a: Vector3, b: Vector3, sag: float, link: float) -> void:
-	var ib := B.at("iron", (a + b) * 0.5, false)
+static func _ring_chain(ib: CourtDress.Batch, a: Vector3, b: Vector3, sag: float, link: float, far: bool) -> void:
 	var length := a.distance_to(b) + absf(sag) * 1.2
 	var count := maxi(2, int(length / (link * 0.76)))
 	var prev := a
@@ -1218,22 +1378,24 @@ static func _ring_chain(B: CourtDress.Bins, a: Vector3, b: Vector3, sag: float, 
 		var q := a.lerp(b, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
 		var dir := q - prev
 		if dir.length() > 0.001:
-			_link(ib, Basis(Quaternion(Vector3.UP, dir.normalized())) * Basis(Vector3.UP, PI * 0.5 * (i % 2)), (prev + q) * 0.5, link)
+			_link(ib, Basis(Quaternion(Vector3.UP, dir.normalized())) * Basis(Vector3.UP, PI * 0.5 * (i % 2)), (prev + q) * 0.5, link, far)
 		prev = q
 
-## One link: its length along the basis's y, its width along x.
-static func _link(ib: CourtDress.Batch, bas: Basis, at: Vector3, link: float) -> void:
+## One link: its length along the basis's y, its width along x (`far`: one plate as long and as wide).
+static func _link(ib: CourtDress.Batch, bas: Basis, at: Vector3, link: float, far: bool = false) -> void:
 	var w := link * 0.58
 	var th := link * 0.14
 	var col := Color(0.9, 0.82, 0.74)
+	if far:
+		ib.box(Vector3(w * 0.8, link, th), Transform3D(bas, at), col)
+		return
 	for sx: float in [-1.0, 1.0]:
 		ib.box(Vector3(th, link, th), Transform3D(bas, at + bas * Vector3(sx * (w - th) * 0.5, 0, 0)), col)
 		ib.box(Vector3(w - th * 2.0, th, th), Transform3D(bas, at + bas * Vector3(0, sx * (link - th) * 0.5, 0)), col)
 
 ## (v10) The winch's drum (hr_fort_winch: its barrel 0.72 m round the x axis 1.4 m up, between flanges at x = +-1.25):
 ## five turns of the chain wound on it and a hoop of iron at each end of the winding.
-static func _drum(B: CourtDress.Bins, wo: Vector3) -> void:
-	var ib := B.at("iron", wo, false)
+static func _drum(ib: CourtDress.Batch, wo: Vector3, far: bool) -> void:
 	var axis := wo + Vector3(0, 1.4, 0)
 	var link := 0.22
 	var r := 0.72 + link * 0.1
@@ -1245,12 +1407,13 @@ static func _drum(B: CourtDress.Bins, wo: Vector3) -> void:
 			var p := axis + Vector3(x + float(k) / per * link * 0.62, r * cos(a), r * sin(a))
 			var tang := Vector3(0, -sin(a), cos(a))
 			var bas := Basis(Quaternion(Vector3.UP, tang)) * Basis(Vector3.UP, PI * 0.5 * (k % 2))
-			_link(ib, bas, p, link)
+			_link(ib, bas, p, link, far)
+	var hoop := 12 if far else 24
 	for x2: float in [-0.68, 0.68]:
-		for k2 in 24:
-			var a2 := TAU * k2 / 24.0
+		for k2 in hoop:
+			var a2 := TAU * k2 / float(hoop)
 			var p2 := axis + Vector3(x2, 0.745 * cos(a2), 0.745 * sin(a2))
-			ib.box(Vector3(0.09, 0.05, 0.2), Transform3D(Basis(Vector3.RIGHT, a2), p2), Color(0.7, 0.66, 0.62))
+			ib.box(Vector3(0.09, 0.05, 0.4 if far else 0.2), Transform3D(Basis(Vector3.RIGHT, a2), p2), Color(0.7, 0.66, 0.62))
 
 ## The road's loose stones (CourtRoute._rocks, every section) and the dressing's crags as scanned boulders. `xf`: where
 ## each faceted stone stood, its basis scaled to its half-size. They are batched: three boulders, each at its lowest
@@ -1308,20 +1471,30 @@ static func boulders(n: Node3D, xf: Array) -> void:
 			continue
 		var nm: String = names[b % 3]
 		var lods: Array = WorldKit.lods(nm)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = WorldKit.mesh(nm) if lods.size() < 2 else (lods[1] if b < 3 else lods[0])
-		mm.instance_count = list.size()
-		for i in list.size():
-			mm.set_instance_transform(i, list[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "KitRocks%d" % b
-		mmi.multimesh = mm
-		# (v3: each stone's foot taken into the ground; a stone's middle lies at the ground)
-		mmi.material_override = WorldKit.grounded(WorldKit.slots(nm)[0], "fortress", WorldKit.mesh(nm).get_aabb().get_center(), 0.16 if b < 3 else 0.3)
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = 60.0 if b < 3 else 140.0
-		n.add_child(mmi)
+		# (v12 budget: the middling stones at their lowest level too beyond 30 m from the batch's middle: from the
+		# forecourt the winch yard's were fifteen thousand triangles)
+		for far: bool in ([false, true] if b >= 3 and lods.size() >= 2 else [false]):
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = WorldKit.mesh(nm) if lods.size() < 2 else (lods[1] if b < 3 or far else lods[0])
+			mm.instance_count = list.size()
+			for i in list.size():
+				mm.set_instance_transform(i, list[i])
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "KitRocks%d%s" % [b, "_far" if far else ""]
+			mmi.multimesh = mm
+			# (v3: each stone's foot taken into the ground; a stone's middle lies at the ground)
+			mmi.material_override = WorldKit.grounded(WorldKit.slots(nm)[0], "fortress", WorldKit.mesh(nm).get_aabb().get_center(), 0.16 if b < 3 else 0.3)
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = 60.0 if b < 3 else 140.0
+			if b >= 3 and lods.size() >= 2:
+				if far:
+					mmi.visibility_range_begin = 30.0
+					mmi.visibility_range_begin_margin = 2.0
+				else:
+					mmi.visibility_range_end = 30.0
+					mmi.visibility_range_end_margin = 2.0
+			n.add_child(mmi)
 
 # ---------------------------------------------------------------- vegetation (v3)
 ## A batch of the route's grass cards (two crossed quads a tuft) redrawn with the kit's grass: the same places and

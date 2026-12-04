@@ -58,10 +58,12 @@ static func proxy() -> bool:
 static var _coarse: Dictionary = {}
 
 ## (v4) A piece at the coarsest level of detail its import made that still has a fifth of its triangles (its own mesh
-## if the import made none): for a far stand-in (Set.far_at). One mesh a piece, kept.
-static func coarse(piece: String) -> Mesh:
-	if _coarse.has(piece):
-		return _coarse[piece]
+## if the import made none): for a shadow proxy. One mesh a piece, kept. (v12) `part` 10: a tenth, for a far stand-in
+## (Set.far_at), seen from 40 m and more.
+static func coarse(piece: String, part: int = 5) -> Mesh:
+	var ck := "%s|%d" % [piece, part]
+	if _coarse.has(ck):
+		return _coarse[ck]
 	var m := mesh(piece)
 	var out: Mesh = m
 	if m is ArrayMesh:
@@ -76,7 +78,7 @@ static func coarse(piece: String) -> Mesh:
 			for l: Dictionary in sd.get("lods", []):
 				var raw: PackedByteArray = l.index_data
 				var n := raw.size() / (4 if wide else 2)
-				if n * 5 >= full and (best.is_empty() or n < best.size()):
+				if n * part >= full and (best.is_empty() or n < best.size()):
 					best = raw.to_int32_array() if wide else PackedInt32Array()
 					if not wide:
 						best.resize(n)
@@ -93,7 +95,7 @@ static func coarse(piece: String) -> Mesh:
 			st.set_material(m.surface_get_material(i))
 			st.commit(am)
 		out = am
-	_coarse[piece] = out
+	_coarse[ck] = out
 	return out
 
 static func available() -> bool:
@@ -229,7 +231,14 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			# (v9, the reviewer's item 8: the gate's ribs and bands shone like new copper beside weathered stone)
 			s.set_shader_parameter("rough_add", 0.22)
 			s.set_shader_parameter("spec_level", 0.35)
+		if slot == "kit_ceramic" and region == "fortress":
+			# (v12) the makers' housings in the yards (the winch's, the engine's) weathered as the stone round them, and a
+			# little darker: clean, they were plain white panels, the cheapest-looking thing in the winch yard
+			s.set_shader_parameter("wear", 0.9)
+			s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * 0.8)
 		if slot == "kit_cope":
+			# (v12: a fifth darker: in the sun the guardhouse's quoins and the stair's coping read as white blocks)
+			s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * 0.8)
 			s.set_shader_parameter("desat", 0.8)
 			s.set_shader_parameter("wear", 1.0)
 			s.set_shader_parameter("rough_add", 0.2)
@@ -372,6 +381,7 @@ class Set:
 	var cell := 0.0          # (v4) over 0, with `merge`: the merged meshes are cut in bands this deep along z, so that
 	                         # the part of a long yard behind the camera is not drawn (a merged mesh is culled whole)
 	var ground: Array = []   # [local ground point, blend (m), slope] for the next pieces added (scanned rocks; `grounded`)
+	var lean := 0.0          # (v12) degrees the next pieces are tipped forward, toward their own +Z (a rock face over a gorge)
 
 	func add(piece: String, at: Vector3, yaw_deg: float = 0.0, scale: float = 1.0, reg: String = "") -> void:
 		var m := WorldKit.mesh(piece)
@@ -379,6 +389,8 @@ class Set:
 			push_warning("WorldKit: no piece " + piece)
 			return
 		var x := WorldKit.xf(at, yaw_deg, scale)
+		if lean != 0.0:
+			x.basis = (Basis(Vector3.UP, deg_to_rad(yaw_deg)) * Basis(Vector3.RIGHT, deg_to_rad(lean))).scaled(Vector3.ONE * scale)
 		var names: Array = WorldKit.slots(piece)
 		count += 1
 		var r := region if reg == "" else reg
@@ -396,7 +408,7 @@ class Set:
 			var cuts: Array = [0.0, d1, d1 * 2.6, 0.0]
 			var mine: Array = []
 			if far_at > 0.0 and not OS.get_cmdline_user_args().has("--kitnofar"):
-				_far.append([chain[chain.size() - 1] if chain.size() > 1 else WorldKit.coarse(piece), x, names, r, mine])
+				_far.append([chain[chain.size() - 1] if chain.size() > 1 else WorldKit.coarse(piece, 10), x, names, r, mine])
 			for li in chain.size():
 				var mi := MeshInstance3D.new()
 				mine.append(mi)
@@ -411,6 +423,20 @@ class Set:
 					# (v3 budget: masonry drops to its imported lower levels sooner; it is drawn again in every shadow pass
 					# that reaches it, so this is the cheapest hundred thousand primitives in the yard)
 					mi.lod_bias = 0.6
+					if not low and WorldKit.proxy():
+						# (v12 budget) its shadow by a twin drawn only into the shadow maps, at coarser levels (a pass
+						# picks levels by the camera's distance, so the sun's cascade drew the masonry near the camera
+						# at full detail a second time)
+						mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+						var sh := MeshInstance3D.new()
+						mine.append(sh)
+						sh.name = "%s_%d_sh" % [piece, count]
+						sh.mesh = m
+						sh.transform = x
+						sh.material_override = WorldKit.material("kit_dark", "fortress")
+						sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+						sh.lod_bias = 0.15
+						into.add_child(sh)
 				if chain.size() > 1:
 					mi.visibility_range_begin = float(cuts[li])
 					mi.visibility_range_end = float(cuts[li + 1]) if li < chain.size() - 1 else 0.0
@@ -422,7 +448,7 @@ class Set:
 		if not low and WorldKit.proxy():
 			_cast.append([piece, x, band])
 		if low and far_at > 0.0 and not merge and not OS.get_cmdline_user_args().has("--kitnofar"):
-			_far.append([WorldKit.coarse(piece), x, names, r, []])
+			_far.append([WorldKit.coarse(piece, 10), x, names, r, []])
 		for i in names.size():
 			var key := "%s|%s|%d%s" % [names[i], r, band, "|low" if low else ""]
 			if not tools.has(key):

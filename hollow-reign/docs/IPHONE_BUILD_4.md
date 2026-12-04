@@ -47,20 +47,24 @@ peak memory) and copies it. Paste it into chat after a session.
 ## Known limits in this build
 - **Revised Chapter I** is partly unvoiced: new and changed lines show as subtitles over silence until recording is
   approved. Relic models are placeholders.
-- **Rebuilt fortress** (World Builder eleventh pass): the outer yard's paving is cool grey setts in dark, damp joints,
-  with standing water that lies round the stones and mirrors the sky faintly; ivy hangs and trails from wall heads and
-  eaves; the guardhouse has a pitched roof of thick dark slates between stone gables, its walls the curtain's grey, its
-  corners and the stair flanks' ends bonded with chipped quoins; dressed stone is one weathered grey throughout; the
-  outer yard's stairs have masonry flanks and coping; the gate arches' bronze ribs rest on stone corbels; the winch's
-  chain is open iron links, wound on its drum; the inner wall stands to its full height beside the gatehouse; under the
-  gate vaults the floor is stone with water in its joints; fallen wall lengths are broken slabs and strewn blocks; gate,
-  towers and piers have moulded stone bands. Outside the walls, the ravine and the hill's steeps are grey bedded stone
-  with scree and dark earth at their foot; scanned rock faces carry the same beds and stand in earth and fallen stones
-  with turf round them; stones and crags sit down into the slope; the hill stays whole behind you as you walk on; the
-  far citadel and the ring of standing stones stand back in a blue-grey haze. With the setting on, sun shadows in the
-  Courtyard are drawn to 50 m in one pass (the old Courtyard draws them to 80 m in two). Known limits: water mirrors only
-  the sky; the winch yard's west and north walls cast no sun shadow; far walls beyond 50 m cast none. Its textures are
-  computed at about 27 MB of video memory. None of this has run on a phone.
+- **Rebuilt fortress** (World Builder twelfth pass): the outer yard's paving is cool grey setts in dark, damp joints,
+  with standing water that lies round the stones and mirrors the sky faintly, and less of it where a wall's shade falls;
+  ivy hangs and trails from wall heads and eaves, clear of the stone corners; the guardhouse has a pitched roof of thick
+  dark slates between stone gables, its walls the curtain's grey, its corners and the stair flanks' ends bonded with
+  chipped quoins in a weathered grey; dressed stone is one weathered grey throughout, and the makers' pale housings on
+  the winch and the engine are weathered with it; the outer yard's stairs have masonry flanks and coping; the gate
+  arches' bronze ribs rest on stone corbels; the winch's chain is open iron links, wound on its drum; the inner wall
+  stands to its full height beside the gatehouse; under the gate vaults the floor is stone with water in its joints, and
+  the low room off the gate passage is built of the yard's own rubble; fallen wall lengths are broken slabs and strewn
+  blocks; gate, towers and piers have moulded stone bands. Outside the walls, the ravine is lined with scanned rock
+  faces in rows, one over another, with ledges where they meet and the upper ones leaning out over the gorge; the falls
+  come down it grey, not white; outcrops of scanned rock stand on the hill above the road among bigger stones; the
+  hill's steeps are grey bedded stone with scree and dark earth at their foot; the hill stays whole behind you as you
+  walk on; the tower on the hill and the far citadel stand back in a blue-grey haze, the tower with courses and slits.
+  With the setting on, sun shadows in the Courtyard are drawn to 50 m in one pass (the old Courtyard draws them to 80 m
+  in two), and close masonry casts its shadow from a simpler copy of itself. Known limits: water mirrors only the sky;
+  the winch yard's west and north walls cast no sun shadow; far walls beyond 50 m cast none. None of this has run on a
+  phone.
 - **Reflection probes** made scenery lose sunlight on the software renderer used for our captures. Whether the iPhone
   shows them correctly is exactly what this build checks: if surfaces look dark or flat, turn them off and say so.
 - **The forge with Progression v2:** while Orren speaks as you open it, the four tracks may scroll a little until he

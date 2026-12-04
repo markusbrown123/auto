@@ -1575,9 +1575,17 @@ func _split_cost(spec: String) -> void:
 				g.visible = false
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
+		if _args.has("splitdbg"):
+			var im: Image = get_viewport().get_texture().get_image()
+			if im:
+				im.save_png("%s/split_%s.png" % [_shot_dir, key.replace("/", "_")])
 		var p1: int = Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		var o1: int = Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 		print("split %-28s nodes=%4d primitives=%7d objects=%4d" % [pat, hit.size(), p0 - p1, o0 - o1])
+		if _args.has("splitdbg"):
+			for h: Array in hit.slice(0, 6):
+				var g2: GeometryInstance3D = h[0]
+				print("   ", get_path_to(g2), " aabb ", g2.global_transform * g2.get_aabb(), " at ", g2.global_position, " in tree ", g2.is_visible_in_tree(), " range ", g2.visibility_range_begin, "..", g2.visibility_range_end, " parent ", g2.visibility_parent)
 		for h: Array in hit:
 			if shadow_only:
 				(h[0] as GeometryInstance3D).cast_shadow = h[1]

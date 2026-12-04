@@ -59,6 +59,12 @@ uniform float water_sky = 0.42;        // how strongly standing water mirrors th
 uniform vec3 water_tint : source_color = vec3(0.5, 0.58, 0.66);   // the sky low over the yards
 uniform vec4 dry[24];                  // (v10) where something stands in a yard (x, z, its radius): water draws back from it
 uniform int dry_n = 0;
+// (v12) the yards' walls as boxes (KitSection._solid: middle, and half size), and the way to the sun: water in a wall's
+// shade mirrors a third of the sky (v11: in the shade the sky's tint, at its full strength, was the brightest thing)
+uniform vec4 shade_c[28];
+uniform vec4 shade_s[28];
+uniform int shade_n = 0;
+uniform vec3 sun_to = vec3(0.0, 1.0, 0.0);
 uniform vec3 emissive : source_color = vec3(0.0);
 // (v11) Scanned rock close up: beds in the world's level, a hand to an arm deep, each its own tone with a dark joint over
 // it and a lit lip under it, and upright joints, on what stands steep (the same beds as the ravine's walls,
@@ -259,5 +265,19 @@ void fragment() {
 	// (v11: held under 0.2: at a grazing angle across the yard a pool in a wall's shade mirrored the pale sky near the
 	// horizon at nearly its full strength, far brighter than the stone round it, and read as snow)
 	float fres = min(0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0), 0.2);
-	EMISSION = emissive + water_tint * fres * water_sky * sky_seen * water;
+	float lit = 1.0;
+	if (shade_n > 0 && water > 0.01) {
+		// (the way from the pool to the sun through each box: how far inside it, softened over the first 0.8 m)
+		vec3 inv = 1.0 / sun_to;
+		for (int i = 0; i < shade_n; i++) {
+			vec3 t1 = (shade_c[i].xyz - shade_s[i].xyz - wpos) * inv;
+			vec3 t2 = (shade_c[i].xyz + shade_s[i].xyz - wpos) * inv;
+			vec3 tn = min(t1, t2);
+			vec3 tx = max(t1, t2);
+			float a = max(max(tn.x, tn.y), max(tn.z, 0.0));
+			float b = min(min(tx.x, tx.y), tx.z);
+			lit = min(lit, 1.0 - smoothstep(0.0, 0.8, b - a));
+		}
+	}
+	EMISSION = emissive + water_tint * fres * water_sky * sky_seen * water * mix(0.33, 1.0, lit);
 }

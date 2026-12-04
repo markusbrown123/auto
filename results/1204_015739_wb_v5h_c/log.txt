@@ -1,0 +1,19 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+render t=3.0 draw_calls=341 primitives=490110 objects=341 video_mem=536.4MB nodes=973 texture_mem=267.8MB
+render t=3.5 draw_calls=167 primitives=307398 objects=167 video_mem=536.4MB nodes=973 texture_mem=267.8MB
+render t=4.0 draw_calls=341 primitives=448922 objects=341 video_mem=536.4MB nodes=973 texture_mem=267.8MB
+render t=4.5 draw_calls=337 primitives=484830 objects=337 video_mem=536.4MB nodes=973 texture_mem=267.8MB
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+
+---worker---
+1204_015739_wb_v5h_c on rtx (Windows AMD64), ok
+limits (s): {"checkout": 900, "encode": 120, "import": 600, "render": 240, "texture_import": 900, "upload": 600}
+[attempt 1] import: exit code 0 after 181.5 s
+[attempt 1] render: exit code 0 after 12.1 s

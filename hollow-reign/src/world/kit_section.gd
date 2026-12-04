@@ -728,7 +728,11 @@ static func _ravine(route: CourtRoute, n: Node3D) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4111
 	var s := WorldKit.Set.new(n)
+	# (v12 budget: a face drops to its coarser levels at half the usual distance: seen from the bridge, thirty of them
+	# at their full detail were a hundred thousand triangles)
+	s.lod_k = 0.5
 	s.shadows = false
+	var c0 := n.get_child_count()
 	var k := 0
 	for side: float in [-1.0, 1.0]:
 		for row in 3:
@@ -753,6 +757,23 @@ static func _ravine(route: CourtRoute, n: Node3D) -> void:
 				k += 1
 	s.lean = 0.0
 	s.commit()
+	# (the scans in the gorge's own grey: in their colour, in the sun, they stood out as pale cream slabs against it)
+	var greyed := {}
+	for i in range(c0, n.get_child_count()):
+		var mi := n.get_child(i) as MeshInstance3D
+		if mi == null:
+			continue
+		for si in mi.get_surface_override_material_count():
+			var sm := mi.get_surface_override_material(si) as ShaderMaterial
+			if sm == null:
+				continue
+			if not greyed.has(sm):
+				var g := sm.duplicate() as ShaderMaterial
+				var t: Variant = g.get_shader_parameter("tint")
+				if t is Vector3:
+					g.set_shader_parameter("tint", (t as Vector3) * Vector3(0.62, 0.64, 0.68))
+				greyed[sm] = g
+			mi.set_surface_override_material(si, greyed[sm])
 	_feet_flush(route, n, 4109)
 
 ## One of the ravine's faces: `piece` with its front `front` metres out from the gorge's line on `side`, its foot at
@@ -784,8 +805,10 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	s.merge = true
 	# (v4: two bands, the yard and the lane beside the forecourt, cut at z = -105: from the forecourt the yard behind
 	# the camera is not drawn. Three bands saved no more and were thirty objects more.)
+	# (v12: cut at z = -100 instead. The east wall's length from -101.6 ran to -113.6 in the yard's band, so the yard's
+	# mesh reached past the forecourt's cameras and was drawn from them whole, looking away from it.)
 	s.cell = 45.0
-	s.cell_off = 15.0
+	s.cell_off = 10.0
 	# the outer wall (its body 3.4 m deep behind the line z = -74.8), broken in the middle
 	s.add("fort_thick_straight_01", Vector3(-40.6, 3.0, -74.8))
 	s.add("fort_thick_straight_01", Vector3(-28.6, 3.0, -74.8))
@@ -1440,6 +1463,7 @@ static func boulders(n: Node3D, xf: Array) -> void:
 			var chain: Array = [m] + WorldKit.lods(names[which])
 			var d1 := size * 9.0
 			var cuts: Array = [0.0, d1, d1 * 2.6, 0.0]
+			var lv: Array = []
 			for li in chain.size():
 				var mi := MeshInstance3D.new()
 				mi.name = "KitBoulder%d_%d" % [i, li]
@@ -1448,10 +1472,13 @@ static func boulders(n: Node3D, xf: Array) -> void:
 				mi.set_surface_override_material(0, WorldKit.grounded(WorldKit.slots(names[which])[0], "fortress", bb.get_center(), 0.5))
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				mi.visibility_range_begin = float(cuts[li])
-				mi.visibility_range_end = float(cuts[li + 1]) if li < chain.size() - 1 else 0.0
 				mi.visibility_range_begin_margin = 2.0 if li > 0 else 0.0
-				mi.visibility_range_end_margin = 2.0 if li < chain.size() - 1 else 0.0
 				n.add_child(mi)
+				lv.append(mi)
+			# (v12: each level hangs on the next coarser one, its end open: CourtRoute._tune set the ends of the crags'
+			# finer levels to 110 m after this, and all three were drawn together out to there)
+			for li in lv.size() - 1:
+				(lv[li] as MeshInstance3D).visibility_parent = (lv[li] as MeshInstance3D).get_path_to(lv[li + 1])
 		else:
 			if size < 0.6:
 				# (v3: the small stones are all one boulder at its lowest level: one draw, not three)
@@ -1466,35 +1493,47 @@ static func boulders(n: Node3D, xf: Array) -> void:
 				var u1 := 1.7 / maxf(b1.size.x, b1.size.z)
 				(batch[4] as Array).append(t * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * u1), -b1.get_center() * u1))
 	for b in 6:
-		var list: Array = batch[b]
-		if list.is_empty():
+		if (batch[b] as Array).is_empty():
 			continue
 		var nm: String = names[b % 3]
-		var lods: Array = WorldKit.lods(nm)
-		# (v12 budget: the middling stones at their lowest level too beyond 30 m from the batch's middle: from the
-		# forecourt the winch yard's were fifteen thousand triangles)
-		for far: bool in ([false, true] if b >= 3 and lods.size() >= 2 else [false]):
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = WorldKit.mesh(nm) if lods.size() < 2 else (lods[1] if b < 3 or far else lods[0])
-			mm.instance_count = list.size()
-			for i in list.size():
-				mm.set_instance_transform(i, list[i])
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "KitRocks%d%s" % [b, "_far" if far else ""]
-			mmi.multimesh = mm
-			# (v3: each stone's foot taken into the ground; a stone's middle lies at the ground)
-			mmi.material_override = WorldKit.grounded(WorldKit.slots(nm)[0], "fortress", WorldKit.mesh(nm).get_aabb().get_center(), 0.16 if b < 3 else 0.3)
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = 60.0 if b < 3 else 140.0
-			if b >= 3 and lods.size() >= 2:
-				if far:
-					mmi.visibility_range_begin = 30.0
-					mmi.visibility_range_begin_margin = 2.0
-				else:
-					mmi.visibility_range_end = 30.0
-					mmi.visibility_range_end_margin = 2.0
-			n.add_child(mmi)
+		# (v12 budget: a batch a 20 m band along the road. A section's batch was one object as long as the section, drawn
+		# whole wherever any of it was in view (and its distances measured to its middle): from the forecourt the winch
+		# yard's hillside stones, out of sight, were fifteen thousand triangles)
+		var bands := {}
+		for t2: Transform3D in batch[b]:
+			var bk := int(floor(t2.origin.z / 20.0))
+			if not bands.has(bk):
+				bands[bk] = []
+			(bands[bk] as Array).append(t2)
+		for bk: int in bands:
+			var list: Array = bands[bk]
+			var lods: Array = WorldKit.lods(nm)
+			# (v12 budget: the middling stones at their lowest level too beyond 30 m from the band's middle. The near batch
+			# hangs on the far one (`visibility_parent`: drawn only while the far one is not); CourtRoute._tune sets the
+			# far end of small objects' ranges after this, and two ranges set here could overlap.)
+			var near_mmi: MultiMeshInstance3D = null
+			for far: bool in ([false, true] if b >= 3 and lods.size() >= 2 else [false]):
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = WorldKit.mesh(nm) if lods.size() < 2 else (lods[1] if b < 3 or far else lods[0])
+				mm.instance_count = list.size()
+				for i in list.size():
+					mm.set_instance_transform(i, list[i])
+				var mmi := MultiMeshInstance3D.new()
+				mmi.name = "KitRocks%d_%d%s" % [b, bk, "_far" if far else ""]
+				mmi.multimesh = mm
+				# (v3: each stone's foot taken into the ground; a stone's middle lies at the ground)
+				mmi.material_override = WorldKit.grounded(WorldKit.slots(nm)[0], "fortress", WorldKit.mesh(nm).get_aabb().get_center(), 0.16 if b < 3 else 0.3)
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mmi.visibility_range_end = 60.0 if b < 3 else 140.0
+				n.add_child(mmi)
+				if b >= 3 and lods.size() >= 2:
+					if far:
+						mmi.visibility_range_begin = 30.0
+						mmi.visibility_range_begin_margin = 2.0
+						near_mmi.visibility_parent = near_mmi.get_path_to(mmi)
+					else:
+						near_mmi = mmi
 
 # ---------------------------------------------------------------- vegetation (v3)
 ## A batch of the route's grass cards (two crossed quads a tuft) redrawn with the kit's grass: the same places and

@@ -237,8 +237,9 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			s.set_shader_parameter("wear", 0.9)
 			s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * 0.8)
 		if slot == "kit_cope":
-			# (v12: a fifth darker: in the sun the guardhouse's quoins and the stair's coping read as white blocks)
-			s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * 0.8)
+			# (v12: darker, near the rubble's own tone: in the sun the guardhouse's quoins and the stair's coping read as
+			# white blocks)
+			s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * 0.62)
 			s.set_shader_parameter("desat", 0.8)
 			s.set_shader_parameter("wear", 1.0)
 			s.set_shader_parameter("rough_add", 0.2)
@@ -382,6 +383,7 @@ class Set:
 	                         # the part of a long yard behind the camera is not drawn (a merged mesh is culled whole)
 	var ground: Array = []   # [local ground point, blend (m), slope] for the next pieces added (scanned rocks; `grounded`)
 	var lean := 0.0          # (v12) degrees the next pieces are tipped forward, toward their own +Z (a rock face over a gorge)
+	var lod_k := 1.0         # (v12) the distances at which the next pieces with levels of their own drop to coarser ones, as a share
 
 	func add(piece: String, at: Vector3, yaw_deg: float = 0.0, scale: float = 1.0, reg: String = "") -> void:
 		var m := WorldKit.mesh(piece)
@@ -404,7 +406,7 @@ class Set:
 			var chain: Array = [m] + WorldKit.lods(piece)
 			# (a cliff run is long, not big: its distances go by its height)
 			var bb := m.get_aabb()
-			var d1 := maxf(16.0, (bb.size.y * 3.0 if bb.size.x > bb.size.y * 2.5 else bb.get_longest_axis_size() * 4.0) * scale)
+			var d1 := maxf(16.0, (bb.size.y * 3.0 if bb.size.x > bb.size.y * 2.5 else bb.get_longest_axis_size() * 4.0) * scale * lod_k)
 			var cuts: Array = [0.0, d1, d1 * 2.6, 0.0]
 			var mine: Array = []
 			if far_at > 0.0 and not OS.get_cmdline_user_args().has("--kitnofar"):
@@ -439,10 +441,21 @@ class Set:
 						into.add_child(sh)
 				if chain.size() > 1:
 					mi.visibility_range_begin = float(cuts[li])
-					mi.visibility_range_end = float(cuts[li + 1]) if li < chain.size() - 1 else 0.0
 					mi.visibility_range_begin_margin = 2.0 if li > 0 else 0.0
-					mi.visibility_range_end_margin = 2.0 if li < chain.size() - 1 else 0.0
+					if far_at <= 0.0:
+						# (v12) each level hangs on the next coarser one (`visibility_parent`: drawn only while that one is
+						# not), its end left open. CourtRoute._tune then sets the end of every small object's range (48 m,
+						# 110 m) after the set is built, and a small rock's finer levels were drawn with its coarser ones
+						# out to there. (With a far stand-in the pieces hang on it instead: their ends are set here.)
+						pass
+					else:
+						mi.visibility_range_end = float(cuts[li + 1]) if li < chain.size() - 1 else 0.0
+						mi.visibility_range_end_margin = 2.0 if li < chain.size() - 1 else 0.0
 				into.add_child(mi)
+			if chain.size() > 1 and far_at <= 0.0:
+				for li in chain.size() - 1:
+					var fine := mine[li] as MeshInstance3D
+					fine.visibility_parent = fine.get_path_to(mine[li + 1] as MeshInstance3D)
 			return
 		var band := int(floor((at.z + cell_off) / cell)) if cell > 0.0 else 0
 		if not low and WorldKit.proxy():

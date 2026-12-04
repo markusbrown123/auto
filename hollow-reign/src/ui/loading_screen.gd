@@ -8,6 +8,8 @@ extends Node
 
 const MIN_TIME := 1.1           # long enough not to flash; the line stays readable because it is one sentence
 const STILL_SIZE := Vector2i(960, 540)
+const WARM_MAX := 30.0          # seconds: background loads are waited for this long at most (the work loads what it needs)
+const SLOW_AFTER := 15.0        # seconds: from here the screen says it is still working, and the log says where
 
 static var _stills := {}        # theme -> Texture2D, rendered once per session
 static var _tips: Array = []
@@ -18,6 +20,15 @@ var _what := ""
 var _root: Control
 var _still: TextureRect
 var _clock := 0.0
+var _stage := "start"           # what the screen is waiting on now (log and slow notice)
+var _t0 := 0
+var _slow: Label
+var _next_note := SLOW_AFTER
+
+## A dated line in the log for every stage, so a stalled load says where it stopped (also in exported builds).
+func _note(stage: String) -> void:
+	_stage = stage
+	print("LOAD %s: %s (%.1f s)" % [_what, stage, (Time.get_ticks_msec() - _t0) / 1000.0])
 
 static func show(what: String, work: Callable, warm: Array = []) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
@@ -133,10 +144,23 @@ func _build() -> void:
 	mark.size_flags_horizontal = Control.SIZE_SHRINK_END
 	mark.size_flags_vertical = Control.SIZE_SHRINK_END
 	m.add_child(mark)
+	_slow = UI.label("", 15, UI.BONE, "body")
+	_slow.modulate.a = 0.0
+	_slow.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
+	_root.add_child(_slow)
 
 func _process(delta: float) -> void:
 	if _still == null:
 		return
+	# watchdog: a load that takes far longer than it should is reported, never silent
+	var el := (Time.get_ticks_msec() - _t0) / 1000.0
+	if el >= _next_note:
+		_next_note += 15.0
+		push_warning("LOAD %s: still waiting on %s after %d s" % [_what, _stage, int(el)])
+		print("LOAD %s: still waiting on %s after %d s" % [_what, _stage, int(el)])
+		if _slow:
+			_slow.text = "Still loading (%d s)" % int(el)
+			_slow.modulate.a = 0.7
 	_clock += delta * UI.motion()
 	# a slow drift, larger than the screen so no edge shows
 	_still.pivot_offset = _still.size * 0.5
@@ -183,8 +207,10 @@ func _render_still() -> void:
 	_still.texture = _stills[id]
 
 func _run(work: Callable, warm: Array) -> void:
+	_t0 = Time.get_ticks_msec()
+	_note("begin")
 	_build()
-	var t0 := Time.get_ticks_msec()
+	var t0 := _t0
 	var art := _art()
 	if art:
 		_still.texture = art
@@ -202,7 +228,15 @@ func _run(work: Callable, warm: Array) -> void:
 		if ResourceLoader.exists(str(p)) and not ResourceLoader.has_cached(str(p)) and ResourceLoader.load_threaded_request(str(p)) == OK:
 			pending.append(str(p))
 	var kept: Array = []
+	if not pending.is_empty():
+		_note("background loads (%d)" % pending.size())
+	var wt := Time.get_ticks_msec()
 	while not pending.is_empty():
+		if (Time.get_ticks_msec() - wt) / 1000.0 > WARM_MAX:
+			# a threaded load that never finishes must not hold the screen for ever: go on, the work loads what it needs
+			push_warning("LOAD %s: background loads still pending after %d s, going on: %s" % [_what, int(WARM_MAX), str(pending)])
+			_note("background loads given up (%d pending)" % pending.size())
+			break
 		await get_tree().process_frame
 		for p: String in pending.duplicate():
 			if ResourceLoader.load_threaded_get_status(p) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
@@ -212,7 +246,9 @@ func _run(work: Callable, warm: Array) -> void:
 	await get_tree().process_frame
 	# the part that cannot: the picture holds for as long as this really takes
 	if work.is_valid():
+		_note("building the place")
 		await work.call()
+	_note("built")
 	var left := MIN_TIME - (Time.get_ticks_msec() - t0) / 1000.0
 	if left > 0.0:
 		await get_tree().create_timer(left, true, false, true).timeout
@@ -220,4 +256,5 @@ func _run(work: Callable, warm: Array) -> void:
 	var out := create_tween()
 	out.tween_property(_root, "modulate:a", 0.0, 0.45)
 	await out.finished
+	_note("done")
 	queue_free()

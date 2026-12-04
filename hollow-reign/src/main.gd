@@ -51,6 +51,7 @@ func _ready() -> void:
 		add_child(GfxDev.new(str(_args.gfx)))      # dev: image settings above the shipped ones (docs/GRAPHICS_AUDIT.md)
 	if _args.has("qccheck"):
 		add_child(QcCheck.new())      # dev: geometry QC in numbers (src/dev/qc_check.gd, tools/qc_geometry.sh)
+	print("BOOT %d ms: %s" % [Time.get_ticks_msec(), "dev start" if (_args.has("demo") or _args.has("screen")) else "launch screen"])
 	if _args.has("demo") or _args.has("screen"):
 		_dev_boot()
 	else:

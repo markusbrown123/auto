@@ -318,7 +318,10 @@ def main():
         submit({"name": "bench_duel_30s", "kind": "film", "frames": 900, "res": "1280x720", "fps": 30, "tag": o.tag,
                 "args": ["--demo=hollow_soldier", "--bot=3", "--skip_intro", "--body=m"], **more})
     elif o.cmd == "probe":
-        submit({"name": "hw_probe", "kind": "probe", "tag": o.tag, "sha": o.sha, "priority": 5})
+        # (godot_args: a worker too old to know "probe" runs it as a plain launch; this makes that launch end at once
+        # instead of leaving the game's window open for the 30-minute limit, which happened on 2026-12-04)
+        submit({"name": "hw_probe", "kind": "probe", "tag": o.tag, "sha": o.sha, "priority": 5,
+                "godot_args": ["--quit-after", "30"]})
     elif o.cmd == "status":
         status(o.open)
     elif o.cmd == "next":

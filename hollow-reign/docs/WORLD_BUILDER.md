@@ -1177,3 +1177,62 @@ the noise texture the far tools already had). Nothing has run on a phone.
 - Ivy behind the guardhouse's quoins shows through the V of two chamfered stones as a dark wedge (one corner).
 - The far citadel's tower over the west wall's boulders is plain weathered stone; no courses or openings at that range.
 - Shaded pools are darker but still the brightest thing in a wall's shade at the yard's far side.
+
+## 18. Version 12: phone headroom, the ravine's rock, the hill's stones, shade on water, a lost tint (2026-12-04)
+
+Judged on RTX frames, the encounter pinned as before (`--want=4:gate_colossus`), the same twenty views as v11. Sheets:
+`marketing/world_builder/rtx/v12/cmp_<view>.jpg` (v11 at 51f34bb | v12 at 9c9a4ea), stills `<view>_v12.jpg` and
+`walk_worldkit_v12_rtx.mp4` (the dev walk at 9c9a4ea, with sound). Three commits, each measured on the worker: 9d30ab6,
+6885ba8, 9c9a4ea. All of it is behind the rebuilt-fortress switch (`WorldKit.on()`); the default Courtyard is as it was
+(`CourtRoute._tune` and the route's own code are untouched: the kit's levels are chained in the kit's code).
+
+| Item | Found | Done |
+|---|---|---|
+| 1. Headroom: the winch yard | The barbican's merged mesh (one per set) reached z -138 and was drawn whole from the winch yard whenever its box touched the view. Every kit piece cast its shadow at full detail (the engine picks a shadow pass's detail from the camera's distance). `CourtRoute._tune`, run after each section, gives everything under 3 m an end of 48 m and under 9 m 110 m: the kit's own end ranges were overwritten and a crag drew its three levels at once out to 110 m; the boulders the same. | The barbican set banded every 30 m along z (`Set.cell`, `cell_off`), the outer set cut at z -100. A piece with one level and a shadow casts it from a copy drawn only into the shadow (`*_sh`, `SHADOWS_ONLY`, `lod_bias` 0.15); the piece itself casts none. The kit's levels hang on one another by `visibility_parent` (a level is drawn only while the next coarser one is beyond its begin range), not by end ranges, so `_tune` cannot overlap them. Boulders in bands of 20 m, the near batch on the far one. The far stand-in from a coarser cut (`coarse(piece, 10)`). The winch's chain: open links to 30 m, flat plate links beyond; middling stones the same at 30 m. |
+| 1. Headroom: the gate passage | The same: the barbican's set, crags and boulders. | As above. |
+| 2. Ravine walls | A height field with beds painted on; no ledges or overhangs. | `_ravine`: three rows of compact scanned faces (`rock_face_a/b`, `cliff_nama_a`, `cliff_mountain`) along each wall, one over another, set back and leaning out by row (`Set.lean`: 4 to 9 degrees on the upper rows), so their meeting lines are ledges and the upper faces overhang. Detail halved for them (`Set.lod_k` 0.5: they are seen from the bridge and the road above). Greyed to the gorge's own tone (tint x 0.62 / 0.64 / 0.68): in the scans' colour they were pale cream slabs in the sun. The falls' white water greyer (foam 0.44 / 0.49 / 0.52): it was the brightest thing in the ravine. |
+| 2. Hill stones | Few, and small from the road. | The hill's stones 1.35 times larger (the same draws, so the same places). Six outcrops of scanned rock up the slope above the road (`_hill_outcrops`: 4 to 6 m, sunk a third of their height or more, across the slope), their feet in fallen stone and turf (`_feet_flush`). |
+| 2. Ivy at a guardhouse corner | Hangings placed over the quoins: through the V between two chamfered stones the ivy behind read as a dark wedge. | The three hangings by the corners moved off the quoins and narrowed. |
+| 2. The far citadel's tower | Plain weathered stone. | `kit_far.gdshader`, within 220 m (faded from 110): courses every 0.56 m in tone and joint, and dark slits in cells of 3.3 x 5.6 m picked by noise, on what stands upright. |
+| 2. Shaded pools | The water's sky mirror is the same in sun and shade; in a wall's shade it was the brightest thing. | The tall solid boxes of each built section (and the guardhouse) are handed to the paving's shader (`shade_c`, `shade_s`, 28 at most) with the way to the sun; a pool tests a ray to the sun against them and mirrors a third of the sky where it is shaded. |
+| 3. A lost tint (found this pass) | The guardhouse's quoins stayed white whatever their tint. Godot 4.6 drops a `Vector3` set on a `source_color` uniform when the material is duplicated, from the original and the copy alike (read back, it is null: white). Every shared kit surface that something duplicated was drawn at white: the yards' paving, the rubble and dressed stone built in code, the coping and quoins, the ravine's scans (`grounded`), the ivy's base. The region's tints (`REGIONS`) and the later passes' tints on those slots had not reached them; the ravine's greying (above) did nothing until this fix. | `WorldKit.material` sets its tints as `Color`. The paving and the code-built walls are a little darker and greyer, the stair's flanks and coping no longer pale slabs; the coping's own tint raised (x 1.5 of the region's 0.3, which on its own read near black). |
+| 3. Pale housings | The makers' ceramic housings on the winch and the engine: clean white panels, the cheapest-looking thing in the winch yard. | Weathered as the dressed stone (`wear` 0.9) and a fifth darker. |
+| 3. The room off the gate passage | A flat tan panel in its doorway. | Its walls are the yard's damp rubble now; the tan panel turned out to be the door piece's own (`hr_fort_vault_bay_door`), still open (18.2). |
+| 3. All views | | Checked on the worker: no new floaters, seams or shader errors; geometry below. |
+
+### 18.1 Cost (RTX worker, 1920x1080, objects / primitives)
+
+| View | v11 | v12 |
+|---|---|---|
+| gate_passage (the barbican from the forecourt) | 265 / 512k | 266 / 457k |
+| forecourt | 254 / 427k | 254 / 368k |
+| barbican_inside | 216 / 320k | 218 / 307k |
+| outer_yard | 321 / 471k | 323 / 431k |
+| skyline | 288 / 446k | 286 / 389k |
+| winch_yard | 260 / 513k | 261 / 471k |
+| wall_section | 76 / 133k | 76 / 133k |
+| yard_wide | 190 / 438k | 190 / 411k |
+| inner_gate | 166 / 315k | 167 / 304k |
+| gate_passage_inside | 140 / 304k | 142 / 287k |
+| west_wall | 152 / 367k | 158 / 335k |
+| close_yard_from_east | 316 / 468k | 318 / 429k |
+| close_guardhouse_door | 163 / 318k | 166 / 281k |
+| close_paving_low | 313 / 432k | 313 / 397k |
+| close_guardhouse_roof | 311 / 463k | 314 / 423k |
+| close_cliff_door | 60 / 136k | 66 / 145k |
+| close_hill_road | 41 / 67k | 59 / 91k |
+| close_ravine | 102 / 135k | 133 / 192k |
+| close_forecourt_hill | 72 / 228k | 78 / 192k |
+| close_wallwalk_hill | 57 / 186k | 66 / 180k |
+
+Every view is under 480k. The winch yard 513,486 -> 470,561 (-43k) and the gate passage 511,863 -> 457,253 (-55k); the forecourt -59k, the skyline -57k. Three views rose with this pass's new rock: the ravine from the bridge (135k -> 192k: three rows of scanned faces; 246k before their detail was halved and the levels chained), the hill road (67k -> 91k: the outcrops) and the cliff by the door (136k -> 145k). Draw calls are about the same (the bands add a few; the shadow copies are drawn only in the shadow pass). Textures: none added or resized, 27.0 MB computed. No new sources. Nothing has run on a phone.
+
+### 18.2 Still open
+- The gate passage's side room: the door piece's door region reads as a flat tan panel.
+- The ravine: a small slab of scan floats at the top of its left wall; the falls are still a ribbon, not water over rock.
+- One hill outcrop (a flat face) shows a dark stripe along its top from the road.
+- The far citadel's tower has courses and slits but is still pale against the haze.
+- The pools' shade test knows only the tall solid boxes (walls, towers, the guardhouse), not pieces or props.
+- Not the World Builder's, seen in the v12 walk: the barbican fight now ends sooner, and the dev walk presses the winch's
+  PULL twice (frames 2799 and 2966; once in v11). The second turn frees the knight's reach while the first turn's tween
+  still calls it: 36 `SCRIPT ERROR`s at `src/ui/explore.gd:2284` (`r.lean` on a freed reach). Nothing shows in the frames.

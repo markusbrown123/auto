@@ -923,7 +923,9 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 		_bx(bx, "kit_ashlar", Vector3(0.5, 2.8, 0.14), gp + Vector3(-1.5, 1.4, sz))
 	_bx(bx, "kit_ashlar", Vector3(0.55, 0.16, 1.9), gp + Vector3(-1.5, 2.76, 0))
 	_door_leaf(bx, gp + Vector3(-2.15, 1.32, 1.35), Basis(Vector3.UP, -1.25), 2.6, 1.5, 9211)
-	_bx(bx, "kit_dark", Vector3(0.1, 3.6, 3.9), gp + Vector3(1.35, 1.8, 0))
+	# (v13: its back wall the room's rubble, lit by its lamp; in the dark of a doorway (kit_dark) the open door showed a
+	# black void from the stair's foot)
+	_bx(bx, "kit_wall", Vector3(0.1, 3.6, 3.9), gp + Vector3(1.35, 1.8, 0))
 	_bx(bx, "kit_ashlar", Vector3(0.6, 0.9, 1.2), gp + Vector3(0.9, 0.45, 1.3))
 	route._lamp(n, gp + Vector3(0.6, 2.6, -0.8), Color("#ffb878"), 0.9, 4.5)
 	# the stair's side wall and the wall-walk's inner rail
@@ -1253,8 +1255,10 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	# (v13) its door, hung on the room's side of the doorway and pushed open flat against the north jamb: from up the
 	# passage the jamb's face (the door piece's dressed stone, 1.5 m deep, lit by the room's lamp) was one flat tan panel
 	var rd := {}
-	var rb := CourtRoute.built_y(3.38, -162.3)
-	_door_leaf(rd, Vector3(3.38, rb + 1.2, -162.29), Basis(Vector3.UP, PI * 0.5), 2.34, 1.28, 9213)
+	# (the doorway is z -162.64 to -163.96, the jamb seen from the passage the north one's face at z -163.96; the leaf
+	# stops under the lintel at 7.93)
+	var rb := CourtRoute.built_y(3.38, -163.9)
+	_door_leaf(rd, Vector3(3.38, rb + 1.13, -163.93), Basis(Vector3.UP, PI * 0.5), 2.2, 1.28, 9213)
 	_boxes_commit(n, rd, "KitRoomDoor")
 	route._lamp(n, mh + Vector3(0, 2.2, 0), Color("#ffb070"), 0.7, 4.0)
 
@@ -1723,7 +1727,9 @@ static func ivy_flush(parent: Node3D) -> void:
 	var im := WorldKit.material("kit_veg_a", "fortress").duplicate() as ShaderMaterial
 	im.set_shader_parameter("ragged", 1.0)
 	im.set_shader_parameter("lean", 0.25)
-	im.set_shader_parameter("tint", Color(0.42, 0.5, 0.34))
+	# (v13: a Color now, so it applies (section 18's lost tint). The old 0.42 / 0.5 / 0.34 had never reached the screen:
+	# applied, the ivy read as dark cut-outs on the guardhouse; a touch under the plain leaf, as v12 was judged)
+	im.set_shader_parameter("tint", Color(0.82, 0.86, 0.76))
 	mi.material_override = im
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 90.0

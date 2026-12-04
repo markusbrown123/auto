@@ -96,6 +96,10 @@ const ENCOUNTERS := {
 		"why": "the barbican's last officer, at attention under the banner he still keeps flying"},
 	4: {"how": "barricade", "post": [0.3, -167.0], "yaw": 180.0, "barricade": [0.0, -165.4], "out": [[0.2, -162.0], [0.3, -158.4]],
 		"meet": [0.3, -153.6], "face": 0.0, "blocks": true,
+		# (World Builder v13, the rebuilt fortress only) 4 m further out into the winch yard: the kit's inner gatehouse
+		# stands forward to z -154.2 with piers to either side of its arch, and the duel's lens, 3.5 m out at 56 to 82
+		# degrees off the fighters' line (CamDirector), stood in those piers for seconds at a time
+		"kit_meet": [0.3, -149.6],
 		"why": "the last of the defenders, behind the barricade they threw across the gate passage",
 		# (its seat is off the passage's middle: in the middle the way on ran through the block once the guardian had left
 		# it, and the lens passed over it with the knight's legs behind it. To the right: on the left it sat behind the
@@ -113,6 +117,10 @@ static func encounter(stage: int, foe_id: String = "") -> Dictionary:
 		return {}
 	var out := e.duplicate()
 	out.erase("by_foe")
+	if out.has("kit_meet"):
+		if WorldKit.on() and WorldKit.available():
+			out.meet = out.kit_meet
+		out.erase("kit_meet")
 	if foe_id != "" and (e.get("by_foe", {}) as Dictionary).has(foe_id):
 		out.merge(e.by_foe[foe_id], true)
 		if out.how != "barricade":

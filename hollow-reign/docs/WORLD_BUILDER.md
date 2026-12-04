@@ -1033,3 +1033,25 @@ added or resized, 27.0 MB computed. Nothing has run on a phone.
 - 9 and 10: not done.
 - Close-range cliffs and vegetation, as before.
 
+## 15. Version 9: the stair's stone, the tower's mask (2026-12-04)
+
+Judged on RTX frames, the encounter pinned as in v8. Sheets: `marketing/world_builder/rtx/v9/cmp_<view>.jpg`
+(v8 at e1bb429 | v9 at f95e2e8) and `walk_worldkit_v9_rtx.mp4` (the worker's Godot ended with an access violation
+after the last frame was written; the queue reports the clip complete, and it is the full 120 s).
+
+| Note | Found | Done |
+|---|---|---|
+| A. Treads flat cream boxes | The wear's blotches ran along one axis only, so on a tread's top they were stripes too broad to see; and a grey tint under the worker's warm sun is beige. | On what faces up the blotches run over x and z; steps are darker, cooler, fully greyed, wear 1.6. |
+| A. The coping one long plank | One box a flight. | Stones 0.8 to 1.3 m long with open joints, each a little out of line and width; the coping's tint cooler (0.3, 0.305, 0.31). |
+| A. Tread edges | | A nosing is a square bar set on its edge at the tread's corner: a chamfer. Not done: dirt at the stair's foot. |
+| B. Soot blob and seam on the right gate tower | The tower's wall surface read Poly Haven's wall mask through this piece's own atlas cells: marks that belong to another mesh. | `tools/worldkit/patch_tower_uv.py` rests that surface's mask UV on a clean spot of the mask. No grime gradient was put in its place: the tower is clean rubble with the brazier's light on it. |
+| Review 8, part | | The fortress's bronze is rougher and less mirror-like (ribs, bands). The rib stubs and soffit patches are not done (piece geometry). |
+
+Cost on the RTX worker: within 1k primitives of v8 in every view (gate_passage 261 / 476k, winch_yard 260 / 483k,
+outer_yard 314 / 446k, the highest three). Textures: none added or resized, 27.0 MB computed. Nothing has run on a
+phone.
+
+Still open: review 7 (fog wedge, light card, shards: not looked into), 8 (rib stubs, soffit), 6 (guardhouse), 5
+(water), 9, 10; chipped arrises and toothed quoins; a grime gradient on the towers; the gate front and west-wall
+voussoirs; dirt at the stair's foot; close-range cliffs and vegetation.
+

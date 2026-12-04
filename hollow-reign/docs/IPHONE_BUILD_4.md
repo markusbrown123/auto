@@ -46,7 +46,7 @@ peak memory) and copies it. Paste it into chat after a session.
 ## Known limits in this build
 - **Revised Chapter I** is partly unvoiced: new and changed lines show as subtitles over silence until recording is
   approved. Relic models are placeholders.
-- **Rebuilt fortress** (World Builder eighth pass): the outer yard's paving is cool grey setts in dark, damp joints,
+- **Rebuilt fortress** (World Builder ninth pass): the outer yard's paving is cool grey setts in dark, damp joints,
   with standing water that lies round the stones and mirrors the sky; ivy hangs and trails from wall heads and eaves;
   the guardhouse has a pitched roof of thick dark slates between coped gables; dressed stone is one weathered
   grey throughout; the outer yard's stairs have masonry flanks and coping; the inner wall stands to its full height beside the gatehouse; under the gate vaults the floor is stone

@@ -2,11 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T16:01:09Z",
+ "updated_utc": "2026-12-04T16:01:41Z",
  "state": "working",
- "job": "1204_155349_feel10_b_colossus_great_m",
+ "job": "1204_155352_feel10_b_sentinel_twin_m",
  "attempt": 1,
- "claimed": false,
- "stage": "upload",
- "stage_started_utc": "2026-12-04T16:01:08Z"
+ "claimed": true,
+ "priority": 8,
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T16:01:40Z",
+ "total": 539,
+ "unit": "frames",
+ "phase": "scene_init"
 }

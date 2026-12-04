@@ -148,7 +148,7 @@ static func _roof(tools: Dictionary, at: Vector3, half: float, length: float, pi
 		for c in nc:
 			var ax := eave + 0.06 - (c + 0.5) * expo * cos(p)
 			var z0 := -hz - 0.38
-			while z0 < hz + 0.38:
+			while z0 < hz + 0.37:
 				var w := minf(rng.randf_range(0.7, 1.6), hz + 0.38 - z0)
 				var gone := rng.randf() < 0.035 or (sx > 0.0 and c < 3 and z0 < -hz + 1.6 and rng.randf() < 0.75) or (sx < 0.0 and c > nc - 4 and z0 > hz - 2.6 and rng.randf() < 0.6)
 				var slip := rng.randf() < 0.06
@@ -156,14 +156,14 @@ static func _roof(tools: Dictionary, at: Vector3, half: float, length: float, pi
 					var d := expo * 1.34
 					var off := Vector3(sx * (ax + (0.09 if slip else 0.0)), float(top.call(ax)) + 0.05 / cos(p) + rng.randf_range(-0.006, 0.008), z0 + w * 0.5)
 					_bx(tools, "kit_slate", Vector3(d, 0.045, w - 0.015), at + off, lay * Basis(Vector3.UP, sx * (rng.randf_range(-0.012, 0.012) + (0.09 if slip else 0.0))))
-				z0 += w
+				z0 += maxf(w, 0.02)
 	# the ridge: dressed stones cut to sit astride it, one or two missing
 	var z1 := -hz - 0.4
-	while z1 < hz + 0.4:
+	while z1 < hz + 0.39:
 		var w1 := minf(rng.randf_range(0.6, 0.95), hz + 0.4 - z1)
 		if rng.randf() > 0.1 and w1 > 0.2:
 			_bx(tools, "kit_ashlar", Vector3(0.3, 0.3, w1 - 0.02), at + Vector3(0, float(top.call(0.0)) + 0.06 + rng.randf_range(-0.01, 0.01), z1 + w1 * 0.5), Basis(Vector3.BACK, PI * 0.25))
-		z1 += w1
+		z1 += maxf(w1, 0.02)
 	_bx(tools, "kit_timber", Vector3(0.16, 0.24, length + 0.7), at + Vector3(0, float(top.call(0.0)) - 0.2, 0))
 	# the gables
 	for sz: float in [-1.0, 1.0]:

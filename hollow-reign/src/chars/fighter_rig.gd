@@ -756,11 +756,18 @@ const REACH_STEP := 0.4       # metres the step and lean of a cut carry the swor
 var _pin_t := 0.0
 var _pin_hand := Vector3.ZERO
 var _pin_blade := Vector3.UP
+var _pin_in := 1.0            # how far a foe's guard has come across to its meeting point (1: there)
+var _pin_from_hand := Vector3.ZERO
+var _pin_from_blade := Vector3.UP
+const CLASH_IN := 0.07        # seconds (unscaled: it shows through the hit-stop) a foe's guard takes to meet a cut
 var _brace_t := 0.0
 var _brace_at := Vector3.ZERO
 
 ## Hold the blade for `hold` seconds so that it crosses `world_point` — where another weapon is.
 func clash(world_point: Vector3, hold: float = 0.2) -> void:
+	var from_hand: Vector3 = weapon_r.position if weapon_r else _hand
+	var from_blade := _last_dir_r
+	_pin_in = 1.0
 	var local: Vector3 = body.to_local(world_point)
 	var shoulder := Vector3(0.25, 1.35, 0.0)
 	var dir := Vector3(-0.3 * signf(local.x + 0.001), 0.85, -0.4).normalized()
@@ -792,6 +799,12 @@ func clash(world_point: Vector3, hold: float = 0.2) -> void:
 			_pin_blade = Vector3(_pin_blade.x, _pin_blade.y, fwd * (1.0 - i / 5.0)).normalized()
 			_solve(0.0)
 		_pin_t = hold      # (each pose taken above spent a frame of it: a 0.2 s hold was over in 0.07)
+	if owned and mirror < 0.0 and polish:
+		# a foe's guard comes across to the meeting point over a few frames (feel pass 3: it was taken in one, a 0.65 m
+		# jump of the point, CF14); the hit-stop is spent showing it arrive rather than starting on it
+		_pin_from_hand = from_hand
+		_pin_from_blade = from_blade
+		_pin_in = 0.0
 
 ## The pinned blade is laid exactly on `world_point`: the weapon sits in the closed hand, a palm's width from the wrist
 ## the pin moves, and is kept off the floor and the bearer's own body after that, so the fitted blade passed 5 to 19 cm
@@ -949,6 +962,36 @@ func hit_caps() -> Array:
 			guard_caps.append([wt * Vector3(0, weapon_len * 0.15, 0), wt * Vector3(0, weapon_len, 0), 0.09 * k])
 		return guard_caps + [[g * skin.point("Hips"), g * skin.point("Neck"), minf(float(skin.ball("Hips")[1]), 0.24) * 0.8 * k], [g * (hb[0] as Vector3), g * (hb[0] as Vector3), float(hb[1]) * 0.8 * k]]
 	return [[pelvis.global_position, chest.global_transform * Vector3(0, 0.3, 0), 0.19 * bulk * k], [head.global_position, head.global_position, 0.13 * k]]
+
+## The body's horizontal half-width as it stands (shoulder joint to shoulder joint, plus the armour over them), in world
+## metres: another body comes no nearer its trunk than this plus its own (feel pass 3: the knight pressed into the
+## Sentinel's body during a combo, CF17).
+func body_radius() -> float:
+	if skin and skin.ok:
+		return ((skin.point("LeftArm") - skin.point("RightArm")).length() * 0.5 + BODY_ARMOUR) * scale.x
+	return 0.3 * bulk * scale.x
+
+const BODY_ARMOUR := 0.1      # metres of pauldron, plate and cloth outside the shoulder joints
+
+## The trunk as drawn, hips to neck, in world space.
+func trunk_line() -> Array:
+	if skin and skin.ok:
+		var g := body.global_transform
+		return [g * skin.point("Hips"), g * skin.point("Neck")]
+	return [pelvis.global_position, chest.global_transform * Vector3(0, 0.3, 0)]
+
+## How far two fighters' trunks stand apart over the ground, surface to surface (`body_radius` each); negative: one is
+## inside the other.
+static func body_gap(a: FighterRig, b: FighterRig) -> float:
+	var la: Array = a.trunk_line()
+	var lb: Array = b.trunk_line()
+	var best := 1e9
+	for i: int in 3:
+		var pa: Vector3 = (la[0] as Vector3).lerp(la[1], i / 2.0)
+		for j: int in 3:
+			var pb: Vector3 = (lb[0] as Vector3).lerp(lb[1], j / 2.0)
+			best = minf(best, Vector2(pa.x - pb.x, pa.z - pb.z).length())
+	return best - a.body_radius() - b.body_radius()
 
 ## Whether a blade held at `hand` along `dir` (rig body space) is inside one of the capsules (world space).
 ## `from` and `depth`: the part of the blade tested, and how far inside the capsule's surface counts as a bite.
@@ -1507,6 +1550,11 @@ func _pose() -> void:
 		_pin_t -= get_process_delta_time() * time_scale
 		_hand = _pin_hand
 		_blade = _pin_blade
+		if _pin_in < 1.0:
+			_pin_in = minf(1.0, _pin_in + get_process_delta_time() / CLASH_IN)
+			var u := smoothstep(0.0, 1.0, _pin_in)
+			_hand = _pin_from_hand.lerp(_pin_hand, u)
+			_blade = _pin_from_blade.slerp(_pin_blade, u).normalized() if _pin_from_blade.dot(_pin_blade) > -0.99 else _pin_blade
 	var hr := sh_r + (_hand - sh_r).limit_length(reach)
 	_arm("r", sh_r, hr, Vector3(0.7, -0.8, 0.35))
 	weapon_r.transform = Transform3D(_basis_y(_blade, Vector3(0, 0, -1) if absf(_blade.z) < 0.9 else Vector3.RIGHT), hr)
@@ -2237,6 +2285,18 @@ const AU_STEP_FOE := 0.05
 const AU_ROLL_MAX := 1.0     # radians the sword arm may be rolled to put a clip's cut on the swiped line
 const AU_IN := 0.09           # seconds a player's cut takes to come in from the pose before it
 const AU_IN_FOE := 0.2
+const AU_AIM_Y := 1.3         # metres above the floor a foe's blow is aimed through (the knight's chest)
+const AU_PITCH_PIVOT := 1.1   # body-space height a foe bows about (the lower spine)
+const AU_PITCH_MAX := 0.6     # radians a fighter may bow into a blow
+const AU_PITCH_MIN := -0.2    # and straighten up for a taller opponent
+
+## The height (this fighter's own body units) a blow is aimed through: the opponent's chest, or a man's.
+func _aim_height() -> float:
+	var caps := _targets()
+	if caps.size() >= 2:
+		var c: Array = caps[caps.size() - 2]      # (the trunk: `hit_caps` ends with trunk and head, after any guard)
+		return (lerpf((c[0] as Vector3).y, (c[1] as Vector3).y, 0.6) - global_position.y) / maxf(scale.x, 0.5)
+	return AU_AIM_Y / maxf(scale.x, 0.5)
 ## The part of the time to contact over which the knight's clip-led cut comes in from the pose before it (feel pass: a
 ## 4-frame change of pose into the clip's fully wound-up pose whipped the blade 1.2-1.6 m in one frame, behind the
 ## shoulder and back, on every cut; blended over most of the stroke the wind-up is a shallower arc into the same contact)
@@ -2493,6 +2553,16 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 		_au.roll = roll if absf(roll) >= 0.07 else 0.0
 	var hc: Dictionary = skin.clip_hand(n, tc, "Right", float(_au.roll))
 	_au.reach = -(hc.p.z + hc.axis.z * weapon_len * 0.8)
+	_au.pitch = 0.0
+	if owned and polish and label != "thrust" and ((mirror < 0.0 and strike_from > 0.05) or (mirror > 0.0 and led)):
+		# a clip cuts at its wielder's own shoulder height, which on a big foe is over the knight's head (and a high cut
+		# of the knight's over a man's): the fighter bows into the blow until the blade at contact comes through the
+		# opponent's chest (feel pass 3, CF13: the rules scored the Sentinel's and the Colossus' sweeps as hits with the
+		# point 2.4-2.9 m up, and the knight's high cuts landed with the point 2 m up, over the Hollow Soldier's head)
+		var pc: Vector3 = hc.p + hc.axis * weapon_len * 0.8
+		var d := maxf(Vector2(pc.x, pc.z).length(), 0.3)
+		var aim_y := _aim_height()
+		_au.pitch = clampf(atan2(pc.y - AU_PITCH_PIVOT, d) - atan2(aim_y - AU_PITCH_PIVOT, d), AU_PITCH_MIN, AU_PITCH_MAX)
 
 ## A foe's warning, in three parts: it gathers into its wind-up (`_au_gather` seconds, an eased change of pose), keeps
 ## drawing back slowly while it waits, then coils the last of the way (`_au_coil` seconds) before the blow, so the pose
@@ -2697,7 +2767,15 @@ func _au_update(dt: float) -> void:
 		if ct > float(_au.te) + 0.1:
 			break
 		var hd: Dictionary = skin.clip_hand(str(_au.clip), ct, "Right", float(_au.roll), float(_au.travel))
-		if _blade_in(hd.p, hd.axis, targets, 0.75 if thrust else 0.3, 0.35 if thrust else 0.3):
+		var hp: Vector3 = hd.p
+		var ha: Vector3 = hd.axis
+		if float(_au.get("pitch", 0.0)) != 0.0:
+			# (as drawn: bowed into the blow about the lower spine)
+			var bow := Basis(Vector3.RIGHT, -float(_au.pitch))
+			var piv := Vector3(0, AU_PITCH_PIVOT, 0)
+			hp = piv + bow * (hp - piv)
+			ha = bow * ha
+		if _blade_in(hp, ha, targets, 0.75 if thrust else 0.3, 0.35 if thrust else 0.3):
 			_au.freeze = ct
 			if foe_spent:
 				_au.freeze_t = _au_t      # (the follow-through met the body after the rules' hit: it stops there)
@@ -2710,6 +2788,7 @@ func _au_apply() -> void:
 	skin.arm_l = 1.0
 	skin.clip_look = false
 	skin.clip_roll = 0.0
+	skin.clip_pitch = 0.0
 	if polish and not skin.foot_fix.is_valid():
 		skin.foot_fix = _feet_pass
 	if _au.is_empty():
@@ -2727,6 +2806,7 @@ func _au_apply() -> void:
 	skin.clip_travel = float(_au.travel)
 	skin.clip_look = true
 	skin.clip_roll = float(_au.roll)
+	skin.clip_pitch = float(_au.get("pitch", 0.0))
 	skin.arm_r = 0.0 if _pin_t > 0.0 else 1.0
 	skin.arm_l = 0.0 if _brace_t > 0.0 else float(_au.arm_l)
 	if polish and shield != null and _sh_gear != "" and _brace_t <= 0.0:

@@ -268,6 +268,13 @@ func drive(j: Dictionary) -> Dictionary:
 				if bone.has(part[0]):
 					var g := skel.get_bone_global_pose(bone[part[0]])
 					skel.set_bone_global_pose(bone[part[0]], Transform3D(Basis(fwd_axis, clip_roll * arm_r * clip_w * float(part[1])) * g.basis, g.origin))
+		if clip_pitch != 0.0:
+			# bowed into the blow about the lower spine (both arms, the blade and the head go with the chest)
+			var side := (q * Vector3(1, 0, 0)).normalized()
+			for nm: String in ["Spine1", "Spine2"]:
+				if bone.has(nm):
+					var gp := skel.get_bone_global_pose(bone[nm])
+					skel.set_bone_global_pose(bone[nm], Transform3D(Basis(side, -clip_pitch * 0.5 * clip_w) * gp.basis, gp.origin))
 		clip_axis = {"Right": hand_axis("Right"), "Left": hand_axis("Left")}
 	# (an authored cut or guard is a standing figure: grounded by its feet, like the procedural pose, not by every
 	# part of it as a fall is, or a long skirt rigid to the hips would lift the whole fighter off the floor)
@@ -876,6 +883,7 @@ var clip_head := false        # with `clip_look`: the head is the clip's own all
 var clip_look := false        # whole-body clip, but the head is still turned to the opponent as far as the neck allows
 var clip_roll := 0.0          # radians the sword arm is turned about the line to the opponent (+ lifts a rightward cut)
 var clip_axis := {}           # "Right"/"Left" -> the way the clip itself points a handle in that hand, this frame
+var clip_pitch := 0.0         # radians a whole-body clip is bowed toward the opponent about the lower spine (+ down)
 var roll_chest := false       # `clip_roll` is taken at the chest (both arms together, a two-handed grip), not the sword arm
 const ROLL_CLAVICLE := 0.3    # share of `clip_roll` taken at the collar bone; the rest at the shoulder joint
 ## Rig pass (docs/ANIMATION_AUDIT.md, section 10). A second clip blended with the first, bone by bone, both playing:

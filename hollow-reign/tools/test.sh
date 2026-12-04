@@ -17,6 +17,17 @@ else
 	"$GODOT" --path . --resolution 1280x720 --fixed-fps 30 res://tests/touch.tscn > /tmp/hr_touch.log 2>&1 || rc=1
 fi
 grep -E "^  (ok|FAIL)|^touch:|SCRIPT ERROR" /tmp/hr_touch.log
+# combat feel with the intended defaults: strokes read as meant, cuts move at once, swipes buffered, pads answer
+# (tests/feel.gd; the whole suite with windows and punish takes about 15 minutes: run it by hand)
+echo "== feel"
+FEEL="res://tests/feel.tscn -- --newtiming --newfoes --rigpass --feel_only=recog,latency,buffer,pads"
+if command -v xvfb-run >/dev/null 2>&1; then
+	VK_ICD_FILENAMES="${VK_ICD_FILENAMES:-/opt/lavapipe/lvp_icd.json}" timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --path . --rendering-method mobile --resolution 1280x720 --fixed-fps 60 $FEEL > /tmp/hr_feel.log 2>&1 || rc=1
+else
+	timeout 900 "$GODOT" --path . --resolution 1280x720 --fixed-fps 60 $FEEL > /tmp/hr_feel.log 2>&1 || rc=1
+fi
+grep -E "^  (ok|FAIL)|^feel:|SCRIPT ERROR" /tmp/hr_feel.log
+if grep -q "SCRIPT ERROR" /tmp/hr_feel.log || ! grep -q "^feel:PASS" /tmp/hr_feel.log; then rc=1; fi
 # the cinematic duel's footage only decodes with a real window
 if [ -f assets/video/sentinel_idle.ogv ]; then
 	echo "== cine playback"

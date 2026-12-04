@@ -267,7 +267,7 @@ func _sample() -> void:
 	_last_p = lp
 	if dt.foe_rig is FighterRig:
 		# (here, after every node has posed for the frame: what is drawn)
-		_gap_frames[f] = _blade_gap(dt.player_rig, dt.foe_rig)
+		_gap_frames[f] = _body_gap(dt.player_rig, dt.foe_rig)      # (legs included: a giant is cut at the thigh)
 		_foe_gap[f] = _blade_gap(dt.foe_rig, dt.player_rig)
 		if _gap_frames.size() > 2000:
 			_gap_frames.clear()
@@ -342,6 +342,9 @@ func _on_sim(n: StringName, d: Dictionary) -> void:
 	if OS.get_cmdline_user_args().has("--feel_debug") and n == &"boss_strike":
 		var fr = dt.foe_rig
 		_log("    strike %s f%d: apart %.2f (p_back %.2f -> %.2f, f_back %.2f -> %.2f), foe reach %.2f, ring %.2f p_side %.2f; foe blade in knight space grip %s tip %s; clip %s" % [d.result, Engine.get_process_frames(), dt.player_rig.global_position.distance_to(fr.global_position), dt.p_back, dt.p_back_t, dt.f_back, dt.f_back_t, fr.reach(), dt.ring, dt.p_side, str(dt.player_rig.to_local(fr.weapon_r.global_position).snapped(Vector3.ONE * 0.01)), str(dt.player_rig.to_local(fr.blade_tip()).snapped(Vector3.ONE * 0.01)), str(fr.cut_now().get("clip", ""))])
+		if fr is FighterRig and not (fr as FighterRig)._au.is_empty():
+			var au: Dictionary = (fr as FighterRig)._au
+			_log("      foe clip time: au_t %.3f hit %.3f from %.3f led %s pre %.2f ts %.2f tc %.2f mode %s state %s; sim b_t %.3f windup %.3f" % [(fr as FighterRig)._au_t, float(au.hit), float(au.from), str(au.get("led", false)), float(au.pre), float(au.ts), float(au.tc), FighterRig.Mode.keys()[fr.mode], (fr as FighterRig)._au_state, dt.sim.b_t, dt.sim.b_windup_total])
 	if OS.get_cmdline_user_args().has("--feel_debug") and n in [&"boss_hit", &"deflected", &"player_swing"]:
 		_log("    %s f%d: apart %.2f (gap %.2f p_back %.2f -> %.2f, f_back %.2f -> %.2f), reach %.2f" % [n, Engine.get_process_frames(), dt.player_rig.global_position.distance_to(dt.foe_rig.global_position), dt.gap, dt.p_back, dt.p_back_t, dt.f_back, dt.f_back_t, dt.player_rig.reach()])
 		var pr = dt.player_rig
@@ -394,22 +397,12 @@ func _body_gap(attacker, target) -> float:
 			best = minf(best, cp[0].distance_to(cp[1]) - r)
 	return best
 
-## How far apart two fighters' trunks are, surface to surface (negative: one stands inside the other).
-func _trunk_gap(p, f) -> float:
-	var cp: Array = (p.hit_caps() as Array).slice(-2, -1)
-	var cf: Array = (f.hit_caps() as Array).slice(-2, -1)
-	if cp.is_empty() or cf.is_empty():
-		return 99.0
-	var a: Array = cp[0]
-	var b: Array = cf[0]
-	var q := Geometry3D.get_closest_points_between_segments(a[0], a[1], b[0], b[1])
-	return q[0].distance_to(q[1]) - float(a[2]) - float(b[2])
-
 # ------------------------------------------------------------------ 6. the punish: a defended blow, then the opening cut into
 ## The commonest exchange of the fight, played as a thumb plays it: the foe's blow is parried, blocked or dodged, then
 ## the knight cuts into the opening (a swipe every 0.22 s until the foe is back on guard). Measured over the whole of
 ## it: the nearest the foe's spent blade comes to the knight's body and legs (a spent blade lying through the knight
 ## stepping in, FA12), how close the two trunks come, and how many cuts landed.
+const PUNISH_REACT := 0.15     # seconds from the defended blow to the first swipe into the opening (a quick player)
 func _punish() -> void:
 	_log("section punish at frame %d" % Engine.get_process_frames())
 	var size := get_viewport().get_visible_rect().size
@@ -454,9 +447,10 @@ func _punish() -> void:
 		var blade := 99.0
 		var inside := 0
 		var trunk := 99.0
+		var apart := 99.0
 		var n := 0
 		var k := 0
-		var t_cut := 0.0
+		var t_cut := s.time + PUNISH_REACT      # (a thumb's reaction to the opening: no one swipes on the frame of the parry)
 		var f1 := Engine.get_process_frames()
 		while Engine.get_process_frames() - f1 < 150:
 			await get_tree().process_frame
@@ -469,7 +463,11 @@ func _punish() -> void:
 				if _debug:
 					var fr: FighterRig = dt.foe_rig
 					_log("      inside f%d: %.2f m (trunk/head %.2f) foe %s au=%s b=%s p=%s p_back %.2f f_back %.2f clear_spent %s tip in knight space %s" % [Engine.get_process_frames(), bg, _blade_gap(fr, dt.player_rig), FighterRig.Mode.keys()[fr.mode], fr._au_state, DuelSim.B.keys()[s.b_state], DuelSim.P.keys()[s.p_state], dt.p_back, dt.f_back, fr.clear_spent, str(dt.player_rig.to_local(fr.blade_tip()).snapped(Vector3.ONE * 0.01))])
-			trunk = minf(trunk, _trunk_gap(dt.player_rig, dt.foe_rig))
+			trunk = minf(trunk, FighterRig.body_gap(dt.player_rig, dt.foe_rig))
+			if _debug and s.p_state == DuelSim.P.SWING:
+				_log("      swing f%d: blade-body %.2f p_back %.2f->%.2f p_side %.2f owed %.2f f_back %.2f->%.2f elapsed %.2f contact %.2f landed %s" % [Engine.get_process_frames(), float(_gap_frames.get(Engine.get_process_frames(), 99.0)), dt.p_back, dt.p_back_t, dt.p_side, dt.p_side_owed, dt.f_back, dt.f_back_t, s.p_elapsed, float(s.p_swing.get("contact", 0.0)), str(s.p_swing.get("landed", false))])
+			var pp: Vector3 = dt.player_rig.global_position - dt.foe_rig.global_position
+			apart = minf(apart, Vector2(pp.x, pp.z).length())
 			if s.boss_open() and s.time >= t_cut:
 				var chord2 := screen_vec(str(cuts[k % cuts.size()])) * 240.0
 				stroke(0, mid - chord2 * 0.5, chord2, 0.1)
@@ -477,12 +475,22 @@ func _punish() -> void:
 				t_cut = s.time + 0.22
 			if not s.boss_open() and k > 0 and s.b_state != DuelSim.B.STAGGER:
 				break
+		var lands: Array = []
 		for e: Array in _events:
 			if e[0] == &"boss_hit" and int(e[1]) >= f1:
 				n += 1
-		var row := [("?" if st.is_empty() else str(st[2].result)), k, n, snappedf(blade, 0.01), inside, snappedf(trunk, 0.01)]
+				var g := 99.0
+				for q: int in 3:
+					g = minf(g, float(_gap_frames.get(int(e[1]) + q, 99.0)))
+				lands.append(snappedf(g, 0.01))
+		var row := [("?" if st.is_empty() else str(st[2].result)), k, n, snappedf(blade, 0.01), inside, snappedf(trunk, 0.01), snappedf(apart, 0.01), lands]
 		res[how] = row
-		measure("punish after %s on %s: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest trunk to trunk m] %s" % [how, combo.id, str(row)])
+		measure("punish after %s on %s: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest body to body (shoulder width) m, nearest centre to centre m, knight's blade to body at each landed cut m] %s" % [how, combo.id, str(row)])
+		ok(trunk >= -0.03, "punishing after %s, the knight's body stays out of the foe's (%.2f m)" % [how, trunk])
+		for g2: float in lands:
+			if g2 > 0.15:
+				ok(false, "punishing after %s, every landed cut has the blade at the body (%s m)" % [how, str(lands)])
+				break
 		await _secs(0.8)
 	out["punish"] = res
 

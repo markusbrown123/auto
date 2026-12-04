@@ -333,7 +333,11 @@ const SHIELD_OUT := 0.3       # metres in front of the knight's body a raised sh
 ## 60% of the way by then, so cuts were scored with the blade 0.2-0.6 m short of the body (`tests/feel.gd`). Now the step
 ## arrives on the contact frame (no faster than STEP_IN_MAX), and while the foe stands open the knight presses in to
 ## cutting range, so the cuts of an opening are not each a lunge.
-const STEP_IN_MAX := 4.5      # m/s: the fastest the knight closes into a cut
+const STEP_IN_MAX := 6.5      # m/s: the fastest the knight closes into a cut (a lunge)
+const OPEN_IN := 12.0         # 1/s: how fast the knight closes on an opening (the usual footwork is 6)
+var _p_back_drawn := 0.0      # where the knight and the foe stood when the poses now drawn were taken
+var _f_back_drawn := 0.0
+const BODY_ROOM := 0.06       # metres kept between the two trunks over the ground (FighterRig.body_radius each)
 const GUARD_MEET := 0.3       # metres in front of the body a foe's raised guard meets a cut
 const CUT_ROOM := 0.18        # metres past the blade's reach (per foe scale) that the step aims for
 var _cut_reach := -1.0        # the reach of the knight's recent cuts (an opening is pressed to it)
@@ -342,7 +346,10 @@ var _cut_reach := -1.0        # the reach of the knight's recent cuts (an openin
 func _cut_back(reach: float) -> float:
 	var s := float(foe.rig.scale)
 	var least := 0.8 + 0.35 * s          # centre to centre
-	return clampf(reach + CUT_ROOM * s - gap - f_back, least - gap - f_back, 0.3)
+	# (where the foe is going, not where it stands: a foe stepping back out of its own blow carried the first cut of
+	# the punish 0.3-0.6 m short, feel pass 3)
+	var fb := maxf(f_back, minf(f_back_t, f_back + 0.6))
+	return clampf(reach + CUT_ROOM * s - gap - fb, least - gap - fb, 0.3)
 var _strike_back := 0.0       # how far back the foe stood to throw its last blow (kept until the blade has stopped)
 const KEEP_CLOSE := 0.25      # share of a foe's authored stand-off it actually keeps while prowling: close enough to feel engaged
 var _can_step := true
@@ -797,6 +804,10 @@ func _footwork(dt: float) -> void:
 				_strike_back = f_back_t
 			DuelSim.B.RECOVER:
 				f_back_t = 1.7 if sim.b_far else 0.1
+				if FighterRig.owned and not sim.b_far:
+					# a spent foe recovers where its blow left it: walking back to its distance meanwhile put a knight who had
+					# dodged 1.8 m out of the first cut, which then landed 0.8 m short (feel pass 3)
+					f_back_t = minf(f_back_t, f_back)
 			DuelSim.B.SHIFT:
 				f_back_t = 1.2
 		if FighterRig.owned and foe_rig is FighterRig and sim.b_state in [DuelSim.B.IDLE, DuelSim.B.RECOVER] \
@@ -806,8 +817,9 @@ func _footwork(dt: float) -> void:
 			f_back_t = maxf(f_back_t, _strike_back)
 		p_back_t = lerpf(p_back_t, 0.0, 1.0 - exp(-dt * 1.6))
 		f_back_t = minf(f_back_t, 2.2)
-		if sim.boss_open() and not sim.b_far and _cut_reach > 0.0 and sim.p_state in [DuelSim.P.FREE, DuelSim.P.SWING]:
-			p_back_t = minf(p_back_t, _cut_back(_cut_reach))      # an opening: pressed to cutting range
+		if sim.boss_open() and not sim.b_far and sim.p_state in [DuelSim.P.FREE, DuelSim.P.SWING]:
+			# an opening: pressed to cutting range (the reach of the knight's recent cuts, or the weapon's own before any)
+			p_back_t = minf(p_back_t, _cut_back(_cut_reach if _cut_reach > 0.0 else player_rig.reach()))
 		elif sim.b_state in [DuelSim.B.IDLE, DuelSim.B.WINDUP] and sim.p_state != DuelSim.P.SWING:
 			p_back_t = maxf(p_back_t, 0.0)      # the opening is over: the knight gives back the ground (a wind-up swung through one left standing close)
 		if foe_rig is FighterRig:
@@ -827,7 +839,15 @@ func _footwork(dt: float) -> void:
 			# the step into a cut arrives with the blade
 			p_back += maxf((p_back_t - p_back) * minf(1.0, dt / maxf(rem, dt)), -STEP_IN_MAX * dt)
 		else:
-			p_back = lerpf(p_back, p_back_t, 1.0 - exp(-dt * 6.0))
+			# (into an opening the knight closes at once: the first cut of a punish otherwise landed from 0.5-1.4 m out)
+			p_back = lerpf(p_back, p_back_t, 1.0 - exp(-dt * (OPEN_IN if (FighterRig.owned and sim.boss_open() and p_back_t < p_back) else 6.0)))
+	if FighterRig.owned and stage == Stage.FIGHT and foe_rig is FighterRig and player_rig is FighterRig:
+		# the two bodies never stand in each other: the knight stops (or is put back) where the trunks, a shoulder's width
+		# each, are BODY_ROOM apart over the ground, whatever the cut, the lean or the foe's step (feel pass 3, CF17: the
+		# knight pressed into the Sentinel during combos, up to 0.14 m inside the foe with twin blades)
+		var floor_back := _p_back_drawn + BODY_ROOM - FighterRig.body_gap(player_rig, foe_rig) - (f_back - _f_back_drawn)
+		p_back = maxf(p_back, floor_back)
+		p_back_t = maxf(p_back_t, floor_back)
 	# sidestep: the knight leaves the line quickly, then the line swings round to where they now stand,
 	# so the foe has to turn to find them and the camera follows the new angle
 	var step := p_side_owed * (1.0 - exp(-dt * 14.0))
@@ -858,6 +878,8 @@ func _footwork(dt: float) -> void:
 		var arc := p_side / maxf(gap * 0.5 + p_back, 0.6)
 		player_rig.position = (axis * cos(arc) + perp * sin(arc)) * (gap * 0.5 + p_back)
 	foe_rig.position = -axis * (gap * 0.5 + f_back)
+	_p_back_drawn = p_back
+	_f_back_drawn = f_back
 	var to_foe: Vector3 = foe_rig.position - player_rig.position
 	player_rig.rotation.y = atan2(-to_foe.x, -to_foe.z)
 	# the foe turns to face at its own pace: heavy things are slow to come about

@@ -23,10 +23,13 @@ Order of work:
   `docs/BUG_REGISTER.md` (stroke misreads, eaten sidestep swipes, cuts and blows landing short, dodged blades through
   the body, wind-up whip on every cut, greatsword point flips, the Colossus' blade through the knight, parry met at the
   neck, weapon-weight hit feedback). Evidence: `marketing/combat_feel_pass/`.
-- [open] CF13 big foes' blows scored with the blade overhead in isolated feel trials; CF14 foe guard pin snap; CF15
-  floor-contact pops; CF16 twin blades' first cut short. Not yet felt on a phone.
-- [open] The feel suite is not in `tools/test.sh` (full run about 15 min with the switches on; recog+latency+pads about
-  4 min).
+- [done 2026-12-04, pass 3] CF13 big foes' blows scored overhead (fighters now bow into a blow toward the opponent's
+  chest), CF14 foe guard pin snap (eased in over 0.07 s), CF17 bodies pressed together (a body-spacing floor from both
+  fighters' radii for every weapon and foe size, measured in the feel suite's punish section), CF18 the first cut after
+  a dodge 0.8 m short, CF19 the short feel run (`recog,latency,buffer,pads`, switches on) is now in `tools/test.sh`.
+- [open] CF20 short blades (twin, woodcutter) and the first cut on the Colossus still land 0.2-0.5 m short of a
+  giant's body: extend the cut in the rig; CF15 floor-contact pops; CF16 twin first cut from rest; CF21 foe crossfade
+  pops. Not yet felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

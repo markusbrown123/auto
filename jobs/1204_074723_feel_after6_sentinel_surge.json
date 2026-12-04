@@ -1,0 +1,22 @@
+{
+ "name": "feel_after6_sentinel_surge",
+ "kind": "film",
+ "frames": 420,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "09f9ec27aff77d88a657e14ff7da41f039a4ffa3",
+ "wav": false,
+ "args": [
+  "--demo=ashen_sentinel",
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--body=m",
+  "--gear=w_rusted_sword"
+ ],
+ "priority": 7
+}

@@ -1,0 +1,29 @@
+{
+ "id": "1204_213511_boot_plain_c12eb29",
+ "name": "boot_plain_c12eb29",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "960x540",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "priority": 9,
+ "started_utc": "2026-12-04T21:35:54Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 240,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "c12eb29ed0cd468d15b034cfbba37b97d69697cb",
+ "import_s": 188.3,
+ "render_s": 10.3,
+ "godot_rc": 0,
+ "res_actual": "960x540",
+ "ok": true,
+ "attempts": 1,
+ "total_s": 204.9,
+ "finished_utc": "2026-12-04T21:39:19Z"
+}

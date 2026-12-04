@@ -40,6 +40,7 @@ uniform vec2 ground_slope = vec2(0.0);   // how the ground rises along the world
 uniform float ground_blend = 0.0;        // and how far up the rock the turf and earth creep (m; 0: none)
 uniform float yard = 0.0;            // (v4) a yard's paving: grime, a walked way, moss in the joints, damp and standing water,
 uniform sampler2D yard_tex : filter_linear_mipmap, repeat_enable;   // from the world's x and z (broad noise: this texture's alpha)
+uniform float spec_level = 0.5;       // (a roof's slates lower it: tilted to the sun, their sheen was all that showed)
 uniform float way_x = 0.0;
 uniform float water_sky = 0.3;        // how much of the sky standing water mirrors (it has only the sky to mirror, not the walls round it)           // where the walked way runs (world x)
 uniform vec3 emissive : source_color = vec3(0.0);
@@ -111,7 +112,7 @@ void fragment() {
 		r += d.z;
 		alb *= 1.0 + d.w * 1.2;
 	}
-	float spec = 0.5;
+	float spec = spec_level;
 	float water = 0.0;
 	if (yard > 0.5 && wnrm.y > 0.6) {
 		float a1 = texture(yard_tex, wpos.xz * 0.027).a;

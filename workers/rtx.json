@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T13:44:33Z",
+ "updated_utc": "2026-12-04T13:46:01Z",
  "state": "working",
  "job": "1204_131934_feel9_a1_banneret_great_m",
  "attempt": 1,
  "claimed": true,
  "priority": 8,
- "stage": "import",
- "stage_started_utc": "2026-12-04T13:42:42Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T13:46:00Z",
+ "total": 299,
+ "unit": "frames",
+ "phase": "scene_init"
 }

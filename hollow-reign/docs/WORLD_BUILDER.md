@@ -7,6 +7,17 @@ existing fortress beside it, the measured cost, and a plain answer.
 **Nothing was bought, no account was made, no credits were spent.** Every outside asset is CC0 (`art/world_kit/SOURCES.md`).
 Nothing here has run on a phone. The default game is untouched: the section only appears with the dev flag `--worldkit`.
 
+## Version 7 in one paragraph (2026-12-04, later still)
+
+**Section 13.** From the coordinator's four items and the first of an independent review's ten: all the fortress's
+dressed stone (piers, frames, bands, arch rings, steps, coping) is one family of grey, the cream marble's colour
+taken out; the inner wall is carried up to its wall-head on both sides of the gatehouse (the old Courtyard's merlons
+stood two metres over the kit's wall: a beam in the air); paving under the two gate vaults is stone with water in
+its joints; open-yard pools are fewer, feathered, and shallow water shows the stones; the winch housing's back has
+straps and a hatch; the west wall's fallen length is broken wall and blocks. Every view is under 475k primitives on
+the RTX worker; no texture added (**27.0 MB**). Most of the review's list is still open: 13.3.
+Sheets (v6 | v7): `marketing/world_builder/rtx/v7/`.
+
 ## Version 6 in one paragraph (2026-12-04, later)
 
 **Section 12.** The guardhouse's roof read as tan boards on the RTX worker because its slates were the kit's dressed
@@ -909,4 +920,58 @@ Textures: none added or resized; phone budget 27.0 MB computed, as in v5. Nothin
   by the passage door are still the cream marble in full sun.
 - Water in shade is dimmed with all far water, not because it is in shade.
 - Close-range cliffs and vegetation were not touched in this pass.
+
+## 13. Version 7: one grey for dressed stone, the inner wall's mass, drier vaults (2026-12-04)
+
+Judged on RTX frames. Sheets: `marketing/world_builder/rtx/v7/cmp_<view>.jpg` (v6 at dd9cb3e | v7 at 1601504), the
+eleven views and the four close cameras. The walk clip was not rendered again (v6's stands).
+
+### 13.1 What changed
+
+| Item | Found | Done |
+|---|---|---|
+| Dressed stone reads as cream or peach marble (coordinator 1, review 3) | As the roof (section 12): `kit_ashlar` is a cream marble and full sun shows its own colour. | In the fortress the slots `kit_ashlar` and `kit_hrtrim` take 70% of the map's colour out and a tint of (0.6, 0.59, 0.565): piers, quoins, bands, arch rings, plinths and the standing stones are a light grey beside the rubble. Not done from the review: grime at the base and under bands, chipped arrises, quoins toothed into the rubble. |
+| Gate passage floor is water with stones in it (coordinator 2, review 5) | One `Pave` mesh and one water level for yards and vaults alike. | `roofed_a`, `roofed_b` on the yard material: between those z the level falls (no rain under a vault), so both passages are stone with water in the joints and a few shallow pools. The walked way drains more everywhere. |
+| Puddles (review 5) | | Less water in the open (level down), the edge feathered near as well as far, shallow water lets the stones' tops show. Not done: one sky tint at every distance; keeping the overlay off props (a block standing in a pool still meets it without a wet line). |
+| The winch's blank side panel (coordinator 3) | The back and sides of the counterweight housing: the piece has straps on its face only. | Bronze straps as on the face, a band at half height, a boarded hatch with two straps, built in code beside the piece (26 boxes' worth of triangles, one object). |
+| The fallen heap under the west-wall arches (coordinator 4) | The kit's own rubble mesh, scaled: its unwrap is stretched. | Replaced by a broken length of wall (`fort_fallen_c`, as in the outer yard) and eleven strewn blocks. |
+| The wall-walk beside the inner gate (review 1) | The old Courtyard's wall-head dressing (CourtDress: corbels and merlons, still drawn with the rebuilt fortress) stands at 9 m; the kit's thick wall under it is 7 m and, east of the gate, broken down. So the merlons were a beam on the skyline with the ivy hanging in air. | The wall's masonry carried up to the wall-head on a dressed plinth, 12 m to each side of the gatehouse (four boxes). The ivy now has wall behind it. East of the gate this buries the kit's broken wall: the rubble at its foot stays. |
+| Guardhouse (review 6, part) | | An oak door frame and lintel proud of the wall; kneelers a third smaller and canted. Not done: the roof plane the reviewer saw past the gable, the pale lower ivy and its straight card bottoms, the wall's yellow against the curtain's grey. |
+
+### 13.2 Cost (RTX worker, 1920x1080, objects / primitives)
+
+| View | v6 | v7 |
+|---|---|---|
+| gate_passage (the barbican from the forecourt) | 258 / 474k | 291 / 474k |
+| forecourt | 247 / 390k | 260 / 392k |
+| barbican_inside | 211 / 285k | 245 / 289k |
+| outer_yard | 312 / 443k | 345 / 445k |
+| skyline | 281 / 410k | 314 / 411k |
+| winch_yard | 258 / 477k | 289 / 421k |
+| wall_section | 74 / 130k | 76 / 131k |
+| yard_wide | 187 / 424k | 218 / 363k |
+| inner_gate | 163 / 286k | 196 / 280k |
+| gate_passage_inside | 139 / 302k | 170 / 306k |
+| west_wall | 142 / 312k | 145 / 319k |
+
+All under the 550k line. Primitives fall in the winch yard because the wall now hides what stood behind the gap.
+Objects are about 30 higher in most views: one is ours (the winch yard's boxes); the rest is the encounter the walk
+now meets (in v7's frames the defenders' barricade stands across the gate passage, a state of the run and not of the
+world: it is why `gate_passage_inside` looks different between the two columns). Textures: none added or resized,
+27.0 MB computed. Nothing has run on a phone.
+
+### 13.3 Still open (the review's numbering)
+
+- 2, the outer-yard stair: only its colour is changed. The rubble flank, bevelled worn treads, a parapet, dirt at the
+  foot and one material for the flight are not done (the treads are the route's own mesh).
+- 3: wear on the dressed stone (grime, chips, toothed quoins).
+- 4: the towers' and gate front's stretched courses, rings and soot blob; the west-wall arch's smeared voussoirs.
+- 5: one sky tint for water at every distance; props standing in water.
+- 6: the rest of the guardhouse list.
+- 7: the hard-edged fog wedge, the light card on the west wall, the shards in the sky.
+- 8: the inner gate's rib stubs, soffit patches, copper gloss.
+- 9: the standing stones' shape, the dashed ray, the pale spires behind the gate, the yard tree, the winch drum and
+  chain.
+- 10: haze over the Sentinel's shins in the passage.
+- Close-range cliffs and vegetation, as before.
 

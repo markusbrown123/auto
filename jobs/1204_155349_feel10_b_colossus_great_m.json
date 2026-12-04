@@ -1,0 +1,23 @@
+{
+ "name": "feel10_b_colossus_great_m",
+ "kind": "film",
+ "frames": 570,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "7ff5404",
+ "wav": false,
+ "args": [
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--combat_feel",
+  "--demo=gate_colossus",
+  "--body=m",
+  "--gear=w_ashen_great"
+ ],
+ "priority": 8
+}

@@ -1,0 +1,10 @@
+{
+ "id": "1204_193024_wb_v13a_walk",
+ "ok": false,
+ "cancelled": true,
+ "stage": "queue",
+ "reason": "cancelled",
+ "error": "cancelled by the coordinator",
+ "was": "queued",
+ "finished_utc": "2026-12-04T19:44:28Z"
+}

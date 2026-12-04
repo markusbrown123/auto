@@ -1,0 +1,54 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+render t=3.0 draw_calls=260 primitives=513486 objects=260 video_mem=443.4MB nodes=804 texture_mem=244.9MB
+split Section0                     nodes=   0 primitives=      0 objects=   0
+split Section1                     nodes=  55 primitives=     -2 objects=   0
+split Section2                     nodes=  36 primitives=  31771 objects=   5
+split Section3                     nodes=  88 primitives= 179411 objects=  67
+split Section4                     nodes=  58 primitives=  61394 objects=  44
+split Section5                     nodes=   0 primitives=      4 objects=   0
+split Far                          nodes=  21 primitives=  14080 objects=  20
+split Armature                     nodes=   9 primitives= 170860 objects=  16
+split Props                        nodes= 167 primitives= 117153 objects=  92
+split Dress                        nodes=  83 primitives=  43788 objects=  39
+split Section3/Dress               nodes=  19 primitives=  24652 objects=  17
+split Section2/Dress               nodes=  16 primitives=      4 objects=   0
+split Section1/Dress               nodes=  19 primitives=      4 objects=   0
+split KitIvy                       nodes=   4 primitives=   3060 objects=   2
+split Tufts                        nodes=   1 primitives=      4 objects=   0
+split JointTurf                    nodes=   4 primitives=   1648 objects=   2
+split KitFootTurf                  nodes=   2 primitives=   3676 objects=   1
+split Kit_far                      nodes=   1 primitives=      4 objects=   0
+split Kit_low                      nodes=   3 primitives=  40048 objects=   2
+split Kit_shadow                   nodes=   2 primitives=   8128 objects=   1
+split Kit_cast                     nodes=   2 primitives=  10974 objects=   1
+split Rocks                        nodes=  13 primitives=  22324 objects=   5
+split Section3/Rocks               nodes=   0 primitives=      4 objects=   0
+split Winch                        nodes=  10 primitives=   8848 objects=  19
+split Section3/cliff               nodes=   9 primitives=  10002 objects=   2
+split Section3/rock_face           nodes=   6 primitives=   6004 objects=   1
+split Section3/boulder             nodes=   6 primitives=      4 objects=   0
+split Section3/fort_               nodes=  17 primitives=  38006 objects=  12
+split Section3/hr_                 nodes=  10 primitives=  30504 objects=  14
+split Section3/Ground              nodes=   1 primitives=   2818 objects=   1
+split Section4/Fu_                 nodes=  14 primitives=  29696 objects=  16
+split ~Section1                    nodes=  14 primitives=      4 objects=   0
+split ~Section2                    nodes=  10 primitives=      4 objects=   0
+split ~Section3                    nodes=  29 primitives=  36684 objects=  21
+split ~Armature                    nodes=   8 primitives=  65847 objects=   7
+split ~Props                       nodes= 112 primitives=  50257 objects=  57
+split ~Winch                       nodes=   9 primitives=   4420 objects=   9
+split ~Section4                    nodes=  15 primitives=  17474 objects=  11
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+
+---worker---
+1204_120138_wb_v12split_w on rtx (Windows AMD64), ok
+limits (s): {"checkout": 900, "encode": 120, "import": 600, "render": 240, "texture_import": 900, "upload": 600}
+[attempt 1] import: exit code 0 after 172.5 s
+[attempt 1] render: exit code 0 after 11.2 s

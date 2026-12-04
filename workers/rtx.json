@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T18:11:45Z",
+ "updated_utc": "2026-12-04T18:12:57Z",
  "state": "working",
  "job": "1204_180558_feel11_c_brute_sword_m",
  "attempt": 1,
  "claimed": true,
  "priority": 9,
- "stage": "import",
- "stage_started_utc": "2026-12-04T18:09:54Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T18:12:56Z",
+ "total": 439,
+ "unit": "frames",
+ "phase": "scene_init"
 }

@@ -595,6 +595,7 @@ func _separate(pos: Vector3) -> Vector3:
 	pos = best      # (out of reach: the nearest station that shows them furthest apart)
 	return pos
 
+const KEEP_IN := 0.72
 ## Turns the aim toward the knight just enough that a sidestep or a shove never carries them out of the frame.
 func _keep_knight(pos: Vector3, look: Vector3, fov: float) -> Vector3:
 	var vp := cam.get_viewport()
@@ -606,7 +607,9 @@ func _keep_knight(pos: Vector3, look: Vector3, fov: float) -> Vector3:
 	var to_l := Vector2(look.x - pos.x, look.z - pos.z)
 	var kb := _K if old_roll else _KB
 	var to_k := Vector2(kb.x - pos.x, kb.z - pos.z)
-	var over := absf(to_l.angle_to(to_k)) - half * 0.92
+	# (the middle of the knight no nearer the frame's edge than an eighth of its width: at 0.92 a knight shoved back by
+	# a blow, or stepping back out of an opening, stood half out of the picture, feel pass 8)
+	var over := absf(to_l.angle_to(to_k)) - half * (0.92 if (old_roll or not FighterRig.owned) else KEEP_IN)
 	if not old_roll:
 		# the middle of the body, so in a roll or a sidestep the margin is the body's own half-width
 		over += smoothstep(0.0, 1.0, _wide) * atan(0.85 / maxf(to_k.length(), 0.5))

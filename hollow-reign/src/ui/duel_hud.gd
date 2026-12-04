@@ -354,6 +354,8 @@ class PromptLine extends Control:
 	var _on := 0.0                  # 0..1 envelope
 	var _open := false
 	var _left := -1.0               # time left of a timed chance (parry); < 0: untimed
+	var quiet := false              # the knight's own cut is in the air: the line stands back (the seam lay over every hit)
+	var _quiet := 0.0
 	var _quad := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 	var _quad_c := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
 	var _quad_uv := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
@@ -378,6 +380,7 @@ class PromptLine extends Control:
 		if _left >= 0.0:
 			_left -= dt
 		_on = move_toward(_on, 1.0 if _open else 0.0, dt / (0.15 if _open else 0.25))
+		_quiet = move_toward(_quiet, 1.0 if quiet else 0.0, dt / 0.12)
 		if _on <= 0.0 and not _open:
 			set_process(false)
 		queue_redraw()
@@ -386,7 +389,7 @@ class PromptLine extends Control:
 			return
 		var ease_in := 1.0 - pow(1.0 - _on, 3.0)
 		var near := 1.0 if (_left >= 0.0 and _left < 0.3) else 0.0
-		var a := ALPHA * ease_in * (1.0 + 0.35 * near)
+		var a := ALPHA * ease_in * (1.0 + 0.35 * near) * lerpf(1.0, 0.3, _quiet)
 		var c := size * Vector2(0.5, 0.47)
 		var total := size.y * 0.5 * (0.88 + 0.12 * ease_in)       # a quick growth as it opens
 		var n := Vector2(-d.y, d.x)

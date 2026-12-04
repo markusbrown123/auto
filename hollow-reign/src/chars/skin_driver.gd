@@ -1283,15 +1283,28 @@ func shift_hips(d: Vector3) -> void:
 	var cur := skel.get_bone_global_pose(hi)
 	skel.set_bone_global_pose(hi, Transform3D(cur.basis, cur.origin + _back.affine_inverse().basis * d))
 
-## Hinge the whole body forward at the hips by `a` radians, the feet left as and where they stand.
-func lean_hips(a: float) -> void:
+## How far (rig body space, metres) the hips can be carried forward with both feet left where they stand: what the
+## straighter leg has left of its length.
+func drive_room() -> float:
+	var room := 1e9
+	for side: String in ["Left", "Right"]:
+		var v := point(side + "UpLeg") - point(side + "Foot")
+		var far := leg_len(side) * 0.985
+		var r := far * far - v.x * v.x - v.y * v.y
+		room = minf(room, (v.z + sqrt(r)) if r > 0.0 else 0.0)
+	return maxf(room, 0.0)
+
+## Carry the hips forward by `drive` metres (rig body space) and hinge the whole body forward at them by `a` radians,
+## the feet left as and where they stand.
+func lean_hips(a: float, drive: float = 0.0) -> void:
 	var hi: int = bone["Hips"]
 	var feet := {}
 	for side: String in ["Left", "Right"]:
 		feet[side] = skel.get_bone_global_pose(bone[side + "Foot"])
 	var cur := skel.get_bone_global_pose(hi)
-	var ax := (_back.affine_inverse().basis.orthonormalized() * Vector3.RIGHT).normalized()
-	skel.set_bone_global_pose(hi, Transform3D(Basis(ax, -a) * cur.basis, cur.origin))
+	var inv := _back.affine_inverse().basis
+	var ax := (inv.orthonormalized() * Vector3.RIGHT).normalized()
+	skel.set_bone_global_pose(hi, Transform3D(Basis(ax, -a) * cur.basis, cur.origin + inv * Vector3(0, 0, -drive)))
 	for side: String in ["Left", "Right"]:
 		_leg_to(side, (feet[side] as Transform3D).origin, (feet[side] as Transform3D).basis)
 	if not clip_axis.is_empty():

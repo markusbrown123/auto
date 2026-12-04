@@ -768,6 +768,9 @@ func _process(delta: float) -> void:
 				_whoosh_at = -1.0
 				Sfx.play("swing_heavy" if _whoosh_heavy else "swing", -2.0, 0.85 if _whoosh_heavy else 0.9)
 			hud.update_bars(sim, delta)
+			if hud.prompt != null:
+				# (the seam to cut along stands back while a cut is in the air and comes up again for the next choice)
+				hud.prompt.quiet = FighterRig.owned and sim.p_state == DuelSim.P.SWING and sim.rift_dir != "" and sim.boss_open()
 			if sim.rift_dir != "":
 				hud.rift.position = cam.unproject_position(foe_rig.chest_point()) - hud.rift.size * 0.5
 		Stage.FINISHER:
@@ -1002,6 +1005,28 @@ func _cut_point() -> Vector3:
 	var a1: Vector3 = player_rig.blade_tip()
 	var c: Vector3 = foe_rig.chest_point()
 	var ab := a1 - a0
+	if FighterRig.owned and foe_rig is FighterRig and (foe_rig as FighterRig).skin != null and (foe_rig as FighterRig).skin.ok:
+		# where the blade meets the body: on the surface of whichever part of the figure (trunk, arm, thigh, as wide as
+		# its armour is drawn) the blade is in or nearest, at the place along the blade nearest that part's middle line.
+		# (It was always within a hand of the chest, whatever the blade's height: a cut at the hip sparked a metre above
+		# the blade, feel pass 8.)
+		var best := 1e9
+		var at := c
+		for part: Array in (foe_rig as FighterRig).silhouette():
+			var cp := Geometry3D.get_closest_points_between_segments(a0 + ab * 0.25, a1, part[0], part[1])
+			var off: Vector3 = cp[0] - cp[1]
+			var gap := off.length() - float(part[2])
+			if gap < best:
+				best = gap
+				var out := off
+				if gap < 0.0 and cam != null:
+					# (the blade is in the part: the effect is on its skin toward the lens, not inside the armour)
+					out = cam.global_position - (cp[1] as Vector3)
+					var axis: Vector3 = part[1] - part[0]
+					if axis.length() > 0.001:
+						out -= axis.normalized() * out.dot(axis.normalized())
+				at = (cp[1] as Vector3) + (out.normalized() * float(part[2]) if out.length() > 0.001 else Vector3.ZERO)
+		return at
 	var t := clampf((c - a0).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.35, 1.0)
 	# on the body's surface, on the side the blade comes from: the rig's blade may be a frame short of the
 	# torso when the sim calls the hit, and sparks must not hang in the air beside it
@@ -1622,6 +1647,18 @@ func _blade_log_tick() -> void:
 		if OS.get_cmdline_user_args().has("--leglog"):
 			# (and the legs: the floor between the knight's foremost leg and the foe's along the line between them, CF26)
 			print("LEGLOG f%d t %.2f %s p %s: floor between the legs %.2f m, nearest parts %.2f m (%s), trunks %.2f, centres %.2f, p_back %.2f f_back %.2f" % [Engine.get_process_frames(), sim.time, DuelSim.B.keys()[sim.b_state], DuelSim.P.keys()[sim.p_state], FighterRig.line_gap(player_rig, f), FighterRig.figure_gap(player_rig, f), FighterRig.fig_pair, bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back])
+		if OS.get_cmdline_user_args().has("--poselog"):
+			# (and the knight's posture: how far the trunk is pitched forward, where the blade and its point are)
+			var pr := player_rig as FighterRig
+			var cn: Dictionary = pr.cut_now()
+			print("POSELOG f%d t %.2f %s p %s clip %s@%.2f: trunk %.0f deg, hips %.2f head %.2f hand %.2f tip %.2f m up, lean %.2f drive %.2f" % [Engine.get_process_frames(), sim.time, DuelSim.B.keys()[sim.b_state], DuelSim.P.keys()[sim.p_state], str(cn.get("clip", "-")), float(cn.get("t", 0.0)), rad_to_deg(pr.trunk_pitch()), pr.skin.point("Hips").y, pr.skin.point("Head").y, pr.weapon_r.global_position.y - pr.global_position.y, pr.blade_tip().y - pr.global_position.y, pr._cut_lean, pr._cut_drive])
+			var fbl := 1e9
+			for c: Array in pr.silhouette():
+				var cp := Geometry3D.get_closest_points_between_segments(a0, a1, c[0], c[1])
+				fbl = minf(fbl, (cp[0] as Vector3).distance_to(cp[1]) - float(c[2]))
+			var fsc: float = FighterRig.screen_gap(cam.global_position, pr.silhouette(), [[a0.lerp(a1, 0.25), a1, 0.04 * f.scale.x]]) if cam != null else 1.0
+			if fbl < 0.05 or fsc < 0.0:
+				print("FOEBLADE f%d %s foe %s: its blade %.2f m from the knight's figure, %.3f rad clear of it on screen, stood %.2f" % [Engine.get_process_frames(), DuelSim.B.keys()[sim.b_state], FighterRig.Mode.keys()[f.mode], fbl, fsc, f._stand_w])
 		if bg < 0.02:
 			print("BODYLOG t %.2f %s: trunks %.2f m apart over the ground, centres %.2f m, p_back %.2f f_back %.2f" % [sim.time, DuelSim.B.keys()[sim.b_state], bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back])
 	var near := Geometry3D.get_closest_points_between_segments(a0, a1, player_rig.global_position + Vector3(0, 0.95 * k, 0), player_rig.global_position + Vector3(0, 1.6 * k, 0))

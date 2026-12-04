@@ -929,6 +929,9 @@ func bite(world_point: Vector3, hold: float = BITE_HOLD) -> void:
 	_solve(0.0)
 
 const BITE_HOLD := 0.13
+const STAND_CLEAR := 0.01    # about radians of picture kept between that blade and the knight's figure
+static var stand_wide: bool = not OS.get_cmdline_user_args().has("--oldstand")      # (dev: the trunk-only clearance, to compare)
+const STAND_ROOM := 0.35     # metres a foe's blade, out of its blow, is kept from the knight's trunk and head
 const BITE_FROM := 0.0
 var auto_bite := true         # cuts and thrusts stop in the first body they reach
 var _target_cache: Array = []
@@ -2017,13 +2020,32 @@ func _fit_props(hands: Dictionary) -> void:
 		# Gate Colossus' hit reactions laid its greatsword through the trunk of a knight cutting at 1.5 m for 15 frames)
 		var need := 0.0
 		if not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST, Mode.DEAD]):
-			var opp := _targets()
+			# (nor beside it: 0.2-0.5 m to the knight's side, a long blade still crossed his waist or helmet in the picture
+			# through a whole flurry, feel pass 8; so it is stood up until it passes STAND_ROOM clear of trunk and head)
+			var opp: Array = []
+			for c: Array in _targets():
+				opp.append([c[0], c[1], float(c[2]) * 1.3 + (STAND_ROOM if stand_wide else 0.0)])
+			# (and not across him in the picture either: a blade a pace to his side, 0.2-0.6 m from him in the world, is
+			# drawn through his waist by a lens that looks along it)
+			var sil: Array = []
+			var eye := Vector3.ZERO
+			var lens := get_viewport().get_camera_3d() if is_inside_tree() else null
+			if lens != null and stand_wide:
+				eye = lens.global_position
+				for c: Node in get_parent().get_children():
+					if c != self and c is FighterRig and (c as FighterRig).skin and (c as FighterRig).skin.ok and (c as FighterRig).visible \
+							and (c as FighterRig).global_position.distance_to(global_position) < (weapon_len + 1.6) * scale.x:
+						sil = (c as FighterRig).silhouette()
 			if not opp.is_empty():
+				var g := body.global_transform
 				for i: int in 6:
 					need = i / 5.0
-					if not _blade_in(hands.r, dir.slerp(Vector3.UP, need), opp, 0.25, -0.3):
+					var cand := dir.slerp(Vector3.UP, need)
+					if _blade_in(hands.r, cand, opp, 0.25, 0.0):
+						continue
+					if sil.is_empty() or screen_gap(eye, sil, [[g * (hands.r + cand * weapon_len * 0.25), g * (hands.r + cand * weapon_len), 0.04 * scale.x]]) >= STAND_CLEAR:
 						break
-		_stand_w = move_toward(_stand_w, need, _pdt * (5.0 if need > _stand_w else 2.5))
+		_stand_w = move_toward(_stand_w, need, _pdt * (7.0 if need > _stand_w else 2.5))
 		_dir_r_unstood = dir
 		if _stand_w > 0.0:
 			dir = dir.slerp(Vector3.UP, _stand_w)
@@ -2409,6 +2431,13 @@ func _update_trail() -> void:
 		col = col.lerp(mat_blade.emission, 0.6)
 	var width := (0.08 if heavy else 0.055) * scale.x
 	var strength := 0.7 if heavy else 0.55
+	var near := 0.009
+	if owned and mirror > 0.0:
+		# (the knight's own cut: twice as broad and brighter. A thin dark sword over pale paving read as a needle, and
+		# its stroke as nothing at all: feel pass 8)
+		width *= 2.2
+		strength = 0.9
+		near = 0.02
 	var eye := cam.global_position
 	var n := _trail_pts.size()
 	for lane in 2:      # 0: the tip, 1: the 70% point (thinner and fainter)
@@ -2434,7 +2463,7 @@ func _update_trail() -> void:
 				if s.length_squared() > 1e-10:
 					side = s.normalized()
 				# a few centimetres at most, and never a broad band when the blade passes close to the camera
-				var w := minf(w0, eye.distance_to(p) * 0.009) * (1.0 - u) * 0.5
+				var w := minf(w0, eye.distance_to(p) * near) * (1.0 - u) * 0.5
 				# the faster the edge travels, the thinner the light is spread
 				var a := a0 * (1.0 - u) * (1.0 - u) * clampf(10.0 * maxf(t1 - t2, 0.001) / maxf(p1.distance_to(p2), 0.001), 0.3, 1.0)
 				trail_mesh.surface_set_color(Color(col.r, col.g, col.b, a))
@@ -3535,12 +3564,30 @@ func _holster(side: String) -> Array:
 		# on the ground like a pole and dragged at the heel. It is slung at a slant, the chape behind the calf, and the
 		# slant is flattened further whenever the hips come down (a stance, a stoop) so the point stays a shin above the floor.
 		hang = (ht * Vector3(sx * 0.12, -0.6, 0.79)).normalized()
+		if owned and combat_steps:
+			# (in a fight it hangs from the belt, it is not bolted to the pelvis: turned with the hips' facing only, and
+			# swung no faster than SCAB_RATE. Pitched with the pelvis it stood out level behind a lunging knight, a pole
+			# longer than his trunk, and snapped between level and slanted from cut to cut: feel pass 8)
+			var yaw := Basis(Vector3.UP, atan2(ht.z.x, ht.z.z))
+			hang = (yaw * Vector3(sx * 0.12, -0.72, 0.68)).normalized()
 		var reach_dn := weapon_len + 0.1
 		var least := clampf((0.3 - hip_at.y) / maxf(reach_dn, 0.01), -1.0, 0.2)
 		if hang.y < least:
 			var flat := Vector3(hang.x, 0, hang.z).normalized()
 			hang = (flat * sqrt(maxf(1.0 - least * least, 0.0)) + Vector3.UP * least).normalized()
+		if owned and combat_steps:
+			if _scab_dir != Vector3.ZERO and _scab_frame != Engine.get_process_frames():
+				var turn := _scab_dir.angle_to(hang)
+				if turn > SCAB_RATE * _pdt and turn < 1.2:
+					hang = _scab_dir.slerp(hang, SCAB_RATE * _pdt / turn).normalized()
+			elif _scab_frame == Engine.get_process_frames() and _scab_dir != Vector3.ZERO:
+				hang = _scab_dir
+			_scab_dir = hang
+			_scab_frame = Engine.get_process_frames()
 	return [hip_at, hang]
+const SCAB_RATE := 2.5        # rad/s a scabbard swings at the belt in a fight
+var _scab_dir := Vector3.ZERO
+var _scab_frame := -1
 
 ## The scabbard at the hip for a one-handed sword: the blade put away goes into it, and it hangs there empty while the
 ## sword is in the hand (PT03: a sheathed sword hung bare at the hip, its point near the ground).
@@ -3960,14 +4007,25 @@ func _feet_pass() -> void:
 ## stretch, still stops short of the place the reach asked for (`_au_reach`), the knight leans in from the hips.
 const STRIDE_BEHIND := 0.3    # metres (body space) the leading ankle stays behind the blade's contact point
 const STRIDE_MIN := 0.12      # ... but no nearer its own hip joint than this, over the ground
-const LEAN_MAX := 0.55        # radians a cut may lean in from the hips
+const LEAN_MAX := 0.26        # radians a cut may lean in from the hips (0.55 folded the knight in half: feel pass 8)
+const TRUNK_MAX := 0.56       # radians the trunk, hips to neck, may be pitched forward in all by that lean (32 degrees)
+const DRIVE_MAX := 0.28       # metres the hips may be driven forward over the planted feet before any lean
+const DRIVE_ROOM := 0.1       # metres of floor the driven trunk keeps from the other's (the duel's own floor is 0.06)
+const DRIVE_RATE := 3.5       # m/s into it
+const DRIVE_BACK := 0.9       # m/s out of it
 const LEAN_RATE := 6.0        # rad/s into it
 const LEAN_BACK := 1.5        # rad/s out of it (held through a flurry, not a bow per cut)
 const LEAN_REACH := 0.7       # metres: a body further off than what the arm and this could not give is not leaned at (eased out over 0.3 m more)
 var cut_open := false         # the cut in hand is into an opening (`Duel`): only those lean in
 var _cut_lean := 0.0
+var _cut_drive := 0.0
+## How far the trunk is pitched toward the opponent, hips to neck (radians; 0 upright).
+func trunk_pitch() -> float:
+	var d := skin.point("Neck") - skin.point("Hips")
+	return atan2(-d.z, d.y)
 func _feet_short() -> void:
 	var want := 0.0
+	var drive := 0.0
 	if owned and mirror > 0.0 and _au.has("pc"):
 		var w := smoothstep(float(_au.from), float(_au.hit), _au_t)
 		var lim := -(_au.pc as Vector3).z - STRIDE_BEHIND
@@ -3996,21 +4054,35 @@ func _feet_short() -> void:
 					an2.z = hip2.z + signf(an2.z - hip2.z) * sqrt(maxf(room, 0.0))
 				skin.move_foot(side, an2)
 		if cut_open:
-			# (what the arm was not asked for, or could not give, is the body's, as long as a lean can give it at all;
-			# held like the reach through the contact and let go after it)
+			# (what the arm was not asked for, or could not give, is the body's: held like the reach through the contact
+			# and let go after it. First the hips are driven forward over the planted feet, as far as the rear leg
+			# reaches: a deeper lunge, the trunk as upright as the clip has it. Then a lean from the hips, but never to
+			# a trunk pitched more than TRUNK_MAX in all: pass 7's 0.55 rad on top of a lunge's own 35 degrees folded
+			# the knight to 65-87 degrees, helmet at the floor and the blade's point on the paving)
 			var hit := float(_au.hit)
 			var held := 1.0 if _au_t < hit else 1.0 - smoothstep(hit + 0.12 + float(_au.linger) * 0.4, hit + 0.4 + float(_au.linger) * 0.4, _au_t)
 			var need := (maxf(-skin.reach_short.z, 0.0) + float(_au.get("reach_miss", 0.0))) * held
-			var h := (_au.pc as Vector3).y - skin.point("Hips").y
-			if h > 0.2 and need > 0.0:
-				want = clampf(need / maxf(h, 0.35), 0.0, LEAN_MAX) * clampf(1.0 - (need - LEAN_REACH) / 0.3, 0.0, 1.0)
+			if need > 0.0 and need < LEAN_REACH + 0.3:
+				need *= clampf(1.0 - (need - LEAN_REACH) / 0.3, 0.0, 1.0)
+				drive = minf(need, DRIVE_MAX)
+				var h := (_au.pc as Vector3).y - skin.point("Hips").y
+				if h > 0.2:
+					want = clampf((need - drive) / maxf(h, 0.35), 0.0, LEAN_MAX)
 	var m := _feet_mode()
 	if m > 1:
 		_cut_lean = 0.0      # (a sidestep, a roll or a foe's blow has its own feet and its own change of pose)
+		_cut_drive = 0.0
 		return
-	_cut_lean = move_toward(_cut_lean, want, (LEAN_RATE if want > _cut_lean else LEAN_BACK) * get_process_delta_time() * time_scale)
-	if _cut_lean > 0.001:
-		skin.lean_hips(_cut_lean)
+	var dt := get_process_delta_time() * time_scale
+	_cut_drive = move_toward(_cut_drive, drive, (DRIVE_RATE if drive > _cut_drive else DRIVE_BACK) * dt)
+	_cut_lean = move_toward(_cut_lean, want, (LEAN_RATE if want > _cut_lean else LEAN_BACK) * dt)
+	if _cut_drive > 0.001 or _cut_lean > 0.001:
+		# (the clip's own pitch counts: a clip already bowed past TRUNK_MAX is leaned no further, at once)
+		var d := minf(_cut_drive, skin.drive_room())
+		for c: Node in get_parent().get_children():
+			if c != self and c is FighterRig and (c as FighterRig).skin and (c as FighterRig).skin.ok and (c as FighterRig).visible:
+				d = minf(d, maxf(body_gap(self, c as FighterRig) - DRIVE_ROOM, 0.0))      # (never into the other's trunk)
+		skin.lean_hips(minf(_cut_lean, maxf(TRUNK_MAX - trunk_pitch(), 0.0)), d)
 
 func _feet_step(dt: float) -> void:
 	var xf := body.global_transform

@@ -100,6 +100,7 @@ func _ready() -> void:
 		await _windows()
 	if only.contains("punish"):
 		await _punish()
+	_lens_report()
 	out["pops"] = _pops
 	measure("pops (a one-frame jump of a blade tip, in its owner's space, of 20 cm and 2.5 times the frames either side): %d %s; fastest tip knight %.0f m/s, foe %.0f m/s (per scale)" % [_pops.size(), str(_pops.slice(0, 8)), _tip_peak.knight, _tip_peak.foe])
 	var path := _arg("feel_out", "")
@@ -270,6 +271,7 @@ func _sample() -> void:
 		_pop_check(_dp, lp.distance_to(_last_p), "knight", f, dt.player_rig)
 	_last_p = lp
 	if dt.foe_rig is FighterRig:
+		_lens_sample()
 		# (here, after every node has posed for the frame: what is drawn)
 		_gap_frames[f] = _body_gap(dt.player_rig, dt.foe_rig, true)      # (legs included: a giant is cut at the thigh)
 		_foe_gap[f] = _blade_gap(dt.foe_rig, dt.player_rig)
@@ -292,6 +294,42 @@ func _sample() -> void:
 		if _last_f != Vector3.INF:
 			_pop_check(_df, lf.distance_to(_last_f) / dt.foe_rig.scale.x, "foe", f, dt.foe_rig)
 		_last_f = lf
+
+## The duel lens (feel pass 11): every frame of the fight, what the player sees of the two (`CamDirector.lens_seen`).
+var _lens := {"n": 0, "over": 0, "core": 0, "tall": 0, "feet": 0, "head": 0, "turn": 0.0, "wind": 0, "read": 0, "lost": 0}
+func _lens_sample() -> void:
+	if dt.director == null or dt.stage != Duel.Stage.FIGHT or dt.director.shot == "struggle":
+		return
+	var s: Dictionary = dt.director.lens_seen()
+	if s.is_empty():
+		return
+	_lens.n += 1
+	_lens.over += 1 if float(s.gap) < 0.0 else 0
+	_lens.core += 1 if float(s.core) < 0.0 else 0
+	_lens.tall += 1 if float(s.kh) > 1.0 else 0
+	_lens.feet += 0 if bool(s.kfeet) else 1
+	_lens.head += 0 if bool(s.fhead) else 1
+	_lens.turn = maxf(float(_lens.turn), dt.director.turn_now)
+	if OS.has_environment("HR_LENS_DBG") and (float(s.kh) > 1.0 or not bool(s.kfeet) or int(s.read) == 0):
+		print("LDBG f%d %s %s shot %s kh %.2f klo %.2f kd %.2f bear %.0f why %s fov %.0f wide %.2f gap %.2f pside %.2f" % [Engine.get_process_frames(), DuelSim.B.keys()[dt.sim.b_state], DuelSim.P.keys()[dt.sim.p_state], dt.director.shot, s.kh, s.klo, s.kd, s.bear, s.why, dt.cam.fov, dt.director._wide, dt.gap, dt.p_side])
+	if int(s.read) >= 0:
+		_lens.wind += 1
+		_lens.read += int(s.read)
+		_lens.lost += 1 if str(s.why) in ["round", "side", "top", "under"] else 0
+
+func _lens_report() -> void:
+	var n := maxi(int(_lens.n), 1)
+	out["lens"] = _lens
+	measure("lens: %d frames of the fight; the two figures over each other on the picture %d (without the upper arms %d); the knight taller than the frame %d, feet out of it %d; the foe's head out of it %d; the view's fastest turn %.0f deg/s; wind-up frames readable %d of %d (the blade out of the frame or the lens too far round on %d; on the rest it is over the knight's figure)" % [
+		_lens.n, _lens.over, _lens.core, _lens.tall, _lens.feet, _lens.head, _lens.turn, _lens.read, _lens.wind, _lens.lost])
+	if dt.director._duel_lens():
+		ok(float(_lens.turn) <= CamDirector.TURN_MAX + 1.0, "the view never turns faster than %.0f degrees a second (%.0f)" % [CamDirector.TURN_MAX, _lens.turn])
+		ok(int(_lens.tall) == 0, "the knight is never taller than the frame (%d frames)" % _lens.tall)
+		ok(float(_lens.feet) <= 0.02 * n, "the knight's feet are in the frame (out of it on %d of %d frames)" % [_lens.feet, n])
+		ok(float(_lens.head) <= 0.02 * n, "the foe's head is in the frame (out of it on %d of %d frames)" % [_lens.head, n])
+		ok(float(_lens.core) <= 0.03 * n, "the two bodies stand apart on the picture (over each other, the upper arms aside, on %d of %d frames)" % [_lens.core, n])
+		if int(_lens.wind) >= 30:
+			ok(float(_lens.lost) <= 0.2 * float(_lens.wind), "the foe's drawn-back blade is in the frame and seen from no further round than %.0f degrees (not so on %d of %d frames)" % [CamDirector.READ_BEAR, _lens.lost, _lens.wind])
 
 ## A pop: one frame's travel of the tip (own space) over 20 cm and over 2.5 times the frames either side of it (a fast cut
 ## is fast over several frames; a pop is a jump between two smooth ones).

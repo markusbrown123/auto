@@ -392,7 +392,7 @@ func _log_frame(delta: float) -> void:
 ## the frame's width, `bear` degrees the lens stands round from the line between them (0 behind the knight, 90 square
 ## from the side), `kd` metres from the lens to the knight, `kh` the knight's height as a share of the frame's, `kfeet` /
 ## `fhead` whether the knight's feet and the foe's head are in the frame, `yv` degrees a second the view turns, `cv` m/s
-## the lens moves, and while the foe winds up `read` 1 when the wind-up can be read: its weapon hand and the blade's
+## the lens moves, and while the foe's blade is drawn back for a blow `read` 1 when the wind-up can be read: its weapon hand and the blade's
 ## point in the frame, the blade not over the knight's figure, and the lens no further round than `READ_BEAR` (a blade
 ## carried to one side still crosses the frame, not only toward or away from the lens), and `why` not (round: the lens
 ## too far round; side, top, under: the hand or the point past that edge of the frame; knight: the blade over the knight's
@@ -431,7 +431,8 @@ func lens_seen() -> Dictionary:
 	var bear := rad_to_deg(absf(line.angle_to(Vector2(ring_eye.x - m.x, ring_eye.z - m.z))))
 	var read := -1
 	var why := "-"
-	if duel.sim.b_state == DuelSim.B.WINDUP:
+	# (the telegraph: the blade drawn back, before it sets off, when it must come to the knight)
+	if duel.sim.b_state == DuelSim.B.WINDUP and f.mode in [FighterRig.Mode.WINDUP, FighterRig.Mode.THRUST_WINDUP]:
 		var a0: Vector3 = f.weapon_r.global_position
 		var a1: Vector3 = f.blade_tip()
 		if bear > READ_BEAR:
@@ -709,24 +710,28 @@ func _combat_move(c: Dictionary, back: float, round: float, lift: float, dfov: f
 static var old_lens: bool = OS.get_cmdline_user_args().has("--oldlens")
 const DUEL := {
 	"humanoid": {"r": 3.5, "y": 1.0, "fov": 44.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.5},
-	"giant": {"r": 3.1, "y": 0.9, "fov": 48.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.5},
+	"giant": {"r": 3.5, "y": 0.9, "fov": 48.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.5},
 }
 const AIM := 0.0              # the aim's lean toward the knight (share of the angle the two take up; negative: toward the foe)
-const FEET := 0.72            # the knight's feet this share of the half-frame under its middle
+const FEET := 0.76            # the knight's feet this share of the half-frame under its middle
+const KNIGHT_MOST := 0.7      # the knight this share of the frame's height, at most
 const HEAD := 0.88            # the foe's head (`top` of its nominal height) this share above, at most
 const REACH := 0.9            # metres (a man-sized foe's) kept in the frame behind the foe: a blade drawn back
 const HEAVY := 0.06           # more room over its head for each degree a shot asks the lens to open (a heavy blow's wind-up)
-const SIDES := 0.84           # and both of them within this share of the half-frame across
+const SIDES := 0.86           # and both of them within this share of the half-frame across
 const FOV_MOST := 70.0
 const BEAR_OUT := 9.0         # 1/s the lens goes round to part them
 const BEAR_BACK := 1.3        # 1/s it comes back
-const BEAR_READ := 5.0        # 1/s it comes back to where a wind-up can be read
+const BEAR_READ := 8.0        # 1/s it comes back to where a wind-up can be read
 const BEAR_TURN := 50.0       # degrees a second it goes round, at most
 const BEAR_STEP := 2.0        # degrees between the stations tried
 const APART_FROM := 2.1       # metres between the two from which the circle grows
 const APART_GAIN := 0.6
 const APART_MAX := 1.8
 const TURN_MAX := 90.0        # degrees a second the view turns, at most
+const TIP_BACK := 0.25        # radians a second the room over a raised blade is given back
+const FOOT_NEAR := 0.5        # metres nearer the lens than his middle the knight's leading foot is taken to be
+var _tip_top := 0.0           # radians up from the lens: the highest the foe's point has lately been in a wind-up
 var _bear := 0.0              # degrees, eased
 var _fwd := Vector3.ZERO      # the view's direction as last drawn (world)
 var turn_now := 0.0           # degrees a second the view turned this frame (before any shake)
@@ -784,13 +789,31 @@ func _duel_station(back: float, round: float, lift: float, dfov: float) -> Dicti
 	var mid_a := clampf((a_k + a_f) * 0.5 + (a_k - a_f) * AIM, -1.2, 1.2)
 	var look := Vector3(0.0, 0.0, pos.z + pos.x * tan(mid_a))
 	# the aim's height: the knight's feet just inside the lower edge, and the lens opens until the foe's head is inside the upper
-	var a_feet := atan2(-pos.y, maxf(Vector2(pos.x, pos.z - _K.z).length(), 0.5))
+	var k_off := maxf(minf(Vector2(pos.x, pos.z - _K.z).length(), Vector2(pos.x - _KB.x, pos.z - _KB.z).length()) - FOOT_NEAR, 0.5)      # (his nearer foot)
+	var a_feet := atan2(-pos.y, k_off)
+	# (a blade raised higher than the foe's head for a blow is kept in the frame too; the room it took is given back slowly)
 	var a_top := atan2(_H * (float(c.top) + maxf(dfov, 0.0) * HEAVY) - pos.y, maxf(Vector2(pos.x, pos.z - _F.z).length(), 0.5))
-	fov = maxf(fov, rad_to_deg(2.0 * (a_top - a_feet) / (FEET + HEAD)))
+	_tip_top = maxf(_tip_top - TIP_BACK * _dt, 0.0)
+	if duel.sim.b_state == DuelSim.B.WINDUP:
+		var tip := _ring((duel.foe_rig as FighterRig).blade_tip())
+		_tip_top = maxf(_tip_top, atan2(tip.y + 0.25 - pos.y, maxf(Vector2(pos.x - tip.x, pos.z - tip.z).length(), 0.5)))
+	a_top = maxf(a_top, _tip_top)
+	# the least opening that holds both: feet `FEET` of the half-frame under the aim, the top `HEAD` over it
+	var t_lo := 0.2
+	var t_hi := tan(deg_to_rad(FOV_MOST) * 0.5)
+	for i: int in 12:
+		var t := (t_lo + t_hi) * 0.5
+		if atan(FEET * t) + atan(HEAD * t) >= a_top - a_feet:
+			t_hi = t
+		else:
+			t_lo = t
+	fov = maxf(fov, rad_to_deg(2.0 * atan(t_hi)))
+	# (and beside a foe no taller than himself the knight is not let fill the frame: CF35)
+	fov = maxf(fov, rad_to_deg(2.0 * atan(1.0 / (k_off * KNIGHT_MOST))))
 	# (and across: both of them inside the frame's sides when they stand far apart)
 	var across := absf(a_f - a_k) * (0.5 + absf(AIM)) / SIDES
 	fov = clampf(maxf(fov, rad_to_deg(2.0 * atan(tan(minf(across, 1.2)) / _aspect()))), 30.0, FOV_MOST)
-	look.y = pos.y + tan(a_feet + deg_to_rad(fov) * 0.5 * FEET) * Vector2(pos.x - look.x, pos.z - look.z).length()
+	look.y = pos.y + tan(a_feet + atan(tan(deg_to_rad(fov) * 0.5) * FEET)) * Vector2(pos.x - look.x, pos.z - look.z).length()
 	fov += 0.0 if _calm else 4.0 * w
 	look.y = lerpf(look.y, minf(look.y, pos.y - 0.1), w)
 	_floor = lerpf(FAR_BASE, maxf(MOVE_MIN, _feet_dist(pos, look, fov) * 1.3 + (0.4 if _calm else 0.6)), w)

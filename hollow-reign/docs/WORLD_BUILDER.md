@@ -1055,3 +1055,57 @@ Still open: review 7 (fog wedge, light card, shards: not looked into), 8 (rib st
 (water), 9, 10; chipped arrises and toothed quoins; a grime gradient on the towers; the gate front and west-wall
 voussoirs; dirt at the stair's foot; close-range cliffs and vegetation.
 
+## 16. Version 10: planes in the sky, the missing gables, the arch's ribs, water (2026-12-04)
+
+Judged on RTX frames, the encounter pinned as before (`--want=4:gate_colossus`). Sheets:
+`marketing/world_builder/rtx/v10/cmp_<view>.jpg` (v9 at f95e2e8 | v10 at 50ba25a) and `walk_worldkit_v10_rtx.mp4`
+(walk rendered at 082dabb, which differs from 50ba25a only in the far spires' haze; the worker's Godot exited with code 0
+this time, not the access violation v9's walk ended with). Four commits, each checked on the worker against the one
+before: fe85706, 31778db, 082dabb, 50ba25a.
+
+| Item | Found | Done |
+|---|---|---|
+| 1. Fog wedge over the hill (west wall) | The far layer's hills (`CourtRoute._far_layer`) took `terrain`, which climbs without end to the west (about 860 m at the field's edge): the field's straight far edge stood in the sky through the haze. | `CourtRoute._far_h`: west of the near hill the land tops out in a ridge about 84 m high and falls away behind it and toward the field's ends. The tall sheet is gone; a low straight ridge edge is still visible through the haze to the right of the boulders. |
+| 1. Light card on the west wall | The winch yard's light shafts (`CourtDress._air_cards`, section 3). | Not built under the kit. |
+| 1. Dashed white line in the sky | The orbital ring's built arc (`Future.sky`, plates and gaps). | Drawn as the soft band, at 15% of its strength (at 45% it was still a thin white line on the worker). |
+| 1. Shards in the sky (outer yard) | The dead trees' twig cards, dark clumps hung in the air. | The kit's dead trees are bare (`KitSection._bare`). |
+| 2. Coping one pale slab | | Each coping stone its own tone (the vertex colour, as the roof's slates), a slight twist, wider joints. |
+| 2. Dark diagonal piece, far right of the forecourt | `KitSection._gable` and `_raked` added their faces one vertex at a time to a SurfaceTool that the boxes before them (`SurfaceTool.append_from`) had made indexed; at commit only the indexed boxes were drawn. The stair's raked flank walls were missing: the forecourt camera looked through them at the treads' bare ends. | `KitSection._append`: such faces go in as an indexed mesh of their own. The flanks stand; the piece is gone. |
+| 2. Dirt at the stair's foot | | A soft earth blot at the foot of each flight (one draw for both). |
+| 3. Roof plane overshooting the gable | The same bug: the guardhouse had no gables, so its roof's ends were open on the sky and its boards ran past nothing. | Gables drawn (see above). |
+| 3. Pale lower ivy clump, straight card feet | A skirt of ivy over the wall's foot (`CourtDress`, a drop leaning out from the face) lies tilted to the sun. | Skirt cards drawn darker; every ivy card's foot cut ragged in the shader; the ivy's tint deeper and leaned less to the sky. On the worker the clump is now the hangings' green. |
+| 3. Guardhouse walls yellow sand | Code-built rubble had no mask and the cream map's own colour. | Desaturated to the curtain's grey, deeper normal and occlusion, a damp band at its foot (`damp_y`). |
+| 4. Square rib stubs | The ribs end 2.7 m up the jambs. | A two-course dressed corbel under each rib end on both gatehouses (`KitSection._corbels`). |
+| 4. Soffit patches | The gatehouse's wall read the wall mask through its own atlas, as the tower did in v9. | `tools/worldkit/patch_gatehouse_mask.py` rests that UV on the mask's clean spot. |
+| 5. Water | v6 to v9 dimmed the mirror with distance. | One Fresnel tint of the sky at every distance (`water_tint`, `water_sky` 0.42; at 1.0 the pools read as snow under the low sun); water draws back round the fallen blocks (`dry` spots, up to 24); under the vaults the mist keeps its lowest layer only, off the Sentinel's shins; a soft shade on the floor under his seat. |
+| 6. Standing stones | | Weathered: the fortress's grey with leaks, stains and moss at full strength. Their shape is the same. |
+| 6. Spires behind the gate | | Both far tools hazed toward the air's colour (court_stone `haze`). The change on the worker is slight: they still read pale. |
+| 6. Yard tree | | Bare (above). |
+| 6. Winch drum and chain | The chain was `CourtDress._chain`'s flat plates. | Open links of four bars each (`KitSection._ring_chain`); five turns of chain wound on the drum between two iron hoops (`KitSection._drum`). |
+| 6. Tower grime | | The gate towers and the winch yard's round towers graded from a darker foot to a weathered head (`tgrime`, region `fortress_tower`, their rubble surface only). Subtle on the worker. |
+| 7. Close cliffs and vegetation | | Not done. |
+
+### 16.1 Cost (RTX worker, 1920x1080, objects / primitives)
+
+| View | v9 | v10 |
+|---|---|---|
+| gate_passage (the barbican from the forecourt) | 261 / 476k | 262 / 487k |
+| forecourt | 249 / 393k | 251 / 405k |
+| barbican_inside | 214 / 290k | 213 / 300k |
+| outer_yard | 314 / 446k | 317 / 459k |
+| skyline | 283 / 412k | 286 / 425k |
+| winch_yard | 260 / 483k | 257 / 494k |
+| wall_section | 76 / 131k | 75 / 131k |
+| yard_wide | 189 / 425k | 189 / 435k |
+| inner_gate | 165 / 287k | 165 / 299k |
+| gate_passage_inside | 141 / 302k | 140 / 303k |
+| west_wall | 145 / 320k | 145 / 332k |
+
+About 10 to 13k primitives more in most views (the chain's links and the wound drum are most of it). All under 550k;
+the highest is the winch yard at 494k. Textures: none added or resized, 27.0 MB computed. Nothing has run on a phone.
+
+### 16.2 Still open
+- A low straight ridge edge through the haze in the west wall's view; the far spires still pale.
+- The stair's flank walls are plain rubble faces from the forecourt; no chipped arrises or toothed quoins.
+- Pools at a grazing angle are still pale at the yard's far side.
+- Close-range cliffs and vegetation.

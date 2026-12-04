@@ -47,7 +47,7 @@ peak memory) and copies it. Paste it into chat after a session.
 ## Known limits in this build
 - **Revised Chapter I** is partly unvoiced: new and changed lines show as subtitles over silence until recording is
   approved. Relic models are placeholders.
-- **Rebuilt fortress** (World Builder twelfth pass): the outer yard's paving is cool grey setts in dark, damp joints,
+- **Rebuilt fortress** (World Builder thirteenth pass): the outer yard's paving is cool grey setts in dark, damp joints,
   with standing water that lies round the stones and mirrors the sky faintly, and less of it where a wall's shade falls;
   ivy hangs and trails from wall heads and eaves, clear of the stone corners; the guardhouse has a pitched roof of thick
   dark slates between stone gables, its walls the curtain's grey, its corners and the stair flanks' ends bonded with
@@ -58,9 +58,11 @@ peak memory) and copies it. Paste it into chat after a session.
   the low room off the gate passage is built of the yard's own rubble; fallen wall lengths are broken slabs and strewn
   blocks; gate, towers and piers have moulded stone bands. Outside the walls, the ravine is lined with scanned rock
   faces in rows, one over another, with ledges where they meet and the upper ones leaning out over the gorge; the falls
-  come down it grey, not white; outcrops of scanned rock stand on the hill above the road among bigger stones; the
+  come down it grey in strands, boulders along the stream; outcrops of scanned rock stand on the hill above the road among bigger stones; the
   hill's steeps are grey bedded stone with scree and dark earth at their foot; the hill stays whole behind you as you
-  walk on; the tower on the hill and the far citadel stand back in a blue-grey haze, the tower with courses and slits.
+  walk on; the tower on the hill and the far citadel stand back in a blue-grey haze, the tower with courses and slits in the
+  fortress's own grey. Doors left open are plank doors; the fight at the gate passage is fought out in the winch yard,
+  the gatehouse's arch behind the guardian.
   With the setting on, sun shadows in the Courtyard are drawn to 50 m in one pass (the old Courtyard draws them to 80 m
   in two), and close masonry casts its shadow from a simpler copy of itself. Known limits: water mirrors only the sky;
   the winch yard's west and north walls cast no sun shadow; far walls beyond 50 m cast none. None of this has run on a

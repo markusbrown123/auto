@@ -1236,3 +1236,64 @@ Every view is under 480k. The winch yard 513,486 -> 470,561 (-43k) and the gate 
 - Not the World Builder's, seen in the v12 walk: the barbican fight now ends sooner, and the dev walk presses the winch's
   PULL twice (frames 2799 and 2966; once in v11). The second turn frees the knight's reach while the first turn's tween
   still calls it: 36 `SCRIPT ERROR`s at `src/ui/explore.gd:2284` (`r.lean` on a freed reach). Nothing shows in the frames.
+
+## 19. Version 13: v12's leftovers, one weathered family, the walk, the gate fight (2026-12-04)
+
+Judged on RTX frames, the encounter pinned (`--want=4:gate_colossus`), the twenty views of v12 plus five at walking
+height (`walk_*`, their before shot at 8f300f3). Sheets: `marketing/world_builder/rtx/v13/cmp_<view>.jpg` (v12 | v13),
+stills `<view>_v13.jpg`, the walk's findings `walk_findings_v12.jpg` (numbered, from `walk_worldkit_v12_rtx.mp4`) and
+the gate fight `duel_v12_v13.jpg`. Commits 528319f, 5ba8986, 2c012e3. All of it is behind the rebuilt-fortress switch;
+the default Courtyard is unchanged (the new water uniform `strands` is 0 there; the gate fight's new place is read only
+with `WorldKit.on()`). No v13 walk film: the pass was cut short by the owner's usage cut (19.2).
+
+| Item | Found | Done |
+|---|---|---|
+| Side room's door | The flat tan panel is the door piece's north jamb (dressed stone, 1.5 m deep, z -163.96), lit by the room's lamp, seen through the doorway from up the passage. | A plank door (`_door_leaf`: planks, two battens, a bronze strap) pushed open flat against it, under the lintel. The guardhouse's and the guard post's doors, black slabs, are plank leaves too. |
+| Ravine | Upper rows of scan stood on the terrain at their own front: row 2 hung about 3 m over row 1 (the floating slab). The falls one even pale sheet. | Each upper face stands on the heads of the row below (half its width over them at least, else left out). The falls in strands with thin water between and ragged edges (`highland_water` `strands`, ravine only); boulders along the stream. |
+| Hill outcrop | The `rock_face_a` atlas cell has a black band along its top edge. | That outcrop is `rock_face_b`. |
+| Far tower | Still the palest thing over the hill. | `kit_far` `near_tone`: within 110 m the fortress's own grey (x 0.55 / 0.52 / 0.48). From the guardhouse door it reads 135 against the haze's 175 (was 151). |
+| Shaded pools | Only the tall boxes. | Every built box from 1.5 m up, the two stair flights in steps, the guard post; 40 at most. Also no standing water on the guardhouse's and guard post's floors (`rooms`). |
+| Tints (family) | Bronze lost its verdigris on copy (a Vector3 colour); the ravine's scans greyed to near black-brown beside the gorge's walls; the winch's plinth mossed all over its top; the vault bays' rust blotches (another piece's mask through their atlas); the housings' posts pale. The wall ivy's own tint, applied since v12's fix, made it dark cut-outs. | Verdigris as Color; ravine greying x 0.84 / 0.85 / 0.88; the winch in `fortress_dry` (moss x 0.2); the bays' mask moved to its clean cell; ceramic a third darker; ivy 0.82 / 0.86 / 0.76. Paving, rubble, dressed stone, coping, quoins, ivy and ravine measured in one sun (sat 0.04 to 0.12). |
+| The walk | Ten findings (sheet). | 1, 2, 3, 5, 6, 8, 9, 10 fixed above; 7 the housing darkened (the engine's light bars left); the guard post's open door showed a black void (its back wall was the doorway dark): rubble now, lit by its lamp. 4 is the explore camera's jump at the guardhouse door: not the World Builder's. |
+| The gate fight | The foe stood inside the kit gatehouse's arch (z -156.5), its piers forward to z -154.2; the duel lens (3.5 m out, 56 to 82 degrees) stood in the piers, which filled the screen for up to six seconds. Close up, the dressed stone was smooth grey boards. | Under the kit only, the fight is met 4 m out in the winch yard (`ENCOUNTERS[4].kit_meet`, z -149.6: knight -147.8, foe -152.5): the arch stands behind the Colossus. The strew of blocks at x 4.5 moved to x 8 (they stood in the lens next). Fortress dressed stone: detail 0.9, normal 1.35. |
+
+### 19.1 Cost (RTX worker, 1920x1080, objects / primitives)
+
+| View | v12 | v13 |
+|---|---|---|
+| gate_passage | 266 / 457k | 266 / 458k |
+| forecourt | 254 / 368k | 254 / 368k |
+| barbican_inside | 218 / 307k | 220 / 308k |
+| outer_yard | 323 / 431k | 323 / 431k |
+| skyline | 286 / 389k | 285 / 384k |
+| winch_yard | 261 / 471k | 263 / 471k |
+| wall_section | 76 / 133k | 76 / 133k |
+| yard_wide | 190 / 411k | 192 / 412k |
+| inner_gate | 167 / 304k | 169 / 305k |
+| gate_passage_inside | 142 / 287k | 144 / 287k |
+| west_wall | 158 / 335k | 157 / 331k |
+| close_yard_from_east | 318 / 429k | 318 / 429k |
+| close_guardhouse_door | 166 / 281k | 166 / 281k |
+| close_paving_low | 313 / 397k | 312 / 392k |
+| close_guardhouse_roof | 314 / 423k | 314 / 424k |
+| close_cliff_door | 66 / 145k | 66 / 145k |
+| close_hill_road | 59 / 91k | 58 / 87k |
+| close_ravine | 133 / 192k | 138 / 191k |
+| close_forecourt_hill | 78 / 192k | 78 / 193k |
+| close_wallwalk_hill | 66 / 180k | 67 / 181k |
+| walk_stair_foot | 102 / 228k | 101 / 224k |
+| walk_guardhouse_corner | 231 / 286k | 231 / 286k |
+| walk_barbican_front | 180 / 210k | 180 / 210k |
+| walk_winch | 136 / 182k | 137 / 182k |
+| walk_ravine_road | 123 / 216k | 129 / 219k |
+
+Every view under 480k; the highest is still the winch yard (470,561 -> 471,078; views a at 2c012e3, the rest at
+5ba8986, which differs only in the strew moved). Textures: none added or resized, 27.0 MB. No new sources.
+Nothing has run on a phone.
+
+### 19.2 Still open
+- The duel lens has no wall test (`CamDirector`, not the World Builder's): moving the fight out fixes this arena only.
+- The stair foot by the barbican: its first step glows salmon in the brazier's light (lighting, not its stone).
+- The engine's light bars in the winch yard; a pale far column over the north-east wall.
+- The explore camera's jump at the guardhouse doorway (walk finding 4, `explore.gd`).
+- Not done (usage cut): a v13 walk film; a second pass over the ravine's stacked faces (they read as a rock buttress).

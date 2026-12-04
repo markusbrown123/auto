@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T15:59:34Z",
+ "updated_utc": "2026-12-04T16:00:50Z",
  "state": "working",
  "job": "1204_155349_feel10_b_colossus_great_m",
  "attempt": 1,
  "claimed": true,
  "priority": 8,
- "stage": "import",
- "stage_started_utc": "2026-12-04T15:57:45Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T16:00:50Z",
+ "total": 569,
+ "unit": "frames",
+ "phase": "scene_init"
 }

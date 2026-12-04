@@ -1,0 +1,12 @@
+{
+ "name": "wb_v12split_w",
+ "kind": "film",
+ "frames": 900,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "02390119d0a1db9cda470fb5300a9ddadbcc1ec7",
+ "wav": false,
+ "args": [],
+ "priority": 7
+}

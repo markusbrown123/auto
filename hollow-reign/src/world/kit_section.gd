@@ -24,6 +24,11 @@ static func _solid(n: Node3D, boxes: Array) -> void:
 		Future._box(st, b[1], b[0])
 		if (b[1] as Vector3).y >= 4.0:
 			tall.append(b)
+	# (v13: the lower masses after the tall ones (fallen lengths of wall, the winch, the engine), 1.5 m and more: in their
+	# shade the pools still mirrored the whole sky)
+	for b: Array in boxes:
+		if (b[1] as Vector3).y >= 1.5 and (b[1] as Vector3).y < 4.0:
+			tall.append(b)
 	# (v12: and what throws its shade over the yards' water, `_shade_set`)
 	_shade[str(n.name)] = tall
 	var mi := MeshInstance3D.new()
@@ -267,6 +272,22 @@ static func _bx(tools: Dictionary, slot: String, size: Vector3, at: Vector3, bas
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		tools[slot] = st
 	Future._box(tools[slot], size, at, basis)
+
+## (v13) A door leaf hanging open (the guardhouse's, the guard post's): boards on two ledges, in the roof's timber. It
+## was a black slab, the plainest thing on the walk past the guardhouse. `at` its middle, `basis` its turn; its
+## thickness is along the basis's x, its width along z.
+static func _door_leaf(tools: Dictionary, at: Vector3, basis: Basis, h: float, w: float, seed_n: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_n
+	var n := maxi(3, roundi(w / 0.24))
+	var bw := w / n
+	for i in n:
+		var short := rng.randf_range(0.0, 0.12) if i != n - 1 else rng.randf_range(0.25, 0.5)
+		var lo := Vector3(0, short * 0.5, -w * 0.5 + bw * (i + 0.5))
+		_bx(tools, "kit_timber", Vector3(0.05 + rng.randf_range(0.0, 0.012), h - short - rng.randf_range(0.0, 0.04), bw - 0.018), at + basis * lo, basis * Basis(Vector3.RIGHT, rng.randf_range(-0.012, 0.012)))
+	for y: float in [-0.32, 0.3]:
+		_bx(tools, "kit_timber", Vector3(0.05, 0.15, w * 0.9), at + basis * Vector3(-0.05, h * y, 0), basis)
+	_bx(tools, "kit_bronze", Vector3(0.02, 0.06, w * 0.55), at + basis * Vector3(0.035, h * 0.3, -w * 0.2), basis)
 
 static func _boxes_commit(n: Node3D, tools: Dictionary, nm: String, over: Dictionary = {}) -> void:
 	# (v3 budget: two objects, what casts a shadow and what does not (glow, the dark of a doorway); a surface a material)
@@ -633,6 +654,7 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	if wmi != null and wmi.material_override is ShaderMaterial:
 		var wm := (wmi.material_override as ShaderMaterial).duplicate() as ShaderMaterial
 		wm.set_shader_parameter("foam", Color(0.44, 0.49, 0.52))
+		wm.set_shader_parameter("strands", 1.0)
 		wmi.material_override = wm
 	await route._tick()
 	# the bridge's piers (masonry) and rails (bronze); its deck is a floor
@@ -700,7 +722,9 @@ static func _hill_outcrops(route: CourtRoute, n: Node3D) -> void:
 	rng.seed = 4121
 	var s := WorldKit.Set.new(n)
 	s.shadows = false
-	var pieces := ["rock_face_a", "cliff_nama_a", "rock_face_b", "cliff_mountain", "rock_face_a", "cliff_nama_a"]
+	# (v13: the fifth was rock_face_a, its scan's top a black band in its own map (the cell's top edge): from the road it
+	# lay as a flat slab with a dark stripe along its top. rock_face_b there, its map mossed and even)
+	var pieces := ["rock_face_a", "cliff_nama_a", "rock_face_b", "cliff_mountain", "rock_face_b", "cliff_nama_a"]
 	var spots := [Vector2(-10, 42), Vector2(-15, 30), Vector2(-5, 17), Vector2(-19, 4), Vector2(-11, -12), Vector2(-24, -22)]
 	for i in spots.size():
 		var sp: Vector2 = spots[i]
@@ -734,8 +758,10 @@ static func _ravine(route: CourtRoute, n: Node3D) -> void:
 	s.shadows = false
 	var c0 := n.get_child_count()
 	var k := 0
+	var heads := {}       # (v13) "side|row" -> [[x from, x to, the head's height], ...]
 	for side: float in [-1.0, 1.0]:
 		for row in 3:
+			heads["%d|%d" % [side, row]] = []
 			var x := -36.0 + rng.randf_range(0.0, 3.0) + row * 2.5
 			while x < (-1.0 if row == 0 else -6.0 - row * 4.0):
 				var piece: String = RAVINE_ROW[(k * 2 + row + (1 if side > 0.0 else 0)) % RAVINE_ROW.size()]
@@ -752,10 +778,52 @@ static func _ravine(route: CourtRoute, n: Node3D) -> void:
 					if CourtRoute.terrain(x + w * 0.5, CourtRoute.RAVINE_Z + side * 10.0) < foot + 4.0:
 						x += w * 0.8      # (no wall left above the floor row here: leave it)
 						continue
-				_ravine_face(s, piece, x + w * 0.5, side, front, foot, sc, (0.0 if side < 0.0 else 180.0) + rng.randf_range(-14.0, 14.0), 0.0 if row == 0 else rng.randf_range(4.0, 9.0))
-				x += w * rng.randf_range(0.72, 0.85)
+				var yaw := (0.0 if side < 0.0 else 180.0) + rng.randf_range(-14.0, 14.0)
+				var lean := 0.0 if row == 0 else rng.randf_range(4.0, 9.0)
+				var step := w * rng.randf_range(0.72, 0.85)
+				if row > 0:
+					# (v13) on the heads of the row below, as the comment above says. Each row's foot was taken from the
+					# ground at its own front, which on the gorge's steep side lies far under the row below's heads: the
+					# second row hung a metre or two over the first, the third two to four metres over the second (seen from
+					# the bridge as a slab of scan floating near the top of the north wall). A face with less than half of
+					# itself over the row below is left out.
+					var cov := 0.0
+					var lo := INF
+					for e: Array in heads["%d|%d" % [side, row - 1]]:
+						var a := maxf(x, float(e[0]))
+						var b := minf(x + w, float(e[1]))
+						if b > a:
+							cov += b - a
+							lo = minf(lo, float(e[2]))
+					if cov < w * 0.5:
+						x += step
+						k += 1
+						continue
+					foot = lo - 0.6
+				_ravine_face(s, piece, x + w * 0.5, side, front, foot, sc, yaw, lean)
+				(heads["%d|%d" % [side, row]] as Array).append([x, x + w, foot + bb.end.y * sc])
+				x += step
 				k += 1
+	# (v13) stones in the falls' way and along their edges, so the water comes down over rock (it was a sheet laid on the
+	# gorge's head, a ribbon): scanned boulders every two metres or so down the steep part, at alternate edges, and a
+	# smaller one in the stream every third
 	s.lean = 0.0
+	s.ground = []
+	var frng := RandomNumberGenerator.new()
+	frng.seed = 4131
+	var fx := -45.0
+	var fi := 0
+	while fx < -27.0:
+		var fzc := CourtRoute.RAVINE_Z + sin(fx * 0.11) * 1.2
+		var pc: String = ["boulder_a", "boulder_b", "boulder_c"][fi % 3]
+		var fm := WorldKit.mesh(pc)
+		if fm != null:
+			var mid := fi % 3 == 2
+			var size := frng.randf_range(0.5, 0.8) if mid else frng.randf_range(1.0, 1.8)
+			var off := frng.randf_range(-0.5, 0.5) if mid else (1.0 if fi % 2 == 0 else -1.0) * frng.randf_range(1.3, 1.9)
+			s.add(pc, Vector3(fx, CourtRoute.terrain(fx, fzc + off) - size * 0.35, fzc + off), frng.randf() * 360.0, size / fm.get_aabb().get_longest_axis_size())
+		fx += frng.randf_range(1.6, 2.6)
+		fi += 1
 	s.commit()
 	# (the scans in the gorge's own grey: in their colour, in the sun, they stood out as pale cream slabs against it)
 	var greyed := {}
@@ -770,8 +838,12 @@ static func _ravine(route: CourtRoute, n: Node3D) -> void:
 			if not greyed.has(sm):
 				var g := sm.duplicate() as ShaderMaterial
 				var t: Variant = g.get_shader_parameter("tint")
+				# (v13: with the tint reaching them (v12's last fix), x 0.62 made them dark brown slabs, darker than the
+				# gorge's own walls in the same light; a lighter grey, the scans' colour half taken out, less moss)
 				if t is Color:
-					g.set_shader_parameter("tint", Color((t as Color).r * 0.62, (t as Color).g * 0.64, (t as Color).b * 0.68))
+					g.set_shader_parameter("tint", Color((t as Color).r * 0.84, (t as Color).g * 0.85, (t as Color).b * 0.88))
+				g.set_shader_parameter("desat", 0.45)
+				g.set_shader_parameter("up_moss", 0.55)
 				greyed[sm] = g
 			mi.set_surface_override_material(si, greyed[sm])
 	_feet_flush(route, n, 4109)
@@ -850,7 +922,7 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	for sz: float in [-0.86, 0.86]:
 		_bx(bx, "kit_ashlar", Vector3(0.5, 2.8, 0.14), gp + Vector3(-1.5, 1.4, sz))
 	_bx(bx, "kit_ashlar", Vector3(0.55, 0.16, 1.9), gp + Vector3(-1.5, 2.76, 0))
-	_bx(bx, "kit_dark", Vector3(0.08, 2.6, 1.5), gp + Vector3(-2.15, 1.32, 1.35), Basis(Vector3.UP, -1.25))
+	_door_leaf(bx, gp + Vector3(-2.15, 1.32, 1.35), Basis(Vector3.UP, -1.25), 2.6, 1.5, 9211)
 	_bx(bx, "kit_dark", Vector3(0.1, 3.6, 3.9), gp + Vector3(1.35, 1.8, 0))
 	_bx(bx, "kit_ashlar", Vector3(0.6, 0.9, 1.2), gp + Vector3(0.9, 0.45, 1.3))
 	route._lamp(n, gp + Vector3(0.6, 2.6, -0.8), Color("#ffb878"), 0.9, 4.5)
@@ -914,7 +986,7 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	for dz: float in [-1.02, 1.02]:
 		_bx(bx, "kit_timber", Vector3(0.2, 3.2, 0.16), gh + Vector3(4.2, 1.6, dz))
 	_bx(bx, "kit_timber", Vector3(0.24, 0.2, 2.4), gh + Vector3(4.2, 3.12, 0))
-	_bx(bx, "kit_dark", Vector3(0.1, 3.0, 1.1), gh + Vector3(4.6, 1.5, 1.45), Basis(Vector3.UP, 1.1))
+	_door_leaf(bx, gh + Vector3(4.6, 1.5, 1.45), Basis(Vector3.UP, 1.1), 3.0, 1.1, 9212)
 	for z3: float in [-3.6, 3.6]:
 		Future.console(k, gh + Vector3(-2.6, 0, z3), 90.0, 2.0)
 	route._lamp(n, gh + Vector3(-1.0, 3.3, 0), Color("#ffc890"), 1.2, 6.5)
@@ -1084,7 +1156,8 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	route._lamp(n, Vector3(-4.0, YARD + 3.0, -156.1), Color("#ffd9a0"), 1.3, 7.0)
 	route._lamp(n, Vector3(4.0, YARD + 3.0, -156.1), Color("#ffd9a0"), 1.3, 7.0)
 	# the winch (its wheel where the knight turns it) and the well
-	s.add("hr_fort_winch", Vector3(-8.8, YARD, -144.5))
+	# (v13: its stone with little moss, "fortress_dry": the plinth read as a green board)
+	s.add("hr_fort_winch", Vector3(-8.8, YARD, -144.5), 0.0, 1.0, "fortress_dry")
 	# (v7) the back and sides of its counterweight housing were a blank pale slab: bronze straps as on its face, a
 	# band at half height, and a boarded hatch with its own straps
 	var wb := {}
@@ -1177,6 +1250,12 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	# through its door from the passage, it read as one flat tan panel)
 	rm.material_override = _damp_wall(YARD)
 	n.add_child(rm)
+	# (v13) its door, hung on the room's side of the doorway and pushed open flat against the north jamb: from up the
+	# passage the jamb's face (the door piece's dressed stone, 1.5 m deep, lit by the room's lamp) was one flat tan panel
+	var rd := {}
+	var rb := CourtRoute.built_y(3.38, -162.3)
+	_door_leaf(rd, Vector3(3.38, rb + 1.2, -162.29), Basis(Vector3.UP, PI * 0.5), 2.34, 1.28, 9213)
+	_boxes_commit(n, rd, "KitRoomDoor")
 	route._lamp(n, mh + Vector3(0, 2.2, 0), Color("#ffb070"), 0.7, 4.0)
 
 ## After the route has committed its floors: the paving and treads take the kit's cobbles.
@@ -1198,7 +1277,7 @@ static func after(n: Node3D) -> void:
 				# (trodden: darker than a pier's face. v6: and greyer: in full sun on the RTX worker the cream marble's own
 				# colour made the outer yard's stair a flight of pale sand blocks)
 				# (v9: cooler and darker again: flat to the sun they were still cream boxes on the RTX worker)
-				(_step as ShaderMaterial).set_shader_parameter("tint", Vector3(0.25, 0.255, 0.262))
+				(_step as ShaderMaterial).set_shader_parameter("tint", Color(0.25, 0.255, 0.262))
 				(_step as ShaderMaterial).set_shader_parameter("desat", 0.95)
 				(_step as ShaderMaterial).set_shader_parameter("wear", 1.6)
 				(_step as ShaderMaterial).set_shader_parameter("rough_add", 0.15)
@@ -1223,15 +1302,24 @@ static func _shade_set(n: Node3D) -> void:
 		boxes.append_array(_shade[k])
 	if route.sections.has(1):
 		boxes.append([Vector3(-12.0, 6.0, -101.0), Vector3(8.4, 5.6, 10.4)])
+		# (v13) the stair to the wall-walk, its two flights in steps (the pools in its shade were the brightest thing
+		# in the outer yard from its east side), and the guard post at its foot
+		for i in 3:
+			var top := lerpf(3.85, 8.45, (float(i) + 0.5) / 3.0)
+			boxes.append([Vector3(13.6, (2.9 + top) * 0.5, lerpf(-95.0, -109.5, (float(i) + 0.5) / 3.0)), Vector3(4.0, top - 2.9, 14.5 / 3.0)])
+		for i in 2:
+			var top2 := lerpf(5.15, 8.45, (float(i) + 0.5) / 2.0)
+			boxes.append([Vector3(lerpf(5.0, 12.0, (float(i) + 0.5) / 2.0), (4.2 + top2) * 0.5, -115.6), Vector3(3.5, top2 - 4.2, 2.4)])
+		boxes.append([Vector3(14.1, 5.35, -91.4), Vector3(3.5, 4.3, 4.9)])
 	var c := PackedVector4Array()
 	var h := PackedVector4Array()
-	for b: Array in boxes.slice(0, 28):
+	for b: Array in boxes.slice(0, 40):
 		var at: Vector3 = b[0]
 		var hs: Vector3 = (b[1] as Vector3) * 0.5
 		c.append(Vector4(at.x, at.y, at.z, 0.0))
 		h.append(Vector4(hs.x, hs.y, hs.z, 0.0))
 	var n_ := c.size()
-	while c.size() < 28:
+	while c.size() < 40:
 		c.append(Vector4.ZERO)
 		h.append(Vector4.ZERO)
 	var to := route.arena.sun.basis.z.normalized()
@@ -1635,7 +1723,7 @@ static func ivy_flush(parent: Node3D) -> void:
 	var im := WorldKit.material("kit_veg_a", "fortress").duplicate() as ShaderMaterial
 	im.set_shader_parameter("ragged", 1.0)
 	im.set_shader_parameter("lean", 0.25)
-	im.set_shader_parameter("tint", Vector3(0.42, 0.5, 0.34))
+	im.set_shader_parameter("tint", Color(0.42, 0.5, 0.34))
 	mi.material_override = im
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 90.0

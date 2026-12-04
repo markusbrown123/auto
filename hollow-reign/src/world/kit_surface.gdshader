@@ -45,6 +45,8 @@ uniform float vcol = 0.0;             // (v6) a roof's slates: each its own tone
 uniform float desat = 0.0;            // (v6) the maps' own colour taken out before the tint (slates and coping of the cream ashlar)
 uniform vec2 roofed_a = vec2(0.0);     // (v7) a yard's paving under a vault, from z to z along the way: rain does not fall there,
 uniform vec2 roofed_b = vec2(0.0);     // so little water stands (two stretches)
+uniform vec4 rooms[2];                 // (v13) roofed rooms in a yard, x0, z0, x1, z1: no standing water on their floors (the
+                                       // guardhouse's floor was pools under its roof)
 uniform float wear = 0.0;             // (v8) dressed stone weathered from the world's axes: tone in blotches a block or two across,
                                       // rain streaks down upright faces, dirt where the piece's own occlusion is deep
 uniform float damp_y = 0.0;           // (v10) a wall's foot in a wet yard: darker and wetter up to `damp_h` over `damp_y` (world y)
@@ -61,8 +63,8 @@ uniform vec4 dry[24];                  // (v10) where something stands in a yard
 uniform int dry_n = 0;
 // (v12) the yards' walls as boxes (KitSection._solid: middle, and half size), and the way to the sun: water in a wall's
 // shade mirrors a third of the sky (v11: in the shade the sky's tint, at its full strength, was the brightest thing)
-uniform vec4 shade_c[28];
-uniform vec4 shade_s[28];
+uniform vec4 shade_c[40];
+uniform vec4 shade_s[40];
 uniform int shade_n = 0;
 uniform vec3 sun_to = vec3(0.0, 1.0, 0.0);
 uniform vec3 emissive : source_color = vec3(0.0);
@@ -227,6 +229,15 @@ void fragment() {
 		float roofed = max(smoothstep(roofed_a.x - 1.5, roofed_a.x + 1.5, wpos.z) * (1.0 - smoothstep(roofed_a.y - 1.5, roofed_a.y + 1.5, wpos.z)),
 			smoothstep(roofed_b.x - 1.5, roofed_b.x + 1.5, wpos.z) * (1.0 - smoothstep(roofed_b.y - 1.5, roofed_b.y + 1.5, wpos.z)));
 		level -= roofed * (1.0 - smoothstep(4.0, 6.0, abs(wpos.x - way_x))) * 1.1;
+		for (int i = 0; i < 2; i++) {
+			vec4 rr = rooms[i];
+			if (rr.z > rr.x) {
+				float inr = smoothstep(rr.x - 0.2, rr.x + 0.6, wpos.x) * (1.0 - smoothstep(rr.z - 0.6, rr.z + 0.2, wpos.x))
+					* smoothstep(rr.y - 0.2, rr.y + 0.6, wpos.z) * (1.0 - smoothstep(rr.w - 0.6, rr.w + 0.2, wpos.z));
+				level -= inr * 1.6;
+				roofed = max(roofed, inr);
+			}
+		}
 		sky_seen = 1.0 - roofed * 0.8;      // (under a vault the water mirrors the vault, not the sky)
 		// (v10) a fallen block standing in a pool read as dissolved at its foot: water draws back round what stands in it
 		if (dry_n > 0 && level > -0.6) {

@@ -144,6 +144,17 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		tw.set_shader_parameter("tgrime_hi", 18.0)
 		_mats[key] = tw
 		return tw
+	if region == "fortress_dry":
+		# (v13) machinery under cover of its own (the winch): the fortress's surfaces with little moss. The winch's plinth
+		# took the dressed stone's moss over its whole top and read from the yard as a green board under it.
+		var dm := material(slot, "fortress", world_uv)
+		if dm is ShaderMaterial and slot != "kit_glow":
+			var mv: Variant = (dm as ShaderMaterial).get_shader_parameter("moss")
+			if mv != null:
+				dm = (dm as ShaderMaterial).duplicate()
+				(dm as ShaderMaterial).set_shader_parameter("moss", float(mv) * 0.2)
+		_mats[key] = dm
+		return dm
 	var reg: Dictionary = REGIONS.get(region, REGIONS.fortress)
 	var m: Material
 	if slot == "kit_glow":
@@ -219,6 +230,9 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			s.set_shader_parameter("desat", 0.7)
 			# (v8: and weathered; flat grey it read as concrete)
 			s.set_shader_parameter("wear", 1.0)
+			# (v13) and grained close up: the duel lens stands at the gatehouse's piers, and there their faces read as
+			# smooth grey boards (the marble's 512 map over 3 m is soft at 2 m; the stone detail carries it, below)
+			s.set_shader_parameter("normal_scale", 1.35)
 		if slot == "kit_wall" and world_uv and region == "fortress":
 			# (v10) rubble built in code (the guardhouse, the guard post, the stair's flanks, the inner wall's head) has no
 			# piece's mask to dirty it, and read as yellow sand beside the curtain's grey: the same grey, its mortar deeper
@@ -237,8 +251,10 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		if slot == "kit_ceramic" and region == "fortress":
 			# (v12) the makers' housings in the yards (the winch's, the engine's) weathered as the stone round them, and a
 			# little darker: clean, they were plain white panels, the cheapest-looking thing in the winch yard
-			s.set_shader_parameter("wear", 0.9)
-			s.set_shader_parameter("tint", Color(tint.r * 0.8, tint.g * 0.8, tint.b * 0.8))
+			# (v13: with the tint reaching it, the winch's housing still read as pale grey boards in the yard's shade at
+			# walking height: darker again and more worn)
+			s.set_shader_parameter("wear", 1.1)
+			s.set_shader_parameter("tint", Color(tint.r * 0.66, tint.g * 0.65, tint.b * 0.63))
 		if slot == "kit_cope":
 			# (v12: the region's 0.3 never reached it (the tint note above), and the quoins and the stair's coping read as
 			# white blocks; at 0.3 they were near black. A little lighter than the rubble round them)
@@ -256,18 +272,21 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			s.set_shader_parameter("moss", mk.z)
 			if slot == "kit_bronze":
 				# on bronze the "moss" channel is verdigris and the leaks run green
-				s.set_shader_parameter("moss_color", Vector3(0.2, 0.42, 0.36))
-				s.set_shader_parameter("leaks_color", Vector3(0.12, 0.22, 0.18))
+				# (v13: as Color, the tint note above: a copy of this material lost its verdigris for the default moss)
+				s.set_shader_parameter("moss_color", Color(0.2, 0.42, 0.36))
+				s.set_shader_parameter("leaks_color", Color(0.12, 0.22, 0.18))
 				s.set_shader_parameter("moss", maxf(mk.z, 0.35))
 		if d.has("detail") and not Look.oldmat:
 			s.set_shader_parameter("detail_tex", _tex("res://assets/textures/detail/detail_%s.png" % d.detail))
-			s.set_shader_parameter("detail", 0.5)
+			s.set_shader_parameter("detail", 0.9 if (slot == "kit_ashlar" or slot == "kit_hrtrim") and region == "fortress" else 0.5)
 		if slot == "kit_pave" and world_uv and region == "fortress":
 			# (v4) a yard's paving: grime, the walked way, moss, damp and standing water (kit_surface.gdshader `yard`)
 			s.set_shader_parameter("yard", 1.0)
 			# (v7: the barbican's passage and the gate passage are vaulted over: stone with water in its joints)
 			s.set_shader_parameter("roofed_a", Vector2(-140.0, -124.0))
 			s.set_shader_parameter("roofed_b", Vector2(-176.0, -156.0))
+			# (v13) the guardhouse's and the guard post's floors (KitSection.outer)
+			s.set_shader_parameter("rooms", PackedVector4Array([Vector4(-15.75, -105.75, -8.25, -96.25), Vector4(12.8, -93.4, 15.4, -89.4)]))
 			# (v5: laid a half larger than the road's, so a yard's stones are setts a foot and more across)
 			s.set_shader_parameter("tile_m", 6.0)
 			s.set_shader_parameter("yard_tex", _tex(DIR + "tex/kit_rock_detail_512.png"))

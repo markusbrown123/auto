@@ -10,6 +10,7 @@ uniform vec3 stone : source_color = vec3(0.56, 0.57, 0.58);
 uniform vec3 veil_col : source_color = vec3(0.6, 0.66, 0.74);
 uniform float veil_k = 0.003;
 uniform float veil_max = 0.8;
+uniform vec3 near_tone = vec3(0.55, 0.52, 0.48);   // (v13) within 110 m, the stone's colour times this (linear)
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;   // (Highland._noise_tex: weathering, not a flat colour)
 
 varying vec3 wp;
@@ -42,6 +43,9 @@ void fragment() {
 		vec2 f = vec2(fract(h / 3.3), fract((wp.y + 1.3) / 5.6));
 		float slit = step(0.55, pick) * step(abs(f.x - 0.5), 0.045) * step(abs(f.y - 0.5), 0.11) * step(abs(wn.y), 0.5);
 		col *= mix(1.0, (0.88 + 0.22 * tone) * (1.0 - 0.32 * joint) * (1.0 - 0.85 * slit), near);
+		// (v13) and in the fortress's own weathered grey: at the far citadel's pale stone, lit by the low sun, the tower
+		// was still the palest thing over the hill from the outer yard, paler than the haze round it
+		col *= mix(vec3(1.0), near_tone, near);
 	}
 	ALBEDO = col;
 	ROUGHNESS = 0.9;

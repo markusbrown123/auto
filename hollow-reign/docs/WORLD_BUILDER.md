@@ -7,6 +7,14 @@ existing fortress beside it, the measured cost, and a plain answer.
 **Nothing was bought, no account was made, no credits were spent.** Every outside asset is CC0 (`art/world_kit/SOURCES.md`).
 Nothing here has run on a phone. The default game is untouched: the section only appears with the dev flag `--worldkit`.
 
+## Version 8 in one paragraph (2026-12-04, last)
+
+**Section 14.** Dressed stone is weathered (tone in blotches, rain streaks, dirt in its occlusion) and no longer a
+flat grey; the two outer-yard flights have raked masonry flanks, coping and dressed nosings; the gate towers'
+courses are at the curtain wall's scale (a UV patch to the piece); the inner wall's face is out to its corbels.
+Captures now pin the encounter (`--want=4:gate_colossus`). Every view is under 485k primitives on the RTX worker;
+no texture added (**27.0 MB**). Sheets (v7 | v8) and the walk: `marketing/world_builder/rtx/v8/`. Open: 14.3.
+
 ## Version 7 in one paragraph (2026-12-04, later still)
 
 **Section 13.** From the coordinator's four items and the first of an independent review's ten: all the fortress's
@@ -954,7 +962,8 @@ eleven views and the four close cameras. The walk clip was not rendered again (v
 | gate_passage_inside | 139 / 302k | 170 / 306k |
 | west_wall | 142 / 312k | 145 / 319k |
 
-All under the 550k line. Primitives fall in the winch yard because the wall now hides what stood behind the gap.
+All under the 550k line. (Corrected in v8: the winch yard's fall was the other encounter's foe, not the new wall;
+with the encounter pinned the view is 483k, section 14.)
 Objects are about 30 higher in most views: one is ours (the winch yard's boxes); the rest is the encounter the walk
 now meets (in v7's frames the defenders' barricade stands across the gate passage, a state of the run and not of the
 world: it is why `gate_passage_inside` looks different between the two columns). Textures: none added or resized,
@@ -973,5 +982,54 @@ world: it is why `gate_passage_inside` looks different between the two columns).
 - 9: the standing stones' shape, the dashed ray, the pale spires behind the gate, the yard tree, the winch drum and
   chain.
 - 10: haze over the Sentinel's shins in the passage.
+- Close-range cliffs and vegetation, as before.
+
+## 14. Version 8: wear on dressed stone, the stair's flanks, the towers' courses (2026-12-04)
+
+Judged on RTX frames. Sheets: `marketing/world_builder/rtx/v8/cmp_<view>.jpg` (v7 at 1601504 | v8 at e1bb429) and
+`walk_worldkit_v8_rtx.mp4` (the dev walk at e1bb429, with sound). **Captures are pinned from v8 on**: the shot
+arguments carry `--want=4:gate_colossus`, which picks a run whose fourth stop meets the seated guardian. Without it
+the run's seed chose the foe, and v7's frames met the defenders' barricade instead: v7's `gate_passage_inside` and
+`inner_gate` columns show it, v8's do not, so those two pairs differ by more than our change.
+
+### 14.1 What changed
+
+| Note | Found | Done |
+|---|---|---|
+| A. Grey dressed stone reads as concrete | One flat tone and a smooth map. | `wear` in `kit_surface.gdshader` (the fortress's `kit_ashlar`, `kit_hrtrim`, `kit_cope`, and the steps): tone in blotches a block or two across and finer ones, from the world's axes; dark rain streaks down upright faces; dirt where the piece's own baked occlusion is deep (bases, under bands). It uses the detail texture the material already reads: three more reads of it, no new texture. Not done: chipped arrises and quoins toothed into the rubble (geometry of the pieces; no Blender on this machine). |
+| B. A pale rod from the winch wheel to a glowing point | Two things. The bronze band this pass's v7 put on the housing's side caught the sun as a pale bar: removed. The long thin line to the glow is the route's own guide to the next stop (it is in v6 as well, fainter): the route's, not the world's, left alone. | |
+| C. Merlons still on a thin dark beam left of the gatehouse | The wall-head's corbel band overhung the new wall's face by 0.4 m, so from below its dark underside still showed. | The wall is 2.5 m thick, its face out to the corbels' own and up into them. |
+| D. Captures not deterministic | See above. | `--want=4:gate_colossus` in every shot and the walk. |
+| Review 4: towers' courses stretched | The round gate tower's wall UV went 6 times round 21.4 m (3.56 m a repeat) and once every 5.45 m of height: stones 1.5 times too tall. | `tools/worldkit/patch_tower_uv.py` rewrites that surface's UV0 in the GLB: 7 repeats round, 3.06 m a repeat both ways. The .blend still has the old unwrap (the script says so). Not done: the dark rings and the soot blob (the piece's mask), the gate front, the west-wall voussoirs (Poly Haven's piece). |
+| Review 2: the outer-yard stair | The flights' flanks were the treads' own blank sides. | From the kit side, the route's mesh untouched: a raked wall of the yard's masonry up each flight's open flank, a parapet's height over the treads, coped; a dressed nosing on each of the 39 treads. Treads, nosings and coping are one stone. Not done: bevelled or worn treads, dirt at the foot. |
+
+### 14.2 Cost (RTX worker, 1920x1080, objects / primitives; v6 is the like-for-like column, the same encounter)
+
+| View | v6 | v8 |
+|---|---|---|
+| gate_passage (the barbican from the forecourt) | 258 / 474k | 261 / 476k |
+| forecourt | 247 / 390k | 249 / 392k |
+| barbican_inside | 211 / 285k | 214 / 290k |
+| outer_yard | 312 / 443k | 314 / 445k |
+| skyline | 281 / 410k | 283 / 412k |
+| winch_yard | 258 / 477k | 260 / 483k |
+| wall_section | 74 / 130k | 76 / 131k |
+| yard_wide | 187 / 424k | 189 / 425k |
+| inner_gate | 163 / 286k | 165 / 287k |
+| gate_passage_inside | 139 / 302k | 141 / 302k |
+| west_wall | 142 / 312k | 145 / 320k |
+
+So v7 and v8 together cost two or three objects and up to 8k primitives a view. All under 550k. Textures: none
+added or resized, 27.0 MB computed. Nothing has run on a phone.
+
+### 14.3 Still open (the review's numbering)
+
+- 3 / A: chipped arrises, toothed quoins. 4: rings and soot blob on the towers, the gate front, the voussoirs.
+- 2: worn bevelled treads, dirt at the stair's foot.
+- 7: the fog wedge over the hill, the light card on the west wall, the shards in the sky: not looked into.
+- 8: the inner gate's rib stubs, soffit patches, copper gloss: not done.
+- 6: the guardhouse's roof plane past the gable, its lower ivy, its wall's yellow: not done.
+- 5: one sky tint for water at every distance; props standing in water: not done.
+- 9 and 10: not done.
 - Close-range cliffs and vegetation, as before.
 

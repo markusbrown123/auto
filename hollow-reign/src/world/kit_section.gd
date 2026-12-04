@@ -447,10 +447,11 @@ static func _chipped(st: SurfaceTool, size: Vector3, at: Vector3, basis: Basis, 
 	var h := size * 0.5
 	var c0 := minf(0.04, minf(h.x, minf(h.y, h.z)) * 0.3)
 	var v := {}
-	var knock := rng.randi_range(0, 23)       # (a block in three has a corner knocked off)
+	var knock := rng.randi_range(0, 23)       # (a block in three has a corner chipped deeper: at 2.6 and 1.9 times the
+	# chamfer the folded edge faces read on the RTX worker as a black notch)
 	for ci in 8:
 		var sg := Vector3(1 if ci & 1 else -1, 1 if ci & 2 else -1, 1 if ci & 4 else -1)
-		var big := 1.9 if ci == knock else 1.0
+		var big := 1.35 if ci == knock else 1.0
 		var cs := []
 		for ax in 3:
 			var c := c0 * rng.randf_range(0.35, 1.6) * big
@@ -644,14 +645,15 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 		zc -= rng.randf_range(7.0, 13.0)
 	for st: Array in [[52.0, 10.0, 8.0, 30.0], [70.0, -30.0, 10.0, 42.0], [44.0, -70.0, 6.0, 22.0], [90.0, 30.0, 9.0, 26.0]]:
 		stones.append(CourtRoute._rock_at(rng, Vector3(float(st[0]), CourtRoute.SEA - 4.0, float(st[1])), Vector3(float(st[2]), float(st[3]), float(st[2]) * 0.9)))
-	# (v11: each seated on the lowest of the ground round it, so its downhill side is not left standing proud of the
-	# slope; the bigger ones with turf grown up round them)
+	# (v11: each seated toward the lowest of the ground under it, so its downhill side is not left standing proud of the
+	# slope (measured to its full width, most sank out of sight on the steep hill); the bigger ones with turf grown up
+	# round them)
 	var tufts: Array = []
 	for i in 26:
 		var rx := rng.randf_range(-70.0, -12.0)
 		var rz := rng.randf_range(-58.0, 64.0)
 		var rs := rng.randf_range(0.8, 3.0)
-		stones.append(CourtRoute._rock_at(rng, Vector3(rx, _seat(rx, rz, rs * 1.1) - rs * 0.35, rz), Vector3(rs * 1.3, rs * 0.8, rs)))
+		stones.append(CourtRoute._rock_at(rng, Vector3(rx, lerpf(_seat(rx, rz, rs * 0.6), CourtRoute.built_y(rx, rz), 0.3) - rs * 0.2, rz), Vector3(rs * 1.3, rs * 0.8, rs)))
 		for k2 in int(rs * 2.5):
 			var ta := rng.randf() * TAU
 			_tuft_at(tufts, rng, Vector3(rx + cos(ta) * rs * rng.randf_range(1.0, 1.7), 0, rz + sin(ta) * rs * rng.randf_range(0.9, 1.5)), rng.randf_range(0.7, 1.3))
@@ -660,7 +662,7 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 		for side: float in [-1.0, 1.0]:
 			var wz := CourtRoute.RAVINE_Z + side * rng.randf_range(5.0, 7.0)
 			var ws := rng.randf_range(2.0, 3.5)
-			stones.append(CourtRoute._rock_at(rng, Vector3(wx, _seat(wx, wz, ws * 1.2) - ws * 0.6, wz), Vector3(ws * 1.5, ws * 1.3, ws)))
+			stones.append(CourtRoute._rock_at(rng, Vector3(wx, lerpf(_seat(wx, wz, ws * 1.2), CourtRoute.built_y(wx, wz), 0.5) - ws * 0.5, wz), Vector3(ws * 1.5, ws * 1.3, ws)))
 	route._rocks(n, stones)
 	_turf_batch(n, tufts, "KitStoneTurf", [0.3, 0.35, 0.2, 0.15])
 	await route._tick()

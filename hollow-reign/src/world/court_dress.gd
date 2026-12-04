@@ -1539,8 +1539,9 @@ static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int,
 			q.y = _gy(q.x, q.z) + s.y * 0.05
 			if WorldKit.on() and WorldKit.available():
 				# (World Builder v11) seated on the lowest ground round it: on the hill's slope a crag's downhill side
-				# stood clear of the turf
-				q.y = KitSection._seat(q.x, q.z, maxf(s.x, s.z) * 0.9) - s.y * 0.1
+				# stood clear of the turf. Halfway down to it: all the way, the nearest crags under the wall walk sank out of
+				# sight
+				q.y = lerpf(KitSection._seat(q.x, q.z, maxf(s.x, s.z) * 0.9), _gy(q.x, q.z), 0.5) - s.y * 0.05
 			xf.append(Transform3D(Basis.from_euler(Vector3(g.randf_range(-0.2, 0.2), deg_to_rad(float(cr[5])) + k2 * 1.9, g.randf_range(-0.2, 0.2))).scaled(s), q))
 			for k3 in 5:
 				var ta := g.randf() * TAU

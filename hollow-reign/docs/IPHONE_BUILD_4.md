@@ -15,7 +15,7 @@ folder before the import: the new fortress pieces and textures need a fresh impo
 |---|---|---|
 | Revised combat timing | Enemy attacks follow their animation; paired hit reactions | Next fight |
 | New enemy behaviour | Chapter I foes fight in their own styles (best with the timing on) | Next fight |
-| Combat feel pass | Cuts land on the body; you and the foe keep your footing apart; foes' blades stay clear of the knight; sparks where the blade meets; a wider sword trail; the cut prompt fades while your cut is in the air. Off plays combat exactly as Phone Test 03 | Next fight |
+| Combat feel pass | Cuts land on the body; you and the foe keep your footing apart; foes' blades stay clear of the knight; sparks where the blade meets; a wider sword trail; the cut prompt fades while your cut is in the air; a duel camera that keeps clear air between you and the foe (figures a little smaller on screen). Off plays combat exactly as Phone Test 03 | Next fight |
 | New animation | New walking, turns, idles and hand placement on the knights | Next scene |
 | Rebuilt fortress | The winch yard, barbican and gate passage built from real stone and machinery (World Builder) | Next time the Courtyard loads |
 | Reflection probes | Truer reflections on armour and stone; may cost frame rate | Next place loaded |

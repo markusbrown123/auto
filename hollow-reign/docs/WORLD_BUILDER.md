@@ -1109,3 +1109,71 @@ the highest is the winch yard at 494k. Textures: none added or resized, 27.0 MB 
 - The stair's flank walls are plain rubble faces from the forecourt; no chipped arrises or toothed quoins.
 - Pools at a grazing angle are still pale at the yard's far side.
 - Close-range cliffs and vegetation.
+
+## 17. Version 11: close cliffs and the hill, the far stone, quoins (2026-12-04)
+
+Judged on RTX frames, the encounter pinned as before (`--want=4:gate_colossus`). Sheets:
+`marketing/world_builder/rtx/v11/cmp_<view>.jpg` (v10 at 50ba25a | v11 at 51f34bb for the eleven views and the four
+close views; for the five new close views of cliffs and hill, the pass's starting commit 7be6493 | v11), stills
+`<view>_v11.jpg` and `walk_worldkit_v11_rtx.mp4` (the dev walk at 51f34bb, with sound). Five commits, each checked on
+the worker against the one before: b3ab7be, ab8babb (with ef187da, the new shader's uid), 9b2eb21, 51f34bb. All of it
+is behind the rebuilt-fortress switch; the default Courtyard is as it was (`court_ground` takes a `kit_rock` uniform
+that only the kit sets; the far sheet, the colossus's height and the crags' seat are gated on `WorldKit.on()`).
+
+Five close views were added for this pass (no `--from`, so the walk starts at the door with sections 0 to 3 built):
+`close_cliff_door` (8, 2.2, 44 toward the door's cliff), `close_hill_road` (9.5, 2.9, -6 up the hill from the road),
+`close_ravine` (3.5, 4.6, -41 down into the ravine), `close_forecourt_hill` (-6, 6.2, -116) and `close_wallwalk_hill`
+(-14, 12.5, -120) from the forecourt and the wall walk up the slope behind.
+
+| Item | Found | Done |
+|---|---|---|
+| 1. Hill sheets in the sky (door, hill road) | The far layer's hills (`FarHills`) cover only x <= -88. The near hill is the sections' own ground: when a section is freed, its hill goes with it and the far field's edge hangs in the air; behind the door (z > 74) there was no land at all. | A coarse sheet of 12 m cells under the land (`CourtRoute._sheet_h`: `_far_h` 2 m down, faded into the far hills at x -89 to -77, a pit at -14 under the ravine), from the far hills to x 8 (to the sea cliff behind the door). The sheets and the straight edge are gone in every view. |
+| 1. Ravine walls | The floor texture's own light and dark, ten metres across, under yellow lichen: pale blotches on black. | `court_ground` `kit_rock`: a grey stone in linear terms (step 1's greys were four times too light), tone in patches, the kit's tiling rock layer (`kit_rock_detail_512`) close up, beds about 1.7 m deep that dip and swell along the face (warped in height too, they curled like a map's contours), soft joints broken along their length, upright fractures, sparse grey lichen; scree and dark earth where a face meets gentler ground. |
+| 1. Hill slopes | Turf to 0.62 of the slope, then earth. | Turf holds to 0.64, then dark earth and scree, then stone. From the road the upper hill now reads as turf thinning onto scree, not a flat green. |
+| 1. Scanned rock faces | One colour from foot to head; a clean line where they meet the turf. | `kit_surface` `strata`: the same beds, joints and fractures on their steep faces; `soil`: dark earth and grey scree at the foot, under the turf blend (1.6 m up, was 1.1). |
+| 1. Ground contact | Cliffs stood on the turf with nothing at their foot; hill stones, ravine stones and the dress's crags were set on the ground at their centre, so on a slope their downhill side stood clear. | Stones fallen at each cliff's foot (at about two spots in three, 0.18 to 0.5 m) with turf round them, placed from the scan's own outline where it meets the ground (`KitSection._foot_of`, `_feet_flush`). Hill and ravine stones and the crags seated part of the way toward the lowest ground under them (all the way, most sank out of sight on the steep hill). Tufts round the bigger stones. |
+| 1. Floating scans | `cliff_nama_b` by the door stood 4 m and more off the slope; `rock_face_b` and `cliff_nama_a` by the forecourt hung over it; the colossus stood about 60 m over the capped far hills. | The door's piece turned along the contour and set 4 m in; the forecourt pair set 7 and 9 m in; the colossus on `_far_h`. |
+| 1. Grass cards | Batched grass lit evenly to its foot: a clean card on the turf. | `kit_foliage` `foot_shade`: darker toward the foot. |
+| 2. Ridge edge in the west wall's view | The freed hill (above). | Gone: continuous hill behind the boulders. The far citadel's tower now shows over them. |
+| 2. Far spires and standing stones pale | At 300 to 700 m the scene's fog laid the pale sky over them whatever their colour (v10's `haze` toward the air, and step 1's toward a blue-grey, changed little). The pale columns behind the gate towers are the ring of standing stones (`KitRing`, 100 m tall). | `kit_far.gdshader` for the far citadel's pale and alloy stone and the ring: a grey weathered by the world's noise, under a blue-grey veil of its own (the shader writes `FOG`) that thickens with distance to 0.8. Step 2's darker veil made them flat blue slabs standing forward; step 3's reads as distant stone. |
+| 2. Pools pale at a grazing angle | The sky mirror at the full Fresnel strength near the horizon. | Held under 0.2 (v10: up to 1.0 times `water_sky`). Shaded pools at the yard's far side are darker; they still read as water lit by the sky. |
+| 2. Stair flanks plain rubble | | Quoins at the flanks' low ends and the guardhouse's four corners (`KitSection._quoins`): long and short courses toothed into the rubble, each a chamfered block with its arrises chipped at random (`_chipped`), in the coping's weathered grey. |
+| 3. All views | | Checked: no new floaters or seams; geometry below. |
+
+### 17.1 Cost (RTX worker, 1920x1080, objects / primitives)
+
+| View | v10 | v11 |
+|---|---|---|
+| gate_passage (the barbican from the forecourt) | 262 / 487k | 265 / 512k |
+| forecourt | 251 / 405k | 254 / 427k |
+| barbican_inside | 213 / 300k | 216 / 320k |
+| outer_yard | 317 / 459k | 321 / 471k |
+| skyline | 286 / 425k | 288 / 446k |
+| winch_yard | 257 / 494k | 260 / 513k |
+| wall_section | 75 / 131k | 76 / 133k |
+| yard_wide | 189 / 435k | 190 / 438k |
+| inner_gate | 165 / 299k | 166 / 315k |
+| gate_passage_inside | 140 / 303k | 140 / 304k |
+| west_wall | 145 / 332k | 152 / 367k |
+| close_yard_from_east | 312 / 455k | 316 / 468k |
+| close_guardhouse_door | 157 / 300k | 163 / 318k |
+| close_paving_low | 312 / 426k | 313 / 432k |
+| close_guardhouse_roof | 307 / 450k | 311 / 463k |
+| close_cliff_door (before: 7be6493) | 57 / 125k | 60 / 136k |
+| close_hill_road (before: 7be6493) | 39 / 60k | 41 / 67k |
+| close_ravine (before: 7be6493) | 102 / 132k | 102 / 135k |
+| close_forecourt_hill (before: 7be6493) | 66 / 197k | 72 / 228k |
+| close_wallwalk_hill (before: 7be6493) | 50 / 151k | 57 / 186k |
+
+Every view is under 550k; the highest are the winch yard at 513k and the gate passage at 512k (the cliffs' fallen
+stones are the kit's boulder at its lowest detail, 240 triangles each, and the far sheet adds 720). The winch yard read
+513,486 in each of the last three runs (ef187da, 9b2eb21, 51f34bb). Textures: none added or resized, 27.0 MB computed (the new shader reads
+the noise texture the far tools already had). Nothing has run on a phone.
+
+### 17.2 Still open
+- The ravine's walls are a 2 m height field: beds and fractures are painted on a smooth face, with no ledges or
+  overhangs. Scanned faces set along them would be the next step.
+- The hill is turf with few stones; from the road the stones read small.
+- Ivy behind the guardhouse's quoins shows through the V of two chamfered stones as a dark wedge (one corner).
+- The far citadel's tower over the west wall's boulders is plain weathered stone; no courses or openings at that range.
+- Shaded pools are darker but still the brightest thing in a wall's shade at the yard's far side.

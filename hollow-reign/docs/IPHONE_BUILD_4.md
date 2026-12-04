@@ -46,18 +46,20 @@ peak memory) and copies it. Paste it into chat after a session.
 ## Known limits in this build
 - **Revised Chapter I** is partly unvoiced: new and changed lines show as subtitles over silence until recording is
   approved. Relic models are placeholders.
-- **Rebuilt fortress** (World Builder tenth pass): the outer yard's paving is cool grey setts in dark, damp joints,
-  with standing water that lies round the stones and shows the sky as one tint at every distance; ivy hangs and trails
-  from wall heads and eaves; the guardhouse has a pitched roof of thick dark slates between stone gables, its walls the
-  curtain's grey; dressed stone is one weathered grey throughout; the outer yard's stairs have masonry flanks and
-  coping; the gate arches' bronze ribs rest on stone corbels; the winch's chain is open iron links, wound on its drum;
-  the inner wall stands to its full height beside the gatehouse; under the gate vaults the floor is stone with water in
-  its joints; fallen wall lengths are broken slabs and strewn blocks; gate, towers and piers have moulded stone bands.
-  With the setting on, sun shadows in the Courtyard are drawn to 50 m in one pass (the old Courtyard draws them to 80 m
-  in two). Every view we measure on our test machine is under our geometry line (the highest, the winch yard, about
-  494 thousand triangles a frame). Known limits: water mirrors only the sky; the winch yard's west and north walls cast
-  no sun shadow; far walls beyond 50 m cast none. Its textures add about 27 MB on the phone. None of this has run on a
-  phone.
+- **Rebuilt fortress** (World Builder eleventh pass): the outer yard's paving is cool grey setts in dark, damp joints,
+  with standing water that lies round the stones and mirrors the sky faintly; ivy hangs and trails from wall heads and
+  eaves; the guardhouse has a pitched roof of thick dark slates between stone gables, its walls the curtain's grey, its
+  corners and the stair flanks' ends bonded with chipped quoins; dressed stone is one weathered grey throughout; the
+  outer yard's stairs have masonry flanks and coping; the gate arches' bronze ribs rest on stone corbels; the winch's
+  chain is open iron links, wound on its drum; the inner wall stands to its full height beside the gatehouse; under the
+  gate vaults the floor is stone with water in its joints; fallen wall lengths are broken slabs and strewn blocks; gate,
+  towers and piers have moulded stone bands. Outside the walls, the ravine and the hill's steeps are grey bedded stone
+  with scree and dark earth at their foot; scanned rock faces carry the same beds and stand in earth and fallen stones
+  with turf round them; stones and crags sit down into the slope; the hill stays whole behind you as you walk on; the
+  far citadel and the ring of standing stones stand back in a blue-grey haze. With the setting on, sun shadows in the
+  Courtyard are drawn to 50 m in one pass (the old Courtyard draws them to 80 m in two). Known limits: water mirrors only
+  the sky; the winch yard's west and north walls cast no sun shadow; far walls beyond 50 m cast none. Its textures are
+  computed at about 27 MB of video memory. None of this has run on a phone.
 - **Reflection probes** made scenery lose sunlight on the software renderer used for our captures. Whether the iPhone
   shows them correctly is exactly what this build checks: if surfaces look dark or flat, turn them off and say so.
 - **The forge with Progression v2:** while Orren speaks as you open it, the four tracks may scroll a little until he

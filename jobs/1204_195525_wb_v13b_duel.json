@@ -1,0 +1,23 @@
+{
+ "name": "wb_v13b_duel",
+ "kind": "film",
+ "frames": 1500,
+ "res": "1280x720",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "5ba89868788921c0fac08d788464893aaa055ad7",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--from=4",
+  "--until=5",
+  "--fight",
+  "--bot=3",
+  "--body=m",
+  "--nohud",
+  "--worldkit",
+  "--want=4:gate_colossus",
+  "--combat_feel"
+ ],
+ "priority": 7
+}

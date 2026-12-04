@@ -1,0 +1,22 @@
+{
+ "name": "wb_v12split2_w",
+ "kind": "shots",
+ "at": "3",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "0239011",
+ "args": [
+  "--screen=routewalk",
+  "--body=m",
+  "--nohud",
+  "--camfov=55",
+  "--worldkit",
+  "--want=4:gate_colossus",
+  "--from=3",
+  "--until=5",
+  "--camat=4.5,7.8,-139",
+  "--camlook=-3,6.3,-150",
+  "--split=Section4/Fu_,Section4/Ground,Section4/Pave,Section4/Dress,env_statue,~env_statue,Section4/Tufts,Section4/KitRocks,Section2/Kit,Section2/cliff,Section2/rock,Section2/KitRocks,Section3/Kit_low,Section3/Kit_far,Section3/KitIvy,Section3/Gate,Section3/KitWinch,Section3/KitMurder,Section3/Treads,Section3/Pave,Section3/fort_fallen,Section3/fort_tower,Section3/hr_fort_vault,Section3/hr_fort_gatehouse,Section3/Dress/Dress_props,Section3/Dress/Dress_rubble,Section3/Dress/Dress_decal,Section3/KitRocks,Section3/KitFoot,~Section3/fort_fallen,~Section3/hr_fort_vault,~Section3/hr_fort_gatehouse,~Section3/fort_thin,~Section3/hr_fort_pier,~Section3/hr_tech_engine,~Section3/hr_fort_winch,~Section3/hr_fort_well,~Section3/fort_walkway,~Section3/Dress,~Section4/Fu_,Props/Winch,Section1/Kit,Section1/KitOuter,Section5,Far/Fu,Far/FarHills,Far/Sea,KitRing"
+ ],
+ "priority": 7
+}

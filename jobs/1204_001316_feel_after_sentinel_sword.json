@@ -1,0 +1,22 @@
+{
+ "name": "feel_after_sentinel_sword",
+ "kind": "film",
+ "frames": 450,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "0fc476c",
+ "wav": false,
+ "args": [
+  "--demo=ashen_sentinel",
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--body=m",
+  "--gear=w_rusted_sword"
+ ],
+ "priority": 7
+}

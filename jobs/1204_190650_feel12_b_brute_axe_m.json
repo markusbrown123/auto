@@ -1,0 +1,23 @@
+{
+ "name": "feel12_b_brute_axe_m",
+ "kind": "film",
+ "frames": 900,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "8f300f311e75fa6cdf091848f5fde8c3faf5a3ef",
+ "wav": false,
+ "args": [
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--combat_feel",
+  "--demo=rampart_brute",
+  "--body=m",
+  "--gear=w_woodcutter"
+ ],
+ "priority": 9
+}

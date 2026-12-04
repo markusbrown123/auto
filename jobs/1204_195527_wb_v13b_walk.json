@@ -1,0 +1,20 @@
+{
+ "name": "wb_v13b_walk",
+ "kind": "film",
+ "frames": 3600,
+ "res": "1920x1080",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "5ba89868788921c0fac08d788464893aaa055ad7",
+ "wav": true,
+ "args": [
+  "--screen=routewalk",
+  "--body=m",
+  "--nohud",
+  "--worldkit",
+  "--want=4:gate_colossus",
+  "--from=1",
+  "--until=4"
+ ],
+ "priority": 6
+}

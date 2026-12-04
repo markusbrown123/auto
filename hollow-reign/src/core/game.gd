@@ -1380,7 +1380,9 @@ func _fit_sun(l) -> void:
 	var splits := int(g.get("splits", 1))
 	var reach := float(g.get("sun_reach", 0.0))
 	l.directional_shadow_mode = l.get_meta("hr_shadow_mode")
-	if splits <= 1 or reach <= own:
+	# (a scene that has fitted its own one cascade, meta `hr_sun_own`, keeps it on the two-cascade presets: the
+	# rebuilt Courtyard, where a second cascade drew every figure and wall a second time; docs/WORLD_BUILDER.md 11)
+	if splits <= 1 or reach <= own or (splits == 2 and l.has_meta("hr_sun_own")):
 		l.directional_shadow_max_distance = minf(own, float(g.shadow_dist))
 		return
 	l.directional_shadow_max_distance = minf(reach, float(g.shadow_dist))

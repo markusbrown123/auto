@@ -40,7 +40,8 @@ uniform vec2 ground_slope = vec2(0.0);   // how the ground rises along the world
 uniform float ground_blend = 0.0;        // and how far up the rock the turf and earth creep (m; 0: none)
 uniform float yard = 0.0;            // (v4) a yard's paving: grime, a walked way, moss in the joints, damp and standing water,
 uniform sampler2D yard_tex : filter_linear_mipmap, repeat_enable;   // from the world's x and z (broad noise: this texture's alpha)
-uniform float way_x = 0.0;           // where the walked way runs (world x)
+uniform float way_x = 0.0;
+uniform float water_sky = 0.3;        // how much of the sky standing water mirrors (it has only the sky to mirror, not the walls round it)           // where the walked way runs (world x)
 uniform vec3 emissive : source_color = vec3(0.0);
 
 varying vec3 wpos;
@@ -116,27 +117,40 @@ void fragment() {
 		float a1 = texture(yard_tex, wpos.xz * 0.027).a;
 		float a2 = texture(yard_tex, wpos.zx * 0.0101 + vec2(0.2, 0.9)).a;
 		float worn = 1.0 - smoothstep(1.2, 3.8, abs(wpos.x - way_x));
-		float joint = 1.0 - smoothstep(0.5, 0.9, ao);
+		// (v5) the scan is cobbles set in sandy earth: in a yard the stones are cool grey, each its own tone (its number
+		// is the map's blue, tools/worldkit/build_pave_ids.py; 0 between the stones), and the bed is dark, damp earth,
+		// so the joints read
+		float sid = orm.b;
+		float stone = smoothstep(0.1, 0.24, sid);
+		float lum = dot(alb, vec3(0.3, 0.5, 0.2));
+		vec3 grey = mix(alb, vec3(lum), 0.85) * vec3(0.94, 0.98, 1.05);
+		grey *= (0.74 + 0.5 * sid) * mix(vec3(1.05, 1.0, 0.93), vec3(0.94, 1.0, 1.07), fract(sid * 7.31));
+		float weed = smoothstep(0.0, 0.03, alb.g - max(alb.r, alb.b));
+		vec3 bed = mix(vec3(lum) * vec3(0.4, 0.38, 0.36), alb * 0.75, weed);
+		alb = mix(bed, grey, stone);
+		r = mix(0.92, r, stone);
+		float joint = 1.0 - stone;
 		// trodden-in dirt in broad patches, less on the walked way, which is paler and smoother
 		float grime = smoothstep(0.485, 0.525, a2 * 0.6 + a1 * 0.4);
-		alb = mix(alb, alb * vec3(0.5, 0.47, 0.43), grime * 0.8 * (1.0 - worn * 0.6));
-		alb = mix(alb, alb * 1.12 + 0.01, worn * 0.4);
+		alb = mix(alb, alb * vec3(0.6, 0.58, 0.55), grime * 0.7 * (1.0 - worn * 0.6));
+		alb = mix(alb, alb * 1.1 + 0.008, worn * 0.4 * stone);
 		r -= worn * 0.08;
-		// moss: in the joints everywhere off the way, over whole stones in patches
+		// moss: in the joints off the way, over whole stones in patches
 		float patchy = smoothstep(0.505, 0.535, a1 * 0.5 + (1.0 - a2) * 0.5) * (1.0 - worn);
-		float mossy = clamp(patchy * (0.3 + 0.7 * joint) + joint * 0.35 * (1.0 - worn), 0.0, 1.0);
-		alb = mix(alb, moss_color * (0.7 + 1.2 * a1), mossy * 0.8);
+		float mossy = clamp(patchy * (0.25 + 0.75 * joint) + joint * 0.22 * (1.0 - worn), 0.0, 1.0);
+		alb = mix(alb, moss_color * (0.7 + 1.2 * a1), mossy * 0.7);
 		r = mix(r, 0.95, mossy * 0.7);
-		// damp, and standing water in the hollows (the joints fill first): smooth, dark, flat
-		float pv = (a1 + a2) * 0.5 - worn * 0.004 + joint * 0.004;
-		float damp = smoothstep(0.532, 0.545, pv);
-		float pud = smoothstep(0.5455, 0.548, pv);
-		alb *= mix(1.0, 0.62, damp);
-		alb = mix(alb, alb * 0.6, pud);
-		r = mix(r, 0.55, damp);
-		r = mix(r, 0.1, pud);
+		// damp, and standing water in the hollows: it fills the joints first and stands round the stones before it
+		// covers them (the higher a stone's number the prouder it stands), so a pool's edge is the paving's own
+		float level = ((a1 + a2) * 0.5 - worn * 0.003 - 0.5295) / 0.016;
+		float damp = smoothstep(0.0, 0.3, level);
+		float pud = smoothstep(0.0, 0.1, level - 0.34 - stone * (0.1 + 0.42 * sid));
+		alb *= mix(1.0, 0.5, damp);
+		r = mix(r, 0.42, damp);
+		// (the water: dark, smooth and flat; what it shows is the sky)
+		alb = mix(alb, vec3(0.03, 0.04, 0.05), pud * 0.88);
+		r = mix(r, 0.04, pud);
 		nm = mix(nm, vec3(0.5, 0.5, 1.0), pud);
-		// (only the sky is there to be mirrored: its reflection is held down, or a puddle reads as a sheet of snow)
 		water = pud;
 	}
 	SPECULAR = spec;
@@ -145,7 +159,7 @@ void fragment() {
 	METALLIC = orm.b * metal_mul;
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = normal_scale;
-	AO = mix(1.0, ao, ao_amount) * (1.0 - 0.55 * water);
+	AO = mix(mix(1.0, ao, ao_amount), water_sky, water);
 	AO_LIGHT_AFFECT = ao_light;
 	EMISSION = emissive;
 }

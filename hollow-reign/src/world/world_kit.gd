@@ -21,7 +21,7 @@ const GRID := 1.0
 const MODULE := 6.0
 ## What a region does to the library's surfaces: tint by slot ("" = all), mask strengths (leaks, stains, moss).
 const REGIONS := {
-	"fortress": {"tint": {"": Color(1.12, 1.09, 1.04), "kit_ashlar": Color(0.74, 0.72, 0.69), "kit_marble": Color(0.9, 0.89, 0.86), "kit_pave": Color(0.72, 0.7, 0.68), "kit_bronze": Color(0.85, 0.8, 0.72), "kit_ceramic": Color(0.8, 0.78, 0.73), "kit_core": Color(0.62, 0.58, 0.52), "kit_bark": Color(0.78, 0.76, 0.74), "kit_rocks_a": Color(0.95, 0.93, 0.88), "kit_rocks_b": Color(0.95, 0.93, 0.88)}, "mask": Vector3(0.55, 0.8, 0.6), "rock_moss": 0.85},
+	"fortress": {"tint": {"": Color(1.12, 1.09, 1.04), "kit_ashlar": Color(0.74, 0.72, 0.69), "kit_marble": Color(0.9, 0.89, 0.86), "kit_pave": Color(0.72, 0.7, 0.68), "kit_bronze": Color(0.85, 0.8, 0.72), "kit_ceramic": Color(0.8, 0.78, 0.73), "kit_core": Color(0.62, 0.58, 0.52), "kit_bark": Color(0.78, 0.76, 0.74), "kit_slate": Color(0.4, 0.42, 0.45), "kit_timber": Color(0.5, 0.43, 0.36), "kit_rocks_a": Color(0.95, 0.93, 0.88), "kit_rocks_b": Color(0.95, 0.93, 0.88)}, "mask": Vector3(0.55, 0.8, 0.6), "rock_moss": 0.85},
 	"citadel": {"tint": {"": Color(1.0, 1.0, 1.0), "kit_ashlar": Color(1.16, 1.2, 1.28), "kit_marble": Color(1.2, 1.25, 1.34), "kit_bronze": Color(1.1, 0.95, 0.7)}, "mask": Vector3(0.12, 0.25, 0.05)},
 	# (v4) the Ring's boundary stones standing in the fortress: its pale stone, weathered and grown over (they stood out chalk-white)
 	"relic": {"tint": {"": Color(0.8, 0.79, 0.74), "kit_marble": Color(0.7, 0.69, 0.64), "kit_bronze": Color(0.7, 0.62, 0.5)}, "mask": Vector3(0.75, 0.9, 0.85)},
@@ -152,10 +152,14 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		var vt: Color = (reg.get("veg", Color(0.52, 0.6, 0.42) if slot == "kit_veg_a" else Color(0.95, 1.0, 0.85)) as Color)
 		f.set_shader_parameter("tint", Vector3(vt.r, vt.g, vt.b))
 		f.set_shader_parameter("batched", 1.0 if world_uv else 0.0)
+		# (v5: the ivy's leaves drawn closer to one another in tone, and greyer: on a wall they were dark green cut-outs)
+		f.set_shader_parameter("soften", 0.4 if slot == "kit_veg_a" else 0.0)
 		f.set_shader_parameter("sky_fill", 0.0 if region == "underground" else 0.1)
 		m = f
 	else:
-		var src := "kit_ashlar" if slot == "kit_marble" else slot
+		# (slots that are another's maps under their own tint: the pale citadel's marble and (v5) a roof's stone slates
+		# are the ashlar's, a roof's timber the dead trees' bark)
+		var src: String = {"kit_marble": "kit_ashlar", "kit_slate": "kit_ashlar", "kit_timber": "kit_bark"}.get(slot, slot)
 		if slot == "kit_core":
 			# the rubble core a broken wall shows, and the broken faces of its fallen blocks: the wall's maps from the
 			# world's axes (those faces have no unwrap), darker
@@ -178,6 +182,12 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
 		s.set_shader_parameter("tile_m", maxf(float(d.get("tile_m", 4.0)), 0.5))
 		s.set_shader_parameter("world_uv", 1.0 if world_uv else 0.0)
+		if src == "kit_pave":
+			# (v5: the paving's metalness channel carries each stone's number, tools/worldkit/build_pave_ids.py)
+			s.set_shader_parameter("metal_mul", 0.0)
+		if slot == "kit_slate":
+			s.set_shader_parameter("up_moss", 0.12)
+			s.set_shader_parameter("rough_add", -0.08)
 		if d.has("mask") and not world_uv:
 			s.set_shader_parameter("mask_tex", _tex("%stex/%s_%s.png" % [DIR, d.mask, _tier(lib().masks.get(d.mask, {}))]))
 			s.set_shader_parameter("mask_on", 1.0)
@@ -196,6 +206,8 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		if slot == "kit_pave" and world_uv and region == "fortress":
 			# (v4) a yard's paving: grime, the walked way, moss, damp and standing water (kit_surface.gdshader `yard`)
 			s.set_shader_parameter("yard", 1.0)
+			# (v5: laid a half larger than the road's, so a yard's stones are setts a foot and more across)
+			s.set_shader_parameter("tile_m", 6.0)
 			s.set_shader_parameter("yard_tex", _tex(DIR + "tex/kit_rock_detail_512.png"))
 		if slot == "kit_ceramic":
 			s.set_shader_parameter("rough_add", 0.12)

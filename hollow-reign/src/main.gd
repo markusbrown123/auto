@@ -1540,11 +1540,35 @@ func _process(delta: float) -> void:
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
 		if _args.has("meshes"):
 			_dump_cost()
+		if _args.has("casters"):
+			_dump_casters()
 		if _shots.is_empty():
 			get_tree().quit()
 
 ## Dev (`--meshes` with --shots): what the frame is made of. The heaviest meshes by triangle count (and whether they
 ## cast shadows, which draws them again), and how video memory divides between textures and buffers.
+## Dev (`--casters`): what the sun's shadow passes may draw from this camera: every visible mesh that casts a shadow,
+## heaviest first, with its distance (to its box's middle) and its triangles at full detail; then sums by distance.
+func _dump_casters() -> void:
+	var cam := get_viewport().get_camera_3d()
+	var rows: Array = []
+	var rings := [0, 0, 0, 0]
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or not mi.is_visible_in_tree() or mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		var tris := 0
+		for i in mi.mesh.get_surface_count():
+			var n: int = mi.mesh.surface_get_array_index_len(i) if mi.mesh is ArrayMesh else 0
+			tris += (n / 3) if n > 0 else (mi.mesh.get_faces().size() / 3 if i == 0 else 0)
+		var bb := mi.global_transform * mi.get_aabb()
+		var d := cam.global_position.distance_to(bb.get_center())
+		rings[0 if d < 25.0 else (1 if d < 50.0 else (2 if d < 90.0 else 3))] += tris
+		rows.append([tris, d, bb.get_longest_axis_size(), "%s/%s/%s %s" % [mi.get_parent().get_parent().name, mi.get_parent().name, mi.name, mi.mesh.get_class()]])
+	rows.sort_custom(func(a, b): return a[0] > b[0])
+	print("casters: %d; triangles at full detail within 25 m %d, 25-50 m %d, 50-90 m %d, beyond %d" % ([rows.size()] + rings))
+	for r: Array in rows.slice(0, 45):
+		print("  %7d  %5.0f m  %5.1f m long  %s" % r)
+
 func _dump_cost() -> void:
 	var rows: Array = []
 	var total := 0

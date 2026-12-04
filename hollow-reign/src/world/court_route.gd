@@ -405,6 +405,12 @@ func setup(at: Vector3) -> void:
 	arena._environment()
 	arena.sun.directional_shadow_max_distance = 30.0      # (was 40, as the duels' own arenas: the breach drew over the 550k line; beyond 30 m a
 	# shadow is a few pixels on a phone, and every wall in that ring was drawn a second time for it)
+	if WorldKit.on() and WorldKit.available():
+		# (World Builder v5) the rebuilt fortress keeps one cascade to 50 m with the whole shadow map (as fine near the
+		# camera as the first of two was), not the presets' two to 80 m: the second drew the knight, the foe and the
+		# yard's walls a second time, for shadows 50 to 80 m off that no camera on the road shows
+		arena.sun.directional_shadow_max_distance = 50.0
+		arena.sun.set_meta("hr_sun_own", true)
 	arena.env.fog_density = 0.0028
 	far = Node3D.new()
 	far.name = "Far"

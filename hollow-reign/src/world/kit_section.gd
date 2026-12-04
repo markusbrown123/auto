@@ -117,6 +117,85 @@ static func _boxes_commit(n: Node3D, tools: Dictionary, nm: String) -> void:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		n.add_child(mi)
 
+## (v5) A pitched roof on a room built of boxes: gables of the wall's masonry, a wall plate of dressed stone, oak
+## rafters and boards, courses of stone slates (each a little out of line; some slipped, some gone, the boards bare
+## under them), a ridge of dressed stones and a stack at one gable. `at` is the middle of the room at the walls'
+## head; the ridge runs along z. `half` is half the room's width over its walls, `length` its length over them.
+static func _roof(tools: Dictionary, at: Vector3, half: float, length: float, pitch_deg: float, seed_n: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_n
+	var p := deg_to_rad(pitch_deg)
+	var t := tan(p)
+	var eave := half + 0.45                  # the slates overhang the wall's face
+	var lift := 0.26                         # the plate the rafters sit on
+	var hz := length * 0.5
+	# the boards' upper face at |x|
+	var top := func(ax: float) -> float: return lift + (half - ax) * t
+	for sx: float in [-1.0, 1.0]:
+		var turn := Basis(Vector3.BACK, -sx * p)          # local x runs down (east) or up (west) the slope
+		_bx(tools, "kit_ashlar", Vector3(0.62, lift - 0.04, length + 0.3), at + Vector3(sx * (half - 0.2), (lift - 0.04) * 0.5, 0))
+		var run := eave / cos(p)
+		# boards, and the rafters under them (their feet show under the eave)
+		_bx(tools, "kit_timber", Vector3(run, 0.04, length + 0.7), at + Vector3(sx * eave * 0.5, float(top.call(eave * 0.5)) - 0.02 / cos(p), 0), turn)
+		var nr := int(ceil((length + 0.6) / 1.15))
+		for i in nr + 1:
+			var z := lerpf(-hz - 0.3, hz + 0.3, float(i) / nr)
+			_bx(tools, "kit_timber", Vector3(run + 0.1, 0.17, 0.13), at + Vector3(sx * eave * 0.5, float(top.call(eave * 0.5)) - 0.13 / cos(p), z), turn)
+		# the slates: courses from the eave up, each lapping the one below, broken along their length
+		var expo := 0.52
+		var nc := int(floor(run / expo))
+		var lay := Basis(Vector3.BACK, -sx * (p - 0.075))
+		for c in nc:
+			var ax := eave + 0.06 - (c + 0.5) * expo * cos(p)
+			var z0 := -hz - 0.38
+			while z0 < hz + 0.38:
+				var w := minf(rng.randf_range(0.7, 1.6), hz + 0.38 - z0)
+				var gone := rng.randf() < 0.035 or (sx > 0.0 and c < 3 and z0 < -hz + 1.6 and rng.randf() < 0.75) or (sx < 0.0 and c > nc - 4 and z0 > hz - 2.6 and rng.randf() < 0.6)
+				var slip := rng.randf() < 0.06
+				if not gone and w > 0.12:
+					var d := expo * 1.34
+					var off := Vector3(sx * (ax + (0.09 if slip else 0.0)), float(top.call(ax)) + 0.05 / cos(p) + rng.randf_range(-0.006, 0.008), z0 + w * 0.5)
+					_bx(tools, "kit_slate", Vector3(d, 0.045, w - 0.015), at + off, lay * Basis(Vector3.UP, sx * (rng.randf_range(-0.012, 0.012) + (0.09 if slip else 0.0))))
+				z0 += w
+	# the ridge: dressed stones cut to sit astride it, one or two missing
+	var z1 := -hz - 0.4
+	while z1 < hz + 0.4:
+		var w1 := minf(rng.randf_range(0.6, 0.95), hz + 0.4 - z1)
+		if rng.randf() > 0.1 and w1 > 0.2:
+			_bx(tools, "kit_ashlar", Vector3(0.3, 0.3, w1 - 0.02), at + Vector3(0, float(top.call(0.0)) + 0.06 + rng.randf_range(-0.01, 0.01), z1 + w1 * 0.5), Basis(Vector3.BACK, PI * 0.25))
+		z1 += w1
+	_bx(tools, "kit_timber", Vector3(0.16, 0.24, length + 0.7), at + Vector3(0, float(top.call(0.0)) - 0.2, 0))
+	# the gables
+	for sz: float in [-1.0, 1.0]:
+		_gable(tools, "kit_wall", at + Vector3(0, 0, sz * (hz - 0.25)), half + 0.3, float(top.call(0.0)) + 0.3 * t - 0.09, 0.5)
+	# the stack on the north gable, off the ridge
+	var st := at + Vector3(-half * 0.42, 0, -hz + 0.45)
+	var sh := float(top.call(half * 0.42)) + 1.5
+	_bx(tools, "kit_wall", Vector3(1.0, sh, 0.9), st + Vector3(0, sh * 0.5, 0))
+	_bx(tools, "kit_ashlar", Vector3(1.2, 0.16, 1.1), st + Vector3(0, sh + 0.08, 0))
+	_bx(tools, "kit_dark", Vector3(0.5, 0.02, 0.45), st + Vector3(0, sh + 0.17, 0))
+
+## A gable: an upright triangle of wall, `half` to each side at its foot, `rise` to its point, `deep` thick along z.
+static func _gable(tools: Dictionary, slot: String, at: Vector3, half: float, rise: float, deep: float) -> void:
+	if not tools.has(slot):
+		var st0 := SurfaceTool.new()
+		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools[slot] = st0
+	var st: SurfaceTool = tools[slot]
+	var a := Vector3(-half, 0, 0)
+	var b := Vector3(half, 0, 0)
+	var c := Vector3(0, rise, 0)
+	var dz := Vector3(0, 0, deep * 0.5)
+	# [three or four corners, wound clockwise seen from outside (as the engine's own boxes are)]
+	var faces: Array = [[a + dz, c + dz, b + dz], [b - dz, c - dz, a - dz], [a - dz, c - dz, c + dz, a + dz], [b + dz, c + dz, c - dz, b - dz]]
+	for f: Array in faces:
+		var nrm := -((f[1] as Vector3) - (f[0] as Vector3)).cross((f[2] as Vector3) - (f[0] as Vector3)).normalized()
+		var idx: Array = [0, 1, 2] if f.size() == 3 else [0, 1, 2, 0, 2, 3]
+		for i: int in idx:
+			st.set_normal(nrm)
+			st.set_uv(Vector2((f[i] as Vector3).x + (f[i] as Vector3).z, -(f[i] as Vector3).y) * 0.25)
+			st.add_vertex(at + (f[i] as Vector3))
+
 ## Section 0 (v3): the causeway from the chamber's door to the outer wall. The ground, the ravine, the water, what lies
 ## by the road and where are the route's own (CourtRoute._hill); what is built is the kit's: the door stands in a
 ## scanned cliff that runs along the hill's face, its frame is dressed stone, the road is the kit's cobbles, the
@@ -292,7 +371,8 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	_bx(bx, "kit_wall", Vector3(0.5, 4.2, 4.0), gh + Vector3(4.0, 2.1, 3.1))
 	_bx(bx, "kit_wall", Vector3(0.5, 4.2, 4.0), gh + Vector3(4.0, 2.1, -3.1))
 	_bx(bx, "kit_wall", Vector3(0.5, 1.0, 2.2), gh + Vector3(4.0, 3.7, 0))
-	_bx(bx, "kit_ashlar", Vector3(9.2, 0.5, 11.2), gh + Vector3(0, 4.4, 0), Basis(Vector3.RIGHT, 0.04))
+	# (v5: a roof on it. It was a flat slab.)
+	_roof(bx, gh + Vector3(0, 4.2, 0), 4.25, 10.5, 32.0, 5203)
 	_bx(bx, "kit_dark", Vector3(0.1, 3.0, 1.1), gh + Vector3(4.6, 1.5, 1.45), Basis(Vector3.UP, 1.1))
 	for z3: float in [-3.6, 3.6]:
 		Future.console(k, gh + Vector3(-2.6, 0, z3), 90.0, 2.0)
@@ -578,7 +658,8 @@ static func dress(B: CourtDress.Bins, rng: RandomNumberGenerator, i: int) -> voi
 		for e: Array in [
 				[Vector3(-7.75, 7.35, -104.3), Vector3(0, 0, 3.2), Vector3(0, -2.4, 0), Vector3(1, 0, 0)],
 				[Vector3(-7.75, 7.35, -96.7), Vector3(0, 0, 1.1), Vector3(0, -3.5, 0), Vector3(1, 0, 0)],
-				[Vector3(-7.38, 7.82, -100.4), Vector3(0, 0, 2.6), Vector3(0, -1.2, 0), Vector3(1, 0, 0)],
+				[Vector3(-7.26, 7.38, -99.2), Vector3(0, 0, 2.6), Vector3(0, -1.3, 0), Vector3(1, 0, 0)],
+				[Vector3(-9.3, 8.72, -104.6), Vector3(0, 0, 2.4), Vector3(1.78, -1.11, 0), Vector3(0.53, 0.85, 0)],
 				[Vector3(-11.2, 7.35, -95.75), Vector3(4.6, 0, 0), Vector3(0, -3.1, 0), Vector3(0, 0, 1)],
 				[Vector3(-14.9, 7.35, -95.75), Vector3(1.2, 0, 0), Vector3(0, -3.8, 0), Vector3(0, 0, 1)],
 				[Vector3(14.0, 7.15, -89.0), Vector3(2.4, 0, 0), Vector3(0, -2.6, 0), Vector3(0, 0, 1)],
@@ -738,24 +819,45 @@ static func ivy_add(top: Vector3, right: Vector3, down: Vector3, face: Vector3, 
 		return
 	_ivy.append([top, right, down, face, r])
 
-## The ivy gathered while a section was dressed, as one mesh (one draw): each place a 2 x 2 m kit panel stretched to
-## the place's width and drop, one of the three panels by chance (hanging strands where it is narrow and long).
+## The ivy gathered while a section was dressed, as one mesh (one draw).
+## (v5) Each place is hung with many small cards, not one panel stretched over it (a leaf was a hand and a half across,
+## and a place read as a patch stuck on the wall): along its head a row of sprays that spill a little over the edge,
+## and from there strands of their own lengths, the long ones few, so the growth trails out downward. A card is a strip
+## of the atlas's hanging cell at its own size (a leaf about a palm), each a little off the wall and off true.
 static func ivy_flush(parent: Node3D) -> void:
 	if _ivy.is_empty():
 		return
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
 	for e: Array in _ivy:
+		var top: Vector3 = e[0]
 		var right: Vector3 = e[1]
 		var down: Vector3 = e[2]
 		var face: Vector3 = (e[3] as Vector3).normalized()
-		var r := float(e[4])
-		var piece := "veg_ivy_c" if down.length() > right.length() * 1.5 else ("veg_ivy_a" if r < 0.55 else "veg_ivy_b")
-		var m := WorldKit.mesh(piece)
-		if m == null:
-			continue
-		var b := Basis(-right * 0.5, -down * 0.5, face)
-		st.append_from(m, 0, Transform3D(b, (e[0] as Vector3) + face * 0.03))
+		rng.seed = hash(top) + 17
+		var w := right.length()
+		var drop := down.length()
+		var ru := right / maxf(w, 0.01)
+		var du := down / maxf(drop, 0.01)
+		var left := top - right * 0.5
+		var n := maxi(2, int(ceil(w / 0.5)))
+		for k in n:
+			var x := (k + rng.randf_range(0.2, 0.8)) / n * w
+			# (a spray on the head: the ragged cell's clump, half over the edge)
+			if rng.randf() < 0.8:
+				var cw := rng.randf_range(0.8, 1.15)
+				_ivy_card(st, left + ru * x - du * rng.randf_range(0.12, 0.3), ru * cw, du * cw * 1.05, face * rng.randf_range(0.04, 0.09), Rect2(0.5, 0.0, 0.34, 0.5), rng.randf_range(-0.12, 0.12), 0.25)
+			# (the strand under it: full length for one in three, the rest shorter)
+			var len := drop * (rng.randf_range(0.75, 1.0) if rng.randf() < 0.34 else rng.randf_range(0.3, 0.62))
+			len = clampf(len, 0.6, 2.6)
+			var u0 := rng.randf_range(0.0, 0.3)
+			var sw := len * rng.randf_range(0.38, 0.5)
+			_ivy_card(st, left + ru * x - du * 0.05, ru * sw, du * len, face * rng.randf_range(0.02, 0.07), Rect2(u0, 0.5, 0.2, 0.5), rng.randf_range(-0.06, 0.06), 0.7)
+			# (where the drop is long, a thin runner beyond the strand's end)
+			if drop > 2.8 and rng.randf() < 0.4:
+				var rl := rng.randf_range(0.9, 1.5)
+				_ivy_card(st, left + ru * (x + rng.randf_range(-0.2, 0.2)) + du * (len * 0.75), ru * rl * 0.42, du * rl, face * 0.03, Rect2(0.85, 0.08, 0.15, 0.4), rng.randf_range(-0.1, 0.1), 1.0)
 	_ivy.clear()
 	var mi := MeshInstance3D.new()
 	mi.name = "KitIvy"
@@ -765,6 +867,21 @@ static func ivy_flush(parent: Node3D) -> void:
 	mi.visibility_range_end = 90.0
 	mi.layers = LightProbes.FAR
 	parent.add_child(mi)
+
+## One card: its head's middle at `at`, `right` and `down` its whole width and drop, lifted `off` from the wall, turned
+## `roll` in its own plane about its head, showing `uv` of the atlas. The wind takes its foot (`sway`), not its head.
+static func _ivy_card(st: SurfaceTool, at: Vector3, right: Vector3, down: Vector3, off: Vector3, uv: Rect2, roll: float, sway: float) -> void:
+	var nrm := off.normalized()
+	var q := Basis(nrm, roll)
+	var r := q * right * 0.5
+	var d := q * down
+	var c: Array = [[at - r + off, Vector2(uv.position.x, uv.position.y), 0.0], [at + r + off, Vector2(uv.end.x, uv.position.y), 0.0],
+		[at + r + d + off, Vector2(uv.end.x, uv.end.y), sway], [at - r + d + off, Vector2(uv.position.x, uv.end.y), sway]]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(nrm)
+		st.set_uv(c[i][1])
+		st.set_color(Color(float(c[i][2]), 0, 0))
+		st.add_vertex(c[i][0])
 
 ## A dead tree of the kit where the route stood its own model: `h` high at `pos`.
 static func tree(n: Node3D, h: float, pos: Vector3, yaw_deg: float) -> Node3D:

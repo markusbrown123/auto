@@ -16,6 +16,7 @@ uniform float wind = 1.0;
 uniform float scissor = 0.38;
 uniform float through = 0.35;
 uniform float lean = 0.55;
+uniform float soften = 0.0;          // leaves drawn toward one grey-green tone (0: as scanned)
 // Shade: a leaf in shadow is lit by the sky through and round it, which the engine's one ambient term (made for stone
 // five times as pale) leaves near black. `sky_fill` gives the leaf that light itself; 0 underground.
 uniform float sky_fill = 0.3;
@@ -42,6 +43,7 @@ void vertex() {
 
 void fragment() {
 	vec4 c = texture(albedo_tex, UV);
+	c.rgb = mix(c.rgb, vec3(dot(c.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.86, 1.0, 0.7) + 0.02, soften * smoothstep(0.0, 0.03, c.g - c.r));
 	ALBEDO = c.rgb * tint * inst_tint;
 	ALPHA = c.a;
 	ALPHA_SCISSOR_THRESHOLD = scissor;

@@ -1,0 +1,29 @@
+{
+ "id": "1204_084302_wb_v11base_d",
+ "name": "wb_v11base_d",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1920x1080",
+ "fps": 30,
+ "kind": "shots",
+ "method": "mobile",
+ "priority": 7,
+ "started_utc": "2026-12-04T08:43:13Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 240,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "7be6493c586c0d949f278f734281f67898d17483",
+ "import_s": 19.0,
+ "render_s": 13.1,
+ "godot_rc": 0,
+ "res_actual": "1920x1080",
+ "ok": true,
+ "attempts": 1,
+ "total_s": 36.1,
+ "finished_utc": "2026-12-04T08:43:49Z"
+}

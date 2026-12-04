@@ -1,0 +1,23 @@
+{
+ "name": "feel10_a_sentinel_axe_m",
+ "kind": "film",
+ "frames": 480,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "7620f82",
+ "wav": false,
+ "args": [
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--combat_feel",
+  "--demo=ashen_sentinel",
+  "--body=m",
+  "--gear=w_woodcutter"
+ ],
+ "priority": 8
+}

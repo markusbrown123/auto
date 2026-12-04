@@ -1,0 +1,19 @@
+{
+ "name": "boot_road_kit_c12eb29",
+ "kind": "film",
+ "frames": 1500,
+ "res": "640x360",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "c12eb29ed0cd468d15b034cfbba37b97d69697cb",
+ "wav": false,
+ "args": [
+  "--screen=routewalk",
+  "--body=m",
+  "--nohud",
+  "--worldkit",
+  "--from=1",
+  "--until=4"
+ ],
+ "priority": 8
+}

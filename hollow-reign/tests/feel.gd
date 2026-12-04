@@ -457,6 +457,8 @@ func _punish() -> void:
 		var inside := 0
 		var trunk := 99.0
 		var apart := 99.0
+		var legs := 99.0      # the least floor between the knight's foremost leg and the foe's legs, along the line between them (CF26)
+		var legs_in := 0      # frames of a cut with the knight's leg more than 0.1 m past the foe's nearest
 		var n := 0
 		var k := 0
 		var t_cut := s.time + PUNISH_REACT      # (a thumb's reaction to the opening: no one swipes on the frame of the parry)
@@ -473,6 +475,9 @@ func _punish() -> void:
 					var fr: FighterRig = dt.foe_rig
 					_log("      inside f%d: %.2f m (trunk/head %.2f) foe %s au=%s b=%s p=%s p_back %.2f f_back %.2f clear_spent %s tip in knight space %s" % [Engine.get_process_frames(), bg, _blade_gap(fr, dt.player_rig), FighterRig.Mode.keys()[fr.mode], fr._au_state, DuelSim.B.keys()[s.b_state], DuelSim.P.keys()[s.p_state], dt.p_back, dt.f_back, fr.clear_spent, str(dt.player_rig.to_local(fr.blade_tip()).snapped(Vector3.ONE * 0.01))])
 			trunk = minf(trunk, FighterRig.body_gap(dt.player_rig, dt.foe_rig))
+			if s.p_state == DuelSim.P.SWING:
+				legs = minf(legs, FighterRig.line_gap(dt.player_rig, dt.foe_rig))
+				legs_in += int(FighterRig.line_gap(dt.player_rig, dt.foe_rig) < -0.1)
 			if _debug and s.p_state == DuelSim.P.SWING:
 				_log("      swing f%d: blade-body %.2f p_back %.2f->%.2f p_side %.2f owed %.2f f_back %.2f->%.2f elapsed %.2f contact %.2f landed %s" % [Engine.get_process_frames(), float(_gap_frames.get(Engine.get_process_frames(), 99.0)), dt.p_back, dt.p_back_t, dt.p_side, dt.p_side_owed, dt.f_back, dt.f_back_t, s.p_elapsed, float(s.p_swing.get("contact", 0.0)), str(s.p_swing.get("landed", false))])
 			var pp: Vector3 = dt.player_rig.global_position - dt.foe_rig.global_position
@@ -496,6 +501,10 @@ func _punish() -> void:
 		res[how] = row
 		measure("punish after %s on %s: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest body to body (shoulder width) m, nearest centre to centre m, knight's blade to body at each landed cut m] %s" % [how, combo.id, str(row)])
 		ok(trunk >= -0.03, "punishing after %s, the knight's body stays out of the foe's (%.2f m)" % [how, trunk])
+		measure("punish after %s: least floor between the knight's foremost leg and the foe's legs while cutting %.2f m, frames more than 0.1 m past them %d" % [how, legs, legs_in])
+		if Duel.leg_floor and float(dt.player_rig.weapon_len) / dt.player_rig.scale.x >= float(Duel.LEG_BLADE[1]):
+			# (a frame or two of a new clip's stride may pass before the spacing answers it)
+			ok(legs_in <= 3, "punishing after %s, the knight's front leg stops short of the foe's legs (%d frames past them, least %.2f m)" % [how, legs_in, legs])
 		for g2: float in lands:
 			if g2 > 0.15:
 				ok(false, "punishing after %s, every landed cut has the blade at the body (%s m)" % [how, str(lands)])

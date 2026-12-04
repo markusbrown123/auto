@@ -338,6 +338,12 @@ const OPEN_IN := 12.0         # 1/s: how fast the knight closes on an opening (t
 var _p_back_drawn := 0.0      # where the knight and the foe stood when the poses now drawn were taken
 var _f_back_drawn := 0.0
 const BODY_ROOM := 0.06       # metres kept between the two trunks over the ground (FighterRig.body_radius each)
+const LEG_ROOM := 0.08        # metres of floor kept between the knight's foremost leg and the foe's legs, along the line between them
+const LEG_SHORT := 0.7        # metres nearer than that a blade too short to reach from there may bring the legs
+const LEG_BLADE := [0.8, 0.88] # metres of blade (per knight's scale): no room kept below the first (twin blades), all of it from the second (an axe)
+const LEG_EASE := 1.5         # m/s: how fast the room a stride needed is given back
+static var leg_floor: bool = not OS.get_cmdline_user_args().has("--nolegfloor")      # (dev: the trunks-only spacing of feel pass 3, to compare)
+var _leg_need := -1e9         # p_back + f_back at which the legs last stood LEG_ROOM apart (eased down)
 const GUARD_MEET := 0.3       # metres in front of the body a foe's raised guard meets a cut
 const CUT_ROOM := 0.18        # metres past the blade's reach (per foe scale) that the step aims for
 var _cut_reach := -1.0        # the reach of the knight's recent cuts (an opening is pressed to it)
@@ -848,6 +854,20 @@ func _footwork(dt: float) -> void:
 		var floor_back := _p_back_drawn + BODY_ROOM - FighterRig.body_gap(player_rig, foe_rig) - (f_back - _f_back_drawn)
 		p_back = maxf(p_back, floor_back)
 		p_back_t = maxf(p_back_t, floor_back)
+		# and the knight's step in stops with floor to be seen between its foremost foot, knee or hip and the foe's legs,
+		# along the line between them (CF26: a lunge's front leg stood beside a staggered Sentinel's, whose trunk leaned
+		# away from the floor above, 0.4-0.66 m past its toes; reach does the rest, `_au_reach`). What a stride needed
+		# is given back at LEG_EASE, so a combo is not a step out and in again for every cut.
+		if leg_floor:
+			# (a short blade has to come in between a giant's feet to reach its trunk at all: twin blades stood off by
+			# 0.15 m cut 0.2-0.4 m of air in front of the Sentinel and the Colossus, so its legs are let that much nearer)
+			var room := LEG_ROOM - LEG_SHORT * (1.0 - smoothstep(LEG_BLADE[0], LEG_BLADE[1], float(player_rig.weapon_len) / maxf(player_rig.scale.x, 0.01)))
+			var need := _p_back_drawn + _f_back_drawn + room - FighterRig.line_gap(player_rig, foe_rig)
+			_leg_need = maxf(need, _leg_need - LEG_EASE * dt)
+			# (outside an opening only the step in is held: a foe that comes to the knight to strike is met by the floor above)
+			var leg_back := _leg_need - f_back if sim.boss_open() else minf(_leg_need - f_back, 0.0)
+			p_back = maxf(p_back, leg_back)
+			p_back_t = maxf(p_back_t, leg_back)
 	# sidestep: the knight leaves the line quickly, then the line swings round to where they now stand,
 	# so the foe has to turn to find them and the camera follows the new angle
 	var step := p_side_owed * (1.0 - exp(-dt * 14.0))
@@ -1577,7 +1597,7 @@ func _begin_finisher(d: Dictionary) -> void:
 var _dev_hp := 0.0
 ## (dev, `--bladelog`) every frame the foe's blade is inside the knight: how near the blade passes the line of the
 ## knight's spine, how much of it is beyond that line, and what both are doing; and every frame the two bodies stand
-## within 2 cm of each other (`BODYLOG`, the CF17 spacing floor)
+## within 2 cm of each other (`BODYLOG`, the CF17 spacing floor); with `--leglog`, the legs every frame (`LEGLOG`)
 static var _blade_log := OS.get_cmdline_user_args().has("--bladelog")
 var _last_result := ""
 func _blade_log_tick() -> void:
@@ -1592,6 +1612,9 @@ func _blade_log_tick() -> void:
 			var sep := FighterRig.screen_gap(cam.global_position, player_rig.silhouette(), f.silhouette())
 			if sep < 0.0 or OS.get_cmdline_user_args().has("--screenall"):
 				print("SCREENLOG f%d t %.2f %s shot %s: bodies overlap on screen by %.3f rad" % [Engine.get_process_frames(), sim.time, DuelSim.B.keys()[sim.b_state], director.shot if director != null else "-", -sep])
+		if OS.get_cmdline_user_args().has("--leglog"):
+			# (and the legs: the floor between the knight's foremost leg and the foe's along the line between them, CF26)
+			print("LEGLOG f%d t %.2f %s p %s: floor between the legs %.2f m, nearest parts %.2f m (%s), trunks %.2f, centres %.2f, p_back %.2f f_back %.2f" % [Engine.get_process_frames(), sim.time, DuelSim.B.keys()[sim.b_state], DuelSim.P.keys()[sim.p_state], FighterRig.line_gap(player_rig, f), FighterRig.figure_gap(player_rig, f), FighterRig.fig_pair, bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back])
 		if bg < 0.02:
 			print("BODYLOG t %.2f %s: trunks %.2f m apart over the ground, centres %.2f m, p_back %.2f f_back %.2f" % [sim.time, DuelSim.B.keys()[sim.b_state], bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back])
 	var near := Geometry3D.get_closest_points_between_segments(a0, a1, player_rig.global_position + Vector3(0, 0.95 * k, 0), player_rig.global_position + Vector3(0, 1.6 * k, 0))

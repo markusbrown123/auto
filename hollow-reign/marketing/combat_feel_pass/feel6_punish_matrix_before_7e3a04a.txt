@@ -1,0 +1,42 @@
+== m_base
+ashen_sentinel_w_ashen_great   parry  swipes 4 landed 2 spent blade -0.05 (1 fr inside) trunk 0.33 centres 1.85 cuts [-0.54, -0.23]
+ashen_sentinel_w_ashen_great   block  swipes 4 landed 2 spent blade 0.03 (0 fr inside) trunk 0.26 centres 1.78 cuts [-0.54, -0.25]
+ashen_sentinel_w_ashen_great   dodge  swipes 4 landed 1 spent blade 0.48 (0 fr inside) trunk 0.23 centres 1.77 cuts [-0.59]
+ashen_sentinel_w_rusted_sword  parry  swipes 4 landed 3 spent blade 0.02 (0 fr inside) trunk 0.04 centres 1.40 cuts [-0.46, -0.28, -0.48]
+ashen_sentinel_w_rusted_sword  block  swipes 4 landed 3 spent blade -0.02 (0 fr inside) trunk 0.03 centres 1.42 cuts [-0.44, -0.27, -0.47]
+ashen_sentinel_w_rusted_sword  dodge  swipes 4 landed 2 spent blade 0.25 (0 fr inside) trunk 0.05 centres 1.46 cuts [-0.56, -0.21]
+ashen_sentinel_w_twin_fangs    parry  swipes 4 landed 3 spent blade -0.15 (1 fr inside) trunk 0.02 centres 1.31 cuts [-0.1, -0.28, -0.18]
+ashen_sentinel_w_twin_fangs    block  swipes 4 landed 3 spent blade -0.05 (1 fr inside) trunk 0.02 centres 1.31 cuts [-0.11, -0.28, -0.27]
+ashen_sentinel_w_twin_fangs    dodge  swipes 4 landed 3 spent blade 0.22 (0 fr inside) trunk 0.03 centres 1.28 cuts [0.25, -0.2, -0.31]
+   FAIL ashen_sentinel_w_twin_fangs FAIL  punishing after dodge, every landed cut has the blade at the body ([0.25, -0.2, -0.31] m)
+   FAIL ashen_sentinel_w_twin_fangs feel:1 FAILED
+ashen_sentinel_w_woodcutter    parry  swipes 4 landed 2 spent blade 0.00 (0 fr inside) trunk -0.03 centres 1.38 cuts [-0.33, -0.37]
+ashen_sentinel_w_woodcutter    block  swipes 4 landed 2 spent blade -0.02 (0 fr inside) trunk 0.00 centres 1.38 cuts [-0.33, -0.39]
+ashen_sentinel_w_woodcutter    dodge  swipes 4 landed 1 spent blade 0.22 (0 fr inside) trunk 0.05 centres 1.39 cuts [-0.5]
+   FAIL ashen_sentinel_w_woodcutter FAIL  punishing after parry, the knight's body stays out of the foe's (-0.03 m)
+   FAIL ashen_sentinel_w_woodcutter feel:1 FAILED
+gate_colossus_w_ashen_great    parry  swipes 5 landed 2 spent blade 0.01 (0 fr inside) trunk 0.40 centres 1.87 cuts [-0.2, -0.32]
+gate_colossus_w_ashen_great    block  swipes 5 landed 2 spent blade -0.02 (0 fr inside) trunk 0.40 centres 1.91 cuts [-0.21, -0.32]
+gate_colossus_w_rusted_sword   parry  swipes 5 landed 4 spent blade -0.15 (1 fr inside) trunk 0.05 centres 1.41 cuts [-0.02, -0.32, -0.27, -0.18]
+gate_colossus_w_rusted_sword   block  swipes 5 landed 4 spent blade -0.04 (1 fr inside) trunk 0.12 centres 1.47 cuts [-0.05, -0.29, -0.25, -0.18]
+gate_colossus_w_twin_fangs     parry  swipes 5 landed 5 spent blade 0.02 (0 fr inside) trunk 0.06 centres 1.41 cuts [0.06, -0.12, -0.27, -0.19, -0.06]
+gate_colossus_w_twin_fangs     block  swipes 5 landed 4 spent blade -0.02 (0 fr inside) trunk 0.06 centres 1.41 cuts [0.05, -0.12, -0.26, -0.19]
+gate_colossus_w_woodcutter     parry  swipes 5 landed 3 spent blade -0.07 (3 fr inside) trunk 0.00 centres 1.42 cuts [-0.1, 0.15, -0.27]
+gate_colossus_w_woodcutter     block  swipes 5 landed 3 spent blade -0.06 (2 fr inside) trunk 0.04 centres 1.42 cuts [-0.11, 0.17, -0.26]
+   FAIL gate_colossus_w_woodcutter FAIL  punishing after block, every landed cut has the blade at the body ([-0.11, 0.17, -0.26] m)
+   FAIL gate_colossus_w_woodcutter feel:1 FAILED
+hollow_soldier_w_ashen_great   parry  swipes 4 landed 2 spent blade -0.14 (3 fr inside) trunk 0.37 centres 1.44 cuts [-0.07, -0.14]
+hollow_soldier_w_ashen_great   block  swipes 9 landed 5 spent blade 0.01 (0 fr inside) trunk 0.29 centres 1.52 cuts [-0.09, -0.13, 0.42, -0.06, -0.1]
+hollow_soldier_w_ashen_great   dodge  swipes 4 landed 1 spent blade -0.08 (3 fr inside) trunk 0.23 centres 1.44 cuts [-0.12]
+   FAIL hollow_soldier_w_ashen_great FAIL  punishing after block, every landed cut has the blade at the body ([-0.09, -0.13, 0.42, -0.06, -0.1] m)
+   FAIL hollow_soldier_w_ashen_great feel:1 FAILED
+hollow_soldier_w_rusted_sword  parry  swipes 4 landed 3 spent blade -0.14 (7 fr inside) trunk 0.04 centres 1.20 cuts [-0.14, -0.12, -0.1]
+hollow_soldier_w_rusted_sword  block  swipes 9 landed 8 spent blade -0.08 (4 fr inside) trunk 0.09 centres 1.25 cuts [-0.16, -0.1, -0.1, -0.12, -0.03, -0.13, -0.12, -0.08]
+hollow_soldier_w_rusted_sword  dodge  swipes 4 landed 2 spent blade -0.14 (8 fr inside) trunk 0.04 centres 1.22 cuts [-0.11, -0.09]
+hollow_soldier_w_twin_fangs    parry  swipes 4 landed 3 spent blade -0.03 (1 fr inside) trunk -0.01 centres 1.15 cuts [-0.15, -0.01, -0.06]
+hollow_soldier_w_twin_fangs    block  swipes 9 landed 8 spent blade 0.00 (0 fr inside) trunk -0.01 centres 1.15 cuts [-0.15, -0.01, -0.06, -0.16, -0.13, -0.17, -0.13, -0.07]
+hollow_soldier_w_twin_fangs    dodge  swipes 4 landed 3 spent blade -0.14 (6 fr inside) trunk 0.01 centres 1.16 cuts [-0.14, -0.05, -0.06]
+hollow_soldier_w_woodcutter    parry  swipes 4 landed 2 spent blade -0.06 (4 fr inside) trunk 0.04 centres 1.22 cuts [-0.11, -0.11]
+hollow_soldier_w_woodcutter    block  swipes 9 landed 6 spent blade -0.08 (1 fr inside) trunk 0.02 centres 1.22 cuts [-0.12, -0.09, -0.17, -0.14, -0.09, -0.18]
+hollow_soldier_w_woodcutter    dodge  swipes 4 landed 1 spent blade -0.17 (7 fr inside) trunk 0.04 centres 1.24 cuts [-0.13]
+TOTAL landed 98, at body (<=0.06) 94, >0.15 off 3, worst 0.42

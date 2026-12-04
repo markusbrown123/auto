@@ -1068,6 +1068,97 @@ static func body_gap(a: FighterRig, b: FighterRig) -> float:
 			best = minf(best, Vector2(pa.x - pb.x, pa.z - pb.z).length())
 	return best - a.body_radius() - b.body_radius()
 
+## How far two fighters' lower bodies stand apart in the world, surface to surface, at their armour's size: the nearest
+## any of `a`'s hips, trunk, legs and feet comes to any of `b`'s legs and feet (`leg_shapes`); negative: one is inside
+## the other. (The trunks alone, `body_gap`, left a lunge's front foot and knee against a giant's foot and shin: a
+## staggered Sentinel leans its trunk away and leaves its legs where they were, CF26.)
+static func figure_gap(a: FighterRig, b: FighterRig, fresh := false) -> float:
+	var sa: Array = a.leg_shapes(fresh)
+	var sb: Array = b.leg_shapes(fresh)
+	if sa.is_empty() or sb.is_empty():
+		return body_gap(a, b)
+	var best := 1e9
+	for i: int in sa.size():
+		var x: Array = sa[i]
+		for j: int in range(2, sb.size()):      # (the foe's trunk is `body_gap`'s: its shoulders are wider than its hips are deep)
+			var y: Array = sb[j]
+			var c := Geometry3D.get_closest_points_between_segments(x[0], x[1], y[0], y[1])
+			var d := c[0].distance_to(c[1]) - float(x[2]) - float(y[2])
+			if d < best:
+				best = d
+				fig_pair = "%s/%s r %.2f/%.2f" % [LEG_NAMES[i], LEG_NAMES[j], float(x[2]), float(y[2])]
+	return best
+## The floor between two fighters along the line from `a` to `b`: how far `a`'s foremost hip, leg or foot stops short
+## of the nearest of `b`'s legs and feet, at their armour's size (negative: a leg stands beside or in the other's, which
+## from the duel camera reads as the two pressed together, however clear of each other they are sideways).
+static func line_gap(a: FighterRig, b: FighterRig) -> float:
+	var u := b.global_position - a.global_position
+	u.y = 0.0
+	if a.leg_shapes().is_empty() or b.leg_shapes().is_empty() or u.length() < 0.01:
+		return body_gap(a, b)
+	u = u.normalized()
+	return b.leg_back(u) - a.leg_front(u)
+
+## The foremost of the hips, legs and feet along `u` (world, level), as a distance along it from the world's origin.
+func leg_front(u: Vector3) -> float:
+	var sh := leg_shapes()
+	var front := -1e9
+	for i: int in [0, 2, 3]:      # hips and thighs, knees included (not the chest: it may bow over the other's feet)
+		front = maxf(front, maxf((sh[i][0] as Vector3).dot(u), (sh[i][1] as Vector3).dot(u)) + float(sh[i][2]))
+	for k: int in 2:
+		var e := -1e9
+		for i: int in [4 + k, 6 + k]:      # shin and foot
+			e = maxf(e, maxf((sh[i][0] as Vector3).dot(u), (sh[i][1] as Vector3).dot(u)) + float(sh[i][2]))
+		front = maxf(front, e)
+	return front
+
+## The nearest of the legs and feet to someone standing against `u` (world, level), as a distance along it.
+func leg_back(u: Vector3) -> float:
+	var sh := leg_shapes()
+	var back := 1e9
+	for i: int in range(2, sh.size()):
+		back = minf(back, minf((sh[i][0] as Vector3).dot(u), (sh[i][1] as Vector3).dot(u)) - float(sh[i][2]))
+	return back
+
+static var fig_pair := ""      # (dev, `--leglog`) which parts were nearest in the last `figure_gap`
+const LEG_NAMES := ["hips", "chest", "thigh L", "thigh R", "shin L", "shin R", "foot L", "foot R"]
+
+## The trunk, thighs, shins and feet as capsules [world a, world b, radius], in LEG_NAMES' order: `silhouette`'s, but
+## each foot a capsule along its sole (heel to toe) and not a ball round all of it, which stood 0.2-0.3 m proud of a
+## giant's foot to either side and above.
+var _legs: Array = []
+var _legs_frame := -1
+func leg_shapes(fresh := false) -> Array:
+	var fr := Engine.get_process_frames()
+	if fr == _legs_frame and not fresh:
+		return _legs
+	_legs_frame = fr
+	_legs = []
+	var sil := silhouette(fresh)
+	if sil.size() < SIL_PARTS.size():
+		return _legs
+	for i: int in [0, 1, 5, 6, 7, 8]:
+		_legs.append(sil[i])
+	var g := body.global_transform
+	for side: String in ["LeftFoot", "RightFoot"]:
+		var pts := skin.outline(side)
+		if pts.size() < 2:
+			_legs.append(sil[9 if side == "LeftFoot" else 10])
+			continue
+		var a := pts[0]
+		var b := pts[1]
+		for p: Vector3 in pts:
+			for q: Vector3 in pts:
+				if p.distance_squared_to(q) > a.distance_squared_to(b):
+					a = p
+					b = q
+		var r := 0.0
+		for p: Vector3 in pts:
+			r = maxf(r, p.distance_to(Geometry3D.get_closest_point_to_segment(p, a, b)))
+		var cut := minf(r, a.distance_to(b) * 0.5) / maxf(a.distance_to(b), 0.001)
+		_legs.append([g * a.lerp(b, cut), g * b.lerp(a, cut), r * scale.x])
+	return _legs
+
 ## Whether a blade held at `hand` along `dir` (rig body space) is inside one of the capsules (world space).
 ## `from` and `depth`: the part of the blade tested, and how far inside the capsule's surface counts as a bite.
 func _blade_in(hand: Vector3, dir: Vector3, caps: Array, from: float = 0.3, depth: float = 0.3) -> bool:

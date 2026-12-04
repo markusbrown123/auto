@@ -196,6 +196,34 @@ static func _roof(tools: Dictionary, at: Vector3, half: float, length: float, pi
 	_bx(tools, "kit_cope", Vector3(1.2, 0.16, 1.1), st + Vector3(0, sh + 0.08, 0))
 	_bx(tools, "kit_dark", Vector3(0.5, 0.02, 0.45), st + Vector3(0, sh + 0.17, 0))
 
+## (v8) A raked wall: upright, from `a` to `b` along its foot, `ha` high (world y) over `a` and `hb` over `b`, `deep`
+## thick (a vector across it).
+static func _raked(tools: Dictionary, slot: String, a: Vector3, b: Vector3, ha: float, hb: float, deep: Vector3) -> void:
+	if not tools.has(slot):
+		var st0 := SurfaceTool.new()
+		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools[slot] = st0
+	var st: SurfaceTool = tools[slot]
+	var p: Array = [a, Vector3(a.x, ha, a.z), Vector3(b.x, hb, b.z), b]
+	var q: Array = []
+	for v: Vector3 in p:
+		q.append(v + deep)
+	var mid := (a + b) * 0.5 + deep * 0.5 + Vector3(0, (ha + hb) * 0.25, 0)
+	mid.y = (a.y + (ha + hb) * 0.5) * 0.5
+	var faces: Array = [p, q, [p[0], p[1], q[1], q[0]], [p[1], p[2], q[2], q[1]], [p[2], p[3], q[3], q[2]], [p[3], p[0], q[0], q[3]]]
+	for f: Array in faces:
+		var cs: Array = f.duplicate()
+		var nrm := ((cs[1] as Vector3) - (cs[0] as Vector3)).cross((cs[2] as Vector3) - (cs[0] as Vector3)).normalized()
+		var out := ((cs[0] as Vector3) + (cs[2] as Vector3)) * 0.5 - mid
+		if nrm.dot(out) > 0.0:
+			cs.reverse()
+		else:
+			nrm = -nrm
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(nrm)
+			st.set_uv(Vector2((cs[i] as Vector3).x + (cs[i] as Vector3).z, -(cs[i] as Vector3).y) * 0.25)
+			st.add_vertex(cs[i])
+
 ## (v6) One roof slate: a box without its underside, each its own tone (the vertex colour) and its own piece of the
 ## stone's maps. Its `size` is down the slope, thick, along the eave.
 static func _slate(tools: Dictionary, size: Vector3, at: Vector3, basis: Basis, rng: RandomNumberGenerator) -> void:
@@ -414,6 +442,17 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	_bx(bx, "kit_ashlar", Vector3(0.5, 0.14, 7.6), Vector3(11.8, 8.87, -113.25))
 	_bx(bx, "kit_wall", Vector3(0.6, 2.6, 12.0), Vector3(11.6, 4.2, -103.5))
 	_bx(bx, "kit_ashlar", Vector3(0.7, 0.14, 12.1), Vector3(11.6, 5.57, -103.5))
+	# (v8, the reviewer's second item) the two flights' open flanks were the treads' own blank sides: a raked wall of
+	# the yard's masonry up each, standing a parapet's height over the treads, coped; and a nosing of dressed stone on
+	# every tread, so the flight is one stone with the coping (the treads themselves are the route's mesh)
+	_raked(bx, "kit_wall", Vector3(11.62, 2.9, -95.0), Vector3(11.62, 2.9, -109.5), 3.85, 8.45, Vector3(0.38, 0, 0))
+	_bx(bx, "kit_cope", Vector3(0.52, 0.14, 15.3), Vector3(11.81, 6.2, -102.25), Basis(Vector3.RIGHT, atan(4.6 / 14.5)))
+	_raked(bx, "kit_wall", Vector3(5.0, 4.2, -114.5), Vector3(12.0, 4.2, -114.5), 5.15, 8.45, Vector3(0, 0, 0.36))
+	_bx(bx, "kit_cope", Vector3(7.8, 0.14, 0.5), Vector3(8.5, 6.85, -114.32), Basis(Vector3.BACK, atan(3.3 / 7.0)))
+	for st: int in 23:
+		_bx(bx, "kit_cope", Vector3(2.5, 0.05, 0.1), Vector3(13.25, lerpf(3.2, 7.8, float(st) / 22.0) - 0.012, lerpf(-95.0, -109.5, float(st) / 23.0) + 0.025))
+	for st: int in 16:
+		_bx(bx, "kit_cope", Vector3(0.1, 0.05, 2.5), Vector3(lerpf(5.0, 12.0, float(st) / 16.0) - 0.025, lerpf(4.5, 7.8, float(st) / 15.0) - 0.012, -115.75))
 	await route._tick()
 	# the guardhouse: a room of its own, its door hanging from one hinge (x -16..-8, z -96..-106)
 	var gh := Vector3(-12.0, 3.2, -101.0)
@@ -597,14 +636,14 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 		_bx(wb, "kit_bronze", Vector3(0.54, 0.05, 0.07), wo + Vector3(0.3, y, -1.535))
 	for sx: float in [-1.0, 1.0]:
 		_bx(wb, "kit_bronze", Vector3(0.06, 2.14, 0.1), wo + Vector3(sx * 1.13, 1.23, -1.12))
-		_bx(wb, "kit_bronze", Vector3(0.07, 0.12, 0.8), wo + Vector3(sx * 1.135, 1.3, -1.12))
 	# (v7, the reviewer's first item) the inner wall west of the gatehouse: the kit's thick wall is 7 m, and the old
 	# Courtyard's wall-head (CourtDress: corbels and merlons, kept) stands at 9 m, so from the yard it was a beam of
 	# merlons on the skyline with ivy hanging in the air under it. The wall's masonry carried up to it, on a plinth.
 	# (east of it the same: the kit's wall there is broken down, and the wall-head ran on over the gap)
 	for sx: float in [-1.0, 1.0]:
-		_bx(wb, "kit_wall", Vector3(12.2, 9.0, 1.7), Vector3(sx * 10.5, YARD + 4.5, -158.2))
-		_bx(wb, "kit_cope", Vector3(12.2, 0.5, 1.9), Vector3(sx * 10.5, YARD + 0.25, -158.2))
+		# (v8: its face out to the corbels' own, z -156.95, and up into them: seen from below the band was still a beam)
+		_bx(wb, "kit_wall", Vector3(12.2, 9.3, 2.5), Vector3(sx * 10.5, YARD + 4.65, -158.2))
+		_bx(wb, "kit_cope", Vector3(12.2, 0.5, 2.7), Vector3(sx * 10.5, YARD + 0.25, -158.2))
 	_boxes_commit(n, wb, "KitWinchStraps")
 	s.add("hr_fort_well", Vector3(8.2, YARD, -144.5))
 	# the gate passage: three bays, the first with the doorway into the murder hole (local -Y of the bay is east here)

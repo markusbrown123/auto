@@ -198,8 +198,11 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			# (v7) all the fortress's dressed stone one family of grey: piers, frames, bands and steps were the cream
 			# marble's own colour in full sun (as the roof's slates were, section 12)
 			s.set_shader_parameter("desat", 0.7)
+			# (v8: and weathered; flat grey it read as concrete)
+			s.set_shader_parameter("wear", 1.0)
 		if slot == "kit_cope":
 			s.set_shader_parameter("desat", 0.8)
+			s.set_shader_parameter("wear", 1.0)
 			s.set_shader_parameter("rough_add", 0.2)
 			s.set_shader_parameter("spec_level", 0.2)
 		if d.has("mask") and not world_uv and slot != "kit_slate":

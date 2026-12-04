@@ -45,6 +45,8 @@ uniform float vcol = 0.0;             // (v6) a roof's slates: each its own tone
 uniform float desat = 0.0;            // (v6) the maps' own colour taken out before the tint (slates and coping of the cream ashlar)
 uniform vec2 roofed_a = vec2(0.0);     // (v7) a yard's paving under a vault, from z to z along the way: rain does not fall there,
 uniform vec2 roofed_b = vec2(0.0);     // so little water stands (two stretches)
+uniform float wear = 0.0;             // (v8) dressed stone weathered from the world's axes: tone in blotches a block or two across,
+                                      // rain streaks down upright faces, dirt where the piece's own occlusion is deep
 uniform float way_x = 0.0;
 uniform float water_sky = 0.22;        // how much of the sky standing water mirrors (it has only the sky to mirror, not the walls round it)           // where the walked way runs (world x)
 uniform vec3 emissive : source_color = vec3(0.0);
@@ -77,6 +79,17 @@ void fragment() {
 	vec3 nm = texture(normal_tex, uv).rgb;
 	float r = orm.g + rough_add;
 	float ao = orm.r;
+	if (wear > 0.0) {
+		vec3 wn = normalize(wnrm);
+		float along = abs(wn.x) > abs(wn.z) ? wpos.z : wpos.x;
+		float n1 = texture(detail_tex, vec2(along, wpos.y) * 0.11).a;
+		float n2 = texture(detail_tex, vec2(along * 0.37 + 0.3, wpos.y * 0.31)).a;
+		float streak = texture(detail_tex, vec2(along * 0.6, wpos.y * 0.035)).a;
+		alb *= 1.0 + ((n1 - 0.5) * 2.4 + (n2 - 0.5) * 1.2) * wear;
+		float run = smoothstep(0.52, 0.66, streak) * (1.0 - abs(wn.y)) * wear;
+		alb = mix(alb, alb * vec3(0.5, 0.47, 0.42), run * 0.55);
+		r += run * 0.1;
+	}
 	if (mask_on > 0.5) {
 		vec4 m = texture(mask_tex, UV2);
 		alb = mix(alb, leaks_color, m.r * leaks);
@@ -84,6 +97,7 @@ void fragment() {
 		alb = mix(alb, moss_color, m.b * moss);
 		r = mix(r, 0.95, m.b * moss);
 		ao *= m.a;
+		alb = mix(alb, alb * vec3(0.42, 0.39, 0.34), clamp((1.0 - m.a) * 1.6, 0.0, 1.0) * wear);
 	}
 	if (up_moss > 0.0) {
 		// scanned rock set into a hill: turf and moss on what faces up

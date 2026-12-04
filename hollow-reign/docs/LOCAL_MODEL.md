@@ -1,7 +1,16 @@
 # Local coding model: plan and status
 
-Status 2026-12-04: Windows RTX 5080 PC only (the Mac is out of the workflow). Hardware probe queued on the PC's render
-worker (`hr_jobs.py probe`, result `probe.json`); model not chosen, nothing installed.
+Status 2026-12-04: Windows RTX 5080 PC only (the Mac is out of the workflow). Probe run on the PC (job
+1204_213517): **RTX 5080 Laptop, 16 GB video memory (1.4 GB in use at idle), 32 GB RAM, 24 threads, 211 GB free,
+Ollama not installed.** Waiting on the owner to install Ollama and pull the two candidates below.
+
+## Choice for this PC
+- **Primary: `qwen2.5-coder:14b`** (4-bit, about 9 GB): fits wholly in video memory with room for a long context.
+- **Second to benchmark: `qwen3-coder:30b`** (mixture of experts, about 19 GB at 4-bit): does not fit in 16 GB, so
+  Ollama keeps part in RAM; slower, possibly stronger. Kept only if it wins the benchmark clearly.
+- Owner's steps on the PC (free): `winget install Ollama.Ollama`, then `ollama pull qwen2.5-coder:14b` and
+  `ollama pull qwen3-coder:30b`. Check the tags exist on ollama.com first; if a newer coder model of the same size is
+  listed, prefer it.
 
 ## Step 1: hardware (read-only, no install, safe while rendering)
 Done through the worker: `python3 -B tools/hr_jobs.py probe` then `hr_jobs.py fetch <id>`. By hand on the PC:

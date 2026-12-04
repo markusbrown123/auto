@@ -26,7 +26,8 @@ elif r["os"] == "Windows":
 else:
     r["meminfo"] = run("sh", "-c", "head -3 /proc/meminfo")
 r["gpu"] = run("nvidia-smi", "--query-gpu=name,memory.total,memory.used,utilization.gpu", "--format=csv,noheader")
-r["gpu_processes"] = run("nvidia-smi", "--query-compute-apps=process_name,used_memory", "--format=csv,noheader")
+# (no process names or paths: results go to a public repository's queue branch; only a count of GPU programs)
+r["gpu_programs"] = len([l for l in run("nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader").splitlines() if l.strip()])
 du = shutil.disk_usage(os.path.expanduser("~"))
 r["disk_free_gb"] = round(du.free / 2**30, 1)
 r["ollama"] = run("ollama", "--version") or "not installed"

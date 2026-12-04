@@ -1,0 +1,23 @@
+{
+ "name": "feel9_before_brute_great_f",
+ "kind": "film",
+ "frames": 480,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "a7dead3",
+ "wav": false,
+ "args": [
+  "--demo=rampart_brute",
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--combat_feel",
+  "--body=f",
+  "--gear=w_ashen_great"
+ ],
+ "priority": 8
+}

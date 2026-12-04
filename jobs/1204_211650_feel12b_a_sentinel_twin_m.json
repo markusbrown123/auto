@@ -1,0 +1,23 @@
+{
+ "name": "feel12b_a_sentinel_twin_m",
+ "kind": "film",
+ "frames": 530,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "54e03335878cef4522a4d85ccdbdcaa3e3af4d92",
+ "wav": false,
+ "args": [
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--combat_feel",
+  "--demo=ashen_sentinel",
+  "--body=m",
+  "--gear=w_twin_fangs"
+ ],
+ "priority": 9
+}

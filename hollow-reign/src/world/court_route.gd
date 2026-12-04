@@ -975,9 +975,9 @@ static func _far_h(x: float, z: float) -> float:
 	var w := maxf(0.0, -x - 96.0)
 	if w <= 0.0:
 		return h
-	var crest := 95.0 + 45.0 * _nz(z * 0.25, 300.0) + 18.0 * _nz(z * 0.9 + 40.0, 520.0)
+	var crest := 84.0 + 14.0 * _nz(z * 0.25, 300.0) + 8.0 * _nz(z * 0.9 + 40.0, 520.0)
 	var capped := minf(h, crest)
-	capped -= (capped - 15.0) * 0.85 * smoothstep(140.0, 300.0, w)
+	capped -= (capped - 15.0) * 0.85 * smoothstep(40.0, 220.0, w)
 	var ends := minf(smoothstep(-360.0, -270.0, z), 1.0 - smoothstep(40.0, 120.0, z))
 	capped = lerpf(15.0, capped, ends)
 	return lerpf(h, capped, smoothstep(0.0, 50.0, w))

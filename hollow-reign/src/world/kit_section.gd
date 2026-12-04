@@ -664,7 +664,7 @@ static func barbican(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	# the two round towers the gate stands between (v2: the old barbican's silhouette): the west one roofed in green
 	# copper, the east one open to the sky, as it was
 	for sx: float in [-1.0, 1.0]:
-		s.add("hr_fort_gate_tower", Vector3(sx * 7.0, COURT, -128.8), 90.0 + sx * 20.0)
+		s.add("hr_fort_gate_tower", Vector3(sx * 7.0, COURT, -128.8), 90.0 + sx * 20.0, 1.0, "fortress_tower")
 	s.add("hr_fort_tower_roof", Vector3(-7.0, COURT + 14.25, -128.8))
 	# a boundary stone of the Ring's kind in the forecourt (where the kit's pylon stood)
 	s.add("hr_ring_standing_stone", Vector3(-9.5, COURT, -116.0), 30.0, 0.42, "relic")
@@ -756,8 +756,8 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	s.add("fort_fallen_a", Vector3(-11.2, YARD, -149.4), 75.0)
 	s.add("fort_fallen_b", Vector3(-9.5, YARD, -155.7), 90.0, 0.8)
 	s.shadows = false
-	s.add("fort_tower_round", Vector3(-22.0, YARD - 1.0, -160.5))
-	s.add("fort_tower_round", Vector3(20.5, YARD - 1.0, -160.5), 40.0)
+	s.add("fort_tower_round", Vector3(-22.0, YARD - 1.0, -160.5), 0.0, 1.0, "fortress_tower")
+	s.add("fort_tower_round", Vector3(20.5, YARD - 1.0, -160.5), 40.0, 1.0, "fortress_tower")
 	for sx: float in [-1.0, 1.0]:
 		s.add("hr_tech_lamp", Vector3(sx * 4.0, YARD + 3.3, -156.76))
 	s.shadows = true
@@ -887,7 +887,8 @@ static func after(n: Node3D) -> void:
 ## metres high (docs/STORY_BIBLE.md; the far layer's own keep and sky stay).
 static func far(host: Node3D) -> void:
 	# (v10) the orbital ring's built arc (Future.sky: plates and gaps) read over the fortress as a dashed white line
-	# drawn out of the winch yard's machinery: here it is one soft continuous band, and fainter
+	# drawn out of the winch yard's machinery: here it is one soft continuous band, and faint (v10 RTX: at 0.45 of its
+	# strength still a thin white line)
 	var orbit := host.get_node_or_null("FuOrbit") as MeshInstance3D
 	if orbit != null and orbit.mesh is ArrayMesh:
 		var am := orbit.mesh as ArrayMesh
@@ -899,7 +900,7 @@ static func far(host: Node3D) -> void:
 			for i in uv2.size():
 				if uv2[i].x > 0.5 and uv2[i].x < 1.5:
 					uv2[i].x = 0.0
-					cols[i].a *= 0.45
+					cols[i].a *= 0.15
 			arr[Mesh.ARRAY_TEX_UV2] = uv2
 			arr[Mesh.ARRAY_COLOR] = cols
 			soft.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
@@ -981,7 +982,10 @@ static func dress(B: CourtDress.Bins, rng: RandomNumberGenerator, i: int) -> voi
 		CourtDress._chips(B, rng, -12.0, 12.0, -106.0, -127.0, 90)
 	elif i == 3:
 		# the winch's chain to the gatehouse, the firewood and stores under the arcade, a cart, the dead
-		CourtDress._chain(B, Vector3(-8.8, 7.6, -144.5), Vector3(-3.6, 12.6, -156.8), 0.5, 0.14, false)
+		# (v10: open links, not CourtDress._chain's plates, which read as a flat black ribbon; and the drum dressed: the
+		# chain's turns wound on it and an iron hoop at each end of the winding)
+		_ring_chain(B, Vector3(-8.8, 7.6, -144.5), Vector3(-3.6, 12.6, -156.8), 0.5, 0.22)
+		_drum(B, Vector3(-8.8, YARD, -144.5))
 		for bp: Array in [[-12.6, -152.3], [-12.0, -153.0], [-12.7, -153.8]]:
 			CourtDress._barrel(B, rng, CourtDress._on(float(bp[0]), float(bp[1])))
 		CourtDress._crate(B, rng, CourtDress._on(-12.4, -150.6), 0.7, 0.4)
@@ -993,6 +997,52 @@ static func dress(B: CourtDress.Bins, rng: RandomNumberGenerator, i: int) -> voi
 		CourtDress._chips(B, rng, -15.5, 12.0, -137.0, -157.0, 90)
 		CourtDress._bones(B, rng, Vector3(-2.2, 0, -160.2), 4)
 		CourtDress._bones(B, rng, Vector3(2.2, 0, -175.0), 3)
+
+## (v10) A hanging chain of open links `link` long from `a` to `b`, sagging `sag` (CourtDress._chain's curve): each
+## link a ring of four iron bars, each turned a quarter from the last and through it.
+static func _ring_chain(B: CourtDress.Bins, a: Vector3, b: Vector3, sag: float, link: float) -> void:
+	var ib := B.at("iron", (a + b) * 0.5, false)
+	var length := a.distance_to(b) + absf(sag) * 1.2
+	var count := maxi(2, int(length / (link * 0.76)))
+	var prev := a
+	for i in count:
+		var t := float(i + 1) / count
+		var q := a.lerp(b, t) - Vector3(0, sag * 4.0 * t * (1.0 - t), 0)
+		var dir := q - prev
+		if dir.length() > 0.001:
+			_link(ib, Basis(Quaternion(Vector3.UP, dir.normalized())) * Basis(Vector3.UP, PI * 0.5 * (i % 2)), (prev + q) * 0.5, link)
+		prev = q
+
+## One link: its length along the basis's y, its width along x.
+static func _link(ib: CourtDress.Batch, bas: Basis, at: Vector3, link: float) -> void:
+	var w := link * 0.58
+	var th := link * 0.14
+	var col := Color(0.9, 0.82, 0.74)
+	for sx: float in [-1.0, 1.0]:
+		ib.box(Vector3(th, link, th), Transform3D(bas, at + bas * Vector3(sx * (w - th) * 0.5, 0, 0)), col)
+		ib.box(Vector3(w - th * 2.0, th, th), Transform3D(bas, at + bas * Vector3(0, sx * (link - th) * 0.5, 0)), col)
+
+## (v10) The winch's drum (hr_fort_winch: its barrel 0.72 m round the x axis 1.4 m up, between flanges at x = +-1.25):
+## five turns of the chain wound on it and a hoop of iron at each end of the winding.
+static func _drum(B: CourtDress.Bins, wo: Vector3) -> void:
+	var ib := B.at("iron", wo, false)
+	var axis := wo + Vector3(0, 1.4, 0)
+	var link := 0.22
+	var r := 0.72 + link * 0.1
+	var per := int(TAU * r / (link * 0.76))
+	for turn in 5:
+		var x := -0.5 + turn * link * 0.62
+		for k in per:
+			var a := TAU * (float(k) + 0.5 * (turn % 2)) / per
+			var p := axis + Vector3(x + float(k) / per * link * 0.62, r * cos(a), r * sin(a))
+			var tang := Vector3(0, -sin(a), cos(a))
+			var bas := Basis(Quaternion(Vector3.UP, tang)) * Basis(Vector3.UP, PI * 0.5 * (k % 2))
+			_link(ib, bas, p, link)
+	for x2: float in [-0.68, 0.68]:
+		for k2 in 24:
+			var a2 := TAU * k2 / 24.0
+			var p2 := axis + Vector3(x2, 0.745 * cos(a2), 0.745 * sin(a2))
+			ib.box(Vector3(0.09, 0.05, 0.2), Transform3D(Basis(Vector3.RIGHT, a2), p2), Color(0.7, 0.66, 0.62))
 
 ## The road's loose stones (CourtRoute._rocks, every section) and the dressing's crags as scanned boulders. `xf`: where
 ## each faceted stone stood, its basis scaled to its half-size. They are batched: three boulders, each at its lowest
@@ -1184,6 +1234,22 @@ static func _ivy_card(st: SurfaceTool, at: Vector3, right: Vector3, down: Vector
 		st.set_color(Color(float(c[i][2]), 0.0 if i == 0 or i == 1 else 1.0, 0))
 		st.add_vertex(c[i][0])
 
+## (v10) A tree's mesh without its leaf cards' surfaces (kit_veg_*): its trunk and boughs only. Made once a mesh.
+static var _bares := {}
+static func _bare(m: Mesh, names: Array) -> Mesh:
+	if _bares.has(m):
+		return _bares[m]
+	var out := ArrayMesh.new()
+	for i in m.get_surface_count():
+		var sm := m.surface_get_material(i)
+		var slot: String = sm.resource_name if sm != null and sm.resource_name != "" else str(names[mini(i, names.size() - 1)])
+		if slot.begins_with("kit_veg"):
+			continue
+		out.add_surface_from_arrays(m.surface_get_primitive_type(i), m.surface_get_arrays(i))
+		out.surface_set_material(out.get_surface_count() - 1, sm)
+	_bares[m] = out
+	return out
+
 ## A dead tree of the kit where the route stood its own model: `h` high at `pos`.
 static func tree(n: Node3D, h: float, pos: Vector3, yaw_deg: float) -> Node3D:
 	var piece := "veg_dead_tree_a" if fposmod(pos.x * 3.7 + pos.z, 2.0) < 1.2 else "veg_dead_tree_b"
@@ -1201,6 +1267,8 @@ static func tree(n: Node3D, h: float, pos: Vector3, yaw_deg: float) -> Node3D:
 	var names: Array = WorldKit.slots(piece)
 	var cuts: Array = [0.0, 34.0, 0.0]
 	for li in chain.size():
+		# (v10: bare. The twig cards at the boughs' ends read as a few dark clumps hung in the air, not a crown)
+		chain[li] = _bare(chain[li], names)
 		var mi := MeshInstance3D.new()
 		mi.mesh = chain[li]
 		for i in (chain[li] as Mesh).get_surface_count():

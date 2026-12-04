@@ -49,6 +49,9 @@ uniform float wear = 0.0;             // (v8) dressed stone weathered from the w
                                       // rain streaks down upright faces, dirt where the piece's own occlusion is deep
 uniform float damp_y = 0.0;           // (v10) a wall's foot in a wet yard: darker and wetter up to `damp_h` over `damp_y` (world y)
 uniform float damp_h = 0.0;
+uniform float tgrime = 0.0;             // (v10) a tower's height: darker toward its foot (`tgrime_lo`, world y), weathered at its head
+uniform float tgrime_lo = 0.0;
+uniform float tgrime_hi = 1.0;
 uniform float way_x = 0.0;
 // (v10) standing water mirrors the sky as one tint, weighted by Fresnel's law alone, at every distance (v6 to v9
 // dimmed it with distance instead: a far pool read darker than a near one in the same light)
@@ -98,6 +101,12 @@ void fragment() {
 		float run = smoothstep(0.52, 0.66, streak) * (1.0 - abs(wn.y)) * wear;
 		alb = mix(alb, alb * vec3(0.5, 0.47, 0.42), run * 0.55);
 		r += run * 0.1;
+	}
+	if (tgrime > 0.0) {
+		float gn = texture(detail_tex, vec2((wpos.x + wpos.z) * 0.15, wpos.y * 0.06)).a;
+		float gh = clamp((wpos.y - tgrime_lo) / (tgrime_hi - tgrime_lo), 0.0, 1.0);
+		float g = pow(1.0 - gh, 1.6) * (0.7 + 0.6 * gn) + smoothstep(0.82, 1.0, gh) * 0.4 * gn;
+		alb *= 1.0 - tgrime * clamp(g, 0.0, 1.0);
 	}
 	if (damp_h > 0.0) {
 		float dn = texture(detail_tex, vec2(wpos.x + wpos.z, wpos.y) * 0.4).a;

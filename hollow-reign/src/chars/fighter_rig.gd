@@ -2289,6 +2289,8 @@ const AU_AIM_Y := 1.3         # metres above the floor a foe's blow is aimed thr
 const AU_PITCH_PIVOT := 1.1   # body-space height a foe bows about (the lower spine)
 const AU_PITCH_MAX := 0.6     # radians a fighter may bow into a blow
 const AU_PITCH_MIN := -0.2    # and straighten up for a taller opponent
+const AU_REACH_MAX := 0.4     # metres (per scale) a cut's hands may be carried past the clip toward the body it meets
+const AU_REACH_BITE := 0.05   # metres inside the body's surface the reached blade is aimed
 
 ## The height (this fighter's own body units) a blow is aimed through: the opponent's chest, or a man's.
 func _aim_height() -> float:
@@ -2563,6 +2565,16 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 		var d := maxf(Vector2(pc.x, pc.z).length(), 0.3)
 		var aim_y := _aim_height()
 		_au.pitch = clampf(atan2(pc.y - AU_PITCH_PIVOT, d) - atan2(aim_y - AU_PITCH_PIVOT, d), AU_PITCH_MIN, AU_PITCH_MAX)
+		if mirror > 0.0:
+			# where the blade meets at contact, as drawn (bowed): the hands are carried from there to the body (`_au_reach`)
+			var bow := Basis(Vector3.RIGHT, -float(_au.pitch))
+			var piv := Vector3(0, AU_PITCH_PIVOT, 0)
+			_au.pc = piv + bow * (pc - piv)
+			_au.pa = piv + bow * (hc.p - piv)
+	elif owned and polish and label != "thrust" and mirror > 0.0:
+		# (a cut not led by the duel, such as one buffered through a sidestep, is not bowed, but still reaches)
+		_au.pc = hc.p + hc.axis * weapon_len * 0.8
+		_au.pa = hc.p
 
 ## A foe's warning, in three parts: it gathers into its wind-up (`_au_gather` seconds, an eased change of pose), keeps
 ## drawing back slowly while it waits, then coils the last of the way (`_au_coil` seconds) before the blow, so the pose
@@ -2775,6 +2787,8 @@ func _au_update(dt: float) -> void:
 			var piv := Vector3(0, AU_PITCH_PIVOT, 0)
 			hp = piv + bow * (hp - piv)
 			ha = bow * ha
+		if _au.has("pc"):
+			hp += _au_reach()      # (and carried toward the body, as drawn)
 		if _blade_in(hp, ha, targets, 0.75 if thrust else 0.3, 0.35 if thrust else 0.3):
 			_au.freeze = ct
 			if foe_spent:
@@ -2783,12 +2797,62 @@ func _au_update(dt: float) -> void:
 				_go(Mode.FOLLOW, BITE_HOLD + 0.22 + float(_au.linger) * 0.4)      # a finishing blow stays in a moment longer
 			break
 
+## How far (rig body space) the cutting hands are carried past the clip's own place toward the body the blade meets: a
+## short blade or a short clip on a giant, whom the body spacing keeps a shoulder's width off, otherwise cut the air in
+## front of him (feel pass 4, CF20: twin blades 0.16-0.49 m short of the Sentinel and Colossus). The arm straightens and
+## the collar gives toward the body over the stroke, holds through the contact and comes back after it.
+func _au_reach() -> Vector3:
+	if not _au.has("pc"):
+		return Vector3.ZERO
+	var hit := float(_au.hit)
+	var w := smoothstep(float(_au.from), hit, _au_t) if _au_t < hit else 1.0 - smoothstep(hit + 0.12 + float(_au.linger) * 0.4, hit + 0.4 + float(_au.linger) * 0.4, _au_t)
+	if w <= 0.0:
+		return Vector3.ZERO
+	if _au_t >= hit and _au.has("reach_v"):
+		return (_au.reach_v as Vector3) * w      # (taken at the contact: held, then let go)
+	var caps := _targets()
+	if caps.size() < 2:
+		return Vector3.ZERO
+	var parts: Array = [caps[caps.size() - 2]]      # (the trunk: `hit_caps` ends with trunk and head)
+	for c: Node in get_parent().get_children():
+		if c != self and c is FighterRig and (c as FighterRig).skin and (c as FighterRig).skin.ok and (c as FighterRig).visible:
+			# a giant is cut where the blade comes to him: at the thigh or the arm as well as the trunk
+			var o := c as FighterRig
+			var og := o.body.global_transform
+			for side: String in ["Left", "Right"]:
+				parts.append([og * o.skin.point(side + "UpLeg"), og * o.skin.point(side + "Leg"), 0.07 * o.scale.x])
+				parts.append([og * o.skin.point(side + "Arm"), og * o.skin.point(side + "ForeArm"), (0.07 + BODY_ARMOUR) * o.scale.x])
+	var g := body.global_transform
+	var pw: Vector3 = g * (_au.pc as Vector3)
+	var aw: Vector3 = g * (_au.pa as Vector3)
+	var d := Vector3.ZERO
+	var gap := 1e9
+	for p: Array in parts:
+		# (the blade, hand to the point it meets with, against each part: one already through a part needs no reach)
+		var cp := Geometry3D.get_closest_points_between_segments(aw, pw, p[0], p[1])
+		var dd: Vector3 = cp[1] - cp[0]
+		if dd.length() - float(p[2]) < gap:
+			gap = dd.length() - float(p[2])
+			d = Vector3(dd.x, 0.0, dd.z)
+	var move := clampf(minf(gap + AU_REACH_BITE * scale.x, d.length()), 0.0, AU_REACH_MAX * scale.x)      # (over the ground only)
+	if move <= 0.0 or d.length() < 0.001:
+		_au.reach_v = Vector3.ZERO
+		return Vector3.ZERO
+	var v: Vector3 = g.basis.inverse() * (d.normalized() * move)
+	# (never drawn back in: an arm already out is not folded tighter than its elbow allows, so a part nearer than the
+	# blade's point is reached by carrying the hands across, over the ground, by as much as the whole move)
+	if v.z > 0.0:
+		v = Vector3(signf(v.x) * minf(Vector2(v.x, v.z).length(), AU_REACH_MAX), 0.0, 0.0)
+	_au.reach_v = v
+	return v * w
+
 func _au_apply() -> void:
 	skin.arm_r = 1.0
 	skin.arm_l = 1.0
 	skin.clip_look = false
 	skin.clip_roll = 0.0
 	skin.clip_pitch = 0.0
+	skin.clip_reach = Vector3.ZERO
 	if polish and not skin.foot_fix.is_valid():
 		skin.foot_fix = _feet_pass
 	if _au.is_empty():
@@ -2807,6 +2871,7 @@ func _au_apply() -> void:
 	skin.clip_look = true
 	skin.clip_roll = float(_au.roll)
 	skin.clip_pitch = float(_au.get("pitch", 0.0))
+	skin.clip_reach = _au_reach()
 	skin.arm_r = 0.0 if _pin_t > 0.0 else 1.0
 	skin.arm_l = 0.0 if _brace_t > 0.0 else float(_au.arm_l)
 	if polish and shield != null and _sh_gear != "" and _brace_t <= 0.0:

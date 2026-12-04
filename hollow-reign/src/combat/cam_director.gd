@@ -165,7 +165,13 @@ func update(delta: float, trauma: float, clock: float) -> void:
 	if cut or not _started:
 		k = 1.0
 		_started = true
+	var was_x := _pos.x
 	_pos = _pos.lerp(pos, k)
+	if shot in ["combat", "opening", "guard", "clash"]:
+		# (a floor on the eased pose too, as far as the shot's own station and no further: easing in after a parry, the
+		# clash shot stood the knight in front of the foe)
+		var fx := _separate(_pos).x
+		_pos.x = clampf(fx, minf(_pos.x, maxf(pos.x, was_x)), maxf(_pos.x, minf(pos.x, was_x))) if signf(fx - _pos.x) == signf(pos.x - _pos.x) else _pos.x
 	_look = _look.lerp(look, k)
 	_roll = lerpf(_roll, float(s.get("roll", 0.0)), k)
 	cam.fov = lerpf(cam.fov, float(s.fov), k)
@@ -556,9 +562,35 @@ func _combat_move(c: Dictionary, back: float, round: float, lift: float, dfov: f
 	# frame with a short step back instead of a long one, and the foe is tall enough to stay in it. The knight is off
 	# to one side of the aim, where the frame's lower edge meets the floor further out, and a tumbling body is long.)
 	look.y = lerpf(look.y, minf(look.y, pos.y - 0.1), w)
+	pos = _separate(pos)
 	_floor = lerpf(REST_MIN, maxf(MOVE_MIN, _feet_dist(pos, look, fov) * 1.3 + (0.4 if _calm else 0.6)), w)
 	pos = _stand_off(pos, _floor)
 	return {"pos": pos, "look": _keep_knight(pos, look, fov), "fov": fov, "rate": lerpf(6.0, 12.0, w)}
+
+## The lens goes further out to the knight's side until the two bodies stand apart on the screen (`SEPARATE` between
+## their silhouettes, a shoulder's width each, `FighterRig.body_radius`): stepped in to cut, the knight otherwise stood
+## in front of the foe, and read as pressed into him though a hand's width of floor was between them (feel pass 4).
+const SEPARATE := 0.07        # radians of clear screen between the knight's body and the foe's
+const SEPARATE_MAX := 1.6     # metres the lens may go sideways for it
+func _separate(pos: Vector3) -> Vector3:
+	if old_roll or not FighterRig.owned or not (duel.player_rig is FighterRig) or not (duel.foe_rig is FighterRig) or duel.stage != Duel.Stage.FIGHT:
+		return pos
+	var pr := duel.player_rig as FighterRig
+	var fr := duel.foe_rig as FighterRig
+	var rk := pr.body_radius()
+	var rf := fr.body_radius()
+	var lk: Array = pr.trunk_line()
+	var lf: Array = fr.trunk_line()
+	var kb := _ring(((lk[0] as Vector3) + (lk[1] as Vector3)) * 0.5)      # (the trunks as drawn: a cut leans the knight in)
+	var fb := _ring(((lf[0] as Vector3) + (lf[1] as Vector3)) * 0.5)
+	var way := signf(pos.x - kb.x) if absf(pos.x - kb.x) > 0.01 else 1.0
+	for i: int in int(SEPARATE_MAX / 0.05):
+		var tk := Vector2(kb.x - pos.x, kb.z - pos.z)
+		var tf := Vector2(fb.x - pos.x, fb.z - pos.z)
+		if absf(tk.angle_to(tf)) - atan(rk / maxf(tk.length(), 0.3)) - atan(rf / maxf(tf.length(), 0.3)) >= SEPARATE:
+			break
+		pos.x += 0.05 * way
+	return pos
 
 ## Turns the aim toward the knight just enough that a sidestep or a shove never carries them out of the frame.
 func _keep_knight(pos: Vector3, look: Vector3, fov: float) -> Vector3:
@@ -616,7 +648,7 @@ func _shot_clash() -> Dictionary:
 	var s := _shot_combat()
 	var at: Vector3 = _ring(_cue_params.get("at", duel.player_rig.chest_point()))
 	var strong := 0.36 if _cue_params.get("perfect", false) else 0.28
-	s.pos = (s.pos as Vector3).lerp(at + Vector3(0.5, -0.1, 0.3), strong)
+	s.pos = _separate((s.pos as Vector3).lerp(at + Vector3(0.5, -0.1, 0.3), strong))
 	s.look = (s.look as Vector3).lerp(at, 0.45)
 	s.fov = float(s.fov) - (8.0 if _cue_params.get("perfect", false) else 6.0)
 	s.rate = 16.0

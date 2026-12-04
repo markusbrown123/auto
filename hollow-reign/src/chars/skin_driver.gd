@@ -884,6 +884,7 @@ var clip_look := false        # whole-body clip, but the head is still turned to
 var clip_roll := 0.0          # radians the sword arm is turned about the line to the opponent (+ lifts a rightward cut)
 var clip_axis := {}           # "Right"/"Left" -> the way the clip itself points a handle in that hand, this frame
 var clip_pitch := 0.0         # radians a whole-body clip is bowed toward the opponent about the lower spine (+ down)
+var clip_reach := Vector3.ZERO # rig body space: the placed hands of a whole-body clip are carried this far (a cut reaching a body)
 var roll_chest := false       # `clip_roll` is taken at the chest (both arms together, a two-handed grip), not the sword arm
 const ROLL_CLAVICLE := 0.3    # share of `clip_roll` taken at the collar bone; the rest at the shoulder joint
 ## Rig pass (docs/ANIMATION_AUDIT.md, section 10). A second clip blended with the first, bone by bone, both playing:
@@ -1103,6 +1104,8 @@ func _place_hands(a: Animation, map: Dictionary, t: float, a2: Animation, map2: 
 		var hi: int = bone[side + "Hand"]
 		var hand := skel.get_bone_global_pose(hi)
 		var want: Vector3 = hips + back * off * h
+		if clip_reach != Vector3.ZERO:
+			want += _back.basis.inverse() * clip_reach
 		var sh: Vector3 = skel.get_bone_global_pose(bone[side + "Arm"]).origin
 		var el: Vector3 = skel.get_bone_global_pose(bone[side + "ForeArm"]).origin
 		var pole := el - sh.lerp(hand.origin, 0.5)

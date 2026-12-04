@@ -267,7 +267,7 @@ func _sample() -> void:
 	_last_p = lp
 	if dt.foe_rig is FighterRig:
 		# (here, after every node has posed for the frame: what is drawn)
-		_gap_frames[f] = _body_gap(dt.player_rig, dt.foe_rig)      # (legs included: a giant is cut at the thigh)
+		_gap_frames[f] = _body_gap(dt.player_rig, dt.foe_rig, true)      # (legs included: a giant is cut at the thigh)
 		_foe_gap[f] = _blade_gap(dt.foe_rig, dt.player_rig)
 		if _gap_frames.size() > 2000:
 			_gap_frames.clear()
@@ -348,7 +348,7 @@ func _on_sim(n: StringName, d: Dictionary) -> void:
 	if OS.get_cmdline_user_args().has("--feel_debug") and n in [&"boss_hit", &"deflected", &"player_swing"]:
 		_log("    %s f%d: apart %.2f (gap %.2f p_back %.2f -> %.2f, f_back %.2f -> %.2f), reach %.2f" % [n, Engine.get_process_frames(), dt.player_rig.global_position.distance_to(dt.foe_rig.global_position), dt.gap, dt.p_back, dt.p_back_t, dt.f_back, dt.f_back_t, dt.player_rig.reach()])
 		var pr = dt.player_rig
-		_log("      blade in foe space: grip %s tip %s; clip %s" % [str(dt.foe_rig.to_local(pr.weapon_r.global_position).snapped(Vector3.ONE * 0.01)), str(dt.foe_rig.to_local(pr.blade_tip()).snapped(Vector3.ONE * 0.01)), str(pr.cut_now().get("clip", ""))])
+		_log("      blade in foe space: grip %s tip %s; clip %s" % [str(dt.foe_rig.to_local(pr.weapon_r.global_position).snapped(Vector3.ONE * 0.01)), str(dt.foe_rig.to_local(pr.blade_tip()).snapped(Vector3.ONE * 0.01)), str(pr.cut_now().get("clip", "")) + " reach " + str((pr._au.get("reach_v", Vector3.ZERO) as Vector3).snapped(Vector3.ONE * 0.01)) + " pitch " + str(snappedf(float(pr._au.get("pitch", 0.0)), 0.01))])
 
 func _first_event(names: Array, since: int) -> Array:
 	for e: Array in _events:
@@ -382,7 +382,7 @@ func _blade_gap(attacker, target) -> float:
 	return best
 
 ## The nearest an attacker's blade comes to the target's whole body, legs included (hit_caps are trunk and head).
-func _body_gap(attacker, target) -> float:
+func _body_gap(attacker, target, arms := false) -> float:
 	var best := _blade_gap(attacker, target)
 	if not (target is FighterRig) or target.skin == null or not target.skin.ok:
 		return best
@@ -395,6 +395,11 @@ func _body_gap(attacker, target) -> float:
 		for k: int in 2:
 			var cp := Geometry3D.get_closest_points_between_segments(a, b, pts[k], pts[k + 1])
 			best = minf(best, cp[0].distance_to(cp[1]) - r)
+		if not arms:
+			continue
+		# (and the shoulder and upper arm, pauldron included: a wide foe is cut there)
+		var cq := Geometry3D.get_closest_points_between_segments(a, b, g * target.skin.point(side + "Arm"), g * target.skin.point(side + "ForeArm"))
+		best = minf(best, cq[0].distance_to(cq[1]) - r - FighterRig.BODY_ARMOUR * target.scale.x)
 	return best
 
 # ------------------------------------------------------------------ 6. the punish: a defended blow, then the opening cut into

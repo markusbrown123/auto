@@ -333,7 +333,7 @@ const SHIELD_OUT := 0.3       # metres in front of the knight's body a raised sh
 ## 60% of the way by then, so cuts were scored with the blade 0.2-0.6 m short of the body (`tests/feel.gd`). Now the step
 ## arrives on the contact frame (no faster than STEP_IN_MAX), and while the foe stands open the knight presses in to
 ## cutting range, so the cuts of an opening are not each a lunge.
-const STEP_IN_MAX := 6.5      # m/s: the fastest the knight closes into a cut (a lunge)
+const STEP_IN_MAX := 9.0      # m/s: the fastest the knight closes into a cut (a lunge; 6.5 left a twin cut after a dodge 0.3 m short)
 const OPEN_IN := 12.0         # 1/s: how fast the knight closes on an opening (the usual footwork is 6)
 var _p_back_drawn := 0.0      # where the knight and the foe stood when the poses now drawn were taken
 var _f_back_drawn := 0.0
@@ -1587,6 +1587,17 @@ func _blade_log_tick() -> void:
 	var a1: Vector3 = f.blade_tip()
 	if FighterRig.owned and player_rig is FighterRig:
 		var bg := FighterRig.body_gap(player_rig, f)
+		if cam != null:
+			# (and as the player sees them: the clear angle between the two bodies, a shoulder's width each, from the lens)
+			var cp := cam.global_position
+			var lk: Array = player_rig.trunk_line()
+			var lf: Array = f.trunk_line()
+			var tk: Vector3 = ((lk[0] as Vector3) + (lk[1] as Vector3)) * 0.5 - cp
+			var tf: Vector3 = ((lf[0] as Vector3) + (lf[1] as Vector3)) * 0.5 - cp
+			var sep := Vector2(tk.x, tk.z).angle_to(Vector2(tf.x, tf.z))
+			sep = absf(sep) - atan(player_rig.body_radius() / maxf(Vector2(tk.x, tk.z).length(), 0.3)) - atan(f.body_radius() / maxf(Vector2(tf.x, tf.z).length(), 0.3))
+			if sep < 0.0:
+				print("SCREENLOG t %.2f %s shot %s: bodies overlap on screen by %.3f rad" % [sim.time, DuelSim.B.keys()[sim.b_state], director.shot if director != null else "-", -sep])
 		if bg < 0.02:
 			print("BODYLOG t %.2f %s: trunks %.2f m apart over the ground, centres %.2f m, p_back %.2f f_back %.2f" % [sim.time, DuelSim.B.keys()[sim.b_state], bg, foe_rig.position.distance_to(player_rig.position), p_back, f_back])
 	var near := Geometry3D.get_closest_points_between_segments(a0, a1, player_rig.global_position + Vector3(0, 0.95 * k, 0), player_rig.global_position + Vector3(0, 1.6 * k, 0))

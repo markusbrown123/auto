@@ -48,6 +48,11 @@ Raise reasoning effort only for the second attempt at a failed fix.
   totals, and outcomes (commits, verified bugs fixed from `docs/BUG_REGISTER.md`, features done, builds delivered,
   hours lost to repeated failures). Adjust this policy from it.
 
-## 7. Local fallback
-Plan and status: `docs/LOCAL_MODEL.md`. Local AI edits only on separate branches, through normal review and tests.
-Never on the RTX render worker while it renders, never touching the Mac's iPhone build setup.
+## 7. One machine: the Windows RTX 5080 PC (owner, 2026-12-04)
+- The PC does Godot development, rendering (`tools/hr_worker.py --name rtx`), Blender processing, automated tests and
+  local AI. The Mac is out of the active workflow; Mac and iPhone builds are deferred until asked for. iOS
+  compatibility is kept: Mobile renderer, no Windows-only code in the game, `docs/IOS_BUILD.md` left intact.
+- GPU priority, enforced by the worker: **render jobs > tests > local AI**. While a job runs the worker writes
+  `~/hr-worker/gpu_busy` and unloads any Ollama model from video memory; local AI tools wait for the flag to clear.
+- Cloud work stays on Sonnet. Routine work goes to scripts first, then the local model where it has proved reliable
+  (`docs/LOCAL_MODEL.md`). Local AI edits only on `local/<task>` branches, through normal review and tests.

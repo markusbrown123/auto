@@ -3,24 +3,30 @@
 Updated 2026-12-04. Branch `claude/hollow-reign-game-dev-srhrwr` of `markusbrown123/auto` (public repository).
 
 ## Foundations
-- **Stable iPhone build:** `9c68a31`, guide `docs/IPHONE_BUILD_4.md`. Not yet run on a phone; the owner's playtest
-  report is awaited. Nobody has listened to the sound.
+- **Stable iPhone build:** `9c68a31`, guide `docs/IPHONE_BUILD_4.md`. Not yet run on a phone; the playtest is deferred
+  with the Mac. Nobody has listened to the sound.
 - New systems sit behind **Settings > In testing** switches, all off by default; with all off the game plays as
   `9c68a31` (checked by zero-diff `--feeltrace` traces for combat).
 - Owner direction: `docs/OWNER_DECISIONS_2026-11-30.md` "Later decisions" (Infinity Blade I model, combat first, no
   purchases) and `USAGE_POLICY.md` (2026-12-04).
 
+## Infrastructure (owner, 2026-12-04)
+- One machine: the **Windows RTX 5080 PC** (development, renders, Blender, tests, local AI). The Mac is out of the
+  workflow; Mac/iPhone builds deferred until needed, iOS compatibility kept. GPU priority: renders > tests > local AI
+  (`USAGE_POLICY.md` section 7). Cloud work on Sonnet.
+
 ## Where each line of work stands
 | Line | State | Last commits |
 |---|---|---|
-| Combat feel (switch `combat_feel`) | passes 1-11 accepted; pass 12 finishing (blade-lock framing, CF42 residue, CF43, CF15) | ea2a415, 307f1a5 |
-| Fortress / World Builder (switch `worldkit`) | v12 accepted; v13 finishing (tint re-tune, walk review, Sentinel hall piers) | 528319f, 5ba8986 |
+| Combat feel (switch `combat_feel`) | passes 1-11 accepted; pass 12 committed, under review: lock shot keeps feet in frame but the TAP ring now covers the knight; CF42 285→160; CF15 fixed in logs; CF43 not fixed | 6b8b1db, b34a444 |
+| Fortress / World Builder (switch `worldkit`) | v12 accepted; v13 committed, report awaited | 0e8c011 |
 | Road interactions | RI1 winch double-use fixed | 103d566 |
 | Progression v2, revised Chapter I | behind switches; untouched since 2026-12-03 | — |
 | Narrative | frozen until the owner and Connor return revisions (snapshot at b3737fb) | — |
 | Character Builder | frozen | — |
 
 ## Open problems
+- `tests/fix_pass.gd` "Retry stands the knight at the checkpoint's anchor" fails at head (cause being isolated).
 - Combat: CF42 residue, CF43 Breaker arm, CF15 greatsword hand jump, CF36 scabbard length (see `docs/BUG_REGISTER.md`).
 - Fortress: pale citadel tower, pools' shade test, waterfall ribbon (see WB v13 report when it lands).
 - Duel camera makes figures smaller; judge on a phone.

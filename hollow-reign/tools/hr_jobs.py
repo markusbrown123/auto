@@ -7,6 +7,7 @@ the development checkout.
                       [--engine "<engine options>"] [--crf 18] -- <game args...>
     hr_jobs.py shots NAME --at 3,4.5 [--res 1280x720] [--tag m5] -- <game args...>
     hr_jobs.py bench [--tag rtx]              # the standard 30 s benchmark (same as hr_worker.py --bench)
+    hr_jobs.py probe [--tag rtx]              # read-only hardware report (tools/local_llm_probe.py) -> probe.json
     hr_jobs.py status [--open]               # every job (or only the unfinished ones): queued / CLAIMED / STALE /
                                              # DONE / CANCELLED, then each worker's last heartbeat, stage and progress
     hr_jobs.py next [N]                      # the next N jobs (default 15) in the order the workers take them
@@ -316,6 +317,8 @@ def main():
     elif o.cmd == "bench":
         submit({"name": "bench_duel_30s", "kind": "film", "frames": 900, "res": "1280x720", "fps": 30, "tag": o.tag,
                 "args": ["--demo=hollow_soldier", "--bot=3", "--skip_intro", "--body=m"], **more})
+    elif o.cmd == "probe":
+        submit({"name": "hw_probe", "kind": "probe", "tag": o.tag, "sha": o.sha, "priority": 5})
     elif o.cmd == "status":
         status(o.open)
     elif o.cmd == "next":

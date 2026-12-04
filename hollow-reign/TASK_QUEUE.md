@@ -14,11 +14,12 @@ Rules: at most two in progress. Each entry: owner model, files, acceptance. Take
 4. Fortress leftovers from v13's report (`src/world/kit_section.gd`, `court_dress.gd`, `court_route.gd`). Accept:
    budgets as in 2, one still per fixed fault.
 5. Regression test for RI1 (a chest/winch/shrine cannot be begun twice) in `tests/integration.gd`. Haiku/Sonnet.
-6. Local model probe and benchmark (`docs/LOCAL_MODEL.md`): needs the owner to run one command on each machine.
+6. Local model (`docs/LOCAL_MODEL.md`): hardware probe queued on the PC's worker; then pick the model, the owner
+   installs Ollama (free) and pulls it, then the six-task benchmark.
 7. When the owner's iPhone report arrives: read the performance reports, decide which switches become defaults
    (Opus, planning only).
 
 ## Waiting on the owner
-- iPhone playtest of `9c68a31` (`docs/IPHONE_BUILD_4.md`).
+- iPhone playtest of `9c68a31` (`docs/IPHONE_BUILD_4.md`): deferred with the Mac (owner, 2026-12-04).
 - Narrative revisions (no narrative changes until then).
 - `/usage` figures at the start of a session, for `USAGE_LOG.jsonl`.

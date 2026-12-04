@@ -616,6 +616,27 @@ class Worker:
             fe.close()
 
     def do_job(self, spec):
+        """Renders come first on this machine's GPU: while a job runs, <root>/gpu_busy exists (local AI tools wait
+        for it to go) and any local AI model Ollama holds in video memory is unloaded. Without Ollama nothing happens."""
+        flag = self.root / "gpu_busy"
+        try:
+            flag.write_text(str(spec.get("id", "")), encoding="utf-8")
+            if spec.get("kind") != "probe" and shutil.which("ollama"):
+                ps = subprocess.run(["ollama", "ps"], capture_output=True, text=True, timeout=20).stdout.splitlines()[1:]
+                for line in ps:
+                    if line.split():
+                        subprocess.run(["ollama", "stop", line.split()[0]], capture_output=True, timeout=60)
+        except Exception as e:      # never let this stop a render
+            say("gpu gate:", str(e)[-200:])
+        try:
+            self._do_job(spec)
+        finally:
+            try:
+                flag.unlink()
+            except OSError:
+                pass
+
+    def _do_job(self, spec):
         jid = spec["id"]
         out = self.outbox / jid
         shutil.rmtree(out, ignore_errors=True)
@@ -813,8 +834,19 @@ class Worker:
             meta["encode_s"] = round(time.time() - te, 1)
 
         override = game / "override.cfg"
+        def s_probe():
+            # kind "probe": a read-only hardware report (tools/local_llm_probe.py) for choosing a local AI model; no
+            # Godot, nothing installed or changed
+            r = subprocess.run([sys.executable, str(game / "tools" / "local_llm_probe.py")], capture_output=True,
+                               text=True, timeout=180)
+            (out / "probe.json").write_text(r.stdout or "{}", encoding="utf-8")
+            if r.returncode != 0:
+                raise StageError("render", "exit_code", (r.stderr or "")[-600:])
+
         stages = [("checkout", s_checkout), ("import", s_import), ("texture_import", s_texture_import),
                   ("render", s_render), ("encode", s_encode)]
+        if kind == "probe":
+            stages = [("checkout", s_checkout), ("render", s_probe)]
         i = 0
         try:
             while i < len(stages):

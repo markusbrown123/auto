@@ -2,11 +2,12 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T19:52:38Z",
+ "updated_utc": "2026-12-04T19:55:34Z",
  "state": "working",
- "job": "1204_193022_wb_v13a_duel",
+ "job": "1204_195516_wb_v13b_b",
  "attempt": 1,
- "claimed": false,
- "stage": "upload",
- "stage_started_utc": "2026-12-04T19:52:36Z"
+ "claimed": true,
+ "priority": 7,
+ "stage": "checkout",
+ "stage_started_utc": "2026-12-04T19:55:34Z"
 }

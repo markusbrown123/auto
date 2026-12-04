@@ -2,11 +2,12 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T01:36:03Z",
+ "updated_utc": "2026-12-04T01:38:03Z",
  "state": "working",
- "job": "1204_012908_feel_after3_sentinel_sword",
+ "job": "1204_013712_wb_v5g_b",
  "attempt": 1,
- "claimed": false,
- "stage": "upload",
- "stage_started_utc": "2026-12-04T01:36:01Z"
+ "claimed": true,
+ "priority": 6,
+ "stage": "import",
+ "stage_started_utc": "2026-12-04T01:37:50Z"
 }

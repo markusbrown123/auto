@@ -19,14 +19,13 @@ Updated 2026-12-04. Branch `claude/hollow-reign-game-dev-srhrwr` of `markusbrown
 | Line | State | Last commits |
 |---|---|---|
 | Combat feel (switch `combat_feel`) | passes 1-11 accepted; pass 12 committed, under review: lock shot keeps feet in frame but the TAP ring now covers the knight; CF42 285→160; CF15 fixed in logs; CF43 not fixed | 6b8b1db, b34a444 |
-| Fortress / World Builder (switch `worldkit`) | v12 accepted; v13 committed, report awaited | 0e8c011 |
+| Fortress / World Builder (switch `worldkit`) | v13 accepted (gate fight out of the piers, ravine, tints, doors); open: brazier-lit step, engine light bars, far column, guardhouse-door camera jump, duel camera has no wall test | 0e8c011 |
 | Road interactions | RI1 winch double-use fixed | 103d566 |
 | Progression v2, revised Chapter I | behind switches; untouched since 2026-12-03 | — |
 | Narrative | frozen until the owner and Connor return revisions (snapshot at b3737fb) | — |
 | Character Builder | frozen | — |
 
 ## Open problems
-- `tests/fix_pass.gd` "Retry stands the knight at the checkpoint's anchor" fails at head (cause being isolated).
 - Combat: CF42 residue, CF43 Breaker arm, CF15 greatsword hand jump, CF36 scabbard length (see `docs/BUG_REGISTER.md`).
 - Fortress: pale citadel tower, pools' shade test, waterfall ribbon (see WB v13 report when it lands).
 - Duel camera makes figures smaller; judge on a phone.

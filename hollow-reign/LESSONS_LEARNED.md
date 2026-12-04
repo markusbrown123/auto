@@ -12,6 +12,7 @@ Add a line when a problem has cost time twice. Prefer a script or test that prev
 | Godot 4.6: a Vector3 on a `source_color` uniform is dropped when the material is duplicated | set tints as `Color` (WB v12) | — |
 | A metric-driven pose fix looked worse (pass 7: a 90° trunk fold) | cap total trunk pitch at 32° (pass 8) | a visual check of one strip before accepting any pose change |
 | Dev walk took a way twice (36 script errors at the winch) | `_using` guard, driver checks `visible` (`103d566`) | regression test queued (TASK_QUEUE 5) |
+| Integration "Retry stands the knight at the checkpoint's anchor" failed while three agents loaded the machine; passes alone at 2ca1b31 | load-sensitive wait, not a code fault | re-run a single failing suite alone before blaming a change |
 | Reflection probes go dark on lavapipe captures | not a real fault signal | judge probes only on the RTX or a phone |
 | Headless runs reach the winch ~600 frames before rendered runs | expected | compare like with like (headless vs headless) |
 | `art/` assets cannot be `load()`ed (`.gdignore`) | `GLTFDocument` | — |

@@ -814,8 +814,11 @@ func _shrine(at: Vector3) -> Node3D:
 	var flame := SphereMesh.new()
 	flame.radius = 0.035
 	flame.height = 0.11
+	flame.radial_segments = 8
+	flame.rings = 4
 	var fm := MeshInstance3D.new()
 	fm.mesh = flame
+	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fm.position = Vector3(0.04, 2.46, -0.12)
 	fm.material_override = Look.glow(fire.lerp(Color(1, 0.95, 0.85), 0.4), 4.0)
 	n.add_child(fm)

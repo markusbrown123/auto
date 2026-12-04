@@ -253,6 +253,8 @@ func add_prop(kind: String, at: Vector3) -> Node3D:
 			var bag := SphereMesh.new()
 			bag.radius = 0.16
 			bag.height = 0.3
+			bag.radial_segments = 10     # (the default sphere is 4,224 triangles, drawn again in each sun shadow pass)
+			bag.rings = 5
 			var mi := MeshInstance3D.new()
 			mi.mesh = bag
 			mi.position = Vector3(0, 0.13, 0)

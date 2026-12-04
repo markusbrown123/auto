@@ -42,8 +42,9 @@ uniform float yard = 0.0;            // (v4) a yard's paving: grime, a walked wa
 uniform sampler2D yard_tex : filter_linear_mipmap, repeat_enable;   // from the world's x and z (broad noise: this texture's alpha)
 uniform float spec_level = 0.5;       // (a roof's slates lower it: tilted to the sun, their sheen was all that showed)
 uniform float vcol = 0.0;             // (v6) a roof's slates: each its own tone, in the vertex colour
+uniform float desat = 0.0;            // (v6) the maps' own colour taken out before the tint (slates and coping of the cream ashlar)
 uniform float way_x = 0.0;
-uniform float water_sky = 0.3;        // how much of the sky standing water mirrors (it has only the sky to mirror, not the walls round it)           // where the walked way runs (world x)
+uniform float water_sky = 0.22;        // how much of the sky standing water mirrors (it has only the sky to mirror, not the walls round it)           // where the walked way runs (world x)
 uniform vec3 emissive : source_color = vec3(0.0);
 
 varying vec3 wpos;
@@ -68,7 +69,8 @@ void fragment() {
 		TANGENT = normalize((VIEW_MATRIX * vec4(su, 0.0)).xyz);
 		BINORMAL = normalize((VIEW_MATRIX * vec4(sv, 0.0)).xyz);
 	}
-	vec3 alb = texture(albedo_tex, uv).rgb * tint * mix(vec3(1.0), COLOR.rgb, vcol);
+	vec3 alb = texture(albedo_tex, uv).rgb;
+	alb = mix(alb, vec3(dot(alb, vec3(0.3, 0.5, 0.2))), desat) * tint * mix(vec3(1.0), COLOR.rgb, vcol);
 	vec3 orm = texture(orm_tex, uv).rgb;
 	vec3 nm = texture(normal_tex, uv).rgb;
 	float r = orm.g + rough_add;
@@ -115,6 +117,7 @@ void fragment() {
 	}
 	float spec = spec_level;
 	float water = 0.0;
+	float far_water = 0.0;
 	if (yard > 0.5 && wnrm.y > 0.6) {
 		float a1 = texture(yard_tex, wpos.xz * 0.027).a;
 		float a2 = texture(yard_tex, wpos.zx * 0.0101 + vec2(0.2, 0.9)).a;
@@ -146,12 +149,15 @@ void fragment() {
 		// covers them (the higher a stone's number the prouder it stands), so a pool's edge is the paving's own
 		float level = ((a1 + a2) * 0.5 - worn * 0.003 - 0.5295) / 0.016;
 		float damp = smoothstep(0.0, 0.3, level);
-		float pud = smoothstep(0.0, 0.1, level - 0.34 - stone * (0.1 + 0.42 * sid));
+		// (v6) far off a pool's edge is drawn softer and its mirror dimmer and less sharp: at a low angle the water showed
+		// the whole sky, and a far pool, most of all one lying in shadow, was a pale blue cut-out with a hard edge
+		far_water = smoothstep(5.0, 28.0, length(VERTEX));
+		float pud = smoothstep(-0.2 * far_water, 0.1 + 0.55 * far_water, level - 0.34 - stone * (0.1 + 0.42 * sid));
 		alb *= mix(1.0, 0.5, damp);
 		r = mix(r, 0.42, damp);
 		// (the water: dark, smooth and flat; what it shows is the sky)
 		alb = mix(alb, vec3(0.03, 0.04, 0.05), pud * 0.88);
-		r = mix(r, 0.04, pud);
+		r = mix(r, 0.04 + 0.16 * far_water, pud);
 		nm = mix(nm, vec3(0.5, 0.5, 1.0), pud);
 		water = pud;
 	}
@@ -161,7 +167,7 @@ void fragment() {
 	METALLIC = orm.b * metal_mul;
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = normal_scale;
-	AO = mix(mix(1.0, ao, ao_amount), water_sky, water);
+	AO = mix(mix(1.0, ao, ao_amount), water_sky * mix(1.0, 0.4, far_water), water);
 	AO_LIGHT_AFFECT = ao_light;
 	EMISSION = emissive;
 }

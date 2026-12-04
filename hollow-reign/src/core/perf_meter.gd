@@ -57,7 +57,7 @@ func report() -> String:
 	lines.append("%s · %s · %s · %dx%d" % [OS.get_model_name(), OS.get_name(), RenderingServer.get_video_adapter_name(),
 		DisplayServer.screen_get_size().x, DisplayServer.screen_get_size().y])
 	var on: Array[String] = []
-	for k: String in ["revised_timing", "new_foes", "rpg2", "story_v2", "rigpass", "worldkit", "probes"]:
+	for k: String in ["revised_timing", "new_foes", "combat_feel", "rpg2", "story_v2", "rigpass", "worldkit", "probes"]:
 		if bool(Game.settings.get(k, false)):
 			on.append(k)
 	lines.append("quality %s · fps cap %s · in testing: %s" % [str(Game.settings.get("quality", "")), str(Game.settings.get("fps", "")),

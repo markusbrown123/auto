@@ -59,6 +59,12 @@ Order of work:
   meets the body, CF30 a spent foe's blade stood clear of the knight in the picture, CF31 the scabbard hangs from the
   belt, CF32 the knight kept further inside the frame, CF33 the seam prompt stands back during a cut, CF34 a broader
   swing trail. The punish section measures the trunk's pitch.
+- [done 2026-12-04] CF38 the combat feel pass is a switch in testing, off by default: Settings > In testing >
+  Combat feel pass (`combat_feel`), or `--combat_feel` for captures; read once a fight (`Duel.setup` sets
+  `FighterRig.feel`). Off, the duel is Phone Test 03's (9c68a31): seven seeded bot fights (`--feeltrace`, every frame's
+  positions, blades, clips, lens and hit-stop, every rules event) are identical line for line to 9c68a31's; on, to
+  3452e26's. The feel suite and `tools/test.sh` turn it on; RTX jobs of the combat feel pass at a later commit need
+  `--combat_feel` among their game arguments.
 - [open] CF23 one cut 0.11 m off (twin blades' second on the Colossus as its right leg comes forward out of a hit):
   hold the foe's feet through a hit reaction. CF35 the knight large and cut at the knees after a step back. CF36 the
   scabbard's length. CF15 knight floor-contact and follow-through pops. Not yet felt on a phone.

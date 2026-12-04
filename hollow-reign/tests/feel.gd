@@ -67,14 +67,18 @@ func _ready() -> void:
 			Game.profile.inventory.append(id)
 		Game.equip(id)
 	Game.settings.quality = 0
+	# the suite measures the combat feel pass, a switch in testing (off by default: Phone Test 03's duel): on for every
+	# fight here (`Duel.setup` reads the setting), and at once for the strokes read before the first fight
+	Game.settings.combat_feel = true
+	FighterRig.feel = true
 	FighterRig.au_in_led = float(_arg("feel_auin", str(FighterRig.au_in_led)))
 	Game.apply_settings()
 	# the 3D picture is not looked at: what is measured is the rigs' own poses, every frame, as they would be drawn (the
 	# software renderer at 1280x720 managed about two frames a second; `--feel_draw` draws them anyway)
 	get_viewport().disable_3d = not OS.get_cmdline_user_args().has("--feel_draw")
-	out["switches"] = {"led": FighterRig.led, "rigpass": SkinDriver.rigpass, "newfoes": FoeProfile.enabled()}
+	out["switches"] = {"led": FighterRig.led, "rigpass": SkinDriver.rigpass, "newfoes": FoeProfile.enabled(), "combat_feel": FighterRig.feel}
 	out["weapon"] = str(Game.profile.equipped.get("weapon", ""))
-	print("feel: timing %s, foes %s, rig %s, weapon %s, body %s" % [FighterRig.led, FoeProfile.enabled(), SkinDriver.rigpass, out.weapon, Game.profile.body])
+	print("feel: timing %s, foes %s, rig %s, combat feel %s, weapon %s, body %s" % [FighterRig.led, FoeProfile.enabled(), SkinDriver.rigpass, FighterRig.feel, out.weapon, Game.profile.body])
 	var only := _arg("feel_only", "recog,latency,buffer,pads,windows,punish")
 	if only.contains("recog"):
 		await _recognition()

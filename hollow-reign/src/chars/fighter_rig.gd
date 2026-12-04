@@ -805,7 +805,7 @@ func clash(world_point: Vector3, hold: float = 0.2) -> void:
 			_pin_blade = Vector3(_pin_blade.x, _pin_blade.y, fwd * (1.0 - i / 5.0)).normalized()
 			_solve(0.0)
 		_pin_t = hold      # (each pose taken above spent a frame of it: a 0.2 s hold was over in 0.07)
-	if owned and mirror < 0.0 and polish:
+	if owned and mirror < 0.0 and polish and feel:
 		# a foe's guard comes across to the meeting point over a few frames (feel pass 3: it was taken in one, a 0.65 m
 		# jump of the point, CF14); the hit-stop is spent showing it arrive rather than starting on it
 		_pin_from_hand = from_hand
@@ -1715,7 +1715,7 @@ var _raw_r := Vector3.ZERO          # the blade before the wielder's own clearan
 var _drawn_raw_r := Vector3.ZERO
 func _pose() -> void:
 	_pdt = get_process_delta_time()
-	if owned and polish:
+	if owned and polish and feel:
 		var fr := Engine.get_process_frames()
 		if fr == _pdt_frame:
 			_pdt = 0.0
@@ -1754,7 +1754,7 @@ func _pose() -> void:
 			var u := smoothstep(0.0, 1.0, _pin_in)
 			_hand = _pin_from_hand.lerp(_pin_hand, u)
 			_blade = _pin_from_blade.slerp(_pin_blade, u).normalized() if _pin_from_blade.dot(_pin_blade) > -0.99 else _pin_blade
-		if _pin_t <= 0.0 and owned and mirror < 0.0 and polish:
+		if _pin_t <= 0.0 and owned and mirror < 0.0 and polish and feel:
 			# (and let go of as it was taken: the guard came back to its own place in one frame, 0.2 m of hand and
 			# 0.26 m of point, at the end of a blade lock, feel pass 5, CF24)
 			_pin_out = 0.0
@@ -2001,7 +2001,7 @@ func _fit_props(hands: Dictionary) -> void:
 		dir = _clear_blade(hands.r, dir, weapon_len, caps + ([] if two_handed else _arm_caps("Left")) + ([_arm_caps("Right")[0]] if parts != null and not two_handed else []))
 	if shield and _pin_t <= 0.0:
 		dir = _clear_shield(hands.r, dir, weapon_len)
-	if owned and mirror < 0.0 and polish and _pin_t <= 0.0 and mode != Mode.DEAD:
+	if owned and mirror < 0.0 and polish and feel and _pin_t <= 0.0 and mode != Mode.DEAD:
 		# the turn the clearances of the wielder's own body give a foe's blade changes no faster than CLEAR_RATE: two of
 		# them pushing a wind-up's blade different ways, one after the other, swung its point 0.45 m in a frame (feel pass
 		# 4, CF21: the Hollow Soldier's ss_cut_r2 coming past its own arm)
@@ -2014,7 +2014,7 @@ func _fit_props(hands: Dictionary) -> void:
 		dir = (dev * raw).normalized()
 	elif mirror < 0.0:
 		_clear_q = Quaternion.IDENTITY
-	if owned and mirror < 0.0 and polish and _pin_t <= 0.0:
+	if owned and mirror < 0.0 and polish and feel and _pin_t <= 0.0:
 		# a foe out of its blow (reeling from a cut, spent, going back to guard) does not lay its blade through the knight
 		# who has stepped in to cut it: the blade is stood up out of the knight's body, eased in and out (feel pass: the
 		# Gate Colossus' hit reactions laid its greatsword through the trunk of a knight cutting at 1.5 m for 15 frames)
@@ -2049,7 +2049,7 @@ func _fit_props(hands: Dictionary) -> void:
 		_dir_r_unstood = dir
 		if _stand_w > 0.0:
 			dir = dir.slerp(Vector3.UP, _stand_w)
-	if polish and _pin_t <= 0.0 and mode != Mode.DEAD:
+	if polish and feel and _pin_t <= 0.0 and mode != Mode.DEAD:
 		# a blade turns no faster than its point can travel: where two poses' clearances of the wielder's own body
 		# disagreed (a long blade brought round from behind the back, or lifted past the head), it flipped 50-130 deg in
 		# one frame (feel pass: 1-2.7 m one-frame jumps of a greatsword's point on the way back to guard; 0.9 m in the
@@ -2432,7 +2432,7 @@ func _update_trail() -> void:
 	var width := (0.08 if heavy else 0.055) * scale.x
 	var strength := 0.7 if heavy else 0.55
 	var near := 0.009
-	if owned and mirror > 0.0:
+	if owned and feel and mirror > 0.0:
 		# (the knight's own cut: twice as broad and brighter. A thin dark sword over pale paving read as a needle, and
 		# its stroke as nothing at all: feel pass 8)
 		width *= 2.2
@@ -2646,15 +2646,15 @@ func _xfade(dur: float) -> void:
 	# A change begun after this frame's pose was already taken (a clash pins the guard to the contact, then the foe's
 	# counter starts in the same frame) eases from the blade and skeleton as last drawn, not from the pose taken
 	# mid-frame that was never shown: that jumped the Colossus' hand 0.6 m at the counter's first frame (CF24).
-	var mid := owned and polish and _pdt_frame == Engine.get_process_frames()
+	var mid := owned and polish and feel and _pdt_frame == Engine.get_process_frames()
 	_xf_dir_r = _drawn_dir_r if mid else _last_dir_r
 	var unstood := _drawn_unstood if mid else _dir_r_unstood
-	if owned and mirror < 0.0 and polish and _stand_w > 0.0 and unstood != Vector3.ZERO:
+	if owned and mirror < 0.0 and polish and feel and _stand_w > 0.0 and unstood != Vector3.ZERO:
 		# (from the blade as the pose had it before it was stood out of the knight's way: the stand is still applied on
 		# top, so starting from the stood blade lifted it twice, 0.29 m in a frame on the way back to guard, CF21)
 		_xf_dir_r = unstood
 	var raw := _drawn_raw_r if mid else _raw_r
-	if owned and mirror < 0.0 and polish and mode != Mode.DEAD and raw != Vector3.ZERO:
+	if owned and mirror < 0.0 and polish and feel and mode != Mode.DEAD and raw != Vector3.ZERO:
 		# (and before its own clearances: those are turned on top at no more than CLEAR_RATE, from the turn they gave
 		# the frame before, so starting from the cleared blade turned it by them twice, 0.45 m at the Colossus' change
 		# from a hit back to guard, CF24)
@@ -2705,7 +2705,7 @@ func _au_begin(label: String, strike_from: float, hit_at: float, finish: String)
 		_xfade(clampf(float(_au.wu) * 0.6, 0.12, 0.3))      # (into a clip that is already moving through its wind-up)
 	elif mirror < 0.0 and strike_from > 0.05 and polish:
 		_xfade(_au_gather(strike_from))      # (the whole gather is the change of pose: nothing is snapped into)
-	elif led and polish and mirror > 0.0 and strike_from <= 0.05:
+	elif led and polish and feel and mirror > 0.0 and strike_from <= 0.05:
 		_xfade(float(_au.hit) * au_in_led)
 	else:
 		_xfade(minf(AU_IN, float(_au.hit) * 0.45) if strike_from <= 0.05 else minf(AU_IN_FOE, strike_from * 0.5))
@@ -2830,7 +2830,7 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 	var hc: Dictionary = skin.clip_hand(n, tc, "Right", float(_au.roll))
 	_au.reach = -(hc.p.z + hc.axis.z * weapon_len * 0.8)
 	_au.pitch = 0.0
-	if owned and polish and label != "thrust" and ((mirror < 0.0 and strike_from > 0.05) or (mirror > 0.0 and led)):
+	if owned and polish and feel and label != "thrust" and ((mirror < 0.0 and strike_from > 0.05) or (mirror > 0.0 and led)):
 		# a clip cuts at its wielder's own shoulder height, which on a big foe is over the knight's head (and a high cut
 		# of the knight's over a man's): the fighter bows into the blow until the blade at contact comes through the
 		# opponent's chest (feel pass 3, CF13: the rules scored the Sentinel's and the Colossus' sweeps as hits with the
@@ -2845,7 +2845,7 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 			var piv := Vector3(0, AU_PITCH_PIVOT, 0)
 			_au.pc = piv + bow * (pc - piv)
 			_au.pa = piv + bow * (hc.p - piv)
-	elif owned and polish and label != "thrust" and mirror > 0.0:
+	elif owned and polish and feel and label != "thrust" and mirror > 0.0:
 		# (a cut not led by the duel, such as one buffered through a sidestep, is not bowed, but still reaches)
 		_au.pc = hc.p + hc.axis * weapon_len * 0.8
 		_au.pa = hc.p
@@ -3564,7 +3564,7 @@ func _holster(side: String) -> Array:
 		# on the ground like a pole and dragged at the heel. It is slung at a slant, the chape behind the calf, and the
 		# slant is flattened further whenever the hips come down (a stance, a stoop) so the point stays a shin above the floor.
 		hang = (ht * Vector3(sx * 0.12, -0.6, 0.79)).normalized()
-		if owned and combat_steps:
+		if owned and feel and combat_steps:
 			# (in a fight it hangs from the belt, it is not bolted to the pelvis: turned with the hips' facing only, and
 			# swung no faster than SCAB_RATE. Pitched with the pelvis it stood out level behind a lunging knight, a pole
 			# longer than his trunk, and snapped between level and slanted from cut to cut: feel pass 8)
@@ -3575,7 +3575,7 @@ func _holster(side: String) -> Array:
 		if hang.y < least:
 			var flat := Vector3(hang.x, 0, hang.z).normalized()
 			hang = (flat * sqrt(maxf(1.0 - least * least, 0.0)) + Vector3.UP * least).normalized()
-		if owned and combat_steps:
+		if owned and feel and combat_steps:
 			if _scab_dir != Vector3.ZERO and _scab_frame != Engine.get_process_frames():
 				var turn := _scab_dir.angle_to(hang)
 				if turn > SCAB_RATE * _pdt and turn < 1.2:
@@ -3729,6 +3729,13 @@ const AU_COMBOS := {
 # ================================================================ motion polish: stance, planted feet, dodge, roll, road walk
 ## `--oldanim` (or `FighterRig.polish = false`) keeps what was there before this pass, for comparison.
 static var polish: bool = not OS.get_cmdline_user_args().has("--oldanim")
+## The combat feel pass (docs/BUG_REGISTER.md CF1-CF37, feel passes 1-8): cuts landing on the body, the body and leg
+## spacing, foes' blades kept clear of the knight, the lens keeping the two apart, sparks where the blade meets, the
+## broader trail. In testing: Settings > In testing > Combat feel pass (`Game.settings.combat_feel`) or `--combat_feel`,
+## read once at the start of each fight (`Duel.setup`). Off, the duel is Phone Test 03's (9c68a31).
+static var feel: bool = OS.get_cmdline_user_args().has("--combat_feel")
+static func feel_asked() -> bool:
+	return OS.get_cmdline_user_args().has("--combat_feel") or bool(Game.settings.get("combat_feel", false))
 var ground := Callable()      # (world x, world z) -> world height of the ground there; unset: the flat floor the rig stands on
 const STANCE := {"ss": "ss_idle", "th": "th_idle", "dw": "dw_idle"}
 const DODGE_CLIP := {"ss": "ss_dodge", "th": "th_dodge", "dw": "dw_dodge"}
@@ -4026,7 +4033,7 @@ func trunk_pitch() -> float:
 func _feet_short() -> void:
 	var want := 0.0
 	var drive := 0.0
-	if owned and mirror > 0.0 and _au.has("pc"):
+	if owned and feel and mirror > 0.0 and _au.has("pc"):
 		var w := smoothstep(float(_au.from), float(_au.hit), _au_t)
 		var lim := -(_au.pc as Vector3).z - STRIDE_BEHIND
 		var rise := 0.0

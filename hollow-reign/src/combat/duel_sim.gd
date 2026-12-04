@@ -32,6 +32,9 @@ const BUFFER_TIME := 0.18
 ## A swipe or tap made in the last BUFFER_DODGE of a sidestep or roll is thrown as it ends: the counter-cut after a dodge
 ## (feel pass: a swipe made half-way through a 0.55 s sidestep was dropped, `tests/feel.gd`).
 const BUFFER_DODGE := 0.4
+## The end-of-dodge buffer in use: BUFFER_DODGE with the combat feel pass (in testing, set by `Duel.setup`), else the
+## ordinary BUFFER_TIME, as in Phone Test 03.
+var dodge_buffer := BUFFER_TIME
 ## Free cutting. A cut's time is the weapon's swing stat; its blade lands at CONTACT_FRAC of it, and from CANCEL_FRAC
 ## on, the rest (the recovery) is cut short by a queued swipe or dodge, or by the shield going up: so a flurry lands
 ## one cut every swing_time * CANCEL_FRAC seconds (0.22 s with a 0.26 s sword, 0.39 s with a 0.46 s greatsword).
@@ -689,7 +692,7 @@ func _tick_player(dt: float) -> void:
 			p_shield_idle = 0.0
 			_emit(&"shield_charges", {"left": p_shield, "max": p_shield_max})
 		_set_p(P.FREE, 0.0)
-		if not p_buffer.is_empty() and time - p_buffer.t <= (BUFFER_SWING if was == P.SWING else (BUFFER_DODGE if was == P.DODGE else BUFFER_TIME)):
+		if not p_buffer.is_empty() and time - p_buffer.t <= (BUFFER_SWING if was == P.SWING else (dodge_buffer if was == P.DODGE else BUFFER_TIME)):
 			var b := p_buffer
 			p_buffer = {}
 			if not p_queue.is_empty():

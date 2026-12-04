@@ -18,7 +18,7 @@ var settings: Dictionary = {
 	"haptic_strength": 1.0, "swipe_sens": 1.0, "sub_size": 1, "sub_bg": true, "reduce_motion": false, "chatter": true,
 	"shake": 1.0, "assist": false, "hints": true, "reduce_flash": false, "cine": false, "cine_road": false, "pad_opacity": 0.2,
 	"revised_timing": false, "rpg2": false, "story_v2": false, "new_foes": false,
-	"rigpass": false, "worldkit": false, "probes": false, "perf_hud": false,
+	"rigpass": false, "worldkit": false, "probes": false, "perf_hud": false, "combat_feel": false,
 }
 var rng := RandomNumberGenerator.new()
 var just_died := false         # set on death, consumed by the sanctuary

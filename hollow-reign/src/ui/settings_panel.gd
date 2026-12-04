@@ -34,6 +34,7 @@ const ROWS := [
 	["cine", "Cinematic duel", "toggle", "Ashen Sentinel only: prerecorded footage, live rules"],
 	["revised_timing", "Revised combat timing", "toggle", "Enemy attacks follow their animation, with paired hit reactions. Applies from the next fight."],
 	["new_foes", "New enemy behaviour", "toggle", "Chapter I foes fight with their own styles; best with Revised combat timing"],
+	["combat_feel", "Combat feel pass", "toggle", "Cuts land on the body, fighters keep their footing apart, foes' blades stay clear of the knight, hit sparks where the blade meets, wider sword trail. Applies from the next fight."],
 	["rpg2", "Progression v2", "toggle", "Eight equipment categories, weapon cores, relic sockets and Orren's five services; gold is the only currency. Nothing held is lost."],
 	["rigpass", "New animation", "toggle", "New walking, turns, idles and hand placement on the knights. Applies from the next scene."],
 	["worldkit", "Rebuilt fortress", "toggle", "The winch yard, barbican and gate passage built from real stone and machinery. Applies the next time the Courtyard loads."],

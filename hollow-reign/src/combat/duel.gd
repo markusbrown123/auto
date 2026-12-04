@@ -376,6 +376,8 @@ var _blend_from := Transform3D.IDENTITY
 var _blend_fov := 50.0
 
 func setup(foe_id: String, opts: Dictionary = {}) -> void:
+	# the combat feel pass (in testing, `--combat_feel`), read once a fight like the foes' profiles below
+	FighterRig.feel = FighterRig.feel_asked()
 	foe = FoeProfile.foe(foe_id)      # its behaviour profile when those are on (in testing, `--newfoes`), else as stored
 	var region: Dictionary = Db.region_by_id.get(foe.region, Db.regions[0])
 	place = opts.get("place", {})
@@ -479,11 +481,14 @@ func setup(foe_id: String, opts: Dictionary = {}) -> void:
 	training = bool(opts.get("training", false)) or bool(opts.get("lesson", false))
 	_lesson = 0 if opts.get("lesson", false) else -1
 	sim.setup(Game.stats(), foe, int(opts.get("seed", 0)), o)
+	sim.dodge_buffer = DuelSim.BUFFER_DODGE if FighterRig.feel else DuelSim.BUFFER_TIME
 	for ua: String in OS.get_cmdline_user_args():
 		if ua.begins_with("--foehp="):
 			_dev_hp = float(ua.trim_prefix("--foehp="))      # (dev) a fight that is over in a blow or two: captures of what follows it
 	player_rig.combo_book = sim.combos      # the rig gives each known combo its own choreography
 	sim.ev.connect(_on_ev)
+	if _feel_trace:
+		_trace_begin()
 	if opts.get("autoplay", false):
 		bot = DuelBot.new(sim, int(opts.get("bot_style", DuelBot.Style.SLOPPY)), 5)
 	Sfx.ambience(str(region.amb))
@@ -770,7 +775,7 @@ func _process(delta: float) -> void:
 			hud.update_bars(sim, delta)
 			if hud.prompt != null:
 				# (the seam to cut along stands back while a cut is in the air and comes up again for the next choice)
-				hud.prompt.quiet = FighterRig.owned and sim.p_state == DuelSim.P.SWING and sim.rift_dir != "" and sim.boss_open()
+				hud.prompt.quiet = FighterRig.owned and FighterRig.feel and sim.p_state == DuelSim.P.SWING and sim.rift_dir != "" and sim.boss_open()
 			if sim.rift_dir != "":
 				hud.rift.position = cam.unproject_position(foe_rig.chest_point()) - hud.rift.size * 0.5
 		Stage.FINISHER:
@@ -804,17 +809,17 @@ func _footwork(dt: float) -> void:
 				f_back_t = (1.7 if sim.b_far else float(foot.keep) * KEEP_CLOSE / late)
 			DuelSim.B.WINDUP:
 				# step to exactly striking distance, so the blade arrives where the knight is
-				f_back_t = clampf(foe_rig.reach() + 0.22 - gap - p_back, 0.8 + 0.35 * float(foe.rig.scale) - gap - p_back, 1.4) if foe_rig is FighterRig else 0.05
+				f_back_t = clampf(foe_rig.reach() + 0.22 - gap - p_back, (0.8 + 0.35 * float(foe.rig.scale) - gap - p_back) if FighterRig.feel else -1.0, 1.4) if foe_rig is FighterRig else 0.05
 				# (was held at -1.0: a man-sized foe then stood 1.5 m off to a blow that reaches 1.33, and its blade stopped
 				# 0.25-0.35 m in front of a knight the rules had just hit: `tests/feel.gd`)
-				if FighterRig.owned and foe_rig is FighterRig and (player_rig.blocking or sim.p_state == DuelSim.P.PARRY):
+				if FighterRig.owned and foe_rig is FighterRig and ((player_rig.blocking and (FighterRig.feel or player_rig.shield != null)) or (FighterRig.feel and sim.p_state == DuelSim.P.PARRY)):
 					# (the board, the guarding blade or the parry is met, not the body behind it: since the foe steps to its
 					# true striking distance, a parried blade otherwise stopped at the knight's neck)
 					f_back_t = minf(f_back_t + SHIELD_OUT * player_rig.scale.y, 1.4)
 				_strike_back = f_back_t
 			DuelSim.B.RECOVER:
 				f_back_t = 1.7 if sim.b_far else 0.1
-				if FighterRig.owned and not sim.b_far:
+				if FighterRig.owned and FighterRig.feel and not sim.b_far:
 					# a spent foe recovers where its blow left it: walking back to its distance meanwhile put a knight who had
 					# dodged 1.8 m out of the first cut, which then landed 0.8 m short (feel pass 3)
 					f_back_t = minf(f_back_t, f_back)
@@ -827,12 +832,12 @@ func _footwork(dt: float) -> void:
 			f_back_t = maxf(f_back_t, _strike_back)
 		p_back_t = lerpf(p_back_t, 0.0, 1.0 - exp(-dt * 1.6))
 		f_back_t = minf(f_back_t, 2.2)
-		if sim.boss_open() and not sim.b_far and sim.p_state in [DuelSim.P.FREE, DuelSim.P.SWING]:
+		if FighterRig.feel and sim.boss_open() and not sim.b_far and sim.p_state in [DuelSim.P.FREE, DuelSim.P.SWING]:
 			# an opening: pressed to cutting range (the reach of the knight's recent cuts, or the weapon's own before any)
 			p_back_t = minf(p_back_t, _cut_back(_cut_reach if _cut_reach > 0.0 else player_rig.reach()))
-		elif sim.b_state in [DuelSim.B.IDLE, DuelSim.B.WINDUP] and sim.p_state != DuelSim.P.SWING:
+		elif FighterRig.feel and sim.b_state in [DuelSim.B.IDLE, DuelSim.B.WINDUP] and sim.p_state != DuelSim.P.SWING:
 			p_back_t = maxf(p_back_t, 0.0)      # the opening is over: the knight gives back the ground (a wind-up swung through one left standing close)
-		if foe_rig is FighterRig:
+		if FighterRig.feel and foe_rig is FighterRig:
 			(foe_rig as FighterRig).clear_spent = sim.boss_open() and (p_back < -0.25 or sim.p_state == DuelSim.P.SWING)
 	# (a knight who steps in to cut during the wind-up closes at 6 a second: the foe makes its room as fast, or its
 	# blade, measured for the distance it wanted, came down a pace beyond them)
@@ -845,13 +850,13 @@ func _footwork(dt: float) -> void:
 	else:
 		_p_react = []
 		var rem: float = float(sim.p_swing.get("contact", 0.0)) - sim.p_elapsed
-		if stage == Stage.FIGHT and sim.p_state == DuelSim.P.SWING and not sim.p_swing.get("landed", true) and rem > 0.0 and p_back_t < p_back:
+		if FighterRig.feel and stage == Stage.FIGHT and sim.p_state == DuelSim.P.SWING and not sim.p_swing.get("landed", true) and rem > 0.0 and p_back_t < p_back:
 			# the step into a cut arrives with the blade
 			p_back += maxf((p_back_t - p_back) * minf(1.0, dt / maxf(rem, dt)), -STEP_IN_MAX * dt)
 		else:
 			# (into an opening the knight closes at once: the first cut of a punish otherwise landed from 0.5-1.4 m out)
-			p_back = lerpf(p_back, p_back_t, 1.0 - exp(-dt * (OPEN_IN if (FighterRig.owned and sim.boss_open() and p_back_t < p_back) else 6.0)))
-	if FighterRig.owned and stage == Stage.FIGHT and foe_rig is FighterRig and player_rig is FighterRig:
+			p_back = lerpf(p_back, p_back_t, 1.0 - exp(-dt * (OPEN_IN if (FighterRig.owned and FighterRig.feel and sim.boss_open() and p_back_t < p_back) else 6.0)))
+	if FighterRig.owned and FighterRig.feel and stage == Stage.FIGHT and foe_rig is FighterRig and player_rig is FighterRig:
 		# the two bodies never stand in each other: the knight stops (or is put back) where the trunks, a shoulder's width
 		# each, are BODY_ROOM apart over the ground, whatever the cut, the lean or the foe's step (feel pass 3, CF17: the
 		# knight pressed into the Sentinel during combos, up to 0.14 m inside the foe with twin blades)
@@ -916,7 +921,7 @@ const COMMIT := 0.45          # seconds before its blow lands from which a foe n
 
 ## The foe's blow is on its way (its last COMMIT of warning, until the blade has stopped).
 func _blow_committed() -> bool:
-	if stage != Stage.FIGHT:
+	if stage != Stage.FIGHT or not FighterRig.feel:
 		return false
 	if sim.b_state == DuelSim.B.WINDUP and sim.b_t <= COMMIT:
 		return sim.p_state != DuelSim.P.DODGE or sim.dodge_will_clear()      # (a dodge the rules will not count is followed: the blow finds the knight)
@@ -1005,7 +1010,7 @@ func _cut_point() -> Vector3:
 	var a1: Vector3 = player_rig.blade_tip()
 	var c: Vector3 = foe_rig.chest_point()
 	var ab := a1 - a0
-	if FighterRig.owned and foe_rig is FighterRig and (foe_rig as FighterRig).skin != null and (foe_rig as FighterRig).skin.ok:
+	if FighterRig.owned and FighterRig.feel and foe_rig is FighterRig and (foe_rig as FighterRig).skin != null and (foe_rig as FighterRig).skin.ok:
 		# where the blade meets the body: on the surface of whichever part of the figure (trunk, arm, thigh, as wide as
 		# its armour is drawn) the blade is in or nearest, at the place along the blade nearest that part's middle line.
 		# (It was always within a hand of the chest, whatever the blade's height: a cut at the hip sparked a metre above
@@ -1136,18 +1141,21 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"parry_failed":
 			hud.toast({"dir": "WRONG LINE", "late": "TOO EARLY", "unparryable": "CANNOT BE PARRIED"}.get(str(d.get("why", "")), "MISSED"), Color("#d23a2a"), 0.7)
 		&"boss_combo":
-			if randf() < 0.5:
+			if _randf() < 0.5:
 				ring_dir = -ring_dir       # comes at you from the other side
 		&"player_swing":
 			# step in until the blade will reach the body
 			player_rig.cut_open = bool(d.get("open", false))
 			player_rig.swing(DuelSim.dir_vec(d.dir), d.time, str(d.get("finish", "")))
-			if _in_tick and FighterRig.owned:
+			if _in_tick and FighterRig.owned and FighterRig.feel:
 				# (a cut buffered through a dodge or another cut starts at the end of the rules' own tick and has had none
 				# of this frame's time: its clip, a frame ahead, was through the body the frame before the cut landed)
 				player_rig.cut_late()
 			# (after the swing: the reach is that of the cut chosen; into a raised guard the blade is met in front of the body)
-			p_back_t = _cut_back(player_rig.reach() + (0.0 if d.get("open", false) else GUARD_MEET * float(foe.rig.scale)))
+			if FighterRig.feel:
+				p_back_t = _cut_back(player_rig.reach() + (0.0 if d.get("open", false) else GUARD_MEET * float(foe.rig.scale)))
+			else:
+				p_back_t = clampf(player_rig.reach() + 0.18 * float(foe.rig.scale) - gap - f_back, -1.1, 0.3)
 			_cut_reach = player_rig.reach() if _cut_reach < 0.0 else lerpf(_cut_reach, player_rig.reach(), 0.5)
 			Sfx.play_after(float(d.time) * 0.32, "swing", -4.0 if not d.get("tired", false) else -8.0, 1.25 - float(d.time) * 0.8)      # with the cut, not the gather
 			if str(d.get("finish", "")) != "" or float(d.time) >= 0.4:
@@ -1158,7 +1166,7 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"player_dodge":
 			director.cue("reposition", {"t": 0.7, "amt": 0.9})
 			p_side_owed += float(d.side) * 1.25     # a real step across the ground, not a lean
-			if sim.b_state != DuelSim.B.WINDUP or sim.dodge_will_clear():
+			if FighterRig.feel and (sim.b_state != DuelSim.B.WINDUP or sim.dodge_will_clear()):
 				p_back_t = maxf(p_back_t, DODGE_BACK)   # and a little back off the line, out from under a sweep
 			player_rig.dodge(float(d.side))
 			fx.dust(_feet(player_rig), 5, null, 0.8)
@@ -1170,7 +1178,7 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			fx.dust(_feet(player_rig), 8)
 			Sfx.play("roll", -2.0)
 			_knight_voice("effort", -5.0)
-			if randf() < 0.4:
+			if _randf() < 0.4:
 				# now and then the breath is heard as they come up out of it
 				get_tree().create_timer(0.85).timeout.connect(func(): _knight_voice("breath", -4.0))
 			_lesson_defended(_lesson_step("roll") if _lesson >= 0 and _lesson_kind() == "roll" else -9)
@@ -1339,20 +1347,21 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 				fx.element(str(p_elem), at, Vector3.UP)
 			foe_rig.flash(1.0 if crit else 0.6)
 			var wt := weapon_weight()
+			var fw := FighterRig.feel      # (the weight is the combat feel pass's; without it every weapon lands alike)
 			if foe_rig is FighterRig:
-				(foe_rig as FighterRig).flinch(cut, (0.75 if crit else 0.55) * lerpf(0.85, 1.25, wt), player_rig.cut_now())      # the body gives to the cut (the packs' hit reactions)
-			Sfx.play("hit_armor", (-2.0 if crit else -5.0) + 2.0 * wt, (1.0 + 0.04 * int(d.get("combo", 1))) * lerpf(1.12, 0.86, wt))
+				(foe_rig as FighterRig).flinch(cut, (0.75 if crit else 0.55) * (lerpf(0.85, 1.25, wt) if fw else 1.0), player_rig.cut_now())      # the body gives to the cut (the packs' hit reactions)
+			Sfx.play("hit_armor", (-2.0 if crit else -5.0) + (2.0 * wt if fw else 0.0), (1.0 + 0.04 * int(d.get("combo", 1))) * (lerpf(1.12, 0.86, wt) if fw else 1.0))
 			if crit:
 				Sfx.play("hit_flesh", -6.0)
 			# short: a flurry must not be held up by its own hits; a heavy blade's hit is held longer and shakes more
-			hitstop((0.03 if crit else 0.016) * lerpf(0.75, 2.6, wt))
-			shake((0.22 if crit else 0.12) * lerpf(0.7, 1.9, wt))
+			hitstop((0.03 if crit else 0.016) * (lerpf(0.75, 2.6, wt) if fw else 1.0))
+			shake((0.22 if crit else 0.12) * (lerpf(0.7, 1.9, wt) if fw else 1.0))
 			if d.get("counter", false):
 				hud.toast("COUNTER  ×%.1f" % DuelSim.COUNTER_MULT, UI.GOLD, 0.8)
 				Sfx.play("parry_perfect", -6.0, 1.25)
 				_ring(at, Color(1.0, 0.85, 0.5), 1.0, 0.3)
 				hitstop(0.09)
-			Game.haptic(roundi((18 if crit else 10) * lerpf(0.8, 2.2, wt)), lerpf(0.45, 0.85, wt))
+			Game.haptic(roundi((18 if crit else 10) * (lerpf(0.8, 2.2, wt) if fw else 1.0)), lerpf(0.45, 0.85, wt) if fw else 0.5)
 			hud.combo(int(d.get("combo", 1)))
 			if _lesson >= 0:
 				_lesson_hit(d)
@@ -1625,6 +1634,46 @@ func _begin_finisher(d: Dictionary) -> void:
 		if foe.boss:
 			Sfx.play("bell", -3.0, 0.8))
 	get_tree().create_timer(1.6).timeout.connect(func(): Sfx.sting("sting_victory", -2.0, "victory"))
+
+## (dev, `--feeltrace`) one line a frame (TR) of where both fighters, their blades, their clips and the lens are, and one
+## per rules event (TE) with where a landed cut's effect is put. The duel's own chances (`_randf`) and the rigs' idle
+## easing are seeded, so the same bot fight on two builds can be diffed line by line (the combat feel switch, `FighterRig.feel`).
+static var _feel_trace := OS.get_cmdline_user_args().has("--feeltrace")
+var _tr0 := 0
+var _tr_rng := RandomNumberGenerator.new()
+## The duel's own chances (which way the foe circles, a breath after a roll): seeded with `--feeltrace` (the global
+## numbers are also drawn by the effects and the sound, not always in the same order).
+func _randf() -> float:
+	return _tr_rng.randf() if _feel_trace else randf()
+func _trace_begin() -> void:
+	_tr_rng.seed = 7
+	_tr0 = Engine.get_process_frames()
+	var i := 0
+	for r in [player_rig, foe_rig]:
+		if r is FighterRig:
+			i += 1
+			r._rng_ease = RandomNumberGenerator.new()
+			r._rng_ease.seed = i
+	get_tree().process_frame.connect(_trace_tick)      # (before this frame's nodes: the state the last frame left)
+	sim.ev.connect(func(n: StringName, d: Dictionary):
+		if n in [&"poise", &"shield_charges"]:
+			return
+		var at := ("at " + _trace_v(_cut_point())) if n == &"boss_hit" else ""
+		print("TE f%d t%.3f %s %s %s" % [Engine.get_process_frames() - _tr0, sim.time, n, str(d.get("result", d.get("dir", ""))), at]))
+
+func _trace_v(v: Vector3) -> String:
+	return "%.4f,%.4f,%.4f" % [v.x, v.y, v.z]
+
+func _trace_tick() -> void:
+	if not is_inside_tree() or not (player_rig is FighterRig) or not (foe_rig is FighterRig):
+		return
+	var k: FighterRig = player_rig
+	var f: FighterRig = foe_rig
+	print("TR f%d %s t%.3f b%s p%s | k %s y%.4f tip %s %s@%.3f | f %s y%.4f tip %s %s@%.3f | cam %s fov %.3f | stop %.3f trauma %.3f" % [
+		Engine.get_process_frames() - _tr0, Stage.keys()[stage], sim.time, DuelSim.B.keys()[sim.b_state], DuelSim.P.keys()[sim.p_state],
+		_trace_v(k.global_position), k.rotation.y, _trace_v(k.blade_tip()), k.skin.clip if k.skin else "-", k.skin.clip_t if k.skin else 0.0,
+		_trace_v(f.global_position), f.rotation.y, _trace_v(f.blade_tip()), f.skin.clip if f.skin else "-", f.skin.clip_t if f.skin else 0.0,
+		_trace_v(cam.global_position) if cam else "-", cam.fov if cam else 0.0, _freeze, _trauma])
 
 var _dev_hp := 0.0
 ## (dev, `--bladelog`) every frame the foe's blade is inside the knight: how near the blade passes the line of the

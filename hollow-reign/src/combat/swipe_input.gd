@@ -44,8 +44,12 @@ var _quad := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vecto
 var _quad_c := PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE])
 var _quad_uv := PackedVector2Array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
 var _trails_live := false
+## A stroke near a boundary is read a little later (above): the combat feel pass, a switch in testing, read once as the
+## fight's controls are made (`FighterRig.feel_asked`; the duel and the cinematic duel both). Off: decided at once.
+var decide_late := false
 
 func _ready() -> void:
+	decide_late = FighterRig.feel_asked()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	_tr_idx.resize(TRAIL_SLOTS)
@@ -98,7 +102,7 @@ func _gui_input(e: InputEvent) -> void:
 			# One stroke is one cut, however long it is. Without lifting the
 			# finger, only a clear change of direction (a zig-zag) chains another.
 			if s.last == Vector2.ZERO or v.dot(s.last) < 0.3:
-				if _near_edge(d):
+				if decide_late and _near_edge(d):
 					s.pend = _now()      # (a thumb's arc starts off its chord: a little more of the stroke decides it)
 					return
 				_decide(s, e.position, false)

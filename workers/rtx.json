@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T20:15:29Z",
+ "updated_utc": "2026-12-04T20:16:53Z",
  "state": "working",
  "job": "1204_195525_wb_v13b_duel",
  "attempt": 1,
  "claimed": true,
  "priority": 7,
- "stage": "import",
- "stage_started_utc": "2026-12-04T20:13:42Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T20:16:52Z",
+ "total": 1499,
+ "unit": "frames",
+ "phase": "scene_init"
 }

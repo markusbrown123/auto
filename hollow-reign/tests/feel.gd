@@ -310,8 +310,6 @@ func _lens_sample() -> void:
 	_lens.feet += 0 if bool(s.kfeet) else 1
 	_lens.head += 0 if bool(s.fhead) else 1
 	_lens.turn = maxf(float(_lens.turn), dt.director.turn_now)
-	if OS.has_environment("HR_LENS_DBG") and (float(s.kh) > 1.0 or not bool(s.kfeet) or int(s.read) == 0):
-		print("LDBG f%d %s %s shot %s kh %.2f klo %.2f kd %.2f bear %.0f why %s fov %.0f wide %.2f gap %.2f pside %.2f" % [Engine.get_process_frames(), DuelSim.B.keys()[dt.sim.b_state], DuelSim.P.keys()[dt.sim.p_state], dt.director.shot, s.kh, s.klo, s.kd, s.bear, s.why, dt.cam.fov, dt.director._wide, dt.gap, dt.p_side])
 	if int(s.read) >= 0:
 		_lens.wind += 1
 		_lens.read += int(s.read)

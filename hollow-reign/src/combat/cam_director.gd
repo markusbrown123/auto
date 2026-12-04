@@ -709,8 +709,8 @@ func _combat_move(c: Dictionary, back: float, round: float, lift: float, dfov: f
 ## `--oldlens` films the pass-10 lens.
 static var old_lens: bool = OS.get_cmdline_user_args().has("--oldlens")
 const DUEL := {
-	"humanoid": {"r": 3.5, "y": 1.0, "fov": 44.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.5},
-	"giant": {"r": 3.5, "y": 0.9, "fov": 48.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.5},
+	"humanoid": {"r": 3.5, "y": 1.0, "fov": 44.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.1},
+	"giant": {"r": 3.5, "y": 0.9, "fov": 48.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.1},
 }
 const AIM := 0.0              # the aim's lean toward the knight (share of the angle the two take up; negative: toward the foe)
 const FEET := 0.76            # the knight's feet this share of the half-frame under its middle
@@ -729,6 +729,9 @@ const APART_FROM := 2.1       # metres between the two from which the circle gro
 const APART_GAIN := 0.6
 const APART_MAX := 1.8
 const TURN_MAX := 90.0        # degrees a second the view turns, at most
+const HEAD_ROOM := 0.4        # metres (a man-sized foe's) of room over the foe's head
+const HEAD_BACK := 0.3        # m/s that room comes down after the foe has stood taller
+var _head_top := 0.0          # metres up: the highest the foe's head has lately been
 const TIP_BACK := 0.25        # radians a second the room over a raised blade is given back
 const FOOT_NEAR := 0.5        # metres nearer the lens than his middle the knight's leading foot is taken to be
 var _tip_top := 0.0           # radians up from the lens: the highest the foe's point has lately been in a wind-up
@@ -792,7 +795,9 @@ func _duel_station(back: float, round: float, lift: float, dfov: float) -> Dicti
 	var k_off := maxf(minf(Vector2(pos.x, pos.z - _K.z).length(), Vector2(pos.x - _KB.x, pos.z - _KB.z).length()) - FOOT_NEAR, 0.5)      # (his nearer foot)
 	var a_feet := atan2(-pos.y, k_off)
 	# (a blade raised higher than the foe's head for a blow is kept in the frame too; the room it took is given back slowly)
-	var a_top := atan2(_H * (float(c.top) + maxf(dfov, 0.0) * HEAVY) - pos.y, maxf(Vector2(pos.x, pos.z - _F.z).length(), 0.5))
+	# (the top of the foe as it stands: a short, broad one does not leave a third of the frame to the sky)
+	_head_top = maxf(_head_top - HEAD_BACK * _dt, _foe_head().y)
+	var a_top := atan2(maxf(_head_top + HEAD_ROOM * _S, _H * float(c.top)) + _H * maxf(dfov, 0.0) * HEAVY - pos.y, maxf(Vector2(pos.x, pos.z - _F.z).length(), 0.5))
 	_tip_top = maxf(_tip_top - TIP_BACK * _dt, 0.0)
 	if duel.sim.b_state == DuelSim.B.WINDUP:
 		var tip := _ring((duel.foe_rig as FighterRig).blade_tip())
@@ -855,10 +860,11 @@ func _separate(pos: Vector3) -> Vector3:
 	pos = best      # (out of reach: the nearest station that shows them furthest apart)
 	return pos
 
+## The picture's width over its height. (Without a window, the headless logs, the viewport is square: the project's own shape then.)
 func _aspect() -> float:
 	var vp := cam.get_viewport()
-	if vp == null:
-		return 16.0 / 9.0
+	if vp == null or DisplayServer.get_name() == "headless":
+		return float(ProjectSettings.get_setting("display/window/size/viewport_width", 1280)) / float(ProjectSettings.get_setting("display/window/size/viewport_height", 720))
 	var sz := vp.get_visible_rect().size
 	return sz.x / maxf(sz.y, 1.0)
 
@@ -870,6 +876,8 @@ func _keep_knight(pos: Vector3, look: Vector3, fov: float) -> Vector3:
 	if vp != null:
 		var sz := vp.get_visible_rect().size
 		aspect = sz.x / maxf(sz.y, 1.0)
+	if _duel_lens():
+		aspect = _aspect()
 	var half := atan(tan(deg_to_rad(fov) * 0.5) * aspect)
 	var to_l := Vector2(look.x - pos.x, look.z - pos.z)
 	var kb := _K if old_roll else _KB

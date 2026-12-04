@@ -491,3 +491,33 @@ walked comes to each fallen body), `--bladelog` (every frame a foe's blade is in
 | QF7 | B | Kneeling at the shrine, the sword's point was inside the plinth; the camera cut off the taller knight's head as they rose | `CineSeat` put a sheathed sword into the hand (lying on the kneeling knight's thigh) and left the scabbard where the hips had been; the stand was 2 m from the stone; the camera 1.9 m from the knight | `FighterRig.refit_carried` (sheath and scabbard follow the hips); the stand is 2.45 m off; the shrine's camera stands further back and is aimed lower during the kneel |
 | QF8 | C | `Basis must be normalized` logged 127 to 231 times a road | `CineSeat._process`: `Basis.slerp` of a foot's pose that is a rotation only to five places (the kneel at the shrine) | both bases orthonormalised first; none logged from the shrine since (the foot is now levelled as written) |
 | QF9 | B | A pole stood a metre from the Monarch | its scabbard: `_holster` measured the hip's width on the robe skinned to the hips (0.75 m; x1.5 scale) | the hip's reach is capped (`HIP_OUT_MAX`); under that much cloth no scabbard is shown. The six other sword-carrying foes measure 0.29 m and are unchanged |
+
+## Combat feel pass (2026-12-03; switches on: `--newtiming --newfoes --rigpass`; evidence in `marketing/combat_feel_pass/`)
+
+Measured with the new feel suite `tests/feel.tscn` (synthetic touches through the real `SwipeInput` and pads at a fixed 60
+fps, rigs sampled every drawn frame; sections `recog,latency,buffer,pads,windows,punish`, `--foe= --gear= --body=`,
+`--feel_debug` traces every blade pop) and 640x360 bot captures of every Chapter I foe. Software rendering only; nothing
+has run on an iPhone and nobody has listened to the sound. `--evlog` (dev) prints every rules event with its frame.
+
+| ID | Sev | Problem | Cause | Fix | Before → after |
+|---|---|---|---|---|---|
+| CF1 | A | A stroke 10 deg off its line or slightly bowed was read as the neighbouring diagonal | the stroke was decided on its first 14% of travel | near a boundary the decision waits up to 50 ms and weighs the recent motion (`swipe_input.gd`) | bowed/off-line strokes 83% → 100%; straight 40/40 |
+| CF2 | A | A swipe made during a sidestep was eaten | the end-of-dodge buffer was the 0.25 s one | `BUFFER_DODGE` 0.4 s (`duel_sim.gd`) | swipe at 50/70/85% of a sidestep: thrown 3/3 |
+| CF3 | A | The knight's cuts stopped 0.2-0.6 m short of the body the rules hit | the step-in lagged the cut and was clamped at -1.1 | step arrives on the contact frame (`_cut_back`, `STEP_IN_MAX`), openings pressed to cutting range (`duel.gd`) | blade-to-body at contact (sword, open foe) within -0.1..0.36 m |
+| CF4 | A | Foe blows that the rules landed stopped 0.33 m in front of the knight | foe's wind-up distance clamped at -1.0 | clamp follows the foe's scale | hit gap 0.33 → 0.00 m (Hollow Soldier) |
+| CF5 | B | A dodged blade swept through the dodger's body | ring and foe turn tracked the dodging knight | turn held while a blow is committed; dodge backstep only when it will clear (`dodge_will_clear`) | dodged gap ≥ -0.02 m at every lead |
+| CF6 | A | Every knight cut whipped the blade 1.2-1.6 m in one frame (behind the shoulder and back) | a 4-frame change of pose into the clip's fully wound-up pose | the cut is blended in over 80% of the time to contact (`FighterRig.au_in_led`) | sword tip peak 97 → 55 m/s; wind-up pops gone (sword, axe, twin, greatsword) |
+| CF7 | A | Greatsword point jumped up to 2.7 m in a frame going back to guard; Colossus 0.9 m in its wind-up | the blade's own-body clearance flipped sides between frames | a blade's point turns no faster than 50 m/s per scale (`TIP_SPEED_MAX`) | greatsword tip peak 176 → 60 m/s, worst pop 2.66 → 0.82 m; Colossus pops 92 → 66 |
+| CF8 | A | The Gate Colossus' reeling greatsword lay through the trunk of the knight cutting into the opening | hit reactions throw a 2.4 m blade across the space the knight stands in | out of its blows a foe's blade is stood up out of the knight, eased (`_stand_w`) | inside the knight 15 frames (-0.11 m) → 1 frame (-0.06) after a parry; 3 → 0 after a block |
+| CF9 | B | A parried blade stopped at the knight's neck | the foe stepped to its true striking distance whatever the knight did | parry, like the shield, is met 0.3 m out (`duel.gd`) | parried blade 0.16-0.67 m in front of the body |
+| CF10 | B | Spent greatsword held under the knight stepping in (FA12) | clip-led follow-through held up to 1.1 s | `clear_spent`: given way 0.22 s after the hit while the knight is in | see CF8 (block case 0 frames) |
+| CF11 | B | Every weapon landed with the same hit-stop, shake and haptic | fixed values | scaled by weapon weight from its swing time (twin 0 … greatsword 1): hit-stop ×0.75-2.6, shake ×0.7-1.9, haptic ×0.8-2.2 | not felt on a phone yet |
+| CF12 | B | After an opening the knight stood in close through the next wind-up | pressed ground was kept | ground given back when the foe goes back to guard; a guarded cut meets the guard 0.3 m out (`GUARD_MEET`) | captures |
+
+### Open
+| ID | Sev | Problem | Evidence | Plan |
+|---|---|---|---|---|
+| CF13 | B | In the feel suite's isolated trials the Sentinel's and Colossus' blows are scored hits with the blade 0.7-1.4 m above the knight (tip 2.4-2.9 m up at the hit frame); in bot captures the same blow does cross the knight a frame before the hit | `feel_after_windows_punish_sentinel.txt`, `audit_as_hit_strip.jpg` | find why a combo started from a held guard is timed differently from one the duel starts; until then the feel suite's hit-gap check is run on the Hollow Soldier only |
+| CF14 | B | Foe guard meets the knight's cut by snapping its blade 0.65 m in one frame (the pin taken at the clash) | `--feel_debug` POP traces, `au=parry` | ease the pin in over 2-3 frames before the hit-stop |
+| CF15 | C | Knight blade still pops 0.6-0.8 m at a downward cut's floor contact and at the end of some follow-throughs | POP traces (FOLLOW/GUARD) | floor guard and whole-body release eased like CF7 |
+| CF16 | C | Twin blades' first cut from rest arrives 0.9 m short on the R cut (6-frame contact, 4.5 m/s step cap) | `feel_after_latency_twin.txt` | allow a faster first step for twin blades only |

@@ -1,0 +1,8 @@
+section latency at frame 47
+  measure    open: nearest the blade comes to the body over the cut [m, frame] [[0.11, 17], [-0.1, 1], [0.16, 15], [0.23, 12], [0.11, 16], [0.19, 14], [0.24, 0], [0.03, 13]]; tip peak speed m/s [73, 33, 114, 53, 86, 172, 102, 120]
+  measure  cut latency (open foe) at 60 fps: first visible blade movement [0, 0, 0, 0, 0, 0, 0, 0] frames after recognition; rules' contact [16, 16, 16, 16, 16, 16, 16, 16] frames; blade-to-body at contact [0.11, 0.52, 0.2, 0.33, 0.11, 0.3, 0.35, 0.48] m
+  ok    a recognised cut moves the blade within 2 frames at 60 fps (open foe, worst 0)
+  measure    guarded: nearest the blade comes to the body over the cut [m, frame] [[0.6, 20], [0.39, 1], [0.45, 26], [0.61, 16], [0.59, 16], [0.33, 26], [0.86, 20], [0.33, 14]]; tip peak speed m/s [79, 33, 112, 54, 84, 109, 102, 114]
+  measure  cut latency (guarded foe) at 60 fps: first visible blade movement [0, 0, 0, 0, 0, 0, 0, 0] frames after recognition; rules' contact [16, 16, 16, 16, 16, 16, 16, 16] frames; blade-to-body at contact [0.61, 0.79, 0.63, 0.61, 0.59, 0.52, 0.87, 0.43] m
+  ok    a recognised cut moves the blade within 2 frames at 60 fps (guarded foe, worst 0)
+  measure  pops (a one-frame jump of a blade tip, in its owner's space, of 20 cm and 2.5 times the frames either side): 18 ["knight 1.91 m f266 WINDUP", "knight 1.14 m f302 FOLLOW", "knight 2.04 m f312 GUARD", "knight 0.89 m f399 GUARD", "knight 2.66 m f568 GUARD", "knight 1.99 m f696 WINDUP", "foe 1.02 m f796 GUARD", "foe 1.10 m f882 GUARD"]; fastest tip knight 172 m/s, foe 66 m/s (per scale)

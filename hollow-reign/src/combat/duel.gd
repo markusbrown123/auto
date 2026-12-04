@@ -334,6 +334,7 @@ const SHIELD_OUT := 0.3       # metres in front of the knight's body a raised sh
 ## arrives on the contact frame (no faster than STEP_IN_MAX), and while the foe stands open the knight presses in to
 ## cutting range, so the cuts of an opening are not each a lunge.
 const STEP_IN_MAX := 4.5      # m/s: the fastest the knight closes into a cut
+const GUARD_MEET := 0.3       # metres in front of the body a foe's raised guard meets a cut
 const CUT_ROOM := 0.18        # metres past the blade's reach (per foe scale) that the step aims for
 var _cut_reach := -1.0        # the reach of the knight's recent cuts (an opening is pressed to it)
 
@@ -789,8 +790,10 @@ func _footwork(dt: float) -> void:
 				f_back_t = clampf(foe_rig.reach() + 0.22 - gap - p_back, 0.8 + 0.35 * float(foe.rig.scale) - gap - p_back, 1.4) if foe_rig is FighterRig else 0.05
 				# (was held at -1.0: a man-sized foe then stood 1.5 m off to a blow that reaches 1.33, and its blade stopped
 				# 0.25-0.35 m in front of a knight the rules had just hit: `tests/feel.gd`)
-				if FighterRig.owned and foe_rig is FighterRig and player_rig.blocking and player_rig.shield != null:
-					f_back_t = minf(f_back_t + SHIELD_OUT * player_rig.scale.y, 1.4)      # (the board is met, not the body behind it)
+				if FighterRig.owned and foe_rig is FighterRig and (player_rig.blocking or sim.p_state == DuelSim.P.PARRY):
+					# (the board, the guarding blade or the parry is met, not the body behind it: since the foe steps to its
+					# true striking distance, a parried blade otherwise stopped at the knight's neck)
+					f_back_t = minf(f_back_t + SHIELD_OUT * player_rig.scale.y, 1.4)
 				_strike_back = f_back_t
 			DuelSim.B.RECOVER:
 				f_back_t = 1.7 if sim.b_far else 0.1
@@ -805,6 +808,10 @@ func _footwork(dt: float) -> void:
 		f_back_t = minf(f_back_t, 2.2)
 		if sim.boss_open() and not sim.b_far and _cut_reach > 0.0 and sim.p_state in [DuelSim.P.FREE, DuelSim.P.SWING]:
 			p_back_t = minf(p_back_t, _cut_back(_cut_reach))      # an opening: pressed to cutting range
+		elif sim.b_state in [DuelSim.B.IDLE, DuelSim.B.WINDUP] and sim.p_state != DuelSim.P.SWING:
+			p_back_t = maxf(p_back_t, 0.0)      # the opening is over: the knight gives back the ground (a wind-up swung through one left standing close)
+		if foe_rig is FighterRig:
+			(foe_rig as FighterRig).clear_spent = sim.boss_open() and (p_back < -0.25 or sim.p_state == DuelSim.P.SWING)
 	# (a knight who steps in to cut during the wind-up closes at 6 a second: the foe makes its room as fast, or its
 	# blade, measured for the distance it wanted, came down a pace beyond them)
 	var away := 7.0 if (FighterRig.owned and stage == Stage.FIGHT and sim.b_state == DuelSim.B.WINDUP) else 3.0
@@ -917,6 +924,12 @@ func _camera(delta: float) -> void:
 		if _blend_t >= BLEND:
 			_blend_t = -1.0
 
+## How heavy the knight's weapon is to swing: 0 for twin blades (0.18 s), 1 for a greatsword (0.46 s), from the swing
+## the rules use. Scales what a landed cut is felt with (hold, shake, haptic, pitch, the foe's flinch): each class of
+## weapon then lands with its own weight, not only its own speed.
+func weapon_weight() -> float:
+	return clampf((float(sim.pl.get("swing_time", 0.26)) - 0.18) / 0.28, 0.0, 1.0)
+
 func shake(amount: float) -> void:
 	_trauma = minf(1.0, _trauma + amount)
 
@@ -999,7 +1012,10 @@ func _ring(at: Vector3, color: Color, size: float = 1.2, time: float = 0.4) -> v
 
 
 # ================================================================ sim events
+static var _ev_log := OS.get_cmdline_user_args().has("--evlog")      # (dev) every rules event with its frame, for captures
 func _on_ev(n: StringName, d: Dictionary) -> void:
+	if _ev_log and n not in [&"poise", &"shield_charges"]:
+		print("EV f%d t%.2f %s %s" % [Engine.get_process_frames(), sim.time, n, str(d.get("result", d.get("dir", ""))) + (" perfect" if d.get("perfect", false) else "")])
 	match n:
 		&"boss_telegraph":
 			var a: Dictionary = d.attack
@@ -1056,7 +1072,8 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 		&"player_swing":
 			# step in until the blade will reach the body
 			player_rig.swing(DuelSim.dir_vec(d.dir), d.time, str(d.get("finish", "")))
-			p_back_t = _cut_back(player_rig.reach())      # (after the swing: the reach is that of the cut chosen)
+			# (after the swing: the reach is that of the cut chosen; into a raised guard the blade is met in front of the body)
+			p_back_t = _cut_back(player_rig.reach() + (0.0 if d.get("open", false) else GUARD_MEET * float(foe.rig.scale)))
 			_cut_reach = player_rig.reach() if _cut_reach < 0.0 else lerpf(_cut_reach, player_rig.reach(), 0.5)
 			Sfx.play_after(float(d.time) * 0.32, "swing", -4.0 if not d.get("tired", false) else -8.0, 1.25 - float(d.time) * 0.8)      # with the cut, not the gather
 			if str(d.get("finish", "")) != "" or float(d.time) >= 0.4:
@@ -1247,19 +1264,21 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			if p_elem != null:
 				fx.element(str(p_elem), at, Vector3.UP)
 			foe_rig.flash(1.0 if crit else 0.6)
+			var wt := weapon_weight()
 			if foe_rig is FighterRig:
-				(foe_rig as FighterRig).flinch(cut, 0.75 if crit else 0.55, player_rig.cut_now())      # the body gives to the cut (the packs' hit reactions)
-			Sfx.play("hit_armor", -2.0 if crit else -5.0, 1.0 + 0.04 * int(d.get("combo", 1)))
+				(foe_rig as FighterRig).flinch(cut, (0.75 if crit else 0.55) * lerpf(0.85, 1.25, wt), player_rig.cut_now())      # the body gives to the cut (the packs' hit reactions)
+			Sfx.play("hit_armor", (-2.0 if crit else -5.0) + 2.0 * wt, (1.0 + 0.04 * int(d.get("combo", 1))) * lerpf(1.12, 0.86, wt))
 			if crit:
 				Sfx.play("hit_flesh", -6.0)
-			hitstop(0.03 if crit else 0.016)      # short: a flurry must not be held up by its own hits
-			shake(0.22 if crit else 0.12)
+			# short: a flurry must not be held up by its own hits; a heavy blade's hit is held longer and shakes more
+			hitstop((0.03 if crit else 0.016) * lerpf(0.75, 2.6, wt))
+			shake((0.22 if crit else 0.12) * lerpf(0.7, 1.9, wt))
 			if d.get("counter", false):
 				hud.toast("COUNTER  ×%.1f" % DuelSim.COUNTER_MULT, UI.GOLD, 0.8)
 				Sfx.play("parry_perfect", -6.0, 1.25)
 				_ring(at, Color(1.0, 0.85, 0.5), 1.0, 0.3)
 				hitstop(0.09)
-			Game.haptic(18 if crit else 10, 0.5)
+			Game.haptic(roundi((18 if crit else 10) * lerpf(0.8, 2.2, wt)), lerpf(0.45, 0.85, wt))
 			hud.combo(int(d.get("combo", 1)))
 			if _lesson >= 0:
 				_lesson_hit(d)

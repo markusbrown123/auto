@@ -1,0 +1,4 @@
+section punish at frame 47
+  measure  punish after parry on reap_left: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest trunk to trunk m] ["parried", 6, 5, -0.11, 15, 0.54]
+  measure  punish after block on reap_left: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest trunk to trunk m] ["blocked", 5, 4, -0.07, 3, 0.55]
+  measure  pops (a one-frame jump of a blade tip, in its owner's space, of 20 cm and 2.5 times the frames either side): 8 ["foe 0.90 m f94 WINDUP", "foe 0.24 m f119 WINDUP", "foe 0.26 m f133 WINDUP", "foe 0.56 m f268 GUARD", "foe 0.91 m f356 WINDUP", "foe 0.24 m f381 WINDUP", "foe 0.26 m f395 WINDUP", "foe 0.46 m f515 GUARD"]; fastest tip knight 53 m/s, foe 54 m/s (per scale)

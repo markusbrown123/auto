@@ -67,6 +67,7 @@ func _ready() -> void:
 			Game.profile.inventory.append(id)
 		Game.equip(id)
 	Game.settings.quality = 0
+	FighterRig.au_in_led = float(_arg("feel_auin", str(FighterRig.au_in_led)))
 	Game.apply_settings()
 	# the 3D picture is not looked at: what is measured is the rigs' own poses, every frame, as they would be drawn (the
 	# software renderer at 1280x720 managed about two frames a second; `--feel_draw` draws them anyway)
@@ -74,7 +75,7 @@ func _ready() -> void:
 	out["switches"] = {"led": FighterRig.led, "rigpass": SkinDriver.rigpass, "newfoes": FoeProfile.enabled()}
 	out["weapon"] = str(Game.profile.equipped.get("weapon", ""))
 	print("feel: timing %s, foes %s, rig %s, weapon %s, body %s" % [FighterRig.led, FoeProfile.enabled(), SkinDriver.rigpass, out.weapon, Game.profile.body])
-	var only := _arg("feel_only", "recog,latency,buffer,pads,windows")
+	var only := _arg("feel_only", "recog,latency,buffer,pads,windows,punish")
 	if only.contains("recog"):
 		await _recognition()
 	var foe_id := _arg("foe", "hollow_soldier")
@@ -93,6 +94,8 @@ func _ready() -> void:
 		await _pads()
 	if only.contains("windows"):
 		await _windows()
+	if only.contains("punish"):
+		await _punish()
 	out["pops"] = _pops
 	measure("pops (a one-frame jump of a blade tip, in its owner's space, of 20 cm and 2.5 times the frames either side): %d %s; fastest tip knight %.0f m/s, foe %.0f m/s (per scale)" % [_pops.size(), str(_pops.slice(0, 8)), _tip_peak.knight, _tip_peak.foe])
 	var path := _arg("feel_out", "")
@@ -239,12 +242,24 @@ var _tip_f := []        # foe
 var _pops: Array = []
 var _last_p := Vector3.INF
 var _last_f := Vector3.INF
+var _trace: Array[String] = []
+var _trace_f: Array[String] = []
+var _debug := OS.get_cmdline_user_args().has("--feel_debug")
 func _sample() -> void:
 	if dt == null or not is_instance_valid(dt) or dt.player_rig == null:
 		return
 	var f := Engine.get_process_frames()
 	var lp: Vector3 = dt.player_rig.to_local(dt.player_rig.blade_tip())
 	_tip_p.append([f, lp, dt.player_rig.blade_tip()])
+	if _debug:
+		var rg: FighterRig = dt.player_rig
+		var hl: Vector3 = rg.to_local(rg.weapon_r.global_position)
+		_trace.append("f%d %s au=%s xf=%.2f pin=%.2f whole=%.2f hand=(%.2f,%.2f,%.2f) dir=(%.2f,%.2f,%.2f) tip=(%.2f,%.2f,%.2f) sim=%s" % [
+			f, FighterRig.Mode.keys()[rg.mode], rg._au_state, rg.skin.xf_u() if rg.skin else -1.0, rg._pin_t, rg._whole_w,
+			hl.x, hl.y, hl.z, rg._last_dir_r.x, rg._last_dir_r.y, rg._last_dir_r.z, lp.x, lp.y, lp.z,
+			DuelSim.P.keys()[dt.sim.p_state]])
+		if _trace.size() > 8:
+			_trace.pop_front()
 	if _tip_p.size() > 600:
 		_tip_p.pop_front()
 	if _last_p != Vector3.INF:
@@ -259,6 +274,14 @@ func _sample() -> void:
 			_foe_gap.clear()
 		var lf: Vector3 = dt.foe_rig.to_local(dt.foe_rig.blade_tip())
 		_tip_f.append([f, lf, dt.foe_rig.blade_tip()])
+		if _debug:
+			var fg: FighterRig = dt.foe_rig
+			var hf: Vector3 = fg.to_local(fg.weapon_r.global_position)
+			_trace_f.append("f%d %s au=%s xf=%.2f pin=%.2f whole=%.2f stand=%.2f hand=(%.2f,%.2f,%.2f) dir=(%.2f,%.2f,%.2f) b=%s" % [
+				f, FighterRig.Mode.keys()[fg.mode], fg._au_state, fg.skin.xf_u() if fg.skin else -1.0, fg._pin_t, fg._whole_w, fg._stand_w,
+				hf.x, hf.y, hf.z, fg._last_dir_r.x, fg._last_dir_r.y, fg._last_dir_r.z, DuelSim.B.keys()[dt.sim.b_state]])
+			if _trace_f.size() > 8:
+				_trace_f.pop_front()
 		if _tip_f.size() > 600:
 			_tip_f.pop_front()
 		if _last_f != Vector3.INF:
@@ -278,6 +301,8 @@ func _pop_check(hist: Array, d: float, who: String, f: int, rig) -> void:
 	var mid: float = hist[1]
 	if mid > 0.2 and mid > 2.5 * maxf(hist[0], d):
 		_pops.append("%s %.2f m f%d %s" % [who, mid, f - 1, FighterRig.Mode.keys()[rig.mode]])
+		if _debug:
+			_log("POP %s %.2f m f%d\n  %s" % [who, mid, f - 1, "\n  ".join(PackedStringArray(_trace if who == "knight" else _trace_f))])
 	_tip_peak[who] = maxf(_tip_peak[who], d * FPS)
 	hist[0] = hist[1]
 	hist[1] = d
@@ -352,6 +377,114 @@ func _blade_gap(attacker, target) -> float:
 			d = cp[0].distance_to(cp[1])
 		best = minf(best, d - float(c[2]))
 	return best
+
+## The nearest an attacker's blade comes to the target's whole body, legs included (hit_caps are trunk and head).
+func _body_gap(attacker, target) -> float:
+	var best := _blade_gap(attacker, target)
+	if not (target is FighterRig) or target.skin == null or not target.skin.ok:
+		return best
+	var a: Vector3 = attacker.weapon_r.global_position
+	var b: Vector3 = attacker.blade_tip()
+	var g: Transform3D = target.body.global_transform
+	var r: float = 0.07 * target.scale.x
+	for side: String in ["Left", "Right"]:
+		var pts: Array = [g * target.skin.point(side + "UpLeg"), g * target.skin.point(side + "Leg"), g * target.skin.point(side + "Foot")]
+		for k: int in 2:
+			var cp := Geometry3D.get_closest_points_between_segments(a, b, pts[k], pts[k + 1])
+			best = minf(best, cp[0].distance_to(cp[1]) - r)
+	return best
+
+## How far apart two fighters' trunks are, surface to surface (negative: one stands inside the other).
+func _trunk_gap(p, f) -> float:
+	var cp: Array = (p.hit_caps() as Array).slice(-2, -1)
+	var cf: Array = (f.hit_caps() as Array).slice(-2, -1)
+	if cp.is_empty() or cf.is_empty():
+		return 99.0
+	var a: Array = cp[0]
+	var b: Array = cf[0]
+	var q := Geometry3D.get_closest_points_between_segments(a[0], a[1], b[0], b[1])
+	return q[0].distance_to(q[1]) - float(a[2]) - float(b[2])
+
+# ------------------------------------------------------------------ 6. the punish: a defended blow, then the opening cut into
+## The commonest exchange of the fight, played as a thumb plays it: the foe's blow is parried, blocked or dodged, then
+## the knight cuts into the opening (a swipe every 0.22 s until the foe is back on guard). Measured over the whole of
+## it: the nearest the foe's spent blade comes to the knight's body and legs (a spent blade lying through the knight
+## stepping in, FA12), how close the two trunks come, and how many cuts landed.
+func _punish() -> void:
+	_log("section punish at frame %d" % Engine.get_process_frames())
+	var size := get_viewport().get_visible_rect().size
+	var mid := size * 0.5 + Vector2(0, 60)
+	var s := dt.sim
+	var combo := _plain_combo("slash")
+	if combo.is_empty():
+		combo = _plain_combo("")
+	if combo.is_empty():
+		measure("no plain blow on this foe: punish skipped")
+		return
+	var a: Dictionary = combo.attacks[0]
+	var res := {}
+	var cuts := ["R", "L", "DR", "UL", "D", "U"]
+	for how: String in ["parry", "block", "dodge"]:
+		if how == "dodge" and str(a.dodge) == "none":
+			continue
+		_hold(false)
+		s.b_hp_max = 1.0e9
+		await _secs(0.7)
+		_events.clear()
+		s._start_combo(combo, false)
+		var impact: float = s.time + float(s.b_windup_total)
+		await _until(func(): return not (s.time < impact - 0.14 and s.b_state == DuelSim.B.WINDUP), 400)
+		match how:
+			"parry":
+				var chord := screen_vec(DuelSim.parry_dir_for(str(a.dir))) * 180.0
+				stroke(0, mid - chord * 0.5, chord, 0.09)
+			"block":
+				_touch(1, dt.hud.pad_block.get_global_rect().get_center(), true)
+			"dodge":
+				var pad: Control = dt.hud.pad_l if str(a.dodge) == "L" else dt.hud.pad_r
+				_touch(1, pad.get_global_rect().get_center(), true)
+				await get_tree().process_frame
+				_touch(1, pad.get_global_rect().get_center(), false)
+		var f0 := Engine.get_process_frames()
+		await _until(func(): return not _first_event([&"boss_strike"], f0 - 2).is_empty(), 120)
+		var st := _first_event([&"boss_strike"], f0 - 2)
+		if how == "block":
+			await _frames(4)
+			_touch(1, dt.hud.pad_block.get_global_rect().get_center(), false)
+		var blade := 99.0
+		var inside := 0
+		var trunk := 99.0
+		var n := 0
+		var k := 0
+		var t_cut := 0.0
+		var f1 := Engine.get_process_frames()
+		while Engine.get_process_frames() - f1 < 150:
+			await get_tree().process_frame
+			if not dt.foe_rig is FighterRig:
+				break
+			var bg := _body_gap(dt.foe_rig, dt.player_rig)
+			blade = minf(blade, bg)
+			if bg < -0.03:
+				inside += 1
+				if _debug:
+					var fr: FighterRig = dt.foe_rig
+					_log("      inside f%d: %.2f m (trunk/head %.2f) foe %s au=%s b=%s p=%s p_back %.2f f_back %.2f clear_spent %s tip in knight space %s" % [Engine.get_process_frames(), bg, _blade_gap(fr, dt.player_rig), FighterRig.Mode.keys()[fr.mode], fr._au_state, DuelSim.B.keys()[s.b_state], DuelSim.P.keys()[s.p_state], dt.p_back, dt.f_back, fr.clear_spent, str(dt.player_rig.to_local(fr.blade_tip()).snapped(Vector3.ONE * 0.01))])
+			trunk = minf(trunk, _trunk_gap(dt.player_rig, dt.foe_rig))
+			if s.boss_open() and s.time >= t_cut:
+				var chord2 := screen_vec(str(cuts[k % cuts.size()])) * 240.0
+				stroke(0, mid - chord2 * 0.5, chord2, 0.1)
+				k += 1
+				t_cut = s.time + 0.22
+			if not s.boss_open() and k > 0 and s.b_state != DuelSim.B.STAGGER:
+				break
+		for e: Array in _events:
+			if e[0] == &"boss_hit" and int(e[1]) >= f1:
+				n += 1
+		var row := [("?" if st.is_empty() else str(st[2].result)), k, n, snappedf(blade, 0.01), inside, snappedf(trunk, 0.01)]
+		res[how] = row
+		measure("punish after %s on %s: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest trunk to trunk m] %s" % [how, combo.id, str(row)])
+		await _secs(0.8)
+	out["punish"] = res
 
 # ------------------------------------------------------------------ 2. cut latency
 func _latency() -> void:

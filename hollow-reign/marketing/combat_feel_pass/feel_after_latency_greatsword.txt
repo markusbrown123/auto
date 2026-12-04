@@ -1,0 +1,99 @@
+section latency at frame 47
+    player_swing f92: apart 2.60 (gap 2.50 p_back 0.00 -> -0.75, f_back 0.10 -> 0.10), reach 1.67
+      blade in foe space: grip (-0.17, 0.94, -2.22) tip (0.08, 2.07, -1.24); clip th_cut_l
+    boss_hit f108: apart 1.85 (gap 2.50 p_back -0.75 -> -0.75, f_back 0.15 -> 0.26), reach 1.67
+      blade in foe space: grip (0.18, 1.09, -1.09) tip (-0.48, 0.47, 0.14); clip th_cut_l
+    player_swing f178: apart 1.85 (gap 2.50 p_back -0.75 -> -1.01, f_back 0.10 -> 0.10), reach 1.41
+      blade in foe space: grip (-0.19, 0.91, -1.49) tip (0.06, 2.05, -0.5); clip th_cut_l
+    boss_hit f194: apart 1.72 (gap 2.50 p_back -0.88 -> -0.88, f_back 0.15 -> 0.26), reach 1.41
+      blade in foe space: grip (0.14, 0.8, -1.34) tip (-0.1, 0.17, 0.03); clip th_cut_l
+    player_swing f264: apart 1.72 (gap 2.50 p_back -0.88 -> -1.02, f_back 0.10 -> 0.10), reach 1.40
+      blade in foe space: grip (-0.16, 0.94, -1.34) tip (0.1, 2.07, -0.36); clip th_cut_u
+    boss_hit f280: apart 1.65 (gap 2.50 p_back -0.95 -> -0.95, f_back 0.15 -> 0.26), reach 1.40
+      blade in foe space: grip (0.19, 1.68, -0.97) tip (-0.82, 1.27, 0.1); clip th_cut_u
+POP knight 0.82 m f304
+  f298 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.61,1.17,-0.64) dir=(0.31,-0.53,0.79) tip=(1.08,0.37,0.57) sim=FREE
+  f299 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.61,1.05,-0.56) dir=(0.13,-0.52,0.85) tip=(0.80,0.26,0.73) sim=FREE
+  f300 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.56,0.96,-0.48) dir=(-0.05,-0.50,0.86) tip=(0.48,0.20,0.84) sim=FREE
+  f301 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.50,0.88,-0.40) dir=(-0.22,-0.47,0.86) tip=(0.17,0.17,0.90) sim=FREE
+  f302 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.43,0.83,-0.35) dir=(-0.36,-0.43,0.83) tip=(-0.12,0.18,0.91) sim=FREE
+  f303 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.36,0.79,-0.31) dir=(-0.48,-0.38,0.79) tip=(-0.37,0.20,0.89) sim=FREE
+  f304 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.32,0.79,-0.27) dir=(-0.25,0.07,0.97) tip=(-0.06,0.90,1.20) sim=FREE
+  f305 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.26,0.78,-0.25) dir=(-0.29,0.19,0.94) tip=(-0.18,1.07,1.18) sim=FREE
+    player_swing f350: apart 1.65 (gap 2.50 p_back -0.95 -> -0.70, f_back 0.10 -> 0.10), reach 1.72
+      blade in foe space: grip (-0.16, 0.94, -1.28) tip (0.11, 2.07, -0.3); clip th_cut_d
+    boss_hit f366: apart 1.75 (gap 2.50 p_back -0.85 -> -0.83, f_back 0.15 -> 0.26), reach 1.72
+      blade in foe space: grip (-0.16, 0.67, -0.97) tip (-0.73, 1.24, 0.33); clip th_cut_d
+POP knight 0.83 m f401
+  f395 GUARD au= xf=0.06 pin=0.00 whole=0.42 hand=(0.44,0.80,-0.21) dir=(-0.52,-0.51,0.68) tip=(-0.35,0.03,0.83) sim=FREE
+  f396 GUARD au= xf=0.13 pin=0.00 whole=0.27 hand=(0.42,0.79,-0.21) dir=(-0.58,-0.50,0.64) tip=(-0.46,0.02,0.77) sim=FREE
+  f397 GUARD au= xf=0.22 pin=0.00 whole=0.18 hand=(0.40,0.78,-0.22) dir=(-0.70,-0.50,0.51) tip=(-0.67,0.02,0.56) sim=FREE
+  f398 GUARD au= xf=0.32 pin=0.00 whole=0.12 hand=(0.37,0.78,-0.25) dir=(-0.83,-0.50,0.23) tip=(-0.90,0.02,0.11) sim=FREE
+  f399 GUARD au= xf=0.43 pin=0.00 whole=0.08 hand=(0.36,0.80,-0.28) dir=(-0.85,-0.51,-0.11) tip=(-0.94,0.02,-0.45) sim=FREE
+  f400 GUARD au= xf=0.55 pin=0.00 whole=0.05 hand=(0.35,0.82,-0.32) dir=(-0.81,-0.52,-0.27) tip=(-0.88,0.02,-0.73) sim=FREE
+  f401 GUARD au= xf=0.66 pin=0.00 whole=0.03 hand=(0.31,0.82,-0.33) dir=(-0.75,-0.14,-0.65) tip=(-0.82,0.60,-1.32) sim=FREE
+  f402 GUARD au= xf=0.76 pin=0.00 whole=0.02 hand=(0.27,0.83,-0.35) dir=(-0.66,0.03,-0.75) tip=(-0.74,0.87,-1.49) sim=FREE
+    player_swing f436: apart 1.77 (gap 2.50 p_back -0.83 -> -1.02, f_back 0.10 -> 0.10), reach 1.40
+      blade in foe space: grip (-0.17, 0.94, -1.4) tip (0.1, 2.07, -0.42); clip th_cut_u
+    boss_hit f452: apart 1.68 (gap 2.50 p_back -0.92 -> -0.92, f_back 0.15 -> 0.26), reach 1.40
+      blade in foe space: grip (0.27, 1.26, -0.99) tip (-0.72, 1.71, 0.07); clip th_cut_u
+    player_swing f522: apart 1.67 (gap 2.50 p_back -0.93 -> -1.02, f_back 0.10 -> 0.10), reach 1.40
+      blade in foe space: grip (-0.16, 0.94, -1.29) tip (0.08, 2.07, -0.31); clip th_cut_u
+    boss_hit f538: apart 1.63 (gap 2.50 p_back -0.97 -> -0.97, f_back 0.15 -> 0.26), reach 1.40
+      blade in foe space: grip (-0.15, 1.89, -0.93) tip (-0.59, 0.87, 0.11); clip th_cut_u
+    player_swing f608: apart 1.62 (gap 2.50 p_back -0.98 -> -0.75, f_back 0.10 -> 0.10), reach 1.67
+      blade in foe space: grip (-0.16, 0.94, -1.26) tip (0.08, 2.07, -0.28); clip th_cut_l
+    boss_hit f624: apart 1.71 (gap 2.50 p_back -0.89 -> -0.86, f_back 0.15 -> 0.26), reach 1.67
+      blade in foe space: grip (-0.13, 0.86, -0.94) tip (-1.05, 0.9, 0.27); clip th_cut_l
+    player_swing f694: apart 1.74 (gap 2.50 p_back -0.86 -> -0.96, f_back 0.10 -> 0.10), reach 1.46
+      blade in foe space: grip (-0.19, 0.92, -1.37) tip (0.07, 2.05, -0.38); clip th_cut_dr
+    boss_hit f710: apart 1.69 (gap 2.50 p_back -0.91 -> -0.91, f_back 0.15 -> 0.26), reach 1.46
+      blade in foe space: grip (-0.48, 0.75, -1.11) tip (-0.46, 1.63, 0.13); clip th_cut_dr
+  measure    open: nearest the blade comes to the body over the cut [m, frame] [[0.1, 19], [-0.02, 3], [0.16, 15], [0.18, 0], [0.11, 16], [0.13, 14], [0.16, 0], [0.03, 13]]; tip peak speed m/s [39, 27, 51, 29, 35, 53, 46, 29]
+  measure  cut latency (open foe) at 60 fps: first visible blade movement [0, 0, 0, 0, 0, 0, 0, 0] frames after recognition; rules' contact [16, 16, 16, 16, 16, 16, 16, 16] frames; blade-to-body at contact [0.11, 0.52, 0.2, 0.33, 0.11, 0.31, 0.35, 0.48] m
+  ok    a recognised cut moves the blade within 2 frames at 60 fps (open foe, worst 0)
+    player_swing f780: apart 2.64 (gap 2.50 p_back -0.01 -> -0.50, f_back 0.15 -> 0.15), reach 1.67
+      blade in foe space: grip (-0.2, 0.94, -2.29) tip (0.1, 2.07, -1.31); clip th_cut_l
+    deflected f796: apart 2.32 (gap 2.50 p_back -0.33 -> -0.32, f_back 0.15 -> 0.15), reach 1.67
+      blade in foe space: grip (0.16, 1.09, -1.56) tip (-0.48, 0.47, -0.32); clip th_cut_l
+    player_swing f866: apart 2.65 (gap 2.50 p_back -0.00 -> -0.76, f_back 0.15 -> 0.15), reach 1.41
+      blade in foe space: grip (-0.23, 0.91, -2.27) tip (0.07, 2.04, -1.29); clip th_cut_l
+    deflected f882: apart 2.15 (gap 2.50 p_back -0.50 -> -0.49, f_back 0.15 -> 0.15), reach 1.41
+      blade in foe space: grip (0.11, 0.8, -1.77) tip (-0.11, 0.17, -0.4); clip th_cut_l
+    player_swing f952: apart 2.65 (gap 2.50 p_back -0.00 -> -0.77, f_back 0.15 -> 0.15), reach 1.40
+      blade in foe space: grip (-0.21, 0.93, -2.28) tip (0.06, 2.06, -1.3); clip th_cut_u
+    deflected f968: apart 2.14 (gap 2.50 p_back -0.51 -> -0.51, f_back 0.15 -> 0.15), reach 1.40
+      blade in foe space: grip (0.16, 1.68, -1.46) tip (-0.83, 1.27, -0.38); clip th_cut_u
+    player_swing f1038: apart 2.57 (gap 2.50 p_back -0.00 -> -0.37, f_back 0.07 -> 0.15), reach 1.72
+      blade in foe space: grip (-0.26, 0.92, -2.17) tip (0.0, 2.06, -1.19); clip th_cut_d
+    deflected f1054: apart 2.37 (gap 2.50 p_back -0.25 -> -0.24, f_back 0.11 -> 0.15), reach 1.72
+      blade in foe space: grip (-0.18, 0.67, -1.58) tip (-0.73, 1.24, -0.28); clip th_cut_d
+    player_swing f1124: apart 2.65 (gap 2.50 p_back -0.00 -> -0.77, f_back 0.15 -> 0.15), reach 1.40
+      blade in foe space: grip (-0.23, 0.91, -2.27) tip (0.03, 2.05, -1.29); clip th_cut_u
+    deflected f1140: apart 2.14 (gap 2.50 p_back -0.51 -> -0.50, f_back 0.15 -> 0.15), reach 1.40
+      blade in foe space: grip (0.25, 1.26, -1.46) tip (-0.72, 1.71, -0.38); clip th_cut_u
+    player_swing f1210: apart 2.65 (gap 2.50 p_back -0.00 -> -0.77, f_back 0.15 -> 0.15), reach 1.40
+      blade in foe space: grip (-0.27, 0.93, -2.22) tip (0.03, 2.06, -1.24); clip th_cut_u
+    deflected f1226: apart 2.14 (gap 2.50 p_back -0.51 -> -0.51, f_back 0.15 -> 0.15), reach 1.40
+      blade in foe space: grip (-0.17, 1.89, -1.44) tip (-0.59, 0.87, -0.39); clip th_cut_u
+POP knight 0.90 m f1256
+  f1250 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.15,1.89,-0.75) dir=(0.29,-0.67,-0.68) tip=(0.59,0.87,-1.80) sim=FREE
+  f1251 GUARD au= xf=0.02 pin=0.00 whole=0.65 hand=(0.16,1.89,-0.69) dir=(0.30,-0.66,-0.69) tip=(0.61,0.88,-1.74) sim=FREE
+  f1252 GUARD au= xf=0.06 pin=0.00 whole=0.42 hand=(0.19,1.91,-0.62) dir=(0.33,-0.62,-0.71) tip=(0.69,0.96,-1.70) sim=FREE
+  f1253 GUARD au= xf=0.13 pin=0.00 whole=0.27 hand=(0.48,1.91,-0.60) dir=(0.34,-0.55,-0.76) tip=(1.00,1.07,-1.76) sim=FREE
+  f1254 GUARD au= xf=0.22 pin=0.00 whole=0.18 hand=(0.69,1.83,-0.50) dir=(0.35,-0.41,-0.84) tip=(1.22,1.20,-1.78) sim=FREE
+  f1255 GUARD au= xf=0.32 pin=0.00 whole=0.12 hand=(0.84,1.64,-0.38) dir=(0.34,-0.23,-0.91) tip=(1.36,1.29,-1.77) sim=FREE
+  f1256 GUARD au= xf=0.43 pin=0.00 whole=0.08 hand=(-0.08,1.61,-0.60) dir=(0.41,-0.02,-0.91) tip=(0.54,1.58,-1.99) sim=FREE
+  f1257 GUARD au= xf=0.55 pin=0.00 whole=0.05 hand=(-0.09,1.49,-0.59) dir=(0.34,0.18,-0.92) tip=(0.43,1.76,-1.99) sim=FREE
+    player_swing f1296: apart 2.57 (gap 2.50 p_back -0.00 -> -0.42, f_back 0.07 -> 0.15), reach 1.67
+      blade in foe space: grip (-0.24, 0.92, -2.18) tip (0.06, 2.05, -1.21); clip th_cut_l
+    deflected f1312: apart 2.34 (gap 2.50 p_back -0.28 -> -0.27, f_back 0.11 -> 0.15), reach 1.67
+      blade in foe space: grip (-0.15, 0.86, -1.56) tip (-1.05, 0.9, -0.33); clip th_cut_l
+    player_swing f1382: apart 2.65 (gap 2.50 p_back -0.00 -> -0.71, f_back 0.15 -> 0.15), reach 1.46
+      blade in foe space: grip (-0.23, 0.91, -2.24) tip (0.05, 2.05, -1.26); clip th_cut_dr
+    deflected f1398: apart 2.18 (gap 2.50 p_back -0.47 -> -0.46, f_back 0.15 -> 0.15), reach 1.46
+      blade in foe space: grip (-0.51, 0.75, -1.59) tip (-0.47, 1.63, -0.35); clip th_cut_dr
+  measure    guarded: nearest the blade comes to the body over the cut [m, frame] [[0.58, 15], [0.32, 4], [0.45, 26], [0.61, 16], [0.6, 16], [0.28, 15], [0.86, 20], [0.34, 14]]; tip peak speed m/s [41, 15, 50, 27, 34, 57, 42, 23]
+  measure  cut latency (guarded foe) at 60 fps: first visible blade movement [0, 0, 0, 0, 0, 0, 0, 1] frames after recognition; rules' contact [16, 16, 16, 16, 16, 16, 16, 16] frames; blade-to-body at contact [0.61, 0.78, 0.63, 0.61, 0.6, 0.52, 0.87, 0.43] m
+  ok    a recognised cut moves the blade within 2 frames at 60 fps (guarded foe, worst 1)
+  measure  pops (a one-frame jump of a blade tip, in its owner's space, of 20 cm and 2.5 times the frames either side): 15 ["foe 0.36 m f211 RECOVER", "knight 0.82 m f304 FOLLOW", "knight 0.83 m f401 GUARD", "foe 1.01 m f796 GUARD", "foe 1.09 m f882 GUARD", "foe 0.42 m f968 WINDUP", "foe 0.49 m f1012 GUARD", "foe 0.53 m f1054 GUARD"]; fastest tip knight 60 m/s, foe 110 m/s (per scale)

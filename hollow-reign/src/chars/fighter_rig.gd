@@ -1742,6 +1742,30 @@ func _fit_props(hands: Dictionary) -> void:
 		dir = _clear_blade(hands.r, dir, weapon_len, caps + ([] if two_handed else _arm_caps("Left")) + ([_arm_caps("Right")[0]] if parts != null and not two_handed else []))
 	if shield and _pin_t <= 0.0:
 		dir = _clear_shield(hands.r, dir, weapon_len)
+	if owned and mirror < 0.0 and polish and _pin_t <= 0.0:
+		# a foe out of its blow (reeling from a cut, spent, going back to guard) does not lay its blade through the knight
+		# who has stepped in to cut it: the blade is stood up out of the knight's body, eased in and out (feel pass: the
+		# Gate Colossus' hit reactions laid its greatsword through the trunk of a knight cutting at 1.5 m for 15 frames)
+		var need := 0.0
+		if not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST, Mode.DEAD]):
+			var opp := _targets()
+			if not opp.is_empty():
+				for i: int in 6:
+					need = i / 5.0
+					if not _blade_in(hands.r, dir.slerp(Vector3.UP, need), opp, 0.25, -0.3):
+						break
+		_stand_w = move_toward(_stand_w, need, get_process_delta_time() * (5.0 if need > _stand_w else 2.5))
+		if _stand_w > 0.0:
+			dir = dir.slerp(Vector3.UP, _stand_w)
+	if polish and _pin_t <= 0.0 and mode != Mode.DEAD:
+		# a blade turns no faster than its point can travel: where two poses' clearances of the wielder's own body
+		# disagreed (a long blade brought round from behind the back, or lifted past the head), it flipped 50-130 deg in
+		# one frame (feel pass: 1-2.7 m one-frame jumps of a greatsword's point on the way back to guard; 0.9 m in the
+		# Gate Colossus' wind-up)
+		var turn := _last_dir_r.angle_to(dir)
+		var most := TIP_SPEED_MAX / maxf(weapon_len, 0.5) * get_process_delta_time()
+		if turn > most and turn < PI - 0.01:
+			dir = _last_dir_r.slerp(dir, most / turn)
 	dir = _off_floor(hands.r, dir, weapon_len, _pommel)
 	var pr: Vector3 = skin.grip("Right", dir)
 	var dir2 := _off_floor(pr, dir, weapon_len, _pommel)
@@ -2213,6 +2237,10 @@ const AU_STEP_FOE := 0.05
 const AU_ROLL_MAX := 1.0     # radians the sword arm may be rolled to put a clip's cut on the swiped line
 const AU_IN := 0.09           # seconds a player's cut takes to come in from the pose before it
 const AU_IN_FOE := 0.2
+## The part of the time to contact over which the knight's clip-led cut comes in from the pose before it (feel pass: a
+## 4-frame change of pose into the clip's fully wound-up pose whipped the blade 1.2-1.6 m in one frame, behind the
+## shoulder and back, on every cut; blended over most of the stroke the wind-up is a shallower arc into the same contact)
+static var au_in_led := 0.8
 const AU_OUT := 0.22
 
 ## clip, index into its `hits` (clip_meta.json), options: arm_l 0 keeps the shield arm on its own guard, roll false
@@ -2263,6 +2291,8 @@ var _au_state := ""           # what the authored layer is showing: "", "cut"
 var _xf_dir_r := Vector3.UP
 var _xf_dir_l := Vector3.UP
 var _last_dir_r := Vector3.UP
+var _stand_w := 0.0           # how far a foe's blade is stood up out of the knight's body (0: where its pose puts it)
+const TIP_SPEED_MAX := 50.0   # m/s (per scale) the point of a blade may move by turning about the hand
 var _last_dir_l := Vector3.UP
 
 func _au_label() -> String:
@@ -2339,6 +2369,8 @@ func _au_begin(label: String, strike_from: float, hit_at: float, finish: String)
 		_xfade(clampf(float(_au.wu) * 0.6, 0.12, 0.3))      # (into a clip that is already moving through its wind-up)
 	elif mirror < 0.0 and strike_from > 0.05 and polish:
 		_xfade(_au_gather(strike_from))      # (the whole gather is the change of pose: nothing is snapped into)
+	elif led and polish and mirror > 0.0 and strike_from <= 0.05:
+		_xfade(float(_au.hit) * au_in_led)
 	else:
 		_xfade(minf(AU_IN, float(_au.hit) * 0.45) if strike_from <= 0.05 else minf(AU_IN_FOE, strike_from * 0.5))
 
@@ -2618,6 +2650,11 @@ func _au_stop() -> void:
 		# a foe going back to its guard from a spent blow takes its time (the weight of the blade); anything else is quick
 		_xfade(AU_OUT_FOE * (1.0 + 0.6 * _mass()) if calm else AU_OUT)
 
+## Set by the duel while the knight steps in on this (spent) foe: its follow-through is not held (feel pass: the clip-led
+## follow-through held a greatsword low across the front for up to 1.1 s, and a knight cutting in stood through it, FA12).
+var clear_spent := false
+const SPENT_CLEAR := 0.22     # seconds after its hit a spent foe's follow-through gives way to one stepping in
+
 func _au_update(dt: float) -> void:
 	if _au.is_empty():
 		return
@@ -2630,12 +2667,14 @@ func _au_update(dt: float) -> void:
 		# once followed through (or rebounded) and settled, the spent foe lets the blade go out wide and low, clear of
 		# whoever steps in to punish it, over a slow change of pose (the held clip pose had the point at the opponent)
 		var done_at := float(_au.get("freeze_t", float(_au.hit))) + (0.38 if float(_au.freeze) >= 0.0 else _au_follow() + 0.05)
+		if clear_spent:
+			done_at = minf(done_at, float(_au.hit) + SPENT_CLEAR)      # (someone is stepping in: the blade is taken out of their way)
 		if _au_t >= done_at:
 			_spent_side = 1.0 if (body.global_transform.affine_inverse() * blade_tip()).x >= -0.2 else -1.0
 			_au = {}
 			_au_state = ""
 			_clip_w = 0.0
-			_xfade(0.5 + 0.25 * _mass())
+			_xfade((0.3 if clear_spent else 0.5) + 0.25 * _mass())
 			return
 	elif not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST]):
 		# a combo's last cut that met nothing is followed through to its own recovery before the guard comes back

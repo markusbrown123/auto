@@ -1,0 +1,690 @@
+  measure  recognition flick     100% (56/56), none 0, touch-down to cut median 50 ms, max 50 ms; wrong: []
+  measure  recognition short     100% (56/56), none 0, touch-down to cut median 67 ms, max 83 ms; wrong: []
+  measure  recognition medium    100% (56/56), none 0, touch-down to cut median 83 ms, max 100 ms; wrong: []
+  measure  recognition long_slow 100% (56/56), none 0, touch-down to cut median 150 ms, max 167 ms; wrong: []
+  measure  recognition lazy      100% (56/56), none 0, touch-down to cut median 250 ms, max 283 ms; wrong: []
+  ok    every straight stroke of every shape reads as its own line (40/40)
+  ok    strokes a little off the line or bowed read as the intended line at least 95% of the time (100%)
+  ok    a zig-zag chains two cuts without lifting: ["L", "R"]
+  ok    a slow drag and a jitter are not cuts ([])
+section latency at frame 6137
+    player_swing f6182: apart 2.60 (gap 2.50 p_back 0.00 -> -1.00, f_back 0.10 -> 0.10), reach 1.42
+      blade in foe space: grip (-0.25, 1.07, -2.15) tip (-0.05, 1.86, -1.48); clip ss_cut_l
+    boss_hit f6191: apart 1.93 (gap 2.50 p_back -0.67 -> -1.00, f_back 0.15 -> 0.26), reach 1.42
+      blade in foe space: grip (0.27, 0.93, -1.23) tip (-0.11, 0.95, -0.25); clip ss_cut_l
+    player_swing f6268: apart 1.60 (gap 2.50 p_back -1.00 -> -1.15, f_back 0.10 -> 0.10), reach 1.27
+      blade in foe space: grip (-0.27, 1.06, -1.18) tip (-0.07, 1.84, -0.5); clip ss_c8_2
+    boss_hit f6277: apart 1.53 (gap 2.50 p_back -1.07 -> -1.07, f_back 0.15 -> 0.26), reach 1.27
+      blade in foe space: grip (-0.41, 1.19, -0.72) tip (0.32, 1.63, -0.1); clip ss_c8_2
+    player_swing f6354: apart 1.53 (gap 2.50 p_back -1.07 -> -1.28, f_back 0.10 -> 0.10), reach 1.14
+      blade in foe space: grip (-0.26, 1.08, -1.08) tip (-0.04, 1.86, -0.4); clip th_cut_u
+    boss_hit f6363: apart 1.42 (gap 2.50 p_back -1.18 -> -1.18, f_back 0.15 -> 0.26), reach 1.14
+      blade in foe space: grip (0.25, 1.36, -0.75) tip (-0.57, 1.38, -0.08); clip th_cut_u
+    player_swing f6440: apart 1.42 (gap 2.50 p_back -1.18 -> -1.08, f_back 0.10 -> 0.10), reach 1.34
+      blade in foe space: grip (-0.25, 1.08, -0.99) tip (-0.03, 1.86, -0.31); clip ss_c4_1
+    boss_hit f6449: apart 1.45 (gap 2.50 p_back -1.15 -> -1.13, f_back 0.15 -> 0.26), reach 1.34
+      blade in foe space: grip (-0.02, 0.79, -0.62) tip (-0.81, 0.91, 0.07); clip ss_c4_1
+POP knight 0.63 m f6454
+  f6448 STRIKE au=cut xf=1.00 pin=0.00 whole=0.98 hand=(0.02,0.79,-0.83) dir=(0.75,0.11,-0.65) tip=(0.81,0.91,-1.52) sim=SWING
+  f6449 STRIKE au=cut xf=1.00 pin=0.00 whole=0.99 hand=(-0.02,0.68,-0.74) dir=(0.68,-0.11,-0.72) tip=(0.70,0.57,-1.51) sim=SWING
+  f6450 STRIKE au=cut xf=1.00 pin=0.00 whole=0.99 hand=(-0.02,0.68,-0.74) dir=(0.68,-0.11,-0.72) tip=(0.69,0.56,-1.51) sim=SWING
+  f6451 STRIKE au=cut xf=1.00 pin=0.00 whole=0.99 hand=(-0.02,0.68,-0.74) dir=(0.68,-0.12,-0.73) tip=(0.69,0.55,-1.50) sim=SWING
+  f6452 STRIKE au=cut xf=1.00 pin=0.00 whole=1.00 hand=(-0.05,0.61,-0.65) dir=(0.60,-0.30,-0.74) tip=(0.58,0.30,-1.44) sim=SWING
+  f6453 STRIKE au=cut xf=1.00 pin=0.00 whole=1.00 hand=(-0.07,0.58,-0.57) dir=(0.53,-0.44,-0.72) tip=(0.48,0.11,-1.34) sim=SWING
+  f6454 STRIKE au=cut xf=1.00 pin=0.00 whole=1.00 hand=(-0.06,0.54,-0.53) dir=(0.83,-0.50,-0.27) tip=(0.81,0.02,-0.81) sim=SWING
+  f6455 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 hand=(-0.05,0.53,-0.50) dir=(0.87,-0.49,-0.09) tip=(0.86,0.02,-0.59) sim=SWING
+    player_swing f6526: apart 1.47 (gap 2.50 p_back -1.13 -> -1.28, f_back 0.10 -> 0.10), reach 1.14
+      blade in foe space: grip (-0.27, 1.06, -1.05) tip (-0.05, 1.85, -0.38); clip th_cut_u
+    boss_hit f6535: apart 1.39 (gap 2.50 p_back -1.21 -> -1.21, f_back 0.15 -> 0.26), reach 1.14
+      blade in foe space: grip (0.25, 1.28, -0.73) tip (-0.52, 1.47, -0.04); clip th_cut_u
+POP knight 0.77 m f6567
+  f6561 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.61,0.90,-0.15) dir=(-0.30,-0.66,0.69) tip=(0.29,0.20,0.58) sim=FREE
+  f6562 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 hand=(0.60,0.89,-0.12) dir=(-0.31,-0.67,0.68) tip=(0.27,0.19,0.60) sim=FREE
+  f6563 GUARD au= xf=0.02 pin=0.00 whole=0.65 hand=(0.60,0.90,-0.10) dir=(-0.33,-0.66,0.67) tip=(0.25,0.20,0.61) sim=FREE
+  f6564 GUARD au= xf=0.06 pin=0.00 whole=0.42 hand=(0.59,0.90,-0.11) dir=(-0.40,-0.65,0.65) tip=(0.17,0.22,0.58) sim=FREE
+  f6565 GUARD au= xf=0.13 pin=0.00 whole=0.27 hand=(0.58,0.90,-0.12) dir=(-0.48,-0.56,0.68) tip=(0.07,0.31,0.59) sim=FREE
+  f6566 GUARD au= xf=0.22 pin=0.00 whole=0.18 hand=(0.55,0.89,-0.14) dir=(-0.55,-0.39,0.74) tip=(-0.03,0.49,0.64) sim=FREE
+  f6567 GUARD au= xf=0.32 pin=0.00 whole=0.12 hand=(0.49,0.89,-0.23) dir=(-0.91,-0.36,0.22) tip=(-0.46,0.51,0.00) sim=FREE
+  f6568 GUARD au= xf=0.43 pin=0.00 whole=0.08 hand=(0.48,0.91,-0.28) dir=(-0.86,-0.42,0.29) tip=(-0.43,0.47,0.03) sim=FREE
+    player_swing f6612: apart 1.39 (gap 2.50 p_back -1.21 -> -1.41, f_back 0.10 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.25, 1.08, -0.95) tip (-0.05, 1.86, -0.27); clip ss_cut_r_high
+    boss_hit f6621: apart 1.29 (gap 2.50 p_back -1.31 -> -1.31, f_back 0.15 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.5, 1.62, -0.59) tip (0.48, 1.66, -0.2); clip ss_cut_r_high
+    player_swing f6698: apart 1.29 (gap 2.50 p_back -1.31 -> -0.89, f_back 0.10 -> 0.10), reach 1.53
+      blade in foe space: grip (-0.24, 1.07, -0.87) tip (-0.04, 1.85, -0.19); clip ss_cut_dl
+    boss_hit f6707: apart 1.42 (gap 2.50 p_back -1.18 -> -1.10, f_back 0.15 -> 0.26), reach 1.53
+      blade in foe space: grip (0.07, 1.14, -0.49) tip (-0.55, 1.49, 0.29); clip ss_cut_dl
+POP foe 0.38 m f6738
+  f6732 RECOVER au=hit xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.42,0.75,-0.32) dir=(0.68,-0.65,-0.33) b=RECOVER
+  f6733 RECOVER au=hit xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.46,0.75,-0.33) dir=(0.86,-0.50,-0.07) b=RECOVER
+  f6734 RECOVER au=hit xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.42,0.75,-0.32) dir=(0.80,-0.48,-0.37) b=RECOVER
+  f6735 RECOVER au=hit xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.43,0.75,-0.33) dir=(0.88,-0.38,-0.30) b=RECOVER
+  f6736 RECOVER au=hit xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.42,0.76,-0.32) dir=(0.83,-0.43,-0.36) b=RECOVER
+  f6737 RECOVER au=hit xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.43,0.76,-0.33) dir=(0.86,-0.38,-0.34) b=RECOVER
+  f6738 RECOVER au=hit xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.39,0.77,-0.31) dir=(0.62,-0.61,-0.50) b=RECOVER
+  f6739 RECOVER au= xf=0.01 pin=0.00 whole=0.00 stand=0.00 hand=(0.39,0.79,-0.31) dir=(0.62,-0.61,-0.50) b=RECOVER
+    player_swing f6784: apart 1.50 (gap 2.50 p_back -1.10 -> -1.10, f_back 0.10 -> 0.10), reach 1.32
+      blade in foe space: grip (-0.26, 1.08, -1.07) tip (-0.05, 1.86, -0.39); clip ss_cut_dr2
+    boss_hit f6793: apart 1.50 (gap 2.50 p_back -1.10 -> -1.10, f_back 0.15 -> 0.26), reach 1.32
+      blade in foe space: grip (-0.21, 1.12, -0.57) tip (0.01, 2.05, -0.11); clip ss_cut_dr2
+  measure    open: nearest the blade comes to the body over the cut [m, frame] [[-0.18, 29], [-0.16, 18], [0.02, 12], [0.04, 0], [0.0, 12], [-0.04, 8], [-0.07, 9], [-0.13, 13]]; tip peak speed m/s [43, 19, 55, 38, 47, 34, 28, 16]
+  measure  cut latency (open foe) at 60 fps: first visible blade movement [0, 0, 0, 0, 0, 0, 0, 0] frames after recognition; rules' contact [9, 9, 9, 9, 9, 9, 9, 9] frames; blade-to-body at contact [0.11, -0.1, 0.03, 0.36, 0.0, 0.23, -0.07, -0.07] m
+  ok    a recognised cut moves the blade within 2 frames at 60 fps (open foe, worst 0)
+    player_swing f6870: apart 2.63 (gap 2.50 p_back -0.01 -> -0.74, f_back 0.15 -> 0.15), reach 1.42
+      blade in foe space: grip (-0.29, 1.07, -2.19) tip (-0.06, 1.85, -1.52); clip ss_cut_l
+    deflected f6879: apart 2.06 (gap 2.50 p_back -0.58 -> -0.58, f_back 0.15 -> 0.15), reach 1.42
+      blade in foe space: grip (0.25, 0.93, -1.38) tip (-0.12, 0.95, -0.39); clip ss_cut_l
+POP foe 1.01 m f6879
+  f6873 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.23,1.11,-0.47) dir=(-0.23,0.74,-0.64) b=IDLE
+  f6874 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.23,1.11,-0.47) dir=(-0.23,0.74,-0.64) b=IDLE
+  f6875 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.23,1.11,-0.47) dir=(-0.23,0.74,-0.64) b=IDLE
+  f6876 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.23,1.11,-0.47) dir=(-0.23,0.74,-0.64) b=IDLE
+  f6877 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.23,1.11,-0.46) dir=(-0.23,0.74,-0.64) b=IDLE
+  f6878 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.23,1.11,-0.46) dir=(-0.23,0.74,-0.64) b=IDLE
+  f6879 GUARD au=parry xf=0.74 pin=0.18 whole=0.82 stand=0.00 hand=(-0.19,1.54,-0.35) dir=(0.25,-0.70,-0.67) b=IDLE
+  f6880 GUARD au=parry xf=0.93 pin=0.17 whole=0.88 stand=0.00 hand=(-0.19,1.53,-0.35) dir=(0.25,-0.70,-0.67) b=IDLE
+    player_swing f6956: apart 2.65 (gap 2.50 p_back -0.00 -> -0.90, f_back 0.15 -> 0.15), reach 1.27
+      blade in foe space: grip (-0.31, 1.05, -2.2) tip (-0.07, 1.83, -1.53); clip ss_c8_2
+    deflected f6965: apart 1.97 (gap 2.50 p_back -0.68 -> -0.71, f_back 0.15 -> 0.15), reach 1.27
+      blade in foe space: grip (-0.42, 1.19, -1.16) tip (0.32, 1.63, -0.55); clip ss_c8_2
+    player_swing f7042: apart 2.65 (gap 2.50 p_back -0.00 -> -1.03, f_back 0.15 -> 0.15), reach 1.14
+      blade in foe space: grip (-0.3, 1.08, -2.18) tip (-0.08, 1.87, -1.51); clip th_cut_u
+    deflected f7051: apart 1.97 (gap 2.50 p_back -0.68 -> -0.81, f_back 0.15 -> 0.15), reach 1.14
+      blade in foe space: grip (0.23, 1.36, -1.3) tip (-0.58, 1.38, -0.62); clip th_cut_u
+POP foe 0.38 m f7051
+  f7045 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.24,1.12,-0.46) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7046 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.24,1.12,-0.46) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7047 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.24,1.12,-0.46) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7048 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.24,1.12,-0.46) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7049 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.24,1.13,-0.45) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7050 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.24,1.13,-0.45) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7051 WINDUP au=cut xf=0.03 pin=0.00 whole=0.82 stand=0.00 hand=(-0.07,1.12,-0.29) dir=(-0.10,0.45,-0.89) b=WINDUP
+  f7052 WINDUP au=cut xf=0.10 pin=0.00 whole=0.88 stand=0.00 hand=(-0.03,1.08,-0.28) dir=(-0.04,0.39,-0.92) b=WINDUP
+POP foe 0.60 m f7095
+  f7089 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.66,-0.24) dir=(-0.06,-0.56,-0.83) b=IDLE
+  f7090 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.66,-0.15) dir=(-0.49,-0.57,-0.66) b=IDLE
+  f7091 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.67,-0.09) dir=(-0.62,-0.65,-0.43) b=IDLE
+  f7092 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.68,-0.06) dir=(-0.67,-0.66,-0.34) b=IDLE
+  f7093 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.69,-0.03) dir=(-0.69,-0.67,-0.28) b=IDLE
+  f7094 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.18,0.70,-0.01) dir=(-0.70,-0.67,-0.23) b=IDLE
+  f7095 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.67,-0.05) dir=(-0.31,-0.65,-0.69) b=IDLE
+  f7096 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.23,0.67,-0.03) dir=(-0.33,-0.66,-0.68) b=IDLE
+POP foe 0.23 m f7098
+  f7092 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.68,-0.06) dir=(-0.67,-0.66,-0.34) b=IDLE
+  f7093 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.69,-0.03) dir=(-0.69,-0.67,-0.28) b=IDLE
+  f7094 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.18,0.70,-0.01) dir=(-0.70,-0.67,-0.23) b=IDLE
+  f7095 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.67,-0.05) dir=(-0.31,-0.65,-0.69) b=IDLE
+  f7096 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.23,0.67,-0.03) dir=(-0.33,-0.66,-0.68) b=IDLE
+  f7097 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.68,-0.02) dir=(-0.33,-0.66,-0.68) b=IDLE
+  f7098 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.66,-0.03) dir=(-0.12,-0.65,-0.75) b=IDLE
+  f7099 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.66,-0.03) dir=(-0.10,-0.64,-0.76) b=IDLE
+    player_swing f7128: apart 2.56 (gap 2.50 p_back -0.00 -> -0.74, f_back 0.06 -> 0.15), reach 1.34
+      blade in foe space: grip (-0.24, 1.09, -2.11) tip (-0.06, 1.87, -1.43); clip ss_c4_1
+    deflected f7137: apart 2.01 (gap 2.50 p_back -0.58 -> -0.58, f_back 0.09 -> 0.15), reach 1.34
+      blade in foe space: grip (0.0, 0.79, -1.18) tip (-0.81, 0.91, -0.51); clip ss_c4_1
+POP foe 0.54 m f7137
+  f7131 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.09,-0.44) dir=(-0.17,0.75,-0.64) b=IDLE
+  f7132 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.09,-0.44) dir=(-0.17,0.75,-0.64) b=IDLE
+  f7133 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.17,0.75,-0.64) b=IDLE
+  f7134 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.17,0.75,-0.64) b=IDLE
+  f7135 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.17,0.75,-0.64) b=IDLE
+  f7136 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.17,0.75,-0.64) b=IDLE
+  f7137 GUARD au=parry xf=0.74 pin=0.18 whole=0.82 stand=0.00 hand=(-0.05,1.09,-0.25) dir=(-0.15,0.32,-0.93) b=IDLE
+  f7138 GUARD au=parry xf=0.93 pin=0.17 whole=0.88 stand=0.00 hand=(-0.05,1.09,-0.25) dir=(-0.15,0.32,-0.93) b=IDLE
+    player_swing f7214: apart 2.65 (gap 2.50 p_back -0.00 -> -1.03, f_back 0.15 -> 0.15), reach 1.14
+      blade in foe space: grip (-0.25, 1.08, -2.21) tip (-0.05, 1.86, -1.53); clip th_cut_u
+    deflected f7223: apart 1.97 (gap 2.50 p_back -0.68 -> -0.81, f_back 0.15 -> 0.15), reach 1.14
+      blade in foe space: grip (0.27, 1.28, -1.31) tip (-0.51, 1.47, -0.63); clip th_cut_u
+POP foe 0.32 m f7223
+  f7217 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.26,1.11,-0.44) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7218 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.26,1.11,-0.44) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7219 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.26,1.11,-0.43) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7220 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7221 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7222 GUARD au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.19,0.74,-0.64) b=IDLE
+  f7223 GUARD au=parry xf=0.74 pin=0.18 whole=0.82 stand=0.00 hand=(-0.09,1.12,-0.30) dir=(-0.09,0.52,-0.85) b=IDLE
+  f7224 GUARD au=parry xf=0.93 pin=0.17 whole=0.88 stand=0.00 hand=(-0.09,1.12,-0.30) dir=(-0.09,0.52,-0.85) b=IDLE
+    player_swing f7300: apart 2.65 (gap 2.50 p_back -0.00 -> -1.16, f_back 0.15 -> 0.15), reach 1.01
+      blade in foe space: grip (-0.24, 1.1, -2.21) tip (-0.03, 1.88, -1.53); clip ss_cut_r_high
+    deflected f7309: apart 1.97 (gap 2.50 p_back -0.68 -> -0.91, f_back 0.15 -> 0.15), reach 1.01
+      blade in foe space: grip (-0.48, 1.62, -1.28) tip (0.5, 1.66, -0.88); clip ss_cut_r_high
+POP foe 0.60 m f7353
+  f7347 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.66,-0.24) dir=(-0.06,-0.56,-0.83) b=IDLE
+  f7348 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.66,-0.15) dir=(-0.49,-0.57,-0.66) b=IDLE
+  f7349 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.67,-0.09) dir=(-0.62,-0.65,-0.43) b=IDLE
+  f7350 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.68,-0.06) dir=(-0.67,-0.66,-0.34) b=IDLE
+  f7351 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.69,-0.03) dir=(-0.69,-0.67,-0.28) b=IDLE
+  f7352 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.18,0.70,-0.01) dir=(-0.70,-0.67,-0.23) b=IDLE
+  f7353 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.67,-0.05) dir=(-0.31,-0.65,-0.69) b=IDLE
+  f7354 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.23,0.67,-0.03) dir=(-0.33,-0.66,-0.68) b=IDLE
+POP foe 0.23 m f7356
+  f7350 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.68,-0.06) dir=(-0.67,-0.66,-0.34) b=IDLE
+  f7351 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.69,-0.03) dir=(-0.69,-0.67,-0.28) b=IDLE
+  f7352 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.18,0.70,-0.01) dir=(-0.70,-0.67,-0.23) b=IDLE
+  f7353 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.67,-0.05) dir=(-0.31,-0.65,-0.69) b=IDLE
+  f7354 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.23,0.67,-0.03) dir=(-0.33,-0.66,-0.68) b=IDLE
+  f7355 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.68,-0.02) dir=(-0.33,-0.66,-0.68) b=IDLE
+  f7356 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.66,-0.03) dir=(-0.12,-0.65,-0.75) b=IDLE
+  f7357 GUARD au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.66,-0.03) dir=(-0.09,-0.64,-0.76) b=IDLE
+    player_swing f7386: apart 2.56 (gap 2.50 p_back -0.00 -> -0.55, f_back 0.06 -> 0.15), reach 1.53
+      blade in foe space: grip (-0.24, 1.07, -2.1) tip (-0.02, 1.85, -1.42); clip ss_cut_dl
+    deflected f7395: apart 2.16 (gap 2.50 p_back -0.43 -> -0.43, f_back 0.09 -> 0.15), reach 1.53
+      blade in foe space: grip (0.09, 1.14, -1.23) tip (-0.54, 1.49, -0.46); clip ss_cut_dl
+POP foe 0.34 m f7395
+  f7389 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.42) dir=(-0.23,0.74,-0.64) b=IDLE
+  f7390 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.42) dir=(-0.23,0.74,-0.64) b=IDLE
+  f7391 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.42) dir=(-0.23,0.74,-0.64) b=IDLE
+  f7392 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.42) dir=(-0.23,0.74,-0.64) b=IDLE
+  f7393 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.23,0.74,-0.64) b=IDLE
+  f7394 GUARD au= xf=1.00 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,1.10,-0.43) dir=(-0.23,0.74,-0.64) b=IDLE
+  f7395 GUARD au=parry xf=0.74 pin=0.18 whole=0.82 stand=0.00 hand=(-0.09,1.13,-0.30) dir=(-0.12,0.49,-0.86) b=IDLE
+  f7396 GUARD au=parry xf=0.93 pin=0.17 whole=0.88 stand=0.00 hand=(-0.09,1.13,-0.30) dir=(-0.12,0.49,-0.86) b=IDLE
+    player_swing f7472: apart 2.65 (gap 2.50 p_back -0.00 -> -0.85, f_back 0.15 -> 0.15), reach 1.32
+      blade in foe space: grip (-0.23, 1.07, -2.19) tip (-0.02, 1.85, -1.51); clip ss_cut_dr2
+    deflected f7481: apart 1.98 (gap 2.50 p_back -0.67 -> -0.67, f_back 0.15 -> 0.15), reach 1.32
+      blade in foe space: grip (-0.3, 1.01, -1.14) tip (-0.2, 1.85, -0.5); clip ss_cut_dr2
+  measure    guarded: nearest the blade comes to the body over the cut [m, frame] [[0.19, 14], [0.16, 14], [0.44, 14], [0.71, 13], [0.57, 10], [0.37, 14], [0.52, 9], [0.33, 9]]; tip peak speed m/s [44, 19, 55, 31, 46, 29, 30, 17]
+  measure  cut latency (guarded foe) at 60 fps: first visible blade movement [0, 0, 0, 0, 0, 0, 0, 0] frames after recognition; rules' contact [9, 9, 9, 9, 9, 9, 9, 9] frames; blade-to-body at contact [0.22, 0.22, 0.59, 0.72, 0.58, 0.55, 0.52, 0.33] m
+  ok    a recognised cut moves the blade within 2 frames at 60 fps (guarded foe, worst 0)
+section buffering at frame 7513
+    player_swing f7552: apart 1.52 (gap 2.50 p_back -1.09 -> -1.41, f_back 0.10 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.26, 1.05, -1.09) tip (-0.06, 1.84, -0.41); clip ss_cut_r_high
+    boss_hit f7561: apart 1.35 (gap 2.50 p_back -1.25 -> -1.25, f_back 0.15 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.55, 1.36, -0.66) tip (0.14, 2.04, -0.24); clip ss_cut_r_high
+    player_swing f7567: apart 1.37 (gap 2.50 p_back -1.27 -> -1.03, f_back 0.14 -> 0.10), reach 1.42
+      blade in foe space: grip (-0.66, 1.4, -1.54) tip (-1.35, 1.93, -0.94); clip ss_cut_l
+    boss_hit f7577: apart 1.42 (gap 2.50 p_back -1.19 -> -1.14, f_back 0.17 -> 0.26), reach 1.42
+      blade in foe space: grip (0.22, 0.95, -0.6) tip (-0.32, 0.93, 0.31); clip ss_cut_l
+  ok    a swipe made during a cut is thrown after it (2 cuts)
+    player_swing f7704: apart 2.69 (gap 2.50 p_back 0.11 -> -1.41, f_back 0.10 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.65, 1.06, -2.28) tip (-0.32, 1.99, -1.9); clip ss_cut_r_high
+    boss_hit f7714: apart 1.94 (gap 2.50 p_back -0.64 -> -1.27, f_back 0.15 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.92, 1.41, -1.39) tip (-0.48, 2.06, -0.68); clip ss_cut_r_high
+  ok    a swipe made 50% into a sidestep is thrown when it ends (1 cuts)
+    player_swing f7820: apart 2.69 (gap 2.50 p_back 0.11 -> -1.41, f_back 0.10 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.64, 1.08, -2.27) tip (-0.3, 2.01, -1.89); clip ss_cut_r_high
+    boss_hit f7830: apart 1.94 (gap 2.50 p_back -0.64 -> -1.34, f_back 0.15 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.93, 1.41, -1.38) tip (-0.48, 2.06, -0.67); clip ss_cut_r_high
+  ok    a swipe made 70% into a sidestep is thrown when it ends (1 cuts)
+    player_swing f7943: apart 2.68 (gap 2.50 p_back 0.10 -> -1.41, f_back 0.10 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.66, 1.09, -2.26) tip (-0.32, 2.02, -1.88); clip ss_cut_r_high
+    boss_hit f7953: apart 1.93 (gap 2.50 p_back -0.65 -> -1.37, f_back 0.15 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.93, 1.41, -1.37) tip (-0.48, 2.06, -0.67); clip ss_cut_r_high
+  ok    a swipe made 85% into a sidestep is thrown when it ends (1 cuts)
+    player_swing f8041: apart 1.23 (gap 2.50 p_back -1.37 -> -1.41, f_back 0.10 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.24, 1.06, -0.8) tip (-0.05, 1.85, -0.12); clip ss_cut_r_high
+    boss_hit f8050: apart 1.21 (gap 2.50 p_back -1.39 -> -1.39, f_back 0.15 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.55, 1.36, -0.52) tip (0.14, 2.04, -0.1); clip ss_cut_r_high
+  ok    a dodge tapped during a cut is taken at its cancel frame (11 frames later)
+POP foe 0.24 m f8106
+  f8100 RECOVER au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.31,0.80,-0.33) dir=(0.35,-0.75,-0.55) b=RECOVER
+  f8101 RECOVER au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.31,0.79,-0.33) dir=(0.35,-0.75,-0.55) b=RECOVER
+  f8102 RECOVER au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.31,0.79,-0.33) dir=(0.35,-0.75,-0.55) b=RECOVER
+  f8103 RECOVER au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.32,0.78,-0.34) dir=(0.38,-0.71,-0.60) b=RECOVER
+  f8104 RECOVER au= xf=1.00 pin=-0.02 whole=0.00 stand=0.00 hand=(0.32,0.77,-0.34) dir=(0.40,-0.67,-0.63) b=RECOVER
+  f8105 GUARD au= xf=0.01 pin=-0.02 whole=0.00 stand=0.00 hand=(0.32,0.78,-0.33) dir=(0.40,-0.67,-0.63) b=IDLE
+  f8106 GUARD au= xf=0.03 pin=-0.02 whole=0.00 stand=0.00 hand=(0.33,0.77,-0.34) dir=(0.50,-0.49,-0.72) b=IDLE
+  f8107 GUARD au= xf=0.06 pin=-0.02 whole=0.00 stand=0.00 hand=(0.33,0.78,-0.33) dir=(0.50,-0.47,-0.73) b=IDLE
+  measure  a swipe made 20% into a hurt reaction (0.42 s): EATEN
+    player_swing f8257: apart 2.65 (gap 2.50 p_back -0.00 -> -1.16, f_back 0.15 -> 0.15), reach 1.01
+      blade in foe space: grip (-0.24, 0.66, -3.15) tip (-0.91, 1.26, -2.59); clip ss_cut_r_high
+    deflected f8267: apart 1.90 (gap 2.50 p_back -0.75 -> -0.89, f_back 0.15 -> 0.15), reach 1.01
+      blade in foe space: grip (-0.61, 1.39, -1.35) tip (-0.03, 2.06, -0.77); clip ss_cut_r_high
+    strike hit f8300: apart 1.72 (p_back -0.05 -> 0.55, f_back -0.73 -> -0.93), foe reach 1.29, ring 2.10 p_side -0.00; foe blade in knight space grip (-0.02, 1.02, -1.04) tip (-0.68, 1.13, -0.3); clip ss_cut_d
+  measure  a swipe made 60% into a hurt reaction (0.42 s): thrown after it
+POP foe 0.61 m f8316
+  f8310 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.66,-0.23) dir=(-0.13,-0.55,-0.83) b=RECOVER
+  f8311 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.66,-0.13) dir=(-0.53,-0.59,-0.61) b=RECOVER
+  f8312 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.67,-0.08) dir=(-0.64,-0.65,-0.41) b=RECOVER
+  f8313 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.68,-0.05) dir=(-0.67,-0.66,-0.32) b=RECOVER
+  f8314 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.69,-0.03) dir=(-0.70,-0.67,-0.26) b=RECOVER
+  f8315 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.18,0.70,-0.01) dir=(-0.71,-0.67,-0.21) b=RECOVER
+  f8316 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.67,-0.04) dir=(-0.32,-0.65,-0.68) b=RECOVER
+  f8317 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.23,0.68,-0.03) dir=(-0.34,-0.66,-0.67) b=RECOVER
+POP foe 0.22 m f8319
+  f8313 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.68,-0.05) dir=(-0.67,-0.66,-0.32) b=RECOVER
+  f8314 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.17,0.69,-0.03) dir=(-0.70,-0.67,-0.26) b=RECOVER
+  f8315 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.18,0.70,-0.01) dir=(-0.71,-0.67,-0.21) b=RECOVER
+  f8316 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.67,-0.04) dir=(-0.32,-0.65,-0.68) b=RECOVER
+  f8317 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.23,0.68,-0.03) dir=(-0.34,-0.66,-0.67) b=RECOVER
+  f8318 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.68,-0.02) dir=(-0.34,-0.66,-0.67) b=RECOVER
+  f8319 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.66,-0.03) dir=(-0.15,-0.65,-0.75) b=RECOVER
+  f8320 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.22,0.66,-0.02) dir=(-0.13,-0.65,-0.75) b=RECOVER
+    player_swing f8348: apart 2.33 (gap 2.50 p_back -0.17 -> -1.31, f_back 0.00 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.27, 0.72, -2.1) tip (-0.37, 1.48, -1.37); clip ss_cut_r_high
+    boss_hit f8357: apart 1.69 (gap 2.50 p_back -0.85 -> -1.34, f_back 0.09 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.55, 1.36, -1.01) tip (0.14, 2.04, -0.59); clip ss_cut_r_high
+  measure  shield raised during a 0.26 s cut: the guard holds 217 ms later
+section pads at frame 8395
+  measure  block pad: guard up in the rules after 1 frames, shield visibly moving after 1 frames (60 fps)
+  ok    the guard visibly answers the block pad within 3 frames (1)
+  measure  dodge pad left: body (chest) 5 cm off its place after 1 frames, the root after 2
+  ok    a dodge visibly moves the body within 4 frames (1)
+  measure  dodge pad right: body (chest) 5 cm off its place after 1 frames, the root after 2
+  ok    a dodge visibly moves the body within 4 frames (1)
+section windows at frame 8769
+    strike hit f8879: apart 1.33 (p_back 0.00 -> 0.55, f_back -1.17 -> -1.17), foe reach 1.11, ring 2.93 p_side 0.00; foe blade in knight space grip (-0.54, 1.26, -0.83) tip (0.12, 1.53, -0.13); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.78, 0.68, 0.53, 0.48, 0.43, 0.1, 0.02, 0.11, 0.11, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP knight 0.41 m f8889
+  f8883 HURT au=hit xf=0.23 pin=0.00 whole=0.88 hand=(0.28,0.98,-0.27) dir=(0.09,0.72,-0.69) tip=(0.37,1.74,-1.00) sim=HURT
+  f8884 HURT au=hit xf=0.24 pin=0.00 whole=0.92 hand=(0.28,0.98,-0.26) dir=(0.10,0.72,-0.69) tip=(0.39,1.73,-0.99) sim=HURT
+  f8885 HURT au=hit xf=0.64 pin=0.00 whole=0.95 hand=(0.30,0.84,0.04) dir=(0.56,0.54,-0.63) tip=(0.89,1.41,-0.62) sim=HURT
+  f8886 HURT au=hit xf=0.96 pin=0.00 whole=0.97 hand=(0.25,0.82,0.34) dir=(0.82,0.33,-0.46) tip=(1.12,1.18,-0.14) sim=HURT
+  f8887 HURT au=hit xf=1.00 pin=0.00 whole=0.98 hand=(0.24,0.82,0.42) dir=(0.84,0.36,-0.40) tip=(1.13,1.20,-0.01) sim=HURT
+  f8888 HURT au=hit xf=1.00 pin=0.00 whole=0.99 hand=(0.23,0.81,0.45) dir=(0.83,0.42,-0.37) tip=(1.11,1.25,0.07) sim=HURT
+  f8889 HURT au=hit xf=1.00 pin=0.00 whole=0.99 hand=(0.22,0.80,0.50) dir=(0.86,0.51,-0.03) tip=(1.13,1.34,0.46) sim=HURT
+  f8890 HURT au=hit xf=1.00 pin=0.00 whole=0.99 hand=(0.20,0.82,0.53) dir=(0.83,0.56,-0.04) tip=(1.08,1.41,0.50) sim=HURT
+POP knight 0.25 m f8948
+  f8942 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.24,0.86,0.21) dir=(0.79,0.39,-0.47) tip=(1.08,1.26,-0.29) sim=FREE
+  f8943 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.24,0.86,0.23) dir=(0.85,0.36,-0.39) tip=(1.13,1.24,-0.18) sim=FREE
+  f8944 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.23,0.86,0.25) dir=(0.90,0.33,-0.29) tip=(1.17,1.21,-0.06) sim=FREE
+  f8945 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.86,0.27) dir=(0.92,0.31,-0.26) tip=(1.19,1.19,-0.01) sim=FREE
+  f8946 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.93,0.29,-0.23) tip=(1.20,1.17,0.03) sim=FREE
+  f8947 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.93,0.28,-0.22) tip=(1.20,1.17,0.05) sim=FREE
+  f8948 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.16,-0.18) sim=FREE
+  f8949 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.17,-0.17) sim=FREE
+POP knight 0.20 m f8953
+  f8947 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.93,0.28,-0.22) tip=(1.20,1.17,0.05) sim=FREE
+  f8948 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.16,-0.18) sim=FREE
+  f8949 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.17,-0.17) sim=FREE
+  f8950 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.31,-0.42) tip=(1.11,1.18,-0.17) sim=FREE
+  f8951 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.32,-0.42) tip=(1.11,1.20,-0.16) sim=FREE
+  f8952 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.27) dir=(0.85,0.34,-0.41) tip=(1.11,1.21,-0.16) sim=FREE
+  f8953 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.86,0.28) dir=(0.91,0.34,-0.23) tip=(1.18,1.22,0.03) sim=FREE
+  f8954 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.86,0.27) dir=(0.90,0.35,-0.25) tip=(1.18,1.22,0.01) sim=FREE
+    strike parried f9030: apart 1.33 (p_back -0.00 -> 0.00, f_back -1.17 -> -1.17), foe reach 1.11, ring 2.85 p_side 0.00; foe blade in knight space grip (-0.54, 1.26, -0.83) tip (0.12, 1.53, -0.13); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.79, 0.69, 0.54, 0.48, 0.44, 0.11, -0.06, 0.12, 0.3, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP knight 0.57 m f9066
+  f9060 GUARD au=parry xf=1.00 pin=-0.00 whole=1.00 hand=(0.15,1.04,-0.50) dir=(-0.11,0.77,-0.63) tip=(0.03,1.85,-1.17) sim=FREE
+  f9061 GUARD au=parry xf=1.00 pin=-0.00 whole=1.00 hand=(0.17,1.05,-0.49) dir=(-0.13,0.76,-0.63) tip=(0.04,1.85,-1.16) sim=FREE
+  f9062 GUARD au=parry xf=1.00 pin=-0.00 whole=1.00 hand=(0.19,1.06,-0.48) dir=(-0.14,0.76,-0.64) tip=(0.04,1.86,-1.15) sim=FREE
+  f9063 GUARD au=parry xf=1.00 pin=-0.00 whole=1.00 hand=(0.20,1.06,-0.46) dir=(-0.15,0.76,-0.64) tip=(0.04,1.86,-1.13) sim=FREE
+  f9064 GUARD au=parry xf=1.00 pin=-0.00 whole=1.00 hand=(0.20,1.07,-0.45) dir=(-0.16,0.75,-0.64) tip=(0.04,1.87,-1.12) sim=FREE
+  f9065 GUARD au=parry xf=1.00 pin=-0.00 whole=1.00 hand=(0.20,1.07,-0.43) dir=(-0.16,0.75,-0.64) tip=(0.03,1.87,-1.11) sim=FREE
+  f9066 GUARD au=parry xf=1.00 pin=-0.00 whole=1.00 hand=(0.20,1.13,-0.44) dir=(0.03,0.98,-0.20) tip=(0.23,2.16,-0.66) sim=FREE
+  f9067 GUARD au= xf=0.02 pin=-0.00 whole=0.65 hand=(0.20,1.14,-0.44) dir=(0.03,0.98,-0.21) tip=(0.23,2.17,-0.66) sim=FREE
+POP foe 0.29 m f9071
+  f9065 RECOVER au= xf=0.87 pin=0.00 whole=0.00 stand=0.39 hand=(0.37,0.85,-0.36) dir=(0.22,0.16,-0.96) b=RECOVER
+  f9066 RECOVER au= xf=0.93 pin=0.00 whole=0.00 stand=0.35 hand=(0.36,0.83,-0.33) dir=(0.35,0.03,-0.94) b=RECOVER
+  f9067 RECOVER au= xf=0.97 pin=0.00 whole=0.00 stand=0.31 hand=(0.35,0.82,-0.30) dir=(0.44,-0.09,-0.89) b=RECOVER
+  f9068 RECOVER au= xf=0.99 pin=0.00 whole=0.00 stand=0.27 hand=(0.34,0.82,-0.28) dir=(0.50,-0.20,-0.84) b=RECOVER
+  f9069 RECOVER au= xf=1.00 pin=0.00 whole=0.00 stand=0.22 hand=(0.33,0.81,-0.27) dir=(0.51,-0.30,-0.81) b=RECOVER
+  f9070 RECOVER au= xf=1.00 pin=0.00 whole=0.00 stand=0.18 hand=(0.33,0.81,-0.26) dir=(0.49,-0.40,-0.77) b=RECOVER
+  f9071 GUARD au= xf=0.01 pin=0.00 whole=0.00 stand=0.14 hand=(0.34,0.82,-0.29) dir=(0.53,-0.13,-0.84) b=IDLE
+  f9072 GUARD au= xf=0.03 pin=0.00 whole=0.00 stand=0.10 hand=(0.34,0.81,-0.28) dir=(0.52,-0.21,-0.83) b=IDLE
+    strike parried f9181: apart 1.39 (p_back -0.00 -> 0.00, f_back -1.11 -> -0.87), foe reach 1.11, ring 2.77 p_side 0.00; foe blade in knight space grip (-0.33, 1.27, -0.79) tip (0.58, 1.53, -0.47); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.76, 0.66, 0.51, 0.46, 0.41, 0.29, 0.3, 0.31, 0.39, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP foe 0.31 m f9203
+  f9197 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.42 hand=(0.27,1.29,-0.62) dir=(-0.67,0.72,-0.18) b=RECOVER
+  f9198 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.38 hand=(0.26,1.29,-0.62) dir=(-0.71,0.68,-0.17) b=RECOVER
+  f9199 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.33 hand=(0.25,1.29,-0.62) dir=(-0.75,0.64,-0.15) b=RECOVER
+  f9200 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.29 hand=(0.23,1.29,-0.63) dir=(-0.79,0.60,-0.13) b=RECOVER
+  f9201 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.25 hand=(0.22,1.28,-0.63) dir=(-0.82,0.55,-0.11) b=RECOVER
+  f9202 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.21 hand=(0.21,1.28,-0.63) dir=(-0.86,0.51,-0.09) b=RECOVER
+  f9203 RECOVER au= xf=0.01 pin=0.00 whole=0.65 stand=0.29 hand=(0.20,1.31,-0.63) dir=(-0.67,0.74,-0.07) b=RECOVER
+  f9204 RECOVER au= xf=0.03 pin=0.00 whole=0.42 stand=0.38 hand=(0.20,1.30,-0.63) dir=(-0.61,0.79,-0.09) b=RECOVER
+    strike parried f9332: apart 1.44 (p_back -0.00 -> 0.00, f_back -1.06 -> -0.87), foe reach 1.11, ring 2.68 p_side 0.00; foe blade in knight space grip (-0.37, 1.27, -0.86) tip (0.5, 1.53, -0.45); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.77, 0.68, 0.53, 0.48, 0.46, 0.27, 0.25, 0.31, 0.44, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP foe 0.37 m f9354
+  f9348 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.54 hand=(0.30,1.30,-0.60) dir=(-0.53,0.83,-0.20) b=RECOVER
+  f9349 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.50 hand=(0.29,1.30,-0.61) dir=(-0.58,0.79,-0.19) b=RECOVER
+  f9350 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.46 hand=(0.28,1.30,-0.61) dir=(-0.63,0.76,-0.18) b=RECOVER
+  f9351 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.42 hand=(0.26,1.29,-0.62) dir=(-0.67,0.72,-0.17) b=RECOVER
+  f9352 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.38 hand=(0.24,1.29,-0.63) dir=(-0.72,0.68,-0.15) b=RECOVER
+  f9353 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.33 hand=(0.23,1.29,-0.63) dir=(-0.76,0.64,-0.12) b=RECOVER
+  f9354 RECOVER au= xf=0.01 pin=0.00 whole=0.65 stand=0.42 hand=(0.22,1.32,-0.63) dir=(-0.48,0.87,-0.08) b=RECOVER
+  f9355 RECOVER au= xf=0.03 pin=0.00 whole=0.42 stand=0.50 hand=(0.22,1.31,-0.63) dir=(-0.43,0.90,-0.09) b=RECOVER
+    strike parried f9483: apart 1.50 (p_back -0.00 -> 0.00, f_back -1.00 -> -0.87), foe reach 1.11, ring 2.60 p_side 0.00; foe blade in knight space grip (-0.46, 1.26, -0.95) tip (0.32, 1.53, -0.39); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.76, 0.66, 0.5, 0.51, 0.5, 0.11, 0.13, 0.29, 0.49, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP foe 0.24 m f9504
+  f9498 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.46 hand=(0.37,1.29,-0.58) dir=(-0.57,0.76,-0.31) b=RECOVER
+  f9499 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.42 hand=(0.35,1.29,-0.59) dir=(-0.62,0.72,-0.30) b=RECOVER
+  f9500 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.50 hand=(0.32,1.30,-0.60) dir=(-0.56,0.79,-0.24) b=RECOVER
+  f9501 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.58 hand=(0.30,1.30,-0.60) dir=(-0.49,0.86,-0.18) b=RECOVER
+  f9502 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.67 hand=(0.28,1.31,-0.61) dir=(-0.40,0.91,-0.12) b=RECOVER
+  f9503 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.75 hand=(0.25,1.32,-0.62) dir=(-0.31,0.95,-0.08) b=RECOVER
+  f9504 RECOVER au= xf=0.01 pin=0.00 whole=0.65 stand=0.71 hand=(0.26,1.35,-0.62) dir=(-0.09,1.00,-0.03) b=RECOVER
+  f9505 RECOVER au= xf=0.03 pin=0.00 whole=0.42 stand=0.67 hand=(0.27,1.33,-0.62) dir=(-0.10,0.99,-0.04) b=RECOVER
+    strike parried f9634: apart 1.53 (p_back -0.00 -> 0.00, f_back -0.97 -> -0.87), foe reach 1.11, ring 2.51 p_side 0.00; foe blade in knight space grip (-0.33, 1.27, -0.92) tip (0.58, 1.53, -0.6); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.77, 0.68, 0.58, 0.57, 0.54, 0.35, 0.38, 0.42, 0.5, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP foe 0.30 m f9655
+  f9649 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.63 hand=(0.25,1.31,-0.62) dir=(-0.45,0.89,-0.11) b=RECOVER
+  f9650 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.60 hand=(0.24,1.31,-0.62) dir=(-0.49,0.87,-0.10) b=RECOVER
+  f9651 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.56 hand=(0.22,1.31,-0.63) dir=(-0.54,0.84,-0.09) b=RECOVER
+  f9652 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.52 hand=(0.21,1.30,-0.63) dir=(-0.59,0.81,-0.08) b=RECOVER
+  f9653 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.60 hand=(0.19,1.31,-0.63) dir=(-0.50,0.87,-0.05) b=RECOVER
+  f9654 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.60 hand=(0.18,1.31,-0.63) dir=(-0.50,0.87,-0.04) b=RECOVER
+  f9655 RECOVER au= xf=0.01 pin=0.00 whole=0.65 stand=0.56 hand=(0.18,1.34,-0.63) dir=(-0.23,0.97,-0.02) b=RECOVER
+  f9656 RECOVER au= xf=0.03 pin=0.00 whole=0.42 stand=0.52 hand=(0.19,1.33,-0.63) dir=(-0.25,0.97,-0.04) b=RECOVER
+POP foe 0.22 m f9780
+  f9774 WINDUP au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.34,1.31,-0.38) dir=(-0.26,0.37,0.89) b=WINDUP
+  f9775 WINDUP au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.30,1.31,-0.43) dir=(-0.38,0.37,0.85) b=WINDUP
+  f9776 STRIKE au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.23,1.30,-0.50) dir=(-0.56,0.36,0.75) b=WINDUP
+  f9777 STRIKE au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.15,1.30,-0.56) dir=(-0.72,0.34,0.60) b=WINDUP
+  f9778 STRIKE au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.06,1.29,-0.60) dir=(-0.83,0.32,0.46) b=WINDUP
+  f9779 STRIKE au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(-0.03,1.29,-0.62) dir=(-0.87,0.31,0.38) b=WINDUP
+  f9780 STRIKE au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(0.08,1.29,-0.63) dir=(-0.94,0.29,0.19) b=WINDUP
+  f9781 FOLLOW au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.00 hand=(0.10,1.28,-0.63) dir=(-0.95,0.29,0.15) b=WINDUP
+    strike parried f9785: apart 1.56 (p_back -0.00 -> 0.00, f_back -0.94 -> -0.87), foe reach 1.11, ring 2.60 p_side 0.00; foe blade in knight space grip (-0.1, 1.28, -0.93) tip (0.85, 1.57, -1.08); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.81, 0.74, 0.63, 0.64, 0.64, 0.66, 0.64, 0.63, 0.62, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP foe 0.28 m f9806
+  f9800 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.60 hand=(0.05,1.32,-0.62) dir=(-0.48,0.87,0.09) b=RECOVER
+  f9801 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.56 hand=(0.05,1.32,-0.62) dir=(-0.52,0.85,0.11) b=RECOVER
+  f9802 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.52 hand=(0.05,1.32,-0.62) dir=(-0.56,0.82,0.12) b=RECOVER
+  f9803 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.60 hand=(0.04,1.32,-0.62) dir=(-0.47,0.87,0.11) b=RECOVER
+  f9804 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.68 hand=(0.03,1.33,-0.62) dir=(-0.38,0.92,0.09) b=RECOVER
+  f9805 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.64 hand=(0.03,1.33,-0.62) dir=(-0.43,0.90,0.11) b=RECOVER
+  f9806 RECOVER au= xf=0.01 pin=0.00 whole=0.65 stand=0.60 hand=(0.03,1.35,-0.62) dir=(-0.18,0.98,0.04) b=RECOVER
+  f9807 RECOVER au= xf=0.03 pin=0.00 whole=0.42 stand=0.56 hand=(0.04,1.34,-0.63) dir=(-0.20,0.98,0.03) b=RECOVER
+    strike parried f9936: apart 1.57 (p_back -0.00 -> 0.00, f_back -0.93 -> -0.87), foe reach 1.11, ring 2.51 p_side 0.00; foe blade in knight space grip (0.03, 1.29, -0.96) tip (0.89, 1.61, -1.36); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.83, 0.76, 0.67, 0.66, 0.67, 0.65, 0.64, 0.65, 0.65, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP foe 0.29 m f9957
+  f9951 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.56 hand=(-0.05,1.33,-0.60) dir=(-0.47,0.85,0.22) b=RECOVER
+  f9952 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.52 hand=(-0.05,1.32,-0.60) dir=(-0.51,0.82,0.24) b=RECOVER
+  f9953 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.48 hand=(-0.05,1.32,-0.60) dir=(-0.55,0.79,0.26) b=RECOVER
+  f9954 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.56 hand=(-0.05,1.33,-0.60) dir=(-0.47,0.85,0.22) b=RECOVER
+  f9955 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.64 hand=(-0.05,1.33,-0.60) dir=(-0.39,0.90,0.18) b=RECOVER
+  f9956 RECOVER au=cut xf=1.00 pin=0.00 whole=1.00 stand=0.60 hand=(-0.05,1.33,-0.60) dir=(-0.43,0.88,0.20) b=RECOVER
+  f9957 RECOVER au= xf=0.01 pin=0.00 whole=0.65 stand=0.56 hand=(-0.05,1.36,-0.60) dir=(-0.20,0.98,0.09) b=RECOVER
+  f9958 RECOVER au= xf=0.03 pin=0.00 whole=0.42 stand=0.52 hand=(-0.04,1.34,-0.61) dir=(-0.22,0.97,0.07) b=RECOVER
+POP knight 0.38 m f10084
+  f10078 STRIKE au=parry xf=1.00 pin=-0.02 whole=0.97 hand=(0.02,1.38,-0.49) dir=(0.42,0.00,-0.91) tip=(0.47,1.38,-1.44) sim=PARRY
+  f10079 STRIKE au=parry xf=1.00 pin=-0.02 whole=0.98 hand=(0.10,1.38,-0.51) dir=(0.62,0.00,-0.79) tip=(0.75,1.38,-1.35) sim=PARRY
+  f10080 FOLLOW au= xf=0.02 pin=-0.02 whole=0.64 hand=(0.13,1.39,-0.54) dir=(0.91,0.07,-0.41) tip=(1.10,1.46,-0.97) sim=PARRY
+  f10081 FOLLOW au= xf=0.06 pin=-0.02 whole=0.41 hand=(0.14,1.38,-0.55) dir=(0.91,0.01,-0.41) tip=(1.10,1.39,-0.98) sim=PARRY
+  f10082 FOLLOW au= xf=0.13 pin=-0.02 whole=0.27 hand=(0.13,1.37,-0.56) dir=(0.89,-0.02,-0.45) tip=(1.07,1.35,-1.04) sim=PARRY
+  f10083 FOLLOW au= xf=0.22 pin=-0.02 whole=0.17 hand=(0.13,1.36,-0.57) dir=(0.87,-0.02,-0.49) tip=(1.05,1.34,-1.09) sim=PARRY
+  f10084 FOLLOW au= xf=0.32 pin=-0.02 whole=0.11 hand=(0.10,1.37,-0.57) dir=(0.65,-0.00,-0.76) tip=(0.79,1.37,-1.37) sim=PARRY
+  f10085 FOLLOW au= xf=0.43 pin=-0.02 whole=0.07 hand=(0.10,1.37,-0.59) dir=(0.66,0.00,-0.75) tip=(0.79,1.37,-1.39) sim=PARRY
+    deflected f10087: apart 1.58 (gap 2.50 p_back -0.00 -> 0.00, f_back -0.92 -> -0.87), reach 1.80
+      blade in foe space: grip (-0.1, 1.37, -0.97) tip (-0.81, 1.37, -0.19); clip 
+    strike hit f10087: apart 1.58 (p_back -0.00 -> 0.55, f_back -0.92 -> -0.87), foe reach 1.11, ring 2.43 p_side 0.00; foe blade in knight space grip (-0.21, 1.28, -0.95) tip (0.75, 1.54, -0.88); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [99.0, 99.0, 99.0, 99.0, 99.0, 99.0, 99.0, 99.0, 0.71, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP knight 0.29 m f10160
+  f10154 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.27) dir=(0.84,0.28,-0.46) tip=(1.10,1.16,-0.21) sim=FREE
+  f10155 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.45) tip=(1.11,1.16,-0.20) sim=FREE
+  f10156 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.16,-0.18) sim=FREE
+  f10157 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.18,-0.17) sim=FREE
+  f10158 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.31,-0.42) tip=(1.11,1.20,-0.17) sim=FREE
+  f10159 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.32,-0.42) tip=(1.11,1.21,-0.16) sim=FREE
+  f10160 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.93,0.34,-0.16) tip=(1.19,1.23,0.12) sim=FREE
+  f10161 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.87,0.28) dir=(0.91,0.35,-0.20) tip=(1.18,1.24,0.07) sim=FREE
+POP knight 0.39 m f10231
+  f10225 STRIKE au=parry xf=1.00 pin=0.00 whole=0.97 hand=(0.02,1.38,-0.49) dir=(0.42,0.00,-0.91) tip=(0.47,1.38,-1.44) sim=PARRY
+  f10226 STRIKE au=parry xf=1.00 pin=0.00 whole=0.98 hand=(0.10,1.38,-0.51) dir=(0.62,0.00,-0.79) tip=(0.75,1.38,-1.35) sim=PARRY
+  f10227 FOLLOW au= xf=0.02 pin=0.00 whole=0.64 hand=(0.13,1.39,-0.54) dir=(0.91,0.07,-0.40) tip=(1.10,1.46,-0.97) sim=PARRY
+  f10228 FOLLOW au= xf=0.06 pin=0.00 whole=0.41 hand=(0.14,1.38,-0.55) dir=(0.91,0.01,-0.41) tip=(1.10,1.39,-0.98) sim=PARRY
+  f10229 FOLLOW au= xf=0.13 pin=0.00 whole=0.27 hand=(0.13,1.37,-0.56) dir=(0.89,-0.02,-0.45) tip=(1.07,1.35,-1.04) sim=PARRY
+  f10230 FOLLOW au= xf=0.22 pin=0.00 whole=0.17 hand=(0.13,1.36,-0.57) dir=(0.87,-0.02,-0.49) tip=(1.05,1.34,-1.09) sim=PARRY
+  f10231 FOLLOW au= xf=0.32 pin=0.00 whole=0.11 hand=(0.10,1.37,-0.57) dir=(0.65,-0.00,-0.76) tip=(0.79,1.37,-1.37) sim=PARRY
+  f10232 FOLLOW au= xf=0.43 pin=0.00 whole=0.07 hand=(0.10,1.37,-0.59) dir=(0.66,0.00,-0.75) tip=(0.79,1.37,-1.39) sim=PARRY
+    deflected f10234: apart 1.59 (gap 2.50 p_back -0.00 -> 0.00, f_back -0.91 -> -0.87), reach 1.80
+      blade in foe space: grip (-0.1, 1.37, -0.97) tip (-0.81, 1.37, -0.19); clip 
+    strike hit f10238: apart 1.51 (p_back -0.00 -> 0.55, f_back -0.99 -> -1.17), foe reach 1.11, ring 2.35 p_side 0.00; foe blade in knight space grip (-0.02, 1.29, -0.88) tip (0.88, 1.59, -1.18); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.9, 0.83, 0.69, 0.62, 0.54, 0.45, 0.6, 0.62, 0.63, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP knight 0.28 m f10312
+  f10306 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.45) tip=(1.11,1.16,-0.20) sim=FREE
+  f10307 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.16,-0.18) sim=FREE
+  f10308 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.18,-0.17) sim=FREE
+  f10309 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.31,-0.42) tip=(1.11,1.20,-0.17) sim=FREE
+  f10310 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.32,-0.42) tip=(1.11,1.21,-0.16) sim=FREE
+  f10311 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.27) dir=(0.85,0.34,-0.41) tip=(1.11,1.23,-0.16) sim=FREE
+  f10312 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.87,0.28) dir=(0.92,0.35,-0.16) tip=(1.19,1.24,0.11) sim=FREE
+  f10313 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.87,0.27) dir=(0.91,0.36,-0.20) tip=(1.18,1.25,0.06) sim=FREE
+POP knight 0.39 m f10376
+  f10370 STRIKE au=parry xf=1.00 pin=0.00 whole=0.97 hand=(0.02,1.38,-0.49) dir=(0.42,0.00,-0.91) tip=(0.47,1.38,-1.44) sim=PARRY
+  f10371 STRIKE au=parry xf=1.00 pin=0.00 whole=0.98 hand=(0.10,1.38,-0.51) dir=(0.62,0.00,-0.79) tip=(0.75,1.38,-1.35) sim=PARRY
+  f10372 FOLLOW au= xf=0.02 pin=0.00 whole=0.64 hand=(0.13,1.39,-0.54) dir=(0.91,0.07,-0.40) tip=(1.10,1.46,-0.97) sim=PARRY
+  f10373 FOLLOW au= xf=0.06 pin=0.00 whole=0.41 hand=(0.14,1.38,-0.55) dir=(0.91,0.01,-0.41) tip=(1.10,1.39,-0.98) sim=PARRY
+  f10374 FOLLOW au= xf=0.13 pin=0.00 whole=0.27 hand=(0.13,1.37,-0.56) dir=(0.89,-0.02,-0.45) tip=(1.07,1.35,-1.04) sim=PARRY
+  f10375 FOLLOW au= xf=0.22 pin=0.00 whole=0.17 hand=(0.13,1.36,-0.57) dir=(0.87,-0.02,-0.49) tip=(1.05,1.34,-1.09) sim=PARRY
+  f10376 FOLLOW au= xf=0.32 pin=0.00 whole=0.11 hand=(0.10,1.37,-0.57) dir=(0.65,-0.00,-0.76) tip=(0.79,1.37,-1.37) sim=PARRY
+  f10377 FOLLOW au= xf=0.43 pin=0.00 whole=0.07 hand=(0.10,1.37,-0.59) dir=(0.66,0.00,-0.75) tip=(0.79,1.37,-1.39) sim=PARRY
+    deflected f10379: apart 1.59 (gap 2.50 p_back -0.00 -> 0.00, f_back -0.91 -> -0.87), reach 1.80
+      blade in foe space: grip (-0.1, 1.37, -0.97) tip (-0.81, 1.37, -0.19); clip 
+    strike hit f10389: apart 1.44 (p_back -0.00 -> 0.55, f_back -1.06 -> -1.17), foe reach 1.11, ring 2.26 p_side 0.00; foe blade in knight space grip (-0.55, 1.25, -0.96) tip (0.06, 1.53, -0.22); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.89, 0.74, 0.5, 0.39, 0.32, 0.06, 0.32, 0.36, 0.38, 99.0, 99.0, 99.0, 99.0, 99.0]
+  measure  parry window on held_cut L windup 1.15: [touch-down before impact s, outcome, foe blade to knight's body m] [[0.02, "hit", 0.02], [0.07, "parried perfect", -0.06], [0.1, "parried perfect", 0.3], [0.13, "parried perfect", 0.25], [0.18, "parried", 0.13], [0.22, "parried", 0.38], [0.27, "parried", 0.63], [0.3, "parried", 0.64], [0.33, "hit", 99.0], [0.4, "hit", 0.6], [0.5, "hit", 0.32]]
+POP knight 0.28 m f10463
+  f10457 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.45) tip=(1.11,1.16,-0.20) sim=FREE
+  f10458 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.16,-0.18) sim=FREE
+  f10459 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.18,-0.17) sim=FREE
+  f10460 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.31,-0.42) tip=(1.11,1.20,-0.17) sim=FREE
+  f10461 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.32,-0.42) tip=(1.11,1.21,-0.16) sim=FREE
+  f10462 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.27) dir=(0.85,0.34,-0.41) tip=(1.11,1.23,-0.16) sim=FREE
+  f10463 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.87,0.28) dir=(0.92,0.35,-0.16) tip=(1.19,1.24,0.11) sim=FREE
+  f10464 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.87,0.27) dir=(0.91,0.36,-0.20) tip=(1.18,1.25,0.06) sim=FREE
+    strike blocked f10540: apart 1.33 (p_back -0.00 -> 0.40, f_back -1.17 -> -1.17), foe reach 1.11, ring 2.18 p_side 0.00; foe blade in knight space grip (-0.54, 1.26, -0.83) tip (0.12, 1.53, -0.13); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.78, 0.68, 0.53, 0.47, 0.43, 0.1, -0.06, 0.13, 0.33, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike blocked f10691: apart 1.42 (p_back -0.00 -> 0.40, f_back -1.08 -> -0.87), foe reach 1.11, ring 2.09 p_side 0.00; foe blade in knight space grip (-0.54, 1.26, -0.92) tip (0.12, 1.53, -0.22); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.76, 0.66, 0.51, 0.46, 0.41, 0.11, -0.01, 0.19, 0.39, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike blocked f10842: apart 1.46 (p_back -0.00 -> 0.40, f_back -1.04 -> -0.87), foe reach 1.11, ring 2.01 p_side 0.00; foe blade in knight space grip (-0.52, 1.26, -0.94) tip (0.17, 1.53, -0.28); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.75, 0.66, 0.5, 0.45, 0.43, 0.05, 0.03, 0.23, 0.4, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP knight 0.23 m f10847
+  f10841 GUARD au=block xf=0.93 pin=0.00 whole=0.88 hand=(0.23,1.02,-0.48) dir=(-0.19,0.74,-0.64) tip=(0.03,1.80,-1.16) sim=FREE
+  f10842 GUARD au=bhit xf=0.26 pin=0.00 whole=0.95 hand=(0.22,1.08,-0.50) dir=(-0.26,0.96,0.02) tip=(-0.06,2.10,-0.47) sim=FREE
+  f10843 GUARD au=bhit xf=0.27 pin=0.00 whole=0.97 hand=(0.22,1.08,-0.50) dir=(-0.26,0.96,0.02) tip=(-0.06,2.10,-0.48) sim=FREE
+  f10844 GUARD au=bhit xf=0.27 pin=0.00 whole=0.98 hand=(0.22,1.08,-0.50) dir=(-0.26,0.97,0.01) tip=(-0.06,2.10,-0.48) sim=FREE
+  f10845 GUARD au=bhit xf=0.28 pin=0.00 whole=0.99 hand=(0.22,1.08,-0.50) dir=(-0.26,0.97,0.01) tip=(-0.06,2.10,-0.49) sim=FREE
+  f10846 GUARD au=bhit xf=0.36 pin=0.00 whole=0.99 hand=(0.22,1.08,-0.49) dir=(-0.26,0.97,0.01) tip=(-0.06,2.10,-0.49) sim=FREE
+  f10847 GUARD au= xf=0.00 pin=0.00 whole=0.64 hand=(0.21,1.11,-0.49) dir=(-0.25,0.94,0.22) tip=(-0.06,2.11,-0.26) sim=FREE
+  f10848 GUARD au= xf=0.01 pin=0.00 whole=0.42 hand=(0.21,1.11,-0.49) dir=(-0.21,0.96,0.20) tip=(-0.01,2.13,-0.28) sim=FREE
+POP knight 0.34 m f10849
+  f10843 GUARD au=bhit xf=0.27 pin=0.00 whole=0.97 hand=(0.22,1.08,-0.50) dir=(-0.26,0.96,0.02) tip=(-0.06,2.10,-0.48) sim=FREE
+  f10844 GUARD au=bhit xf=0.27 pin=0.00 whole=0.98 hand=(0.22,1.08,-0.50) dir=(-0.26,0.97,0.01) tip=(-0.06,2.10,-0.48) sim=FREE
+  f10845 GUARD au=bhit xf=0.28 pin=0.00 whole=0.99 hand=(0.22,1.08,-0.50) dir=(-0.26,0.97,0.01) tip=(-0.06,2.10,-0.49) sim=FREE
+  f10846 GUARD au=bhit xf=0.36 pin=0.00 whole=0.99 hand=(0.22,1.08,-0.49) dir=(-0.26,0.97,0.01) tip=(-0.06,2.10,-0.49) sim=FREE
+  f10847 GUARD au= xf=0.00 pin=0.00 whole=0.64 hand=(0.21,1.11,-0.49) dir=(-0.25,0.94,0.22) tip=(-0.06,2.11,-0.26) sim=FREE
+  f10848 GUARD au= xf=0.01 pin=0.00 whole=0.42 hand=(0.21,1.11,-0.49) dir=(-0.21,0.96,0.20) tip=(-0.01,2.13,-0.28) sim=FREE
+  f10849 GUARD au= xf=0.02 pin=0.00 whole=0.27 hand=(0.22,1.08,-0.49) dir=(-0.27,0.96,-0.11) tip=(-0.07,2.10,-0.61) sim=FREE
+  f10850 GUARD au= xf=0.03 pin=0.00 whole=0.18 hand=(0.22,1.09,-0.49) dir=(-0.27,0.96,-0.11) tip=(-0.06,2.10,-0.61) sim=FREE
+    strike blocked f10993: apart 1.50 (p_back -0.00 -> 0.40, f_back -1.00 -> -0.87), foe reach 1.11, ring 1.93 p_side 0.00; foe blade in knight space grip (-0.52, 1.26, -0.98) tip (0.17, 1.53, -0.31); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.75, 0.66, 0.5, 0.48, 0.39, 0.05, 0.04, 0.24, 0.42, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP knight 0.33 m f11000
+  f10994 GUARD au=bhit xf=0.27 pin=0.00 whole=0.99 hand=(0.22,1.08,-0.48) dir=(-0.22,0.97,-0.01) tip=(-0.02,2.11,-0.49) sim=FREE
+  f10995 GUARD au=bhit xf=0.27 pin=0.00 whole=0.99 hand=(0.22,1.08,-0.48) dir=(-0.23,0.97,0.00) tip=(-0.03,2.10,-0.48) sim=FREE
+  f10996 GUARD au=bhit xf=0.28 pin=0.00 whole=0.99 hand=(0.22,1.08,-0.48) dir=(-0.23,0.97,0.00) tip=(-0.03,2.10,-0.48) sim=FREE
+  f10997 GUARD au=bhit xf=0.36 pin=0.00 whole=1.00 hand=(0.22,1.08,-0.48) dir=(-0.23,0.97,0.01) tip=(-0.03,2.10,-0.47) sim=FREE
+  f10998 GUARD au= xf=0.00 pin=0.00 whole=0.65 hand=(0.21,1.10,-0.48) dir=(-0.22,0.95,0.20) tip=(-0.03,2.11,-0.27) sim=FREE
+  f10999 GUARD au= xf=0.01 pin=0.00 whole=0.42 hand=(0.21,1.10,-0.48) dir=(-0.18,0.97,0.15) tip=(0.03,2.13,-0.32) sim=FREE
+  f11000 GUARD au= xf=0.02 pin=0.00 whole=0.27 hand=(0.22,1.07,-0.48) dir=(-0.24,0.96,-0.15) tip=(-0.04,2.09,-0.64) sim=FREE
+  f11001 GUARD au= xf=0.03 pin=0.00 whole=0.18 hand=(0.22,1.08,-0.48) dir=(-0.24,0.96,-0.15) tip=(-0.04,2.09,-0.64) sim=FREE
+    strike blocked f11144: apart 1.54 (p_back -0.00 -> 0.40, f_back -0.96 -> -0.87), foe reach 1.11, ring 2.01 p_side 0.00; foe blade in knight space grip (-0.52, 1.26, -1.02) tip (0.17, 1.53, -0.35); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.76, 0.68, 0.51, 0.46, 0.4, 0.08, 0.06, 0.27, 0.44, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike blocked f11295: apart 1.56 (p_back -0.00 -> 0.40, f_back -0.94 -> -0.87), foe reach 1.11, ring 2.09 p_side 0.00; foe blade in knight space grip (-0.54, 1.26, -1.05) tip (0.12, 1.53, -0.35); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.78, 0.67, 0.49, 0.48, 0.43, 0.1, 0.08, 0.29, 0.48, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike blocked f11446: apart 1.58 (p_back -0.00 -> 0.40, f_back -0.92 -> -0.87), foe reach 1.11, ring 2.01 p_side 0.00; foe blade in knight space grip (-0.54, 1.26, -1.07) tip (0.12, 1.53, -0.38); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.74, 0.63, 0.52, 0.51, 0.46, 0.12, 0.08, 0.29, 0.49, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike blocked f11597: apart 1.59 (p_back -0.00 -> 0.40, f_back -0.91 -> -0.87), foe reach 1.11, ring 1.93 p_side 0.00; foe blade in knight space grip (-0.55, 1.25, -1.1) tip (0.06, 1.53, -0.37); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.73, 0.66, 0.55, 0.53, 0.48, 0.13, 0.11, 0.32, 0.52, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike blocked f11748: apart 1.60 (p_back -0.00 -> 0.40, f_back -0.90 -> -0.87), foe reach 1.11, ring 2.01 p_side 0.00; foe blade in knight space grip (-0.55, 1.25, -1.11) tip (0.06, 1.53, -0.38); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.75, 0.68, 0.56, 0.54, 0.49, 0.14, 0.12, 0.32, 0.52, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike blocked f11899: apart 1.61 (p_back -0.00 -> 0.40, f_back -0.89 -> -0.87), foe reach 1.11, ring 1.93 p_side 0.00; foe blade in knight space grip (-0.55, 1.25, -1.12) tip (0.06, 1.53, -0.39); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.79, 0.71, 0.58, 0.56, 0.5, 0.15, 0.12, 0.33, 0.52, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike blocked f12050: apart 1.62 (p_back -0.00 -> 0.40, f_back -0.88 -> -0.87), foe reach 1.11, ring 1.84 p_side 0.00; foe blade in knight space grip (-0.55, 1.25, -1.13) tip (0.06, 1.53, -0.4); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.82, 0.74, 0.61, 0.58, 0.52, 0.16, 0.12, 0.33, 0.53, 99.0, 99.0, 99.0, 99.0, 99.0]
+  measure  block window on held_cut L windup 1.15: [touch-down before impact s, outcome, foe blade to knight's body m] [[0.02, "blocked perfect", -0.06], [0.07, "blocked perfect", -0.01], [0.1, "blocked perfect", 0.03], [0.13, "blocked perfect", 0.04], [0.18, "blocked perfect", 0.06], [0.22, "blocked perfect", 0.08], [0.27, "blocked", 0.08], [0.3, "blocked", 0.11], [0.33, "blocked", 0.12], [0.4, "blocked", 0.12], [0.5, "blocked", 0.12]]
+    strike hit f12201: apart 1.33 (p_back -0.00 -> 0.55, f_back -1.17 -> -1.17), foe reach 1.11, ring 1.76 p_side 0.00; foe blade in knight space grip (-0.54, 1.26, -0.83) tip (0.12, 1.53, -0.13); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.75, 0.66, 0.5, 0.45, 0.41, 0.08, 0.11, 0.13, 0.14, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP knight 0.31 m f12273
+  f12267 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.85,0.26) dir=(0.83,0.30,-0.47) tip=(1.09,1.16,-0.24) sim=FREE
+  f12268 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.85,0.27) dir=(0.84,0.28,-0.46) tip=(1.10,1.15,-0.21) sim=FREE
+  f12269 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.85,0.28) dir=(0.85,0.28,-0.45) tip=(1.11,1.15,-0.20) sim=FREE
+  f12270 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.15,-0.18) sim=FREE
+  f12271 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.17,-0.17) sim=FREE
+  f12272 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.31,-0.42) tip=(1.11,1.19,-0.17) sim=FREE
+  f12273 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.29) dir=(0.93,0.32,-0.15) tip=(1.20,1.20,0.13) sim=FREE
+  f12274 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.92,0.35,-0.19) tip=(1.19,1.23,0.09) sim=FREE
+    strike dodged f12352: apart 1.40 (p_back 0.07 -> 0.28, f_back -1.17 -> -1.22), foe reach 1.11, ring 0.72 p_side -0.16; foe blade in knight space grip (-0.5, 1.25, -0.86) tip (0.19, 1.53, -0.2); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.75, 0.66, 0.51, 0.46, 0.41, 0.22, 0.03, 0.01, 0.05, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike dodged f12503: apart 1.41 (p_back 0.11 -> 0.26, f_back -1.20 -> -1.27), foe reach 1.11, ring -0.09 p_side -0.48; foe blade in knight space grip (-0.36, 1.25, -0.77) tip (0.46, 1.53, -0.28); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.77, 0.68, 0.52, 0.47, 0.47, 0.43, 0.23, 0.14, 0.05, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike dodged f12654: apart 1.43 (p_back 0.13 -> 0.25, f_back -1.20 -> -1.29), foe reach 1.11, ring -1.11 p_side -0.73; foe blade in knight space grip (-0.25, 1.25, -0.73) tip (0.64, 1.53, -0.39); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.76, 0.66, 0.51, 0.5, 0.52, 0.5, 0.3, 0.22, 0.12, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike dodged f12805: apart 1.43 (p_back 0.16 -> 0.23, f_back -1.23 -> -1.33), foe reach 1.11, ring -2.17 p_side -0.91; foe blade in knight space grip (-0.16, 1.25, -0.71) tip (0.77, 1.53, -0.48); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.75, 0.7, 0.66, 0.73, 0.62, 0.51, 0.37, 0.28, 0.18, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike dodged f12956: apart 1.43 (p_back 0.17 -> 0.22, f_back -1.24 -> -1.34), foe reach 1.11, ring -3.30 p_side -1.01; foe blade in knight space grip (-0.11, 1.25, -0.7) tip (0.84, 1.53, -0.54); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.8, 0.85, 0.86, 0.81, 0.66, 0.52, 0.38, 0.09, 0.12, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike dodged f13107: apart 1.42 (p_back 0.18 -> 0.20, f_back -1.26 -> -1.35), foe reach 1.11, ring -4.51 p_side -1.12; foe blade in knight space grip (-0.05, 1.25, -0.69) tip (0.91, 1.53, -0.61); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [1.07, 1.11, 0.96, 0.87, 0.7, 0.51, 0.37, 0.08, 0.11, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike dodged f13258: apart 1.41 (p_back 0.18 -> 0.19, f_back -1.28 -> -1.35), foe reach 1.11, ring -5.74 p_side -1.17; foe blade in knight space grip (-0.02, 1.25, -0.68) tip (0.94, 1.53, -0.63); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [1.2, 1.16, 1.0, 0.9, 0.7, 0.5, 0.37, 0.08, 0.1, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike dodged f13409: apart 1.41 (p_back 0.18 -> 0.18, f_back -1.29 -> -1.35), foe reach 1.11, ring -7.09 p_side -1.20; foe blade in knight space grip (0.0, 1.25, -0.67) tip (0.96, 1.53, -0.66); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [1.24, 1.2, 1.03, 0.91, 0.7, 0.5, 0.36, 0.08, 0.09, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike dodged f13560: apart 1.39 (p_back 0.18 -> 0.16, f_back -1.31 -> -1.35), foe reach 1.11, ring -8.43 p_side -1.24; foe blade in knight space grip (0.03, 1.25, -0.66) tip (0.99, 1.53, -0.68); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [1.3, 1.22, 1.03, 0.9, 0.69, 0.49, 0.35, 0.07, 0.01, 99.0, 99.0, 99.0, 99.0, 99.0]
+    strike hit f13711: apart 1.33 (p_back -0.00 -> 0.55, f_back -1.17 -> -1.17), foe reach 1.11, ring -10.79 p_side -0.41; foe blade in knight space grip (-0.5, 1.25, -0.79) tip (0.19, 1.53, -0.12); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.92, 0.79, 0.59, 0.49, 0.45, 0.18, 0.17, 0.19, 0.2, 99.0, 99.0, 99.0, 99.0, 99.0]
+  measure  dodge window on held_cut L windup 1.15: [touch-down before impact s, outcome, foe blade to knight's body m] [[0.02, "hit", 0.11], [0.07, "dodged perfect", 0.01], [0.1, "dodged perfect", 0.14], [0.13, "dodged perfect", 0.22], [0.18, "dodged perfect", 0.28], [0.22, "dodged", 0.09], [0.27, "dodged", 0.08], [0.3, "dodged", 0.08], [0.33, "dodged", 0.08], [0.4, "dodged", 0.07], [0.5, "hit", 0.17]]
+POP knight 0.33 m f13783
+  f13777 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.85,0.26) dir=(0.83,0.30,-0.47) tip=(1.09,1.16,-0.24) sim=FREE
+  f13778 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.85,0.27) dir=(0.84,0.28,-0.46) tip=(1.10,1.15,-0.21) sim=FREE
+  f13779 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.85,0.28) dir=(0.85,0.28,-0.45) tip=(1.11,1.15,-0.20) sim=FREE
+  f13780 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.15,-0.18) sim=FREE
+  f13781 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.17,-0.17) sim=FREE
+  f13782 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.31,-0.42) tip=(1.11,1.19,-0.17) sim=FREE
+  f13783 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.29) dir=(0.94,0.32,-0.13) tip=(1.20,1.20,0.15) sim=FREE
+  f13784 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.92,0.35,-0.17) tip=(1.19,1.23,0.11) sim=FREE
+    strike hit f13862: apart 1.33 (p_back -0.00 -> 0.55, f_back -1.17 -> -1.17), foe reach 1.11, ring -11.02 p_side -0.00; foe blade in knight space grip (-0.54, 1.26, -0.83) tip (0.12, 1.53, -0.13); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.77, 0.67, 0.51, 0.46, 0.41, 0.09, 0.01, 0.11, 0.11, 99.0, 99.0, 99.0, 99.0, 99.0]
+POP knight 0.39 m f13872
+  f13866 HURT au=hit xf=0.23 pin=0.00 whole=0.88 hand=(0.28,0.97,-0.28) dir=(0.08,0.72,-0.69) tip=(0.36,1.73,-1.01) sim=HURT
+  f13867 HURT au=hit xf=0.24 pin=0.00 whole=0.92 hand=(0.28,0.97,-0.27) dir=(0.09,0.72,-0.69) tip=(0.38,1.73,-1.00) sim=HURT
+  f13868 HURT au=hit xf=0.64 pin=0.00 whole=0.95 hand=(0.30,0.84,0.04) dir=(0.56,0.54,-0.63) tip=(0.89,1.41,-0.63) sim=HURT
+  f13869 HURT au=hit xf=0.96 pin=0.00 whole=0.97 hand=(0.25,0.82,0.34) dir=(0.82,0.33,-0.46) tip=(1.12,1.18,-0.14) sim=HURT
+  f13870 HURT au=hit xf=1.00 pin=0.00 whole=0.98 hand=(0.24,0.82,0.42) dir=(0.84,0.36,-0.40) tip=(1.13,1.20,-0.01) sim=HURT
+  f13871 HURT au=hit xf=1.00 pin=0.00 whole=0.99 hand=(0.23,0.80,0.45) dir=(0.83,0.42,-0.37) tip=(1.11,1.24,0.07) sim=HURT
+  f13872 HURT au=hit xf=1.00 pin=0.00 whole=0.99 hand=(0.22,0.82,0.50) dir=(0.86,0.51,-0.06) tip=(1.12,1.36,0.43) sim=HURT
+  f13873 HURT au=hit xf=1.00 pin=0.00 whole=0.99 hand=(0.20,0.85,0.53) dir=(0.83,0.55,-0.09) tip=(1.07,1.44,0.44) sim=HURT
+POP knight 0.25 m f13931
+  f13925 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.24,0.86,0.21) dir=(0.81,0.39,-0.45) tip=(1.10,1.27,-0.26) sim=FREE
+  f13926 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.24,0.86,0.23) dir=(0.86,0.36,-0.36) tip=(1.14,1.24,-0.15) sim=FREE
+  f13927 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.23,0.86,0.25) dir=(0.90,0.33,-0.28) tip=(1.18,1.21,-0.04) sim=FREE
+  f13928 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.86,0.27) dir=(0.92,0.31,-0.25) tip=(1.19,1.19,0.01) sim=FREE
+  f13929 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.93,0.29,-0.22) tip=(1.20,1.17,0.04) sim=FREE
+  f13930 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.93,0.28,-0.22) tip=(1.20,1.17,0.05) sim=FREE
+  f13931 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.16,-0.18) sim=FREE
+  f13932 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.86,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.17,-0.17) sim=FREE
+    strike hit f14013: apart 1.33 (p_back -0.00 -> 0.55, f_back -1.17 -> -1.17), foe reach 1.11, ring -10.93 p_side -0.00; foe blade in knight space grip (-0.54, 1.26, -0.83) tip (0.12, 1.53, -0.13); clip ss_cut_r2
+      foe blade gap from -12 to +14 frames: [0.75, 0.66, 0.51, 0.46, 0.41, 0.09, 0.01, 0.1, 0.11, 99.0, 99.0, 99.0, 99.0, 99.0]
+  measure  none window on held_cut L windup 1.15: [touch-down before impact s, outcome, foe blade to knight's body m] [[0.0, "hit", 0.01], [0.0, "hit", 0.01]]
+  measure  parry: works with touch-down [0.07, 0.1, 0.13, 0.18, 0.22, 0.27, 0.3] s before impact; perfect at [0.07, 0.1, 0.13]
+  measure  block: works with touch-down [0.02, 0.07, 0.1, 0.13, 0.18, 0.22, 0.27, 0.3, 0.33, 0.4, 0.5] s before impact; perfect at [0.02, 0.07, 0.1, 0.13, 0.18, 0.22]
+  measure  dodge: works with touch-down [0.07, 0.1, 0.13, 0.18, 0.22, 0.27, 0.3, 0.33, 0.4] s before impact; perfect at [0.07, 0.1, 0.13, 0.18]
+  ok    the parry works over a window a thumb can hit ([0.07, 0.1, 0.13, 0.18, 0.22, 0.27, 0.3])
+  ok    a blow the rules land has the foe's blade at the knight's body (0.01 m)
+section punish at frame 14054
+POP knight 0.28 m f14087
+  f14081 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.45) tip=(1.11,1.16,-0.20) sim=FREE
+  f14082 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.28,-0.44) tip=(1.11,1.16,-0.18) sim=FREE
+  f14083 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.29,-0.43) tip=(1.11,1.18,-0.17) sim=FREE
+  f14084 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.31,-0.42) tip=(1.11,1.20,-0.17) sim=FREE
+  f14085 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.28) dir=(0.85,0.32,-0.42) tip=(1.11,1.21,-0.16) sim=FREE
+  f14086 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.21,0.87,0.27) dir=(0.85,0.34,-0.41) tip=(1.11,1.23,-0.16) sim=FREE
+  f14087 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.87,0.28) dir=(0.92,0.35,-0.16) tip=(1.19,1.24,0.11) sim=FREE
+  f14088 GUARD au=hit xf=1.00 pin=0.00 whole=1.00 hand=(0.22,0.87,0.27) dir=(0.91,0.36,-0.20) tip=(1.18,1.25,0.06) sim=FREE
+    strike parried f14164: apart 1.44 (p_back -0.00 -> 0.00, f_back -1.06 -> -0.87), foe reach 1.11, ring -11.02 p_side -0.00; foe blade in knight space grip (-0.39, 1.26, -0.87) tip (0.46, 1.53, -0.42); clip ss_cut_r2
+    player_swing f14169: apart 1.48 (gap 2.50 p_back -0.03 -> -0.31, f_back -0.99 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.24, 1.03, -1.07) tip (0.08, 1.93, -0.63); clip ss_cut_r_high
+POP knight 0.43 m f14173
+  f14167 GUARD au=parry xf=1.00 pin=0.23 whole=0.99 hand=(0.24,1.03,-0.41) dir=(-0.30,0.85,-0.42) tip=(-0.08,1.93,-0.85) sim=FREE
+  f14168 GUARD au=parry xf=1.00 pin=0.23 whole=0.99 hand=(0.24,1.03,-0.41) dir=(-0.30,0.85,-0.42) tip=(-0.08,1.93,-0.85) sim=FREE
+  f14169 WINDUP au=cut xf=0.00 pin=0.00 whole=1.00 hand=(0.24,1.09,-0.42) dir=(0.17,0.98,-0.13) tip=(0.42,2.12,-0.56) sim=SWING
+  f14170 WINDUP au=cut xf=0.00 pin=0.00 whole=1.00 hand=(0.24,1.09,-0.42) dir=(0.17,0.98,-0.13) tip=(0.42,2.12,-0.56) sim=SWING
+  f14171 WINDUP au=cut xf=0.00 pin=0.00 whole=1.00 hand=(0.24,1.09,-0.43) dir=(0.17,0.98,-0.13) tip=(0.42,2.12,-0.56) sim=SWING
+  f14172 WINDUP au=cut xf=0.00 pin=0.00 whole=1.00 hand=(0.24,1.09,-0.43) dir=(0.17,0.98,-0.13) tip=(0.42,2.12,-0.56) sim=SWING
+  f14173 WINDUP au=cut xf=0.06 pin=0.00 whole=1.00 hand=(0.24,1.06,-0.48) dir=(-0.15,0.94,-0.31) tip=(0.08,2.05,-0.81) sim=SWING
+  f14174 WINDUP au=cut xf=0.20 pin=0.00 whole=1.00 hand=(0.22,1.10,-0.57) dir=(-0.23,0.97,-0.12) tip=(-0.03,2.12,-0.70) sim=SWING
+    boss_hit f14182: apart 1.32 (gap 2.50 p_back -0.59 -> -0.68, f_back -0.54 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.57, 1.36, -0.66) tip (0.09, 2.04, -0.19); clip ss_cut_r_high
+    player_swing f14191: apart 1.42 (gap 2.50 p_back -0.73 -> -0.54, f_back -0.35 -> 0.10), reach 1.42
+      blade in foe space: grip (-0.32, 1.33, -1.82) tip (-1.28, 1.77, -1.72); clip ss_cut_l
+      inside f14197: -0.08 m (trunk/head -0.08) foe RECOVER au= b=RECOVER p=SWING p_back -0.80 f_back -0.23 clear_spent true tip in knight space (0.21, 0.98, -0.15)
+      inside f14198: -0.10 m (trunk/head -0.10) foe RECOVER au= b=RECOVER p=SWING p_back -0.82 f_back -0.22 clear_spent true tip in knight space (0.07, 0.74, -0.13)
+    boss_hit f14200: apart 1.41 (gap 2.50 p_back -0.90 -> -0.90, f_back -0.14 -> 0.26), reach 1.42
+      blade in foe space: grip (0.23, 0.94, -0.61) tip (-0.25, 0.94, 0.33); clip ss_cut_l
+    player_swing f14207: apart 1.48 (gap 2.50 p_back -0.93 -> -0.92, f_back -0.08 -> 0.10), reach 1.32
+      blade in foe space: grip (0.23, 0.94, -0.66) tip (-0.25, 0.94, 0.28); clip ss_cut_dr2
+    boss_hit f14217: apart 1.45 (gap 2.50 p_back -1.03 -> -1.03, f_back 0.04 -> 0.26), reach 1.32
+      blade in foe space: grip (-0.21, 1.12, -0.44) tip (0.01, 2.05, 0.02); clip ss_cut_dr2
+    player_swing f14223: apart 1.50 (gap 2.50 p_back -1.05 -> -1.23, f_back 0.05 -> 0.10), reach 1.14
+      blade in foe space: grip (-0.21, 1.12, -0.46) tip (0.01, 2.05, -0.01); clip th_cut_u
+    boss_hit f14233: apart 1.38 (gap 2.50 p_back -1.19 -> -1.19, f_back 0.12 -> 0.26), reach 1.14
+      blade in foe space: grip (0.27, 1.29, -0.66) tip (-0.47, 1.52, 0.07); clip th_cut_u
+    player_swing f14239: apart 1.41 (gap 2.50 p_back -1.20 -> -1.03, f_back 0.11 -> 0.10), reach 1.40
+      blade in foe space: grip (0.27, 1.29, -0.67) tip (-0.47, 1.52, 0.05); clip th_cut_d
+  measure  punish after parry on held_cut: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest trunk to trunk m] ["parried", 5, 4, -0.1, 2, 0.45]
+    deflected f14249: apart 1.56 (gap 2.50 p_back -1.06 -> -0.89, f_back 0.13 -> 0.15), reach 1.40
+      blade in foe space: grip (-0.1, 0.75, -0.72) tip (-0.55, 1.19, 0.13); clip th_cut_d
+POP foe 0.80 m f14249
+  f14243 GUARD au=hit xf=0.10 pin=0.00 whole=0.00 stand=0.00 hand=(0.42,0.84,-0.13) dir=(0.34,-0.70,-0.62) b=IDLE
+  f14244 GUARD au=hit xf=0.15 pin=0.00 whole=0.00 stand=0.00 hand=(0.42,0.84,-0.14) dir=(0.34,-0.66,-0.67) b=IDLE
+  f14245 GUARD au=hit xf=0.21 pin=0.00 whole=0.00 stand=0.00 hand=(0.43,0.83,-0.15) dir=(0.32,-0.60,-0.73) b=IDLE
+  f14246 GUARD au=hit xf=0.27 pin=0.00 whole=0.00 stand=0.00 hand=(0.43,0.83,-0.17) dir=(0.30,-0.52,-0.80) b=IDLE
+  f14247 GUARD au=hit xf=0.34 pin=0.00 whole=0.00 stand=0.00 hand=(0.43,0.82,-0.19) dir=(0.28,-0.42,-0.86) b=IDLE
+  f14248 GUARD au=hit xf=0.41 pin=0.00 whole=0.00 stand=0.00 hand=(0.43,0.81,-0.22) dir=(0.24,-0.31,-0.92) b=IDLE
+  f14249 GUARD au=parry xf=0.93 pin=0.18 whole=0.88 stand=0.00 hand=(-0.31,1.53,-0.15) dir=(0.36,-0.73,-0.59) b=IDLE
+  f14250 GUARD au=parry xf=1.00 pin=0.17 whole=0.92 stand=0.00 hand=(-0.31,1.52,-0.15) dir=(0.36,-0.73,-0.59) b=IDLE
+    strike blocked f14399: apart 1.50 (p_back -0.00 -> 0.40, f_back -1.00 -> -0.87), foe reach 1.11, ring -11.03 p_side -0.00; foe blade in knight space grip (-0.52, 1.26, -0.98) tip (0.17, 1.53, -0.31); clip ss_cut_r2
+    player_swing f14408: apart 1.62 (gap 2.50 p_back -0.02 -> -0.45, f_back -0.86 -> 0.10), reach 1.01
+      blade in foe space: grip (-0.28, 0.99, -1.15) tip (-0.05, 1.77, -0.47); clip ss_cut_r_high
+    boss_hit f14423: apart 1.41 (gap 2.50 p_back -0.58 -> -0.63, f_back -0.45 -> 0.26), reach 1.01
+      blade in foe space: grip (-0.58, 1.36, -0.76) tip (0.08, 2.04, -0.28); clip ss_cut_r_high
+    player_swing f14432: apart 1.52 (gap 2.50 p_back -0.67 -> -0.59, f_back -0.31 -> 0.10), reach 1.42
+      blade in foe space: grip (-0.42, 1.36, -1.88) tip (-1.34, 1.81, -1.64); clip ss_cut_l
+      inside f14438: -0.06 m (trunk/head 0.13) foe RECOVER au= b=RECOVER p=SWING p_back -0.74 f_back -0.20 clear_spent true tip in knight space (0.03, 0.59, -0.3)
+    boss_hit f14442: apart 1.48 (gap 2.50 p_back -0.87 -> -0.87, f_back -0.10 -> 0.26), reach 1.42
+      blade in foe space: grip (0.25, 0.94, -0.69) tip (-0.18, 0.95, 0.27); clip ss_cut_l
+    player_swing f14448: apart 1.54 (gap 2.50 p_back -0.89 -> -0.94, f_back -0.06 -> 0.10), reach 1.32
+      blade in foe space: grip (0.25, 0.94, -0.73) tip (-0.18, 0.95, 0.23); clip ss_cut_dr2
+    boss_hit f14458: apart 1.49 (gap 2.50 p_back -1.01 -> -1.01, f_back 0.05 -> 0.26), reach 1.32
+      blade in foe space: grip (-0.23, 1.11, -0.48) tip (-0.02, 2.02, 0.0); clip ss_cut_dr2
+    player_swing f14464: apart 1.53 (gap 2.50 p_back -1.03 -> -1.24, f_back 0.06 -> 0.10), reach 1.14
+      blade in foe space: grip (-0.23, 1.11, -0.51) tip (-0.02, 2.02, -0.02); clip th_cut_u
+    boss_hit f14474: apart 1.40 (gap 2.50 p_back -1.18 -> -1.18, f_back 0.13 -> 0.26), reach 1.14
+      blade in foe space: grip (0.28, 1.3, -0.69) tip (-0.44, 1.55, 0.05); clip th_cut_u
+    player_swing f14480: apart 1.43 (gap 2.50 p_back -1.19 -> -1.04, f_back 0.12 -> 0.10), reach 1.40
+      blade in foe space: grip (0.28, 1.3, -0.7) tip (-0.44, 1.55, 0.03); clip th_cut_d
+    boss_hit f14490: apart 1.46 (gap 2.50 p_back -1.15 -> -1.12, f_back 0.16 -> 0.26), reach 1.40
+      blade in foe space: grip (-0.11, 0.68, -0.65) tip (-0.54, 1.03, 0.25); clip th_cut_d
+    player_swing f14496: apart 1.49 (gap 2.50 p_back -1.15 -> -1.33, f_back 0.14 -> 0.10), reach 1.14
+      blade in foe space: grip (-0.11, 0.67, -0.75) tip (-0.49, 1.19, 0.09); clip th_cut_u
+    boss_hit f14506: apart 1.40 (gap 2.50 p_back -1.22 -> -1.22, f_back 0.17 -> 0.26), reach 1.14
+      blade in foe space: grip (0.29, 1.39, -0.69) tip (-0.45, 1.53, 0.05); clip th_cut_u
+    player_swing f14512: apart 1.42 (gap 2.50 p_back -1.23 -> -1.03, f_back 0.15 -> 0.10), reach 1.44
+      blade in foe space: grip (0.25, 1.49, -0.71) tip (-0.55, 1.85, -0.12); clip ss_c4_2
+    boss_hit f14522: apart 1.46 (gap 2.50 p_back -1.16 -> -1.11, f_back 0.17 -> 0.26), reach 1.44
+      blade in foe space: grip (-0.2, 1.09, -0.43) tip (0.53, 1.71, 0.0); clip ss_c4_2
+    player_swing f14532: apart 1.49 (gap 2.50 p_back -1.16 -> -1.05, f_back 0.15 -> 0.10), reach 1.42
+      blade in foe space: grip (-0.2, 1.09, -0.45) tip (0.53, 1.71, -0.02); clip ss_cut_l
+    boss_hit f14542: apart 1.52 (gap 2.50 p_back -1.11 -> -1.07, f_back 0.17 -> 0.26), reach 1.42
+      blade in foe space: grip (0.23, 0.94, -0.7) tip (-0.25, 0.94, 0.24); clip ss_cut_l
+    player_swing f14548: apart 1.55 (gap 2.50 p_back -1.11 -> -1.15, f_back 0.15 -> 0.10), reach 1.32
+      blade in foe space: grip (0.23, 0.94, -0.72) tip (-0.25, 0.94, 0.22); clip ss_cut_dr2
+  measure  punish after block on held_cut: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest trunk to trunk m] ["blocked", 9, 8, -0.06, 1, 0.35]
+    boss_hit f14558: apart 1.52 (gap 2.50 p_back -1.11 -> -1.10, f_back 0.17 -> 0.26), reach 1.32
+      blade in foe space: grip (-0.19, 1.15, -0.47) tip (0.07, 2.1, -0.07); clip ss_cut_dr2
+    strike dodged f14712: apart 1.43 (p_back 0.13 -> 0.25, f_back -1.20 -> -1.29), foe reach 1.11, ring -11.11 p_side -0.72; foe blade in knight space grip (-0.25, 1.25, -0.74) tip (0.64, 1.53, -0.39); clip ss_cut_r2
+    player_swing f14755: apart 2.03 (gap 2.50 p_back -0.26 -> -0.84, f_back -0.16 -> 0.10), reach 1.32
+      blade in foe space: grip (0.03, 0.96, -1.64) tip (0.17, 1.82, -1.04); clip ss_cut_dr2
+    boss_hit f14764: apart 1.49 (gap 2.50 p_back -0.91 -> -0.91, f_back -0.02 -> 0.26), reach 1.32
+      blade in foe space: grip (-0.23, 1.01, -0.69) tip (-0.2, 1.85, -0.04); clip ss_cut_dr2
+    player_swing f14771: apart 1.55 (gap 2.50 p_back -0.94 -> -1.19, f_back 0.01 -> 0.10), reach 1.14
+      blade in foe space: grip (-0.23, 0.72, -1.34) tip (-0.98, 1.03, -0.66); clip th_cut_u
+    boss_hit f14781: apart 1.41 (gap 2.50 p_back -1.13 -> -1.13, f_back 0.09 -> 0.26), reach 1.14
+      blade in foe space: grip (0.34, 1.3, -0.69) tip (-0.43, 1.56, -0.01); clip th_cut_u
+  measure  punish after dodge on held_cut: [outcome, swipes, cuts landed, spent blade nearest the knight's body+legs m, frames it is inside, nearest trunk to trunk m] ["dodged", 5, 2, 0.0, 0, 0.57]
+    player_swing f14787: apart 1.47 (gap 2.50 p_back -1.13 -> -0.72, f_back 0.10 -> 0.15), reach 1.40
+      blade in foe space: grip (0.32, 1.41, -0.75) tip (-0.45, 1.89, -0.22); clip th_cut_d
+    deflected f14797: apart 1.82 (gap 2.50 p_back -0.80 -> -0.55, f_back 0.12 -> 0.15), reach 1.40
+      blade in foe space: grip (-0.06, 0.75, -0.98) tip (-0.54, 1.19, -0.15); clip th_cut_d
+POP foe 0.83 m f14797
+  f14791 GUARD au=hit xf=0.34 pin=0.00 whole=0.00 stand=0.00 hand=(0.26,0.87,-0.25) dir=(0.40,-0.13,-0.91) b=IDLE
+  f14792 GUARD au=hit xf=0.41 pin=0.00 whole=0.00 stand=0.00 hand=(0.28,0.87,-0.26) dir=(0.35,-0.04,-0.93) b=IDLE
+  f14793 GUARD au=hit xf=0.49 pin=0.00 whole=0.00 stand=0.00 hand=(0.29,0.87,-0.28) dir=(0.30,0.06,-0.95) b=IDLE
+  f14794 GUARD au=hit xf=0.56 pin=0.00 whole=0.00 stand=0.00 hand=(0.31,0.87,-0.30) dir=(0.24,0.17,-0.96) b=IDLE
+  f14795 GUARD au=hit xf=0.63 pin=0.00 whole=0.00 stand=0.00 hand=(0.32,0.88,-0.32) dir=(0.18,0.27,-0.95) b=IDLE
+  f14796 GUARD au=hit xf=0.70 pin=0.00 whole=0.00 stand=0.00 hand=(0.34,0.89,-0.34) dir=(0.11,0.36,-0.92) b=IDLE
+  f14797 GUARD au=parry xf=1.00 pin=0.18 whole=0.92 stand=0.00 hand=(-0.08,1.04,-0.23) dir=(-0.22,0.53,-0.82) b=IDLE
+  f14798 GUARD au=parry xf=1.00 pin=0.17 whole=0.95 stand=0.00 hand=(-0.08,1.05,-0.22) dir=(-0.22,0.53,-0.82) b=IDLE
+  measure  pops (a one-frame jump of a blade tip, in its owner's space, of 20 cm and 2.5 times the frames either side): 44 ["knight 0.63 m f6454 FOLLOW", "knight 0.77 m f6567 GUARD", "foe 0.38 m f6738 RECOVER", "foe 1.01 m f6879 GUARD", "foe 0.38 m f7051 WINDUP", "foe 0.60 m f7095 GUARD", "foe 0.23 m f7098 GUARD", "foe 0.54 m f7137 GUARD"]; fastest tip knight 55 m/s, foe 61 m/s (per scale)

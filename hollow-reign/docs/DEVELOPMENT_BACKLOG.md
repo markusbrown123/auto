@@ -17,8 +17,16 @@ Order of work:
    and endings. 9. Campaign testing and final polish.
 
 ## L. Combat, camera and movement (owner, 2026-12-03) — the most important part of the game
-- [doing] Play-driven audit of every foe, both bodies and every weapon class with the intended defaults (revised timing,
-  new foes, new animation), fixing what the captures show; see the agent report when it lands.
+- [done 2026-12-03, passes 1-2] Play-driven audit with the intended defaults (revised timing, new foes, new animation):
+  feel suite `tests/feel.tscn` (recognition, cut latency, buffering, pads, defence windows, the punish after a defended
+  blow), bot captures of all six Chapter I foes, both bodies, sword/greatsword/axe/twin. Fixed CF1-CF12 in
+  `docs/BUG_REGISTER.md` (stroke misreads, eaten sidestep swipes, cuts and blows landing short, dodged blades through
+  the body, wind-up whip on every cut, greatsword point flips, the Colossus' blade through the knight, parry met at the
+  neck, weapon-weight hit feedback). Evidence: `marketing/combat_feel_pass/`.
+- [open] CF13 big foes' blows scored with the blade overhead in isolated feel trials; CF14 foe guard pin snap; CF15
+  floor-contact pops; CF16 twin blades' first cut short. Not yet felt on a phone.
+- [open] The feel suite is not in `tools/test.sh` (full run about 15 min with the switches on; recog+latency+pads about
+  4 min).
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

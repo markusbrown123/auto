@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T19:09:32Z",
+ "updated_utc": "2026-12-04T19:10:38Z",
  "state": "working",
  "job": "1204_190641_feel12_b_pike_great_f",
  "attempt": 1,
  "claimed": true,
  "priority": 9,
- "stage": "import",
- "stage_started_utc": "2026-12-04T19:07:41Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T19:10:37Z",
+ "total": 399,
+ "unit": "frames",
+ "phase": "scene_init"
 }

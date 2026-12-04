@@ -180,7 +180,7 @@ static func _roof(tools: Dictionary, at: Vector3, half: float, length: float, pi
 		_gable(tools, "kit_wall", at + Vector3(0, 0, gz), half, up, up + half * t, 0.5)
 		for sx: float in [-1.0, 1.0]:
 			var turn := Basis(Vector3.BACK, -sx * p)
-			_bx(tools, "kit_cope", Vector3(0.5, 0.36, 0.68), at + Vector3(sx * (half + 0.08), up - 0.02, gz))
+			_bx(tools, "kit_cope", Vector3(0.34, 0.26, 0.62), at + Vector3(sx * (half + 0.02), up + 0.0, gz), Basis(Vector3.BACK, -sx * 0.2))
 			var x0 := half - 0.12
 			while x0 > 0.3:
 				var l := minf(rng.randf_range(0.8, 1.25), x0 - 0.16)
@@ -425,6 +425,10 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	_bx(bx, "kit_wall", Vector3(0.5, 1.0, 2.2), gh + Vector3(4.0, 3.7, 0))
 	# (v5: a roof on it. It was a flat slab.)
 	_roof(bx, gh + Vector3(0, 4.2, 0), 4.25, 10.5, 32.0, 5203)
+	# (v7) the doorway's frame: oak posts and a lintel proud of the wall, so the jamb is not a black strip
+	for dz: float in [-1.02, 1.02]:
+		_bx(bx, "kit_timber", Vector3(0.2, 3.2, 0.16), gh + Vector3(4.2, 1.6, dz))
+	_bx(bx, "kit_timber", Vector3(0.24, 0.2, 2.4), gh + Vector3(4.2, 3.12, 0))
 	_bx(bx, "kit_dark", Vector3(0.1, 3.0, 1.1), gh + Vector3(4.6, 1.5, 1.45), Basis(Vector3.UP, 1.1))
 	for z3: float in [-3.6, 3.6]:
 		Future.console(k, gh + Vector3(-2.6, 0, z3), 90.0, 2.0)
@@ -594,6 +598,13 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	for sx: float in [-1.0, 1.0]:
 		_bx(wb, "kit_bronze", Vector3(0.06, 2.14, 0.1), wo + Vector3(sx * 1.13, 1.23, -1.12))
 		_bx(wb, "kit_bronze", Vector3(0.07, 0.12, 0.8), wo + Vector3(sx * 1.135, 1.3, -1.12))
+	# (v7, the reviewer's first item) the inner wall west of the gatehouse: the kit's thick wall is 7 m, and the old
+	# Courtyard's wall-head (CourtDress: corbels and merlons, kept) stands at 9 m, so from the yard it was a beam of
+	# merlons on the skyline with ivy hanging in the air under it. The wall's masonry carried up to it, on a plinth.
+	# (east of it the same: the kit's wall there is broken down, and the wall-head ran on over the gap)
+	for sx: float in [-1.0, 1.0]:
+		_bx(wb, "kit_wall", Vector3(12.2, 9.0, 1.7), Vector3(sx * 10.5, YARD + 4.5, -158.2))
+		_bx(wb, "kit_cope", Vector3(12.2, 0.5, 1.9), Vector3(sx * 10.5, YARD + 0.25, -158.2))
 	_boxes_commit(n, wb, "KitWinchStraps")
 	s.add("hr_fort_well", Vector3(8.2, YARD, -144.5))
 	# the gate passage: three bays, the first with the doorway into the murder hole (local -Y of the bay is east here)

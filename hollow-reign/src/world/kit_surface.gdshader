@@ -148,16 +148,17 @@ void fragment() {
 		// damp, and standing water in the hollows: it fills the joints first and stands round the stones before it
 		// covers them (the higher a stone's number the prouder it stands), so a pool's edge is the paving's own
 		// (v7: the walked way drains: under a gate it was water with stones in it)
-		float level = ((a1 + a2) * 0.5 - worn * 0.011 - 0.5295) / 0.016;
+		float level = ((a1 + a2) * 0.5 - worn * 0.011 - 0.5305) / 0.016;      // (v7: less of it in an open yard)
 		float damp = smoothstep(0.0, 0.3, level);
 		// (v6) far off a pool's edge is drawn softer and its mirror dimmer and less sharp: at a low angle the water showed
 		// the whole sky, and a far pool, most of all one lying in shadow, was a pale blue cut-out with a hard edge
 		far_water = smoothstep(5.0, 28.0, length(VERTEX));
-		float pud = smoothstep(-0.2 * far_water, 0.1 + 0.55 * far_water, level - 0.34 - stone * (0.1 + 0.42 * sid));
+		// (v7: a feathered edge near too, and the stones' tops show through shallow water)
+		float pud = smoothstep(-0.2 * far_water, 0.24 + 0.45 * far_water, level - 0.34 - stone * (0.1 + 0.42 * sid));
 		alb *= mix(1.0, 0.5, damp);
 		r = mix(r, 0.42, damp);
 		// (the water: dark, smooth and flat; what it shows is the sky)
-		alb = mix(alb, vec3(0.03, 0.04, 0.05), pud * 0.88);
+		alb = mix(alb, vec3(0.03, 0.04, 0.05), pud * mix(0.88, 0.62, stone * (1.0 - smoothstep(0.5, 1.0, pud))));
 		r = mix(r, 0.04 + 0.16 * far_water, pud);
 		nm = mix(nm, vec3(0.5, 0.5, 1.0), pud);
 		water = pud;

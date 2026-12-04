@@ -75,6 +75,7 @@ func _open_stop() -> void:
 	Sfx.ambience(str(region.amb))
 	Sfx.music_for("explore_" + str(region.id), "menu")
 	_leaving = false
+	_using = false
 	if route:
 		_reset_stop()
 	layer = CanvasLayer.new()
@@ -709,7 +710,15 @@ func _choose(o: Dictionary, index: int = 0) -> void:
 		_:
 			_interact(o, index)
 
+## A chest, the winch or a shrine is in use, from the way chosen until Onward is pressed. A second one is not begun
+## meanwhile: it freed the knight's reach under the first one's hands (36 script errors in a dev walk whose way was
+## chosen twice) and stood a second button and a second message on the screen.
+var _using := false
+
 func _interact(o: Dictionary, index: int = 0) -> void:
+	if _using:
+		return
+	_using = true
 	layer.get_child(0).visible = false
 	# (set to the side of the line to its marker, so the knight walks on past it afterwards and not through it)
 	_way = index
@@ -755,7 +764,7 @@ func _interact(o: Dictionary, index: int = 0) -> void:
 	b.pressed.connect(func():
 		_action = null
 		l2.queue_free()
-		_resolve(o, prop))
+		_resolve(o, prop), CONNECT_ONE_SHOT)
 
 ## The wayside shrine: a monument of this kingdom's own, built here from turned stone. Three worn steps, a leaning
 ## six-sided stele banded where hands have polished it, the kingdom's ring cut from one stone and set in its head
@@ -888,6 +897,7 @@ func _resolve(o: Dictionary, prop: Node3D) -> void:
 			lines.append("You may begin from here when you return.")
 	await _act_wait(0.9)
 	Overlays.message(self, heading, lines, "Onward", func():
+		_using = false
 		if route and life and life.blocks(int(Game.run.stage)):
 			_back_to_stop()           # the way on runs past whoever is still standing there: back to them first
 		else:

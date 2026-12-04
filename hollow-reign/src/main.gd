@@ -1458,7 +1458,9 @@ func _route_walk() -> void:
 				break
 		if not current is Explore or current._leaving or current._staging or Story.busy or current.layer == null or not is_instance_valid(current.layer):
 			continue
-		if current.layer.get_child(0).modulate.a < 0.95 or int(Game.run.stage) == done:
+		# (a stop's screen hidden while something there is used is not an open stop: a way taken some other way, a tap
+		# on its card, was taken a second time once the knight stood at the winch)
+		if current.layer.get_child(0).modulate.a < 0.95 or not current.layer.get_child(0).visible or int(Game.run.stage) == done:
 			continue
 		var stage := int(Game.run.stage)
 		done = stage

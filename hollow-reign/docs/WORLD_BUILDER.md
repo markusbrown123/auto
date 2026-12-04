@@ -7,6 +7,17 @@ existing fortress beside it, the measured cost, and a plain answer.
 **Nothing was bought, no account was made, no credits were spent.** Every outside asset is CC0 (`art/world_kit/SOURCES.md`).
 Nothing here has run on a phone. The default game is untouched: the section only appears with the dev flag `--worldkit`.
 
+## Version 6 in one paragraph (2026-12-04, later)
+
+**Section 12.** The guardhouse's roof read as tan boards on the RTX worker because its slates were the kit's dressed
+stone, which is a cream marble: found by drawing the same slates in a plain 50% grey there, which came out near white
+and neutral, so the light is only the sun, strong on a slope that faces it, and the tan was the map's own colour. The
+slates now lose that colour before their tint, are thick, in smaller courses out of bond, each its own tone; the
+gables are coped; ridge, plate and coping are greyed towards the wall's stone; so are the stairs' steps. Far pools
+have soft edges and a dimmer mirror. Seven 4,224-triangle spheres (six dropped pouches and the shrine's flame) are
+now about 100 and 60 triangles: **the barbican view is 474k primitives on the RTX worker (v5 522k)**. No texture was
+added: **27.0 MB** computed, as before. Sheets (BEFORE, v5, v6): `marketing/world_builder/rtx/v6/`.
+
 ## Version 5 in one paragraph (2026-12-04)
 
 **Section 11.** The barbican seen from the forecourt is under the line: **530k primitives on the software renderer
@@ -844,10 +855,58 @@ Texture memory on a phone, computed as before: **27.0 MB**, unchanged. Nothing w
   pool is not in it. The braziers' light does glint on it.
 - The ivy is still flat on the wall: cards a few centimetres off it, no depth of its own. The software renderer
   still draws it near black in shade.
-- The guardhouse's roof is boxes: a slate has no thickness worth the name at its edge and the gable has no coping.
-- The roof's slates read warm tan on the RTX worker (like split stone or shingle) where the software renderer shows
-  blue-grey; the tint has little hold there and the cause is not found (11.2, note 4).
+- ~~The guardhouse's roof is boxes: no thickness at a slate's edge, no coping; its slates read warm tan on the RTX
+  worker~~ (done and explained in section 12).
   Seen from the wall-walk, the room's occluder under the roof is where the slab was.
 - The trim sheet laid by rule, and sun shadows from the winch yard's west and north walls and towers (10.4), as they
   were.
 - The characters' cost in this view (11.1) is the largest single thing left in it.
+
+## 12. Version 6: the roof's colour found, far water, seven spheres (2026-12-04)
+
+Judged on RTX frames throughout. Sheets: `marketing/world_builder/rtx/v6/` (`cmp_<view>.jpg` BEFORE | v5 | v6,
+`cmp_close_<view>.jpg` v5 | v6 for the four near cameras, `walk_worldkit_v6_rtx.mp4` the dev walk at the same commit
+as the stills, dd9cb3e).
+
+### 12.1 What changed
+
+| Note | Found | Done |
+|---|---|---|
+| **1. The roof reads as tan wooden boards** | Not a lamp and not the sky: with a plain 50% grey material on the same slates (a dev probe, since removed) the RTX frame showed them near white and neutral (about 225 of 255), where a lamp would have shown orange. So the slope simply takes the sun nearly square on, and the worker's sun is strong; and the slates' maps are `kit_ashlar`, Poly Haven's marble_01, a cream stone, so every tint of it came out a shade of tan. Roughness and sheen were already dealt with in v5. | `kit_surface.gdshader` has `desat`: the map's colour taken out before the tint. Slates: fully, tint (0.11, 0.125, 0.15), each slate its own tone from its vertex colour (`vcol`) and its own piece of the map. They read as dark blue-grey slate. |
+| Thickness, smaller staggered courses | | Slates are 7 cm thick with their lower edge showing, bedded on the course below; courses 36 cm (were 52), slates 40 to 72 cm long (were 0.7 to 1.6 m), each course started at its own length so the joints are out of bond; lengths down the slope vary, so the edges are ragged. About 600 slates, built without undersides (10 triangles each) and **not drawn in the sun's shadow pass**: the boards under them cast the roof's shadow. |
+| Ridge stones cream-white and glowing | The same marble at the pier's tint, in full sun. | A slot `kit_cope` (the same maps, colour mostly taken out, tint (0.37, 0.355, 0.335), rougher): ridge, wall plate, coping and the stack's cap. |
+| Coping on the gables | | The gables stand 28 cm above the boards with upright shoulders; on each rake a kneeler, coping stones of uneven length (one may be gone) and an apex stone. Slates, boards and rafters stop between the gables. |
+| **2. Far puddles: pale blue cut-outs with hard edges** | At a low angle water mirrors nearly the whole sky, in shade as much as in sun, and the pool's edge is one texel of the stone map far off. | With distance (5 to 28 m) the edge is drawn over a wider band, the mirror is rougher and its share of the sky falls to about half; near water is as it was but mirrors a little less (`water_sky` 0.22, was 0.3). A surface shader cannot know it lies in shadow, so this dims all far water, lit or not: in shade it now reads as dark wet stone with a faint sheen. |
+| **3. Seven default spheres casting shadows** | `--casters` named them: six pouches (`src/world/backdrop.gd`, "pouch") and the shrine's flame (`src/ui/explore.gd`), 4,224 triangles each, drawn again in the shadow pass. | Pouch 10 x 5 segments (100 triangles); flame 8 x 4 and casts no shadow (it glows). |
+| 5. Own review of the v6 views | The outer yard's stair was a flight of pale sand blocks (the same marble). | Steps greyed the same way. |
+
+### 12.2 Cost (RTX worker, 1920x1080, objects / primitives; v5 from 11.1)
+
+| View | v5 | v6 |
+|---|---|---|
+| gate_passage (the barbican from the forecourt) | 290 / 522k | 258 / 474k |
+| forecourt | 259 / 428k | 247 / 390k |
+| barbican_inside | 243 / 321k | 211 / 285k |
+| outer_yard | 344 / 492k | 312 / 443k |
+| skyline | 313 / 454k | 281 / 410k |
+| winch_yard | 259 / 514k | 258 / 477k |
+| wall_section | 74 / 130k | 74 / 130k |
+| yard_wide | 187 / 444k | 187 / 424k |
+| inner_gate | 164 / 315k | 163 / 286k |
+| gate_passage_inside | 140 / 323k | 139 / 302k |
+| west_wall | 141 / 315k | 142 / 312k |
+
+Software renderer, the barbican view alone: 525.7k before the spheres, 480.4k after (the roof already in both).
+The roof: about 6k triangles of slates in the colour pass and none in the shadow pass (v5: 2.4k in each). Objects fall
+because other agents' work landed between the two sets as well as ours; the primitives are ours to within that.
+Textures: none added or resized; phone budget 27.0 MB computed, as in v5. Nothing has run on a phone.
+
+### 12.3 Still open
+
+- No independent reviewer pass was run: this agent cannot start one. The numbered list here is its own.
+- West wall view: the fallen blocks under the arches are a lumpy brown heap with stretched maps; the winch's pale
+  side panel is a blank slab. The gate passage's floor is more water than stone. A pier and the big dressed blocks
+  by the passage door are still the cream marble in full sun.
+- Water in shade is dimmed with all far water, not because it is in shade.
+- Close-range cliffs and vegetation were not touched in this pass.
+

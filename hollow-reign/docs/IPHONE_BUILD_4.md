@@ -46,12 +46,12 @@ peak memory) and copies it. Paste it into chat after a session.
 ## Known limits in this build
 - **Revised Chapter I** is partly unvoiced: new and changed lines show as subtitles over silence until recording is
   approved. Relic models are placeholders.
-- **Rebuilt fortress** (World Builder fifth pass): the outer yard's paving is cool grey setts in dark, damp joints,
+- **Rebuilt fortress** (World Builder sixth pass): the outer yard's paving is cool grey setts in dark, damp joints,
   with standing water that lies round the stones and mirrors the sky; ivy hangs and trails from wall heads and eaves;
-  the guardhouse has a pitched roof of stone slates (warm tan on the RTX worker, not blue-grey); fallen wall lengths are broken slabs and strewn blocks; gate, towers and
+  the guardhouse has a pitched roof of thick dark slates between coped gables; fallen wall lengths are broken slabs and strewn blocks; gate, towers and
   piers have moulded stone bands. With the setting on, sun shadows in the Courtyard are drawn to 50 m in one pass
   (the old Courtyard draws them to 80 m in two): every view we measure is now under our geometry line, the barbican
-  from the forecourt included (about 525 thousand triangles a frame; the old Courtyard draws about 580 thousand
+  from the forecourt included (about 475 thousand triangles a frame; the old Courtyard draws about 580 thousand
   there). Known limits: water mirrors only the sky; the winch yard's west and north walls cast no sun shadow; far
   walls beyond 50 m cast none. Its textures add about 27 MB on the phone. None of this has run on a phone.
 - **Reflection probes** made scenery lose sunlight on the software renderer used for our captures. Whether the iPhone

@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T17:53:00Z",
+ "updated_utc": "2026-12-04T17:54:45Z",
  "state": "working",
  "job": "1204_175055_feel11_b_sentinel_axe_m",
  "attempt": 1,
  "claimed": true,
  "priority": 9,
- "stage": "import",
- "stage_started_utc": "2026-12-04T17:51:49Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T17:54:44Z",
+ "total": 459,
+ "unit": "frames",
+ "phase": "scene_init"
 }

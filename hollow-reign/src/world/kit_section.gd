@@ -659,7 +659,11 @@ static func after(n: Node3D) -> void:
 			# (v4) steps are dressed stone, not cobbles on edge (the outer yard's stair was the least convincing thing in it)
 			if _step == null:
 				_step = WorldKit.material("kit_ashlar", "fortress", true).duplicate()
-				(_step as ShaderMaterial).set_shader_parameter("tint", Vector3(0.5, 0.48, 0.45))      # (trodden: darker than a pier's face)
+				# (trodden: darker than a pier's face. v6: and greyer: in full sun on the RTX worker the cream marble's own
+				# colour made the outer yard's stair a flight of pale sand blocks)
+				(_step as ShaderMaterial).set_shader_parameter("tint", Vector3(0.36, 0.35, 0.335))
+				(_step as ShaderMaterial).set_shader_parameter("desat", 0.75)
+				(_step as ShaderMaterial).set_shader_parameter("rough_add", 0.15)
 			mi.material_override = _step
 		else:
 			# (the road climbs: the yard's standing water and walked way (kit_surface.gdshader `yard`) are not for it)

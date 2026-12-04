@@ -152,8 +152,107 @@ static func _alpha(u: float, v: float) -> float:
 ## the ground's own slope.
 static func cliff(s: WorldKit.Set, piece: String, x: float, z: float, yaw_deg: float, scale: float, sunk: float) -> void:
 	var slope := Vector2(CourtRoute.terrain(x + 3.0, z) - CourtRoute.terrain(x - 3.0, z), CourtRoute.terrain(x, z + 3.0) - CourtRoute.terrain(x, z - 3.0)) / 6.0
-	s.ground = [Vector3(0, sunk / scale, 0), 1.1, Vector2(clampf(slope.x, -0.6, 0.6), clampf(slope.y, -0.6, 0.6))]
+	s.ground = [Vector3(0, sunk / scale, 0), 1.6, Vector2(clampf(slope.x, -0.6, 0.6), clampf(slope.y, -0.6, 0.6))]
 	s.add(piece, Vector3(x, CourtRoute.terrain(x, z) - sunk, z), yaw_deg, scale)
+	_foot_of(piece, WorldKit.xf(Vector3(x, CourtRoute.terrain(x, z) - sunk, z), yaw_deg, scale))
+
+## (v11) Where each scanned cliff placed since the last `_feet_flush` meets the ground: [point on the ground, the way
+## out of the rock (level)], about one every 2.4 m of its foot. Found from the piece's own vertices that lie at the
+## ground's height where it stands (its LOD0), so the scree and turf follow the scan's real outline, not its bounds.
+static var _feet: Array = []
+static var _verts: Dictionary = {}
+
+static func _foot_of(piece: String, x: Transform3D) -> void:
+	var m := WorldKit.mesh(piece)
+	if m == null:
+		return
+	if not _verts.has(piece):
+		var vs := PackedVector3Array()
+		var ns := PackedVector3Array()
+		for i in m.get_surface_count():
+			var arr := m.surface_get_arrays(i)
+			vs.append_array(arr[Mesh.ARRAY_VERTEX])
+			ns.append_array(arr[Mesh.ARRAY_NORMAL])
+		_verts[piece] = [vs, ns]
+	var vs2: PackedVector3Array = _verts[piece][0]
+	var ns2: PackedVector3Array = _verts[piece][1]
+	var sc := x.basis.get_scale().x
+	var gy := (CourtRoute.terrain(x.origin.x, x.origin.z) - x.origin.y) / sc
+	var seen := {}
+	for i in vs2.size():
+		var lv := vs2[i]
+		if absf(lv.y - gy) > 6.0 / sc:
+			continue
+		var p := x * lv
+		if absf(p.y - CourtRoute.terrain(p.x, p.z)) > 0.45 or not CourtRoute.floor_at(p.x, p.z).is_empty():
+			continue
+		var key := Vector2i(floori(p.x / 2.4), floori(p.z / 2.4))
+		if seen.has(key):
+			continue
+		var out := x.basis * ns2[i]
+		out.y = 0.0
+		if out.length() < 0.25:
+			continue
+		seen[key] = true
+		_feet.append([p, out.normalized()])
+
+## (v11) What lies at the feet of the cliffs gathered by `_foot_of`: stones fallen from the face (scanned boulders at
+## their lowest level, seated on the ground's own slope) and turf grown up round them and against the rock, so a face
+## goes into the hill instead of standing on the turf like a card. Two or three draws a section.
+static func _feet_flush(route: CourtRoute, n: Node3D, seed_n: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_n
+	var stones: Array = []
+	var tufts: Array = []
+	for f: Array in _feet:
+		var p: Vector3 = f[0]
+		var out: Vector3 = f[1]
+		var side := Vector3(-out.z, 0, out.x)
+		if rng.randf() < 0.65:
+			var s := rng.randf_range(0.18, 0.5)
+			var q := p + out * rng.randf_range(0.2, 1.3) + side * rng.randf_range(-0.8, 0.8)
+			stones.append(CourtRoute._rock_at(rng, Vector3(q.x, _seat(q.x, q.z, s) - s * 0.3, q.z), Vector3(s * 1.4, s * 0.75, s)))
+		for k in rng.randi_range(2, 4):
+			var q2 := p + out * rng.randf_range(-0.1, 1.9) + side * rng.randf_range(-1.2, 1.2)
+			_tuft_at(tufts, rng, q2, rng.randf_range(0.6, 1.25))
+	_feet.clear()
+	route._rocks(n, stones)
+	_turf_batch(n, tufts, "KitFootTurf", [0.35, 0.3, 0.2, 0.15])
+
+## (v11) The lowest the built ground goes within `r` of (x, z): a stone seated there is not left standing proud of the
+## slope on its downhill side.
+static func _seat(x: float, z: float, r: float) -> float:
+	var y := CourtRoute.built_y(x, z)
+	for a: Vector2 in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+		y = minf(y, CourtRoute.built_y(x + a.x, z + a.y))
+	return y
+
+## (v11) One tuft of the kit's grass (two crossed cards) at (q.x, q.z) on the built ground, off the floors and the ways.
+static func _tuft_at(xf: Array, rng: RandomNumberGenerator, q: Vector3, s: float) -> void:
+	if not CourtRoute.floor_at(q.x, q.z).is_empty() or CourtRoute.near_way(q.x, q.z, 1.2):
+		return
+	var y := CourtRoute.built_y(q.x, q.z) - 0.04
+	var yaw := rng.randf() * PI
+	for j in 2:
+		xf.append(Transform3D(Basis(Vector3.UP, yaw + j * PI * 0.5).scaled(Vector3.ONE * s), Vector3(q.x, y, q.z)))
+
+## (v11) Tufts as one batch of the kit's grass (`turf`): one draw.
+static func _turf_batch(n: Node3D, xf: Array, nm: String, mix: Array) -> void:
+	if xf.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = xf.size()
+	for i in xf.size():
+		mm.set_instance_transform(i, xf[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = nm
+	mi.multimesh = mm
+	turf(mi, mix)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 60.0
+	n.add_child(mi)
 
 ## Plain masonry built in code (rooms, rails, frames): boxes gathered by the kit's material and mapped from the world's
 ## axes. `_bx` adds one, `_boxes_commit` draws them (a draw a material).
@@ -341,6 +440,81 @@ static func _append(tools: Dictionary, slot: String, st: SurfaceTool) -> void:
 	st.generate_tangents()
 	(tools[slot] as SurfaceTool).append_from(st.commit(), 0, Transform3D.IDENTITY)
 
+## (v11) A dressed block with its arrises chipped: a box `size` at `at` turned by `basis`, every edge bevelled by its own
+## few centimetres and now and then a corner knocked off, so its edges catch the light unevenly (a box's corner is a
+## line). Faces into `st` (begun, unindexed; `_append` after).
+static func _chipped(st: SurfaceTool, size: Vector3, at: Vector3, basis: Basis, rng: RandomNumberGenerator) -> void:
+	var h := size * 0.5
+	var c0 := minf(0.04, minf(h.x, minf(h.y, h.z)) * 0.3)
+	var v := {}
+	var knock := rng.randi_range(0, 23)       # (a block in three has a corner knocked off)
+	for ci in 8:
+		var sg := Vector3(1 if ci & 1 else -1, 1 if ci & 2 else -1, 1 if ci & 4 else -1)
+		var big := 2.6 if ci == knock else 1.0
+		var cs := []
+		for ax in 3:
+			var c := c0 * rng.randf_range(0.35, 1.6) * big
+			cs.append(minf(c, 0.45 * [h.x, h.y, h.z][ax]))
+		v[ci] = [Vector3(sg.x * h.x, sg.y * (h.y - cs[1]), sg.z * (h.z - cs[2])), Vector3(sg.x * (h.x - cs[0]), sg.y * h.y, sg.z * (h.z - cs[2])),
+			Vector3(sg.x * (h.x - cs[0]), sg.y * (h.y - cs[1]), sg.z * h.z)]
+	var faces: Array = []
+	for ax in 3:
+		for sgn: int in [-1, 1]:
+			var quad: Array = []
+			for ci in 8:
+				var bit := 1 << ax
+				if ((ci & bit) != 0) == (sgn > 0):
+					quad.append(ci)
+			# (corners in order round the face: swap the last two of the four found by bit order)
+			faces.append([v[quad[0]][ax], v[quad[1]][ax], v[quad[3]][ax], v[quad[2]][ax]])
+	for ci in 8:
+		faces.append([v[ci][0], v[ci][1], v[ci][2]])
+		for ax in 3:
+			var cj: int = ci | (1 << ax)
+			if cj == ci:
+				continue
+			var a1 := (ax + 1) % 3
+			var a2 := (ax + 2) % 3
+			faces.append([v[ci][a1], v[ci][a2], v[cj][a2], v[cj][a1]])
+	for f: Array in faces:
+		var mid := Vector3.ZERO
+		for p: Vector3 in f:
+			mid += p
+		mid /= float(f.size())
+		var nrm := ((f[1] as Vector3) - (f[0] as Vector3)).cross((f[2] as Vector3) - (f[0] as Vector3))
+		if nrm.length() < 1e-8 and f.size() == 4:
+			nrm = ((f[2] as Vector3) - (f[0] as Vector3)).cross((f[3] as Vector3) - (f[0] as Vector3))
+		nrm = nrm.normalized()
+		var cs2: Array = f.duplicate()
+		if nrm.dot(mid) > 0.0:
+			cs2.reverse()
+		else:
+			nrm = -nrm
+		var wn := (basis * nrm).normalized()
+		var tri: Array = [0, 1, 2] if cs2.size() == 3 else [0, 1, 2, 0, 2, 3]
+		for i: int in tri:
+			var wp: Vector3 = at + basis * (cs2[i] as Vector3)
+			st.set_normal(wn)
+			st.set_uv(Vector2(wp.x + wp.z, -wp.y) * 0.25)
+			st.add_vertex(wp)
+
+## (v11) Quoins up a corner from `base`, `height` high: dressed blocks a course at a time, each `u` long into one face and
+## `v` into the other in turn (toothed into the rubble), standing 2 cm proud of both faces. `u` and `v` point along the
+## two faces away from the corner; `fixed_v` > 0: the second face is a wall's end, every block that deep (the wall's
+## thickness).
+static func _quoins(st: SurfaceTool, base: Vector3, height: float, u: Vector3, v: Vector3, rng: RandomNumberGenerator, fixed_v: float = 0.0) -> void:
+	var y := 0.0
+	var k := 0
+	while y < height - 0.12:
+		var ch := minf(rng.randf_range(0.3, 0.4), height - y)
+		var lu := rng.randf_range(0.62, 0.8) if k % 2 == 0 else rng.randf_range(0.3, 0.4)
+		var lv := fixed_v if fixed_v > 0.0 else (rng.randf_range(0.3, 0.4) if k % 2 == 0 else rng.randf_range(0.62, 0.8))
+		var bas := Basis(u, Vector3.UP, v)
+		var at := base + u * (lu * 0.5 - 0.02) + v * (lv * 0.5 - (0.02 if fixed_v <= 0.0 else 0.0)) + Vector3(0, y + ch * 0.5, 0)
+		_chipped(st, Vector3(lu + 0.02, ch - 0.012, lv + (0.02 if fixed_v <= 0.0 else 0.04)), at, bas * Basis(Vector3.UP, rng.randf_range(-0.015, 0.015)), rng)
+		y += ch
+		k += 1
+
 ## (v6) One roof slate: a box without its underside, each its own tone (the vertex colour) and its own piece of the
 ## stone's maps. Its `size` is down the slope, thick, along the eave.
 static func _slate(tools: Dictionary, size: Vector3, at: Vector3, basis: Basis, rng: RandomNumberGenerator, slot: String = "kit_slate") -> void:
@@ -404,9 +578,12 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	var rocks := WorldKit.Set.new(n)
 	rocks.shadows = false
 	cliff(rocks, "cliff_run_a", 0.0, 63.5, 180.0, 1.15, 2.0)
-	cliff(rocks, "cliff_nama_b", -26.0, 66.0, 200.0, 1.3, 2.0)
+	# (v11: turned to run along the hill's contour and set deeper: across the slope its downhill end stood 4 m clear of
+	# the turf, a slab hung in the air beside the door)
+	cliff(rocks, "cliff_nama_b", -28.0, 64.0, 100.0, 1.3, 4.0)
 	cliff(rocks, "cliff_nama_b", 24.0, 67.0, 160.0, 1.1, 2.5)
 	rocks.commit()
+	_feet_flush(route, n, 4102)
 	var at := Vector3(0, 0, 58.6)
 	for sx: float in [-1.0, 1.0]:
 		_bx(bx, "kit_wall", Vector3(3.4, 7.0, 4.6), at + Vector3(sx * 3.6, 2.6, 2.2))
@@ -467,18 +644,25 @@ static func hill(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 		zc -= rng.randf_range(7.0, 13.0)
 	for st: Array in [[52.0, 10.0, 8.0, 30.0], [70.0, -30.0, 10.0, 42.0], [44.0, -70.0, 6.0, 22.0], [90.0, 30.0, 9.0, 26.0]]:
 		stones.append(CourtRoute._rock_at(rng, Vector3(float(st[0]), CourtRoute.SEA - 4.0, float(st[1])), Vector3(float(st[2]), float(st[3]), float(st[2]) * 0.9)))
+	# (v11: each seated on the lowest of the ground round it, so its downhill side is not left standing proud of the
+	# slope; the bigger ones with turf grown up round them)
+	var tufts: Array = []
 	for i in 26:
 		var rx := rng.randf_range(-70.0, -12.0)
 		var rz := rng.randf_range(-58.0, 64.0)
 		var rs := rng.randf_range(0.8, 3.0)
-		stones.append(CourtRoute._rock_at(rng, Vector3(rx, CourtRoute.terrain(rx, rz) - rs * 0.35, rz), Vector3(rs * 1.3, rs * 0.8, rs)))
+		stones.append(CourtRoute._rock_at(rng, Vector3(rx, _seat(rx, rz, rs * 1.1) - rs * 0.35, rz), Vector3(rs * 1.3, rs * 0.8, rs)))
+		for k2 in int(rs * 2.5):
+			var ta := rng.randf() * TAU
+			_tuft_at(tufts, rng, Vector3(rx + cos(ta) * rs * rng.randf_range(1.0, 1.7), 0, rz + sin(ta) * rs * rng.randf_range(0.9, 1.5)), rng.randf_range(0.7, 1.3))
 	for i in 10:
 		var wx := rng.randf_range(-36.0, 16.0)
 		for side: float in [-1.0, 1.0]:
 			var wz := CourtRoute.RAVINE_Z + side * rng.randf_range(5.0, 7.0)
 			var ws := rng.randf_range(2.0, 3.5)
-			stones.append(CourtRoute._rock_at(rng, Vector3(wx, CourtRoute.terrain(wx, wz) - ws * 0.6, wz), Vector3(ws * 1.5, ws * 1.3, ws)))
+			stones.append(CourtRoute._rock_at(rng, Vector3(wx, _seat(wx, wz, ws * 1.2) - ws * 0.6, wz), Vector3(ws * 1.5, ws * 1.3, ws)))
 	route._rocks(n, stones)
+	_turf_batch(n, tufts, "KitStoneTurf", [0.3, 0.35, 0.2, 0.15])
 	await route._tick()
 	# what lies by the road: two dead trees, a dead walker against a slab, a wreck in the turf, a boundary stone
 	await route._prop(n, "road_dead_tree", 7.5, Vector3(-9.0, CourtRoute.terrain(-9.0, 10.0), 10.0), 120.0, 0.0, 1)
@@ -580,6 +764,13 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 		var tm := t0 + l * 0.5
 		_slate(bx, Vector3(l * 7.74 - 0.05, 0.14, 0.5 + crng.randf_range(-0.02, 0.03)), Vector3(lerpf(5.0, 12.0, tm), lerpf(5.15, 8.45, tm) + 0.07 + crng.randf_range(-0.008, 0.008), -114.32), Basis(Vector3.BACK, rb) * Basis(Vector3.UP, crng.randf_range(-0.012, 0.012)), crng, "kit_copev")
 		t0 += l
+	# (v11) the flanks' low ends quoined in dressed stone, their arrises chipped (they were the rubble's own box corners)
+	var qst := SurfaceTool.new()
+	qst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var qrng := RandomNumberGenerator.new()
+	qrng.seed = 9311
+	_quoins(qst, Vector3(11.62, 2.9, -95.0), 0.95, Vector3(0, 0, -1), Vector3(1, 0, 0), qrng, 0.38)
+	_quoins(qst, Vector3(5.0, 4.2, -114.5), 0.95, Vector3(1, 0, 0), Vector3(0, 0, 1), qrng, 0.36)
 	for st: int in 23:
 		_bx(bx, "kit_cope", Vector3(2.5, 0.06, 0.06), Vector3(13.25, lerpf(3.2, 7.8, float(st) / 22.0) - 0.04, lerpf(-95.0, -109.5, float(st) / 23.0) + 0.0), Basis(Vector3.RIGHT, PI * 0.25))
 	for st: int in 16:
@@ -593,6 +784,11 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	_bx(bx, "kit_wall", Vector3(0.5, 4.2, 4.0), gh + Vector3(4.0, 2.1, 3.1))
 	_bx(bx, "kit_wall", Vector3(0.5, 4.2, 4.0), gh + Vector3(4.0, 2.1, -3.1))
 	_bx(bx, "kit_wall", Vector3(0.5, 1.0, 2.2), gh + Vector3(4.0, 3.7, 0))
+	# (v11) quoins at its four corners, toothed into the rubble, up to the wall plate
+	for cn: Array in [[Vector3(-16.25, 3.2, -95.75), Vector3(1, 0, 0), Vector3(0, 0, -1)], [Vector3(-7.75, 3.2, -95.75), Vector3(-1, 0, 0), Vector3(0, 0, -1)],
+			[Vector3(-16.25, 3.2, -106.25), Vector3(1, 0, 0), Vector3(0, 0, 1)], [Vector3(-7.75, 3.2, -106.25), Vector3(-1, 0, 0), Vector3(0, 0, 1)]]:
+		_quoins(qst, cn[0], 4.2, cn[1], cn[2], qrng)
+	_append(bx, "kit_ashlar", qst)
 	# (v5: a roof on it. It was a flat slab.)
 	_roof(bx, gh + Vector3(0, 4.2, 0), 4.25, 10.5, 32.0, 5203)
 	# (v7) the doorway's frame: oak posts and a lintel proud of the wall, so the jamb is not a black strip
@@ -630,6 +826,7 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	rocks.shadows = false
 	cliff(rocks, "cliff_run_b", -29.0, -104.0, 90.0, 1.12, 2.5)       # (v4: its own run; the hill, this yard and the winch yard had one cliff three times)
 	rocks.commit()
+	_feet_flush(route, n, 4103)
 	_solid(n, [[Vector3(-22.6, 7.0, -76.5), Vector3(36.0, 8.0, 3.4)], [Vector3(12.6, 7.0, -76.5), Vector3(16.0, 8.0, 3.4)],
 		[Vector3(-17.0, 7.0, -87.0), Vector3(2.0, 7.0, 18.0)], [Vector3(-16.5, 7.0, -116.0), Vector3(2.0, 7.0, 40.0)],
 		[Vector3(16.6, 6.0, -101.0), Vector3(2.0, 7.0, 48.0)], [Vector3(8.6, 4.0, -84.2), Vector3(3.0, 2.0, 4.0)], [Vector3(-10.4, 4.0, -84.6), Vector3(3.0, 2.0, 4.0)]])
@@ -801,11 +998,14 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	# [piece, x, z, yaw, scale, how far its foot is sunk]
 	# (v3: one face that continues along the hill above the west curtain, `cliff_run_a`, in place of three of the five;
 	# the other scans stand further back up the hill. Each is taken into the ground at its foot.)
-	for r: Array in [["cliff_run_c", -27.5, -150.0, 90.0, 0.8, 2.5], ["rock_face_b", -31.0, -127.0, 110.0, 3.2, 4.0],
-			["cliff_mountain", -37.0, -172.0, 200.0, 2.0, 5.0], ["cliff_nama_a", -41.0, -112.0, 140.0, 3.0, 4.0],
+	# (v11: rock_face_b and cliff_nama_a set 3 and 5 m deeper: on the hill's slope their downhill sides stood clear of the
+	# turf, a pile of rock hung over the forecourt's wall)
+	for r: Array in [["cliff_run_c", -27.5, -150.0, 90.0, 0.8, 2.5], ["rock_face_b", -31.0, -127.0, 110.0, 3.2, 7.0],
+			["cliff_mountain", -37.0, -172.0, 200.0, 2.0, 5.0], ["cliff_nama_a", -41.0, -112.0, 140.0, 3.0, 9.0],
 			["rock_face_a", -47.0, -142.0, 60.0, 3.0, 4.0]]:
 		cliff(rocks, str(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
 	rocks.ground = []
+	_feet_flush(route, n, 4105)
 	# two outcrops the yard was built round, in its corners
 	rocks.add("boulder_b", Vector3(-12.9, YARD - 0.35, -139.6), 15.0, 0.95)
 	rocks.add("boulder_c", Vector3(10.6, YARD - 0.5, -138.6), 250.0, 0.7)
@@ -914,6 +1114,9 @@ static func far(host: Node3D) -> void:
 		if pale != null and pale.material_override is ShaderMaterial:
 			var hm := pale.material_override.duplicate() as ShaderMaterial
 			hm.set_shader_parameter("haze", 0.75)
+			# (v11: hazed toward a pale air (0.66, 0.73, 0.79) they still read near white on the RTX worker; toward the
+			# far hills' own blue-grey they stand back as distant stone)
+			hm.set_shader_parameter("haze_col", Color(0.34, 0.38, 0.44))
 			pale.material_override = hm
 	var m := WorldKit.mesh("hr_ring_standing_stone")
 	if m == null:

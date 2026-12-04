@@ -23,14 +23,20 @@ uniform float sky_fill = 0.3;
 // (v10) A hung card's foot cut ragged (the vertex colour's green runs 0 at its head to 1 at its foot): the atlas's cells
 // end in a straight line through the leaves. The colour's blue darkens a card (a skirt of it lying out in the sun).
 uniform float ragged = 0.0;
+// (v11) A batched tuft's foot (the lowest part of its card) darkened toward the soil it grows out of, so it goes into
+// the ground and against a stone's or a wall's foot instead of standing on it as a clean card.
+uniform float foot_shade = 0.0;
 
 varying vec3 inst_tint;
+varying float foot;
 
 void vertex() {
 	float w = COLOR.r;
 	inst_tint = vec3(1.0);
 	float phase = 0.0;
+	foot = 0.0;
 	if (batched > 0.5) {
+		foot = UV.y;
 		w = pow(1.0 - UV.y, 1.5);
 		float cell = floor(clamp(INSTANCE_CUSTOM.x, 0.0, 0.999) * 4.0);
 		UV = (UV + vec2(mod(cell, 2.0), floor(cell * 0.5))) * 0.5;
@@ -50,6 +56,7 @@ void fragment() {
 	if (ragged > 0.5 && batched < 0.5) {
 		c.rgb *= mix(1.0, 0.45, COLOR.b);
 	}
+	c.rgb *= mix(1.0, 0.3, smoothstep(0.5, 1.0, foot) * foot_shade);
 	ALBEDO = c.rgb * tint * inst_tint;
 	ALPHA = c.a;
 	if (ragged > 0.5 && batched < 0.5) {

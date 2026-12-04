@@ -616,6 +616,11 @@ func _mat(kind: String) -> Material:
 			g.set_shader_parameter("rock_tex", Future._tex("res://assets/textures/floor_roost.jpg"))
 			g.set_shader_parameter("rock_n", Future._tex("res://assets/textures/floor_roost_n.png"))
 			g.set_shader_parameter("sea_level", SEA)
+			if WorldKit.on() and WorldKit.available():
+				# (World Builder v11) the rebuilt fortress's rock faces (the ravine's walls, the hill's steeps): grey stone
+				# bedded and jointed, scree at their foot, the kit's tiling rock layer close up (court_ground `kit_rock`)
+				g.set_shader_parameter("kit_rock", 1.0)
+				g.set_shader_parameter("kit_detail", Future._tex(WorldKit.DIR + "tex/kit_rock_detail_512.png"))
 			m = g
 		"rock":
 			var r := StandardMaterial3D.new()
@@ -985,6 +990,15 @@ static func _far_h(x: float, z: float) -> float:
 	capped = lerpf(15.0, capped, ends)
 	return lerpf(h, capped, smoothstep(0.0, 50.0, w))
 
+## (v11) The coarse sheet's height at a post (`_far_layer`): the land 2 m down, back up to the far field's own at its
+## edge (x -88: no step between them to see the sky through), and over the ravine a pit under its floor (a 12 m cell
+## laid across the gorge stood out of it).
+static func _sheet_h(x: float, z: float) -> float:
+	var h := _far_h(x, z) - 2.0 * smoothstep(-89.0, -77.0, x)
+	if absf(z - RAVINE_Z) < 12.0 and x > -50.0:
+		h = minf(h, -14.0)
+	return h
+
 func _far_layer() -> void:
 	# the sea: a plane from the foot of the cliff to the horizon
 	var sea := ShaderMaterial.new()
@@ -1019,6 +1033,21 @@ func _far_layer() -> void:
 			var q := [Vector3(x, _far_h(x, z), z), Vector3(x + cell, _far_h(x + cell, z), z), Vector3(x + cell, _far_h(x + cell, z - cell), z - cell), Vector3(x, _far_h(x, z - cell), z - cell)]
 			for k2: int in [0, 2, 1, 0, 3, 2]:
 				sf.add_vertex(q[k2])
+	if WorldKit.on() and WorldKit.available():
+		# (World Builder v11) the hill under the road as a coarse sheet that stays: the far field stopped 88 m west of
+		# the road and the sections' own ground goes with them (`KEEP`, `AHEAD`), so from the winch yard the hill beside
+		# the causeway was gone and the far field's ridge hung in the haze as a sheet with a straight edge, and behind
+		# the chamber's door there was no land at all (its cliffs stood against the sky). Laid 2 m under the land
+		# (`_sheet_h`), so a section's ground covers it wherever it is built.
+		for j in 40:
+			for i in 9:
+				var x := -88.0 + i * cell
+				var z := 120.0 - j * cell
+				if i == 8 and z - cell < 74.0:
+					continue      # (east of x 8 only behind the door: elsewhere a 12 m cell over the sea cliff stood out of its face)
+				var q := [Vector3(x, _sheet_h(x, z), z), Vector3(x + cell, _sheet_h(x + cell, z), z), Vector3(x + cell, _sheet_h(x + cell, z - cell), z - cell), Vector3(x, _sheet_h(x, z - cell), z - cell)]
+				for k2: int in [0, 2, 1, 0, 3, 2]:
+					sf.add_vertex(q[k2])
 	sf.generate_normals()
 	var hm := MeshInstance3D.new()
 	hm.name = "FarHills"
@@ -1072,7 +1101,8 @@ func _far_layer() -> void:
 		Highland._prism(k.alloy(true), at + Vector3(0, y - 1.0, 0), float(t[1]) * 1.2, float(t[1]) * 1.2, 2.0, 6, 0.3)
 	k.commit()
 	Future.into = far
-	var col := Future.prop(arena, "fu_colossus", 46.0, Vector3(-150, terrain(-150, -120) - 3.0, -120), 70.0, 0.04, 0)
+	# (v11: with the rebuilt fortress on, on the capped far hills (`_far_h`); on `terrain` it stood 60 m up in the air)
+	var col := Future.prop(arena, "fu_colossus", 46.0, Vector3(-150, _far_h(-150, -120) - 3.0, -120), 70.0, 0.04, 0)
 	Future.into = null
 	if col:
 		for mi: MeshInstance3D in col.find_children("*", "MeshInstance3D", true, false):

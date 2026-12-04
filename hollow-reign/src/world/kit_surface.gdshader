@@ -60,6 +60,13 @@ uniform vec3 water_tint : source_color = vec3(0.5, 0.58, 0.66);   // the sky low
 uniform vec4 dry[24];                  // (v10) where something stands in a yard (x, z, its radius): water draws back from it
 uniform int dry_n = 0;
 uniform vec3 emissive : source_color = vec3(0.0);
+// (v11) Scanned rock close up: beds in the world's level, a hand to an arm deep, each its own tone with a dark joint over
+// it and a lit lip under it, and upright joints, on what stands steep (the same beds as the ravine's walls,
+// court_ground.gdshader `kit_rock`); and where it meets the ground, dark earth and scree under the turf (`soil`).
+// The noise is the ground's (Highland._noise_tex, 256 grey): 3 more reads.
+uniform float strata = 0.0;
+uniform float soil = 0.0;
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -142,12 +149,33 @@ void fragment() {
 		nm.xy = clamp(nm.xy + d.xy, 0.0, 1.0);
 		r += d.z;
 		alb *= 1.0 + d.w * 1.6;
+		if (strata > 0.0) {
+			float steep = 1.0 - smoothstep(0.5, 0.85, abs(n.y));
+			float along = abs(n.x) > abs(n.z) ? wpos.z : wpos.x;
+			float warp = texture(noise_tex, vec2(along * 0.013, wpos.y * 0.021) + vec2(0.11, 0.53)).r;
+			float by = wpos.y * 1.25 + along * 0.045 + warp * 5.0;
+			float bf = fract(by);
+			float tone = fract(sin(floor(by) * 12.9898 + 4.1) * 43758.5453);
+			float joint = smoothstep(0.84, 0.95, bf) * (1.0 - smoothstep(0.95, 1.0, bf));
+			float lip = 1.0 - smoothstep(0.0, 0.16, bf);
+			float fq = texture(noise_tex, vec2(along * 0.043, wpos.y * 0.011) + vec2(0.37, 0.11)).r;
+			float crack = (1.0 - smoothstep(0.003, 0.016, abs(fq - 0.5))) * smoothstep(0.42, 0.6, texture(noise_tex, vec2(along * 0.031, wpos.y * 0.05) + vec2(0.71, 0.29)).r);
+			float k = strata * steep;
+			alb *= (1.0 + (tone - 0.5) * 0.3 * k) * (1.0 - joint * 0.45 * k) * (1.0 + lip * 0.12 * k) * (1.0 - crack * 0.6 * k);
+			r += (joint + crack) * 0.1 * k;
+			ao *= 1.0 - (joint * 0.35 + crack * 0.5) * k;
+		}
 		if (ground_blend > 0.0) {
 			// the foot of the rock taken into the ground: turf and earth creep up it, further in the hollows of the detail
 			float gb = (1.0 - smoothstep(0.0, ground_blend, ground_h + d.w * ground_blend * 1.5)) * 0.92;
 			alb = mix(alb, up_color * (1.0 + d.w), gb);
 			r = mix(r, 0.95, gb);
 			nm.xy = mix(nm.xy, vec2(0.5), gb * 0.6);
+			// (v11) under the turf, dark earth with grey scree in it where the rock goes into the ground
+			float foot = (1.0 - smoothstep(0.0, ground_blend * 0.5, ground_h + d.w * ground_blend)) * soil;
+			vec3 earth = mix(vec3(0.075, 0.065, 0.05), vec3(0.25, 0.24, 0.22), smoothstep(0.03, 0.09, d.w));
+			alb = mix(alb, earth, foot * 0.85);
+			ao *= 1.0 - foot * 0.4;
 		}
 	} else if (detail > 0.0) {
 		vec4 d = (texture(detail_tex, uv * (world_uv > 0.5 ? tile_m : 3.3) * detail_scale) - 0.5) * detail;
@@ -228,6 +256,8 @@ void fragment() {
 	AO = mix(mix(1.0, ao, ao_amount), 0.1, water);
 	AO_LIGHT_AFFECT = ao_light;
 	// (v10) the sky in standing water: one tint, by Fresnel's law (the engine's own reflection held down under it)
-	float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
+	// (v11: held under 0.3: at a grazing angle across the yard a pool in a wall's shade mirrored the pale sky near the
+	// horizon at nearly its full strength, far brighter than the stone round it, and read as snow)
+	float fres = min(0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0), 0.3);
 	EMISSION = emissive + water_tint * fres * water_sky * sky_seen * water;
 }

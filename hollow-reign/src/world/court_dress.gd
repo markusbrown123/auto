@@ -1537,6 +1537,10 @@ static func _grow(B: Bins, route: CourtRoute, host: Node3D, d: Node3D, sec: int,
 			var s := size * ([1.0, 0.55, 0.35][k2] as float)
 			var q := at + (Vector3.ZERO if k2 == 0 else Basis(Vector3.UP, g.randf() * TAU) * Vector3(size.x * 0.9, 0, 0))
 			q.y = _gy(q.x, q.z) + s.y * 0.05
+			if WorldKit.on() and WorldKit.available():
+				# (World Builder v11) seated on the lowest ground round it: on the hill's slope a crag's downhill side
+				# stood clear of the turf
+				q.y = KitSection._seat(q.x, q.z, maxf(s.x, s.z) * 0.9) - s.y * 0.1
 			xf.append(Transform3D(Basis.from_euler(Vector3(g.randf_range(-0.2, 0.2), deg_to_rad(float(cr[5])) + k2 * 1.9, g.randf_range(-0.2, 0.2))).scaled(s), q))
 			for k3 in 5:
 				var ta := g.randf() * TAU

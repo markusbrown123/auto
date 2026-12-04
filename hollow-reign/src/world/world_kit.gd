@@ -167,6 +167,8 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		# (v5: the ivy's leaves drawn closer to one another in tone, and greyer: on a wall they were dark green cut-outs)
 		f.set_shader_parameter("soften", 0.4 if slot == "kit_veg_a" else 0.0)
 		f.set_shader_parameter("sky_fill", 0.0 if region == "underground" else 0.1)
+		if slot == "kit_veg_b" and world_uv:
+			f.set_shader_parameter("foot_shade", 1.0)
 		m = f
 	else:
 		# (slots that are another's maps under their own tint: the pale citadel's marble and (v5) a roof's stone slates
@@ -267,6 +269,10 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			s.set_shader_parameter("detail_tri", 1.0)
 			s.set_shader_parameter("detail_m", 1.1)
 			s.set_shader_parameter("detail", 1.0)
+			# (v11) beds and joints on what stands steep, earth and scree at the foot (kit_surface.gdshader `strata`, `soil`)
+			s.set_shader_parameter("strata", 1.0)
+			s.set_shader_parameter("soil", 1.0)
+			s.set_shader_parameter("noise_tex", Highland._noise_tex())
 		m = s
 	_mats[key] = m
 	return m

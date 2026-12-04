@@ -27,9 +27,13 @@ Order of work:
   chest), CF14 foe guard pin snap (eased in over 0.07 s), CF17 bodies pressed together (a body-spacing floor from both
   fighters' radii for every weapon and foe size, measured in the feel suite's punish section), CF18 the first cut after
   a dodge 0.8 m short, CF19 the short feel run (`recog,latency,buffer,pads`, switches on) is now in `tools/test.sh`.
-- [open] CF20 short blades (twin, woodcutter) and the first cut on the Colossus still land 0.2-0.5 m short of a
-  giant's body: extend the cut in the rig; CF15 floor-contact pops; CF16 twin first cut from rest; CF21 foe crossfade
-  pops. Not yet felt on a phone.
+- [done 2026-12-04, pass 4] CF20 cuts reach the body on big foes (the arm carried to the nearest trunk, thigh or upper
+  arm at contact: 91 of 98 punish cuts at the body, was 72), CF16 the step into a cut at up to 9 m/s, CF21 foe blade
+  wind-up pops (clearance turn rate-limited; Soldier foe pops 52 → 7), CF22 the duel camera keeps the two bodies
+  apart on screen (seed-7 Sentinel fight: 26 overlapping frames → 0).
+- [open] CF23 three punish cuts still off the body (axe under a giant's hips, a wide greatsword cut, twin on the
+  Colossus 0.08-0.15 m); CF24 foe pops on the first crossfade frame; CF25 twin last-instant dodge grazed 0.03 m;
+  CF15 knight floor-contact pops. Not yet felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

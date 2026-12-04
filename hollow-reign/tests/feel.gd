@@ -277,9 +277,10 @@ func _sample() -> void:
 		if _debug:
 			var fg: FighterRig = dt.foe_rig
 			var hf: Vector3 = fg.to_local(fg.weapon_r.global_position)
-			_trace_f.append("f%d %s au=%s xf=%.2f pin=%.2f whole=%.2f stand=%.2f hand=(%.2f,%.2f,%.2f) dir=(%.2f,%.2f,%.2f) b=%s" % [
+			_trace_f.append("f%d %s au=%s xf=%.2f pin=%.2f whole=%.2f stand=%.2f hand=(%.2f,%.2f,%.2f) dir=(%.2f,%.2f,%.2f) b=%s clip=%s@%.3f roll=%.2f pitch=%.2f" % [
 				f, FighterRig.Mode.keys()[fg.mode], fg._au_state, fg.skin.xf_u() if fg.skin else -1.0, fg._pin_t, fg._whole_w, fg._stand_w,
-				hf.x, hf.y, hf.z, fg._last_dir_r.x, fg._last_dir_r.y, fg._last_dir_r.z, DuelSim.B.keys()[dt.sim.b_state]])
+				hf.x, hf.y, hf.z, fg._last_dir_r.x, fg._last_dir_r.y, fg._last_dir_r.z, DuelSim.B.keys()[dt.sim.b_state],
+				fg.skin.clip if fg.skin else "-", fg.skin.clip_t if fg.skin else 0.0, fg.skin.clip_roll if fg.skin else 0.0, fg.skin.clip_pitch if fg.skin else 0.0] + " cax=" + str((fg.skin.clip_axis.get("Right", Vector3.ZERO) as Vector3).snapped(Vector3.ONE * 0.01)))
 			if _trace_f.size() > 8:
 				_trace_f.pop_front()
 		if _tip_f.size() > 600:

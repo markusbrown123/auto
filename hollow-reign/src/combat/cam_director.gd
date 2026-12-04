@@ -570,7 +570,7 @@ func _combat_move(c: Dictionary, back: float, round: float, lift: float, dfov: f
 ## The lens goes further out to the knight's side until the two bodies stand apart on the screen (`SEPARATE` between
 ## their silhouettes, a shoulder's width each, `FighterRig.body_radius`): stepped in to cut, the knight otherwise stood
 ## in front of the foe, and read as pressed into him though a hand's width of floor was between them (feel pass 4).
-const SEPARATE := 0.07        # radians of clear screen between the knight's body and the foe's
+const SEPARATE := 0.18        # radians of clear screen between the knight's body and the foe's (0.07 still read as pressed together, arms and pauldrons over the gap)
 const SEPARATE_MAX := 1.6     # metres the lens may go sideways for it
 func _separate(pos: Vector3) -> Vector3:
 	if old_roll or not FighterRig.owned or not (duel.player_rig is FighterRig) or not (duel.foe_rig is FighterRig) or duel.stage != Duel.Stage.FIGHT:

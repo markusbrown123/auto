@@ -1785,11 +1785,25 @@ func _fit_props(hands: Dictionary) -> void:
 		dir = carried
 	elif skin.xf_u() < 1.0 and _pin_t <= 0.0:
 		dir = _xf_dir_r.slerp(dir, skin.xf_u()) if _xf_dir_r.dot(dir) > -0.99 else dir
+	var raw := dir
 	if _pin_t <= 0.0:
 		# (on the broad-shouldered base body a blade brought back over the shoulder also has to clear its own upper arm)
 		dir = _clear_blade(hands.r, dir, weapon_len, caps + ([] if two_handed else _arm_caps("Left")) + ([_arm_caps("Right")[0]] if parts != null and not two_handed else []))
 	if shield and _pin_t <= 0.0:
 		dir = _clear_shield(hands.r, dir, weapon_len)
+	if owned and mirror < 0.0 and polish and _pin_t <= 0.0 and mode != Mode.DEAD:
+		# the turn the clearances of the wielder's own body give a foe's blade changes no faster than CLEAR_RATE: two of
+		# them pushing a wind-up's blade different ways, one after the other, swung its point 0.45 m in a frame (feel pass
+		# 4, CF21: the Hollow Soldier's ss_cut_r2 coming past its own arm)
+		var dev := Quaternion(raw.normalized(), dir.normalized()) if raw.dot(dir) > -0.99 else _clear_q
+		var step := (_clear_q.inverse() * dev).get_angle()
+		var most := CLEAR_RATE * get_process_delta_time()
+		if step > most:
+			dev = _clear_q.slerp(dev, most / step)
+		_clear_q = dev
+		dir = (dev * raw).normalized()
+	elif mirror < 0.0:
+		_clear_q = Quaternion.IDENTITY
 	if owned and mirror < 0.0 and polish and _pin_t <= 0.0:
 		# a foe out of its blow (reeling from a cut, spent, going back to guard) does not lay its blade through the knight
 		# who has stepped in to cut it: the blade is stood up out of the knight's body, eased in and out (feel pass: the
@@ -1803,6 +1817,7 @@ func _fit_props(hands: Dictionary) -> void:
 					if not _blade_in(hands.r, dir.slerp(Vector3.UP, need), opp, 0.25, -0.3):
 						break
 		_stand_w = move_toward(_stand_w, need, get_process_delta_time() * (5.0 if need > _stand_w else 2.5))
+		_dir_r_unstood = dir
 		if _stand_w > 0.0:
 			dir = dir.slerp(Vector3.UP, _stand_w)
 	if polish and _pin_t <= 0.0 and mode != Mode.DEAD:
@@ -2289,6 +2304,9 @@ const AU_AIM_Y := 1.3         # metres above the floor a foe's blow is aimed thr
 const AU_PITCH_PIVOT := 1.1   # body-space height a foe bows about (the lower spine)
 const AU_PITCH_MAX := 0.6     # radians a fighter may bow into a blow
 const AU_PITCH_MIN := -0.2    # and straighten up for a taller opponent
+var _clear_q := Quaternion.IDENTITY      # the turn a foe's own-body clearances last gave its blade
+var _dir_r_unstood := Vector3.ZERO      # a foe's blade this frame before it was stood out of the knight's way
+const CLEAR_RATE := 6.0       # rad/s that turn may change by
 const AU_REACH_MAX := 0.4     # metres (per scale) a cut's hands may be carried past the clip toward the body it meets
 const AU_REACH_BITE := 0.05   # metres inside the body's surface the reached blade is aimed
 
@@ -2385,6 +2403,10 @@ func _au_pick(label: String, finish_kind: String) -> Array:
 
 func _xfade(dur: float) -> void:
 	_xf_dir_r = _last_dir_r
+	if owned and mirror < 0.0 and polish and _stand_w > 0.0 and _dir_r_unstood != Vector3.ZERO:
+		# (from the blade as the pose had it before it was stood out of the knight's way: the stand is still applied on
+		# top, so starting from the stood blade lifted it twice, 0.29 m in a frame on the way back to guard, CF21)
+		_xf_dir_r = _dir_r_unstood
 	_xf_dir_l = _last_dir_l
 	skin.crossfade(dur)
 

@@ -7,6 +7,18 @@ existing fortress beside it, the measured cost, and a plain answer.
 **Nothing was bought, no account was made, no credits were spent.** Every outside asset is CC0 (`art/world_kit/SOURCES.md`).
 Nothing here has run on a phone. The default game is untouched: the section only appears with the dev flag `--worldkit`.
 
+## Version 5 in one paragraph (2026-12-04)
+
+**Section 11.** The barbican seen from the forecourt is under the line: **530k primitives on the software renderer
+(v4 651k), 522k on the RTX worker (v4 644k)**, by giving the rebuilt Courtyard one sun cascade to 50 m in place of the
+presets' two to 80 m. Measured first: 112k of the 188k shadow primitives in that view were the knight and the foe
+drawn into both cascades, not the hill. The outer yard, judged on the RTX worker against the old fortress: the paving
+is cool grey setts, each stone its own tone, in dark damp joints (it was sandy and flat); standing water is dark,
+smooth and mirrors the sky, and lies round the stones before it covers them; the ivy hangs from wall heads and eaves
+in many small trailing cards (it was patches of hand-sized leaves); the guardhouse has a pitched roof of stone slates
+on oak rafters, with gables, a ridge and a stack. No texture was added: phone textures stay at **27.0 MB** computed.
+Sheets (BEFORE, v4, v5, RTX worker): `marketing/world_builder/rtx/v5/`.
+
 ## Version 4 in one paragraph (2026-12-03, later the same day)
 
 The owner's order of work puts the Courtyard third, after combat, and names what v3 left wrong: **section 10**.
@@ -719,12 +731,123 @@ flat slab is the weakest thing in the outer-yard frame.
 
 ### 10.4 Still open
 
-- The guardhouse is still a plain room under a flat slab; it has ivy now, not a roof.
-- The puddles are a layer in the shader: they do not follow the paving's real hollows and nothing is reflected in them
-  but the sky's light.
+- ~~The guardhouse is still a plain room under a flat slab.~~ Roofed in v5 (11.2).
+- ~~The puddles do not follow the paving's hollows.~~ They stand round the stones in v5 (11.2); they still mirror
+  only the sky.
 - The trim sheet is laid by rule (a face's width), not by hand: a round tower's ring is laid facet by facet, so its
   joints do not run on round it.
-- The barbican view's primitives (above). The next cut there is not in the kit: it is the sun's shadow distance and
-  the characters' own levels of detail.
+- ~~The barbican view's primitives.~~ Under the line in v5 by the sun's cascades (11.1); the characters' own levels
+  of detail are still open.
 - Sun shadows from the winch yard's west and north walls and towers (10.1, item 6).
 
+## 11. Version 5: the shadow budget and the coordinator's outer-yard notes (2026-12-04)
+
+CC0 only, nothing bought, nothing run on a phone. Still behind `--worldkit` / the setting "Rebuilt fortress".
+
+### 11.1 The barbican view's primitives
+
+Section 10.2 put the remaining cost on "the sun's cascades drawing the hill, the yard and the gate again". Measured
+(dev flag `--casters`, which lists what casts a shadow from a camera, and one run with each group's shadows off;
+960 x 540, software renderer, the barbican from the forecourt, 563k primitives in all):
+
+| What | Primitives |
+|---|---|
+| The frame without sun shadows | 375k |
+| Sun shadows, the Balanced preset's two cascades to 80 m | 188k |
+| of which the knight, the foe, their weapons and shield (drawn into both cascades) | 112k |
+| of which the kit's shadow proxies (10.1, item 4) | 30k |
+| of which the hill, the far layer and the road behind (sections 0 and 4, 90 m and more away, sunward of the far cascade) | 21k |
+| of which the winch yard beyond the gate (its far stand-in casts nothing) | 2k |
+| The same with the far cascade drawn in to 50 m | 177k (11k saved) |
+| One cascade to 30 m (what the route asks for; the preset stretches it) | 72k |
+| **One cascade to 50 m** | **89k** |
+
+So the hill was a tenth of it; coarser proxies for it would have bought 20k at most. The cost was the second cascade:
+the sun stands behind the camera on this road, so whatever is near the camera is sunward of the far cascade and is
+drawn into it as well. The figures are 80k triangles before any level of detail; they are not ours to change
+(`src/chars`), but which cascades they are drawn into is the world's.
+
+**What was done:** the rebuilt Courtyard keeps one cascade to 50 m (`CourtRoute.setup`, meta `hr_sun_own`;
+`Game._fit_sun` leaves such a sun alone on the two-cascade presets, Balanced and High; Ultra keeps its four,
+Performance its 16 m). One cascade has the whole shadow map, so a texel near the camera is the size it was in the
+first of two (about 3 cm at 2048). What is lost is sun shadow 50 to 80 m off; side by side on the eleven cameras
+nothing visible changed (the gatehouse's and towers' shadows on both yards, the stair's, the figures', the fallen
+walls' are all there; `marketing/world_builder/rtx/v5/` against v4's frames). The old Courtyard (without the
+setting) is untouched.
+
+Software renderer, 1920 x 1080, objects / primitives (v4 from 10.2):
+
+| View | v4 | v5 |
+|---|---|---|
+| gate_passage (barbican from the forecourt) | 306 / 651k | **313 / 530k** |
+| forecourt | 264 / 522k | 269 / 432k |
+| barbican_inside | 268 / 405k | 267 / 331k |
+| outer_yard | 386 / 562k | 381 / 501k |
+| skyline | 341 / 522k | 340 / 460k |
+| winch_yard | 238 / 615k | 263 / 519k |
+| wall_section | 74 / 153k | 74 / 130k |
+| yard_wide | 183 / 538k | 190 / 445k |
+| inner_gate | 158 / 389k | 165 / 315k |
+| gate_passage_inside | 142 / 398k | 142 / 324k |
+| west_wall | 152 / 394k | 143 / 316k |
+
+RTX worker, the same (v4 from 10.3):
+
+| View | v4 | v5 |
+|---|---|---|
+| gate_passage | 283 / 644k | **290 / 522k** |
+| forecourt | 254 / 517k | 259 / 428k |
+| barbican_inside | 244 / 395k | 243 / 321k |
+| outer_yard | 349 / 553k | 344 / 492k |
+| skyline | 314 / 516k | 313 / 454k |
+| winch_yard | 263 / 506k | 259 / 514k |
+| wall_section | 74 / 153k | 74 / 130k |
+| yard_wide | 209 / 433k | 187 / 444k |
+| inner_gate | 188 / 378k | 164 / 315k |
+| gate_passage_inside | 171 / 402k | 140 / 323k |
+| west_wall | 150 / 394k | 141 / 315k |
+
+- Every view is under 550k on both renderers. These rows include the roof and the ivy of 11.2 (about 4k primitives
+  in the outer-yard views); the shadow change alone read 526k for the barbican view.
+- **The counters' two states (10.2):** in this pass the primitive count repeated to within 30 between runs of the same
+  build (563,087 to 563,290 over six runs), while the object count read 275 or 305. The swing of 100k primitives that
+  10.2 describes did not occur in any of some twenty runs here; v4's winch-yard row (615k) is from the state that did
+  not recur, so its fall to 519k is partly that.
+- **Left for the character side:** each foe standing on the road carries a 0.3 m sphere of 4,224 triangles (a default
+  `SphereMesh`, 64 x 32) that casts a shadow: seven of them, 30k triangles, under `Props`. A sphere of 12 x 6 that
+  casts none would take them out of the frame and the shadow pass. The foe at 12 m is 31.5k triangles in one mesh.
+
+### 11.2 The outer yard, from the coordinator's notes on the RTX sheet
+
+Each was judged on the RTX worker's frames, not the software renderer's.
+
+| Note | What was done | Where |
+|---|---|---|
+| **1. The paving read flat and sandy** | The scan is cobbles set in sandy earth, and a third of a yard was that earth. In a yard the stones are now drawn cool grey and the bed between them dark and damp, so the joints read; each stone has its own tone and a slight lean warm or cool. To tell one stone from the next the paving's empty metalness channel (ORM blue) now carries a number a stone (426 stones in the tile, found on the 2K maps and joined over the tile's edges); the paving is drawn with metalness off. A yard's paving is laid a half larger than the road's (6 m a repeat), so its stones are setts about a foot across | `tools/worldkit/build_pave_ids.py`, `kit_surface.gdshader` (`yard`), `WorldKit.material` |
+| **2. The puddles did not read** | Water is dark, smooth and flat and mirrors the sky (`water_sky`), with a ring of damp, darker stone round it. Its level is set against each stone's own height (its number), so it fills the joints first and stands round the prouder stones: a pool's edge is the paving's, not a blot of noise. This is 10.4's "puddles in the paving's hollows" | `kit_surface.gdshader` |
+| **3. The ivy read as dark patches stuck on the wall** | A place was one 2 x 2 m panel stretched over it, so a leaf was a hand and a half across. Each place is now hung with many small cards: sprays along the wall's head that spill over its edge, and strands hung one from the last, a third of them to the foot and the rest giving out sooner, so the growth trails. A leaf is about a palm everywhere. The leaves are drawn closer to one grey-green (`soften`). A fringe hangs from the guardhouse's eave and a growth lies up its slates. A few hundred cards in the Courtyard, one draw, no shadow | `KitSection.ivy_flush`, `_ivy_card`, `kit_foliage.gdshader` |
+| **4. The guardhouse's flat slab** | A pitched roof (32 degrees, ridge along the yard): gables of the wall's masonry, a wall plate of dressed stone, oak rafters and boards, ten courses of stone slates a side, each course broken into slates a little out of line, some slipped, some gone with the boards bare under them, a ridge of dressed stones with gaps, a stack at the north gable. About 3k triangles in the section's mesh. The slates are the ashlar's maps under a dark tint, rough and with their sheen held down (`spec_level`); the timber is the dead trees' bark under an oak tint: **no new texture**. On the RTX worker the slope that faces the sun reads as warm tan stone slates, not blue-grey slate as on the software renderer: the tint has little hold there (three tints from 0.45 to 0.24 moved it from 213 to 178 of 255), and why is not found | `KitSection._roof`, `_gable`; slots `kit_slate`, `kit_timber` |
+
+`marketing/world_builder/rtx/v5/cmp_<view>.jpg`: BEFORE, v4, v5 on the RTX worker for the eleven cameras;
+`close_*.jpg` are four nearer cameras in the outer yard (v5 only); `walk_worldkit_v5_rtx.mp4` is the dev walk
+(rendered one commit earlier, 4fe514c: its slates are a shade paler than the stills').
+
+Texture memory on a phone, computed as before: **27.0 MB**, unchanged. Nothing was added or resized; the three
+`kit_pave_orm` files are the same size and format with their blue channel filled.
+
+### 11.3 Still open
+
+- The paving's stones are found by colour on a scan that is a third earth: some are two stones under one
+  number or a stone in two. The big bare-earth patches of the scan are dark damp ground in a yard and repeat every
+  6 m; moss and grime are laid over them from the world's axes, which hides most of it, not all.
+- Standing water mirrors the sky only (the Mobile renderer has no screen reflections): a wall or a fire beside a
+  pool is not in it. The braziers' light does glint on it.
+- The ivy is still flat on the wall: cards a few centimetres off it, no depth of its own. The software renderer
+  still draws it near black in shade.
+- The guardhouse's roof is boxes: a slate has no thickness worth the name at its edge and the gable has no coping.
+- The roof's slates read warm tan on the RTX worker (like split stone or shingle) where the software renderer shows
+  blue-grey; the tint has little hold there and the cause is not found (11.2, note 4).
+  Seen from the wall-walk, the room's occluder under the roof is where the slab was.
+- The trim sheet laid by rule, and sun shadows from the winch yard's west and north walls and towers (10.4), as they
+  were.
+- The characters' cost in this view (11.1) is the largest single thing left in it.

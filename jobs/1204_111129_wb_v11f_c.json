@@ -1,0 +1,21 @@
+{
+ "name": "wb_v11f_c",
+ "kind": "shots",
+ "at": "3,3.5,4,4.5",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "51f34bb",
+ "args": [
+  "--screen=routewalk",
+  "--body=m",
+  "--nohud",
+  "--camfov=55",
+  "--worldkit",
+  "--want=4:gate_colossus",
+  "--from=2",
+  "--until=4",
+  "--camat=4,7.5,-90;-2,5.2,-97;2,4.6,-92;-3,9,-88",
+  "--camlook=-4,6,-110;-10,6.5,-101;4,3.2,-99;-12,6,-102"
+ ],
+ "priority": 7
+}

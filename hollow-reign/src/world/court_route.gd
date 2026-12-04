@@ -970,8 +970,11 @@ func gate_open(gate: String) -> bool:
 ## (World Builder v10) The far hills' height. `terrain` rises without end to the west (860 m at the field's edge), so
 ## the field's straight far edge stood in the sky as a hard-edged sheet of haze over the hill. Beyond the near hill the
 ## land now tops out in a ridge of its own height and falls away behind it and toward the field's ends.
+## Only with the rebuilt fortress (WorldKit) on: the default Courtyard keeps its old far hills.
 static func _far_h(x: float, z: float) -> float:
 	var h := terrain(x, z)
+	if not (WorldKit.on() and WorldKit.available()):
+		return h
 	var w := maxf(0.0, -x - 96.0)
 	if w <= 0.0:
 		return h

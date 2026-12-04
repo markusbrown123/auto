@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T13:07:28Z",
+ "updated_utc": "2026-12-04T13:08:47Z",
  "state": "working",
  "job": "1204_130053_feel9_before_brute_great_f",
  "attempt": 1,
  "claimed": true,
  "priority": 8,
- "stage": "import",
- "stage_started_utc": "2026-12-04T13:05:38Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T13:08:46Z",
+ "total": 479,
+ "unit": "frames",
+ "phase": "scene_init"
 }

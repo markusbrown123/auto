@@ -1,0 +1,19 @@
+{
+ "name": "wb_v13b_e",
+ "kind": "shots",
+ "at": "3,3.5,4,4.5,5",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "5ba89868788921c0fac08d788464893aaa055ad7",
+ "args": [
+  "--screen=routewalk",
+  "--body=m",
+  "--nohud",
+  "--camfov=55",
+  "--worldkit",
+  "--want=4:gate_colossus",
+  "--camat=6,4.8,-90;-2,5.0,-90;3,5.8,-116;-3,7,-140;-2,3.0,-35",
+  "--camlook=12.5,4.5,-97;-9,5.2,-98;0,7,-126;-9,6,-145;-20,-6,-46"
+ ],
+ "priority": 7
+}

@@ -94,8 +94,9 @@ void fragment() {
 		float pt = texture(noise_tex, vec2(along * 0.09, wpos.y * 0.14) + vec2(0.23, 0.61)).r;
 		float rl = 0.075 * (0.8 + 0.4 * pt + (bed - 0.5) * 0.3) * (1.0 - streak * (1.0 - up) * 0.35);
 		rock = vec3(rl, rl * 0.99, rl * 0.95) * (1.0 + (kd.a - 0.5) * 3.2 + (kd2.a - 0.5) * 2.4);
-		float warp = texture(noise_tex, vec2(along * 0.013, wpos.y * 0.021) + vec2(0.11, 0.53)).r;
-		float by = wpos.y * 0.9 + along * 0.045 + warp * 5.0;
+		// (beds warped in height as well as along the face curled like a map's contours: they dip and swell along it only)
+		float warp = texture(noise_tex, vec2(along * 0.011, 0.53) + vec2(0.11, 0.0)).r;
+		float by = wpos.y * 0.6 + along * 0.03 + warp * 2.5;
 		float bi = floor(by);
 		float bf = fract(by);
 		float tone = fract(sin(bi * 12.9898 + 4.1) * 43758.5453);

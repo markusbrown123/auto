@@ -1117,8 +1117,9 @@ static func far(host: Node3D) -> void:
 		if pale != null:
 			var hm := ShaderMaterial.new()
 			hm.shader = load("res://src/world/kit_far.gdshader")
+			hm.set_shader_parameter("noise_tex", Highland._noise_tex())
 			if fu == "Fu_alloy_far":
-				hm.set_shader_parameter("stone", Color(0.3, 0.31, 0.33))
+				hm.set_shader_parameter("stone", Color(0.38, 0.39, 0.41))
 			pale.material_override = hm
 	var m := WorldKit.mesh("hr_ring_standing_stone")
 	if m == null:
@@ -1140,7 +1141,8 @@ static func far(host: Node3D) -> void:
 	# The far citadel's material: a grey under a veil of its own, kit_far.gdshader)
 	var rm := ShaderMaterial.new()
 	rm.shader = load("res://src/world/kit_far.gdshader")
-	rm.set_shader_parameter("stone", Color(0.36, 0.38, 0.41))
+	rm.set_shader_parameter("noise_tex", Highland._noise_tex())
+	rm.set_shader_parameter("stone", Color(0.45, 0.47, 0.5))
 	mi.material_override = rm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 500.0

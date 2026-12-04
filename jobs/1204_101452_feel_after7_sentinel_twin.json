@@ -1,0 +1,22 @@
+{
+ "name": "feel_after7_sentinel_twin",
+ "kind": "film",
+ "frames": 150,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "db46a86",
+ "wav": false,
+ "args": [
+  "--demo=ashen_sentinel",
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--body=m",
+  "--gear=w_twin_fangs"
+ ],
+ "priority": 7
+}

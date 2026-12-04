@@ -167,7 +167,7 @@ void fragment() {
 	METALLIC = orm.b * metal_mul;
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = normal_scale;
-	AO = mix(mix(1.0, ao, ao_amount), water_sky * mix(1.0, 0.4, far_water), water);
+	AO = mix(mix(1.0, ao, ao_amount), water_sky * mix(1.0, 0.55, far_water), water);
 	AO_LIGHT_AFFECT = ao_light;
 	EMISSION = emissive;
 }

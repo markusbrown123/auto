@@ -43,6 +43,8 @@ uniform sampler2D yard_tex : filter_linear_mipmap, repeat_enable;   // from the 
 uniform float spec_level = 0.5;       // (a roof's slates lower it: tilted to the sun, their sheen was all that showed)
 uniform float vcol = 0.0;             // (v6) a roof's slates: each its own tone, in the vertex colour
 uniform float desat = 0.0;            // (v6) the maps' own colour taken out before the tint (slates and coping of the cream ashlar)
+uniform vec2 roofed_a = vec2(0.0);     // (v7) a yard's paving under a vault, from z to z along the way: rain does not fall there,
+uniform vec2 roofed_b = vec2(0.0);     // so little water stands (two stretches)
 uniform float way_x = 0.0;
 uniform float water_sky = 0.22;        // how much of the sky standing water mirrors (it has only the sky to mirror, not the walls round it)           // where the walked way runs (world x)
 uniform vec3 emissive : source_color = vec3(0.0);
@@ -149,6 +151,9 @@ void fragment() {
 		// covers them (the higher a stone's number the prouder it stands), so a pool's edge is the paving's own
 		// (v7: the walked way drains: under a gate it was water with stones in it)
 		float level = ((a1 + a2) * 0.5 - worn * 0.011 - 0.5305) / 0.016;      // (v7: less of it in an open yard)
+		float roofed = max(smoothstep(roofed_a.x - 1.5, roofed_a.x + 1.5, wpos.z) * (1.0 - smoothstep(roofed_a.y - 1.5, roofed_a.y + 1.5, wpos.z)),
+			smoothstep(roofed_b.x - 1.5, roofed_b.x + 1.5, wpos.z) * (1.0 - smoothstep(roofed_b.y - 1.5, roofed_b.y + 1.5, wpos.z)));
+		level -= roofed * (1.0 - smoothstep(4.0, 6.0, abs(wpos.x - way_x))) * 1.1;
 		float damp = smoothstep(0.0, 0.3, level);
 		// (v6) far off a pool's edge is drawn softer and its mirror dimmer and less sharp: at a low angle the water showed
 		// the whole sky, and a far pool, most of all one lying in shadow, was a pale blue cut-out with a hard edge

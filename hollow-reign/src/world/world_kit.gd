@@ -220,6 +220,9 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		if slot == "kit_pave" and world_uv and region == "fortress":
 			# (v4) a yard's paving: grime, the walked way, moss, damp and standing water (kit_surface.gdshader `yard`)
 			s.set_shader_parameter("yard", 1.0)
+			# (v7: the barbican's passage and the gate passage are vaulted over: stone with water in its joints)
+			s.set_shader_parameter("roofed_a", Vector2(-140.0, -124.0))
+			s.set_shader_parameter("roofed_b", Vector2(-176.0, -156.0))
 			# (v5: laid a half larger than the road's, so a yard's stones are setts a foot and more across)
 			s.set_shader_parameter("tile_m", 6.0)
 			s.set_shader_parameter("yard_tex", _tex(DIR + "tex/kit_rock_detail_512.png"))

@@ -2,11 +2,12 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T13:49:47Z",
+ "updated_utc": "2026-12-04T13:51:48Z",
  "state": "working",
- "job": "1204_131936_feel9_a1_soldier_great_f",
+ "job": "1204_125954_wb_v12split2_g",
  "attempt": 1,
- "claimed": false,
- "stage": "upload",
- "stage_started_utc": "2026-12-04T13:49:45Z"
+ "claimed": true,
+ "priority": 7,
+ "stage": "import",
+ "stage_started_utc": "2026-12-04T13:49:57Z"
 }

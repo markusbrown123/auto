@@ -1,0 +1,20 @@
+{
+ "name": "wb_v5g_c",
+ "kind": "shots",
+ "at": "3,3.5,4,4.5",
+ "res": "1920x1080",
+ "tag": "rtx",
+ "sha": "814c07a81e3863be76bddf16a952f9a40e9e79a0",
+ "args": [
+  "--screen=routewalk",
+  "--body=m",
+  "--nohud",
+  "--camfov=55",
+  "--worldkit",
+  "--from=2",
+  "--until=4",
+  "--camat=4,7.5,-90;-2,5.2,-97;2,4.6,-92;-3,9,-88",
+  "--camlook=-4,6,-110;-10,6.5,-101;4,3.2,-99;-12,6,-102"
+ ],
+ "priority": 6
+}

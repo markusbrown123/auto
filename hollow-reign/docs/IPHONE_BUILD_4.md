@@ -15,6 +15,7 @@ folder before the import: the new fortress pieces and textures need a fresh impo
 |---|---|---|
 | Revised combat timing | Enemy attacks follow their animation; paired hit reactions | Next fight |
 | New enemy behaviour | Chapter I foes fight in their own styles (best with the timing on) | Next fight |
+| Combat feel pass | Cuts land on the body; you and the foe keep your footing apart; foes' blades stay clear of the knight; sparks where the blade meets; a wider sword trail; the cut prompt fades while your cut is in the air. Off plays combat exactly as Phone Test 03 | Next fight |
 | New animation | New walking, turns, idles and hand placement on the knights | Next scene |
 | Rebuilt fortress | The winch yard, barbican and gate passage built from real stone and machinery (World Builder) | Next time the Courtyard loads |
 | Reflection probes | Truer reflections on armour and stone; may cost frame rate | Next place loaded |
@@ -28,7 +29,7 @@ peak memory) and copies it. Paste it into chat after a session.
 ## Suggested sessions (about 20 minutes each)
 1. **Baseline.** Everything off except Performance readout. Continue your Phone Test 03 journey for ten minutes, then
    copy the report. This is the reference the others are judged against.
-2. **Combat.** Revised combat timing, New enemy behaviour and New animation on. Fight on the Courtyard road and the
+2. **Combat.** Revised combat timing, New enemy behaviour, Combat feel pass and New animation on. Fight on the Courtyard road and the
    Ashen Sentinel. Do parries and dodges feel fair? Can you read the attacks?
 3. **Equipment and the blacksmith.** Progression v2 on. In the Lamphouse: the Armory's eight categories, relic sockets,
    a weapon core; then Orren: Upgrade, Reinforce, Sockets, Cores, Recipes.

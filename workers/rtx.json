@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T13:48:17Z",
+ "updated_utc": "2026-12-04T13:49:32Z",
  "state": "working",
  "job": "1204_131936_feel9_a1_soldier_great_f",
  "attempt": 1,
  "claimed": true,
  "priority": 8,
- "stage": "import",
- "stage_started_utc": "2026-12-04T13:46:28Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T13:49:31Z",
+ "total": 249,
+ "unit": "frames",
+ "phase": "scene_init"
 }

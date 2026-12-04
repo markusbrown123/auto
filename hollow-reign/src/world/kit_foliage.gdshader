@@ -21,7 +21,7 @@ uniform float soften = 0.0;          // leaves drawn toward one grey-green tone 
 // five times as pale) leaves near black. `sky_fill` gives the leaf that light itself; 0 underground.
 uniform float sky_fill = 0.3;
 // (v10) A hung card's foot cut ragged (the vertex colour's green runs 0 at its head to 1 at its foot): the atlas's cells
-// end in a straight line through the leaves.
+// end in a straight line through the leaves. The colour's blue darkens a card (a skirt of it lying out in the sun).
 uniform float ragged = 0.0;
 
 varying vec3 inst_tint;
@@ -47,6 +47,9 @@ void vertex() {
 void fragment() {
 	vec4 c = texture(albedo_tex, UV);
 	c.rgb = mix(c.rgb, vec3(dot(c.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.86, 1.0, 0.7) + 0.02, soften * smoothstep(0.0, 0.03, c.g - c.r));
+	if (ragged > 0.5 && batched < 0.5) {
+		c.rgb *= mix(1.0, 0.45, COLOR.b);
+	}
 	ALBEDO = c.rgb * tint * inst_tint;
 	ALPHA = c.a;
 	if (ragged > 0.5 && batched < 0.5) {

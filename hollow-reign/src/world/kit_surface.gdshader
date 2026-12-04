@@ -55,8 +55,8 @@ uniform float tgrime_hi = 1.0;
 uniform float way_x = 0.0;
 // (v10) standing water mirrors the sky as one tint, weighted by Fresnel's law alone, at every distance (v6 to v9
 // dimmed it with distance instead: a far pool read darker than a near one in the same light)
-uniform float water_sky = 1.0;         // how strongly standing water mirrors the sky
-uniform vec3 water_tint : source_color = vec3(0.62, 0.7, 0.78);   // the sky low over the yards
+uniform float water_sky = 0.42;        // how strongly standing water mirrors the sky (v10 RTX: at 1.0 low-sun pools read as snow)
+uniform vec3 water_tint : source_color = vec3(0.5, 0.58, 0.66);   // the sky low over the yards
 uniform vec4 dry[24];                  // (v10) where something stands in a yard (x, z, its radius): water draws back from it
 uniform int dry_n = 0;
 uniform vec3 emissive : source_color = vec3(0.0);

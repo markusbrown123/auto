@@ -1177,6 +1177,9 @@ static func ivy_flush(parent: Node3D) -> void:
 		var right: Vector3 = e[1]
 		var down: Vector3 = e[2]
 		var face: Vector3 = (e[3] as Vector3).normalized()
+		# (v10) a skirt over a wall's foot (CourtDress: its drop leans out from the face) lies tilted to the sky and took
+		# the full sun: a pale lime clump under the dark hangings. Its leaves are drawn darker (the colour's blue).
+		var skirt := 1.0 if (e[2] as Vector3).normalized().dot(face) > 0.2 else 0.0
 		rng.seed = hash(top) + 17
 		var w := right.length()
 		var drop := down.length()
@@ -1189,7 +1192,7 @@ static func ivy_flush(parent: Node3D) -> void:
 			# (a spray on the head: the ragged cell's clump, half over the edge)
 			if rng.randf() < 0.8:
 				var cw := rng.randf_range(0.8, 1.15)
-				_ivy_card(st, left + ru * x - du * rng.randf_range(0.12, 0.3), ru * cw, du * cw * 1.05, face * rng.randf_range(0.04, 0.09), Rect2(0.5, 0.0, 0.34, 0.5), rng.randf_range(-0.12, 0.12), 0.25)
+				_ivy_card(st, left + ru * x - du * rng.randf_range(0.12, 0.3), ru * cw, du * cw * 1.05, face * rng.randf_range(0.04, 0.09), Rect2(0.5, 0.0, 0.34, 0.5), rng.randf_range(-0.12, 0.12), 0.25, skirt)
 			# (the strands under it, one hung from the last: all the way down for one in three, the rest give out sooner.
 			# Each is a card of about a metre, so a leaf is the same size at the foot of a long drop as at an eave.)
 			var reach := drop * (rng.randf_range(0.75, 1.0) if rng.randf() < 0.34 else rng.randf_range(0.3, 0.62))
@@ -1199,7 +1202,7 @@ static func ivy_flush(parent: Node3D) -> void:
 				var len := minf(rng.randf_range(0.9, 1.35), maxf(reach - y, 0.7))
 				var thin := y + len >= reach - 0.05 and rng.randf() < 0.5      # (its end: sometimes a thin runner)
 				var uv := Rect2(0.85, 0.08, 0.15, 0.4) if thin else Rect2(rng.randf_range(0.0, 0.3), 0.5, 0.2, 0.5)
-				_ivy_card(st, left + ru * xs + du * y, ru * len * (0.4 if thin else rng.randf_range(0.4, 0.5)), du * len, face * rng.randf_range(0.02, 0.07), uv, rng.randf_range(-0.07, 0.07), minf(1.0, 0.5 + y * 0.2))
+				_ivy_card(st, left + ru * xs + du * y, ru * len * (0.4 if thin else rng.randf_range(0.4, 0.5)), du * len, face * rng.randf_range(0.02, 0.07), uv, rng.randf_range(-0.07, 0.07), minf(1.0, 0.5 + y * 0.2), skirt)
 				y += len * rng.randf_range(0.6, 0.75)
 				xs += rng.randf_range(-0.15, 0.15)
 	_ivy.clear()
@@ -1221,7 +1224,7 @@ static func ivy_flush(parent: Node3D) -> void:
 
 ## One card: its head's middle at `at`, `right` and `down` its whole width and drop, lifted `off` from the wall, turned
 ## `roll` in its own plane about its head, showing `uv` of the atlas. The wind takes its foot (`sway`), not its head.
-static func _ivy_card(st: SurfaceTool, at: Vector3, right: Vector3, down: Vector3, off: Vector3, uv: Rect2, roll: float, sway: float) -> void:
+static func _ivy_card(st: SurfaceTool, at: Vector3, right: Vector3, down: Vector3, off: Vector3, uv: Rect2, roll: float, sway: float, shade: float = 0.0) -> void:
 	var nrm := off.normalized()
 	var q := Basis(nrm, roll)
 	var r := q * right * 0.5
@@ -1231,7 +1234,7 @@ static func _ivy_card(st: SurfaceTool, at: Vector3, right: Vector3, down: Vector
 	for i: int in [0, 1, 2, 0, 2, 3]:
 		st.set_normal(nrm)
 		st.set_uv(c[i][1])
-		st.set_color(Color(float(c[i][2]), 0.0 if i == 0 or i == 1 else 1.0, 0))
+		st.set_color(Color(float(c[i][2]), 0.0 if i == 0 or i == 1 else 1.0, shade))
 		st.add_vertex(c[i][0])
 
 ## (v10) A tree's mesh without its leaf cards' surfaces (kit_veg_*): its trunk and boughs only. Made once a mesh.

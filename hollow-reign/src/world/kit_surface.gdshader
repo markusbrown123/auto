@@ -47,8 +47,15 @@ uniform vec2 roofed_a = vec2(0.0);     // (v7) a yard's paving under a vault, fr
 uniform vec2 roofed_b = vec2(0.0);     // so little water stands (two stretches)
 uniform float wear = 0.0;             // (v8) dressed stone weathered from the world's axes: tone in blotches a block or two across,
                                       // rain streaks down upright faces, dirt where the piece's own occlusion is deep
+uniform float damp_y = 0.0;           // (v10) a wall's foot in a wet yard: darker and wetter up to `damp_h` over `damp_y` (world y)
+uniform float damp_h = 0.0;
 uniform float way_x = 0.0;
-uniform float water_sky = 0.22;        // how much of the sky standing water mirrors (it has only the sky to mirror, not the walls round it)           // where the walked way runs (world x)
+// (v10) standing water mirrors the sky as one tint, weighted by Fresnel's law alone, at every distance (v6 to v9
+// dimmed it with distance instead: a far pool read darker than a near one in the same light)
+uniform float water_sky = 1.0;         // how strongly standing water mirrors the sky
+uniform vec3 water_tint : source_color = vec3(0.62, 0.7, 0.78);   // the sky low over the yards
+uniform vec4 dry[24];                  // (v10) where something stands in a yard (x, z, its radius): water draws back from it
+uniform int dry_n = 0;
 uniform vec3 emissive : source_color = vec3(0.0);
 
 varying vec3 wpos;
@@ -91,6 +98,12 @@ void fragment() {
 		float run = smoothstep(0.52, 0.66, streak) * (1.0 - abs(wn.y)) * wear;
 		alb = mix(alb, alb * vec3(0.5, 0.47, 0.42), run * 0.55);
 		r += run * 0.1;
+	}
+	if (damp_h > 0.0) {
+		float dn = texture(detail_tex, vec2(wpos.x + wpos.z, wpos.y) * 0.4).a;
+		float dmp = 1.0 - smoothstep(0.0, damp_h, wpos.y - damp_y + (dn - 0.5) * damp_h * 0.8);
+		alb *= mix(1.0, 0.52, dmp);
+		r -= 0.18 * dmp;
 	}
 	if (mask_on > 0.5) {
 		vec4 m = texture(mask_tex, UV2);
@@ -136,6 +149,7 @@ void fragment() {
 	float spec = spec_level;
 	float water = 0.0;
 	float far_water = 0.0;
+	float sky_seen = 1.0;
 	if (yard > 0.5 && wnrm.y > 0.6) {
 		float a1 = texture(yard_tex, wpos.xz * 0.027).a;
 		float a2 = texture(yard_tex, wpos.zx * 0.0101 + vec2(0.2, 0.9)).a;
@@ -170,9 +184,21 @@ void fragment() {
 		float roofed = max(smoothstep(roofed_a.x - 1.5, roofed_a.x + 1.5, wpos.z) * (1.0 - smoothstep(roofed_a.y - 1.5, roofed_a.y + 1.5, wpos.z)),
 			smoothstep(roofed_b.x - 1.5, roofed_b.x + 1.5, wpos.z) * (1.0 - smoothstep(roofed_b.y - 1.5, roofed_b.y + 1.5, wpos.z)));
 		level -= roofed * (1.0 - smoothstep(4.0, 6.0, abs(wpos.x - way_x))) * 1.1;
+		sky_seen = 1.0 - roofed * 0.8;      // (under a vault the water mirrors the vault, not the sky)
+		// (v10) a fallen block standing in a pool read as dissolved at its foot: water draws back round what stands in it
+		if (dry_n > 0 && level > -0.6) {
+			for (int i = 0; i < dry_n; i++) {
+				vec2 dd = wpos.xz - dry[i].xy;
+				float rr = dry[i].z + 0.7;
+				if (dot(dd, dd) < rr * rr) {
+					level -= (1.0 - smoothstep(dry[i].z, rr, length(dd))) * 1.6;
+				}
+			}
+		}
 		float damp = smoothstep(0.0, 0.3, level);
 		// (v6) far off a pool's edge is drawn softer and its mirror dimmer and less sharp: at a low angle the water showed
 		// the whole sky, and a far pool, most of all one lying in shadow, was a pale blue cut-out with a hard edge
+		// (v10: only the edge now; the mirror is one tint at every distance, below)
 		far_water = smoothstep(5.0, 28.0, length(VERTEX));
 		// (v7: a feathered edge near too, and the stones' tops show through shallow water)
 		float pud = smoothstep(-0.2 * far_water, 0.24 + 0.45 * far_water, level - 0.34 - stone * (0.1 + 0.42 * sid));
@@ -180,7 +206,7 @@ void fragment() {
 		r = mix(r, 0.42, damp);
 		// (the water: dark, smooth and flat; what it shows is the sky)
 		alb = mix(alb, vec3(0.03, 0.04, 0.05), pud * mix(0.88, 0.62, stone * (1.0 - smoothstep(0.5, 1.0, pud))));
-		r = mix(r, 0.04 + 0.16 * far_water, pud);
+		r = mix(r, 0.07, pud);
 		nm = mix(nm, vec3(0.5, 0.5, 1.0), pud);
 		water = pud;
 	}
@@ -190,7 +216,9 @@ void fragment() {
 	METALLIC = orm.b * metal_mul;
 	NORMAL_MAP = nm;
 	NORMAL_MAP_DEPTH = normal_scale;
-	AO = mix(mix(1.0, ao, ao_amount), water_sky * mix(1.0, 0.55, far_water), water);
+	AO = mix(mix(1.0, ao, ao_amount), 0.1, water);
 	AO_LIGHT_AFFECT = ao_light;
-	EMISSION = emissive;
+	// (v10) the sky in standing water: one tint, by Fresnel's law (the engine's own reflection held down under it)
+	float fres = 0.02 + 0.98 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
+	EMISSION = emissive + water_tint * fres * water_sky * sky_seen * water;
 }

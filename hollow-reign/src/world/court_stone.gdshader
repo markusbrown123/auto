@@ -33,6 +33,10 @@ uniform float paving = 0.0;
 uniform float sea_level = -42.0;
 uniform float future_x = 100000.0;
 uniform vec3 future_tint : source_color = vec3(0.68, 0.69, 0.66);
+// (World Builder v10) far masonry drawn toward the air's colour and flattened (0: as it was): the pale citadel's spires
+// behind the gate stood out white and hard-shaded against a hazy sky
+uniform float haze = 0.0;
+uniform vec3 haze_col : source_color = vec3(0.66, 0.73, 0.79);
 // Materials pass (docs/GRAPHICS_AUDIT.md section 17; 0 = as it was): a scanned stone face (tools/make_detail.py:
 // normal, roughness, brightness about their means) at `detail_scale` repeats a metre, each block cut from its own
 // part of it, over the coarse grain: the stone's own pitting and tooling close up. Its mip levels fade it with distance.
@@ -179,7 +183,8 @@ void fragment() {
 		rough += dt.z * 0.6;
 		c *= 1.0 + dt.w * 1.3;
 	}
-	tilt *= (1.0 - fut) * (1.0 - wetness);
+	tilt *= (1.0 - fut) * (1.0 - wetness) * (1.0 - haze);
+	c = mix(c, haze_col, haze * 0.65);
 	vec3 wn = normalize(n + s * tilt.x + t * tilt.y);
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = clamp(c, vec3(0.0), vec3(1.0));
@@ -190,4 +195,5 @@ void fragment() {
 	// overcast's grey so that a puddle reads as wet stone under a dull sky, not as a sheet of snow)
 	AO = 1.0 - 0.75 * wetness;
 	AO_LIGHT_AFFECT = 0.0;
+	EMISSION = haze_col * haze * 0.3;
 }

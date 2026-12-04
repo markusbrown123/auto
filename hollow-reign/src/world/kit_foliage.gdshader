@@ -20,6 +20,9 @@ uniform float soften = 0.0;          // leaves drawn toward one grey-green tone 
 // Shade: a leaf in shadow is lit by the sky through and round it, which the engine's one ambient term (made for stone
 // five times as pale) leaves near black. `sky_fill` gives the leaf that light itself; 0 underground.
 uniform float sky_fill = 0.3;
+// (v10) A hung card's foot cut ragged (the vertex colour's green runs 0 at its head to 1 at its foot): the atlas's cells
+// end in a straight line through the leaves.
+uniform float ragged = 0.0;
 
 varying vec3 inst_tint;
 
@@ -46,6 +49,10 @@ void fragment() {
 	c.rgb = mix(c.rgb, vec3(dot(c.rgb, vec3(0.3, 0.55, 0.15))) * vec3(0.86, 1.0, 0.7) + 0.02, soften * smoothstep(0.0, 0.03, c.g - c.r));
 	ALBEDO = c.rgb * tint * inst_tint;
 	ALPHA = c.a;
+	if (ragged > 0.5 && batched < 0.5) {
+		float edge = 0.8 + 0.08 * sin(UV.x * 71.0) + 0.06 * sin(UV.x * 173.0 + 1.7);
+		ALPHA *= 1.0 - smoothstep(edge - 0.06, edge, COLOR.g);
+	}
 	ALPHA_SCISSOR_THRESHOLD = scissor;
 	ROUGHNESS = 0.85;
 	BACKLIGHT = c.rgb * tint * through;

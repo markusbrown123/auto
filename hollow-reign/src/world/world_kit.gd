@@ -200,6 +200,13 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			s.set_shader_parameter("desat", 0.7)
 			# (v8: and weathered; flat grey it read as concrete)
 			s.set_shader_parameter("wear", 1.0)
+		if slot == "kit_wall" and world_uv and region == "fortress":
+			# (v10) rubble built in code (the guardhouse, the guard post, the stair's flanks, the inner wall's head) has no
+			# piece's mask to dirty it, and read as yellow sand beside the curtain's grey: the same grey, its mortar deeper
+			s.set_shader_parameter("desat", 0.6)
+			s.set_shader_parameter("tint", Vector3(0.68, 0.67, 0.66))
+			s.set_shader_parameter("normal_scale", 1.5)
+			s.set_shader_parameter("ao_light", 0.7)
 		if slot == "kit_bronze" and region == "fortress":
 			# (v9, the reviewer's item 8: the gate's ribs and bands shone like new copper beside weathered stone)
 			s.set_shader_parameter("rough_add", 0.22)

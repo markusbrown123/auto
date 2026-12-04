@@ -42,6 +42,7 @@ static func _blocks(n: Node3D, y: float, centres: Array, seed_: int, road: float
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_
 	var tools := {}
+	var spots: Array = []
 	for c: Array in centres:
 		for i in int(c[2]):
 			var p := Vector3(float(c[0]) + rng.randfn(0.0, float(c[3])), y, float(c[1]) + rng.randfn(0.0, float(c[3])))
@@ -64,6 +65,10 @@ static func _blocks(n: Node3D, y: float, centres: Array, seed_: int, road: float
 					st.begin(Mesh.PRIMITIVE_TRIANGLES)
 					tools[names[si]] = st
 				(tools[names[si]] as SurfaceTool).append_from(m, si, Transform3D(b.scaled(Vector3.ONE * sc), p - Vector3(0, 0.06 * sc, 0)))
+			var bb := m.get_aabb()
+			var mid := p + b * (bb.get_center() * sc)
+			spots.append(Vector3(mid.x, mid.z, 0.5 * sc * maxf(bb.size.x, bb.size.z)))
+	_dry_add(seed_, spots)
 	if tools.is_empty():
 		return
 	# (v3 budget: one object, a surface a material; loose blocks lie low and throw no shadow)
@@ -81,6 +86,68 @@ static func _blocks(n: Node3D, y: float, centres: Array, seed_: int, road: float
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(mi)
 
+## (v10) Where the yard's standing water (kit_surface.gdshader `dry`) draws back: the fallen blocks that lie in or by
+## it. A block in a pool read as dissolved at its foot. The shader takes 24; those by the most water are kept (the
+## level reckoned here as the shader reckons it, from the same texture's alpha).
+static var _dry_spots := {}
+static var _yard_img: Image = null
+
+static func _dry_add(key: int, spots: Array) -> void:
+	_dry_spots[key] = spots
+	if _yard_img == null:
+		var t := WorldKit._tex(WorldKit.DIR + "tex/kit_rock_detail_512.png")
+		if t == null:
+			return
+		_yard_img = t.get_image()
+		if _yard_img == null:
+			return
+		if _yard_img.is_compressed() and _yard_img.decompress() != OK:
+			_yard_img = null
+			return
+	var rows: Array = []
+	for k: int in _dry_spots:
+		for sp: Vector3 in _dry_spots[k]:
+			var wet := _level(sp.x, sp.y)
+			for i in 8:
+				var a := TAU * i / 8.0
+				wet = maxf(wet, _level(sp.x + cos(a) * (sp.z + 0.5), sp.y + sin(a) * (sp.z + 0.5)))
+			if wet > 0.0:
+				rows.append([wet, sp])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) > float(b[0]))
+	var arr := PackedVector4Array()
+	for r: Array in rows.slice(0, 24):
+		var sp: Vector3 = r[1]
+		arr.append(Vector4(sp.x, sp.y, sp.z, 0.0))
+	var pave := WorldKit.material("kit_pave", "fortress", true) as ShaderMaterial
+	if pave == null:
+		return
+	while arr.size() < 24:
+		arr.append(Vector4.ZERO)
+	pave.set_shader_parameter("dry", arr)
+	pave.set_shader_parameter("dry_n", mini(rows.size(), 24))
+
+## The yard shader's water level at (x, z) in the open (kit_surface.gdshader: > 0 is damp, about 0.34 and over stands).
+static func _level(x: float, z: float) -> float:
+	var a1 := _alpha(x * 0.027, z * 0.027)
+	var a2 := _alpha(z * 0.0101 + 0.2, x * 0.0101 + 0.9)
+	var worn := 1.0 - smoothstep(1.2, 3.8, absf(x))
+	return ((a1 + a2) * 0.5 - worn * 0.011 - 0.5305) / 0.016
+
+static func _alpha(u: float, v: float) -> float:
+	var w := _yard_img.get_width()
+	var h := _yard_img.get_height()
+	var fx := u * w - 0.5
+	var fy := v * h - 0.5
+	var x0 := int(floor(fx))
+	var y0 := int(floor(fy))
+	var tx := fx - x0
+	var ty := fy - y0
+	var c00 := _yard_img.get_pixel(posmod(x0, w), posmod(y0, h)).a
+	var c10 := _yard_img.get_pixel(posmod(x0 + 1, w), posmod(y0, h)).a
+	var c01 := _yard_img.get_pixel(posmod(x0, w), posmod(y0 + 1, h)).a
+	var c11 := _yard_img.get_pixel(posmod(x0 + 1, w), posmod(y0 + 1, h)).a
+	return lerpf(lerpf(c00, c10, tx), lerpf(c01, c11, tx), ty)
+
 ## A scanned cliff set into the hill at (x, z): its foot `sunk` under the ground there, the turf taken up its base along
 ## the ground's own slope.
 static func cliff(s: WorldKit.Set, piece: String, x: float, z: float, yaw_deg: float, scale: float, sunk: float) -> void:
@@ -97,7 +164,7 @@ static func _bx(tools: Dictionary, slot: String, size: Vector3, at: Vector3, bas
 		tools[slot] = st
 	Future._box(tools[slot], size, at, basis)
 
-static func _boxes_commit(n: Node3D, tools: Dictionary, nm: String) -> void:
+static func _boxes_commit(n: Node3D, tools: Dictionary, nm: String, over: Dictionary = {}) -> void:
 	# (v3 budget: two objects, what casts a shadow and what does not (glow, the dark of a doorway); a surface a material)
 	for low: bool in [false, true]:
 		var am := ArrayMesh.new()
@@ -106,7 +173,7 @@ static func _boxes_commit(n: Node3D, tools: Dictionary, nm: String) -> void:
 			# (v6: a roof's slates cast nothing either: the boards under them cast the roof's shadow)
 			if (slot == "kit_glow" or slot == "kit_dark" or slot == "kit_slate") == low:
 				(tools[slot] as SurfaceTool).commit(am)
-				mats.append(WorldKit.material(slot, "fortress", not low))
+				mats.append(over[slot] if over.has(slot) else WorldKit.material(slot, "fortress", not low))
 		if mats.is_empty():
 			continue
 		var mi := MeshInstance3D.new()
@@ -196,14 +263,50 @@ static func _roof(tools: Dictionary, at: Vector3, half: float, length: float, pi
 	_bx(tools, "kit_cope", Vector3(1.2, 0.16, 1.1), st + Vector3(0, sh + 0.08, 0))
 	_bx(tools, "kit_dark", Vector3(0.5, 0.02, 0.45), st + Vector3(0, sh + 0.17, 0))
 
+## (v10) Under each end of the gatehouse arch's two bronze ribs (hr_fort_gatehouse, at `at`): they stopped in square
+## stubs in the air 2.7 m up the jambs. A dressed corbel of two courses carries each, out from the jamb's face.
+## (v10) Code-built rubble standing on a wet yard at `y`: its foot damp (kit_surface.gdshader `damp_*`).
+static func _damp_wall(y: float) -> Material:
+	var m := WorldKit.material("kit_wall", "fortress", true).duplicate() as ShaderMaterial
+	m.set_shader_parameter("damp_y", y)
+	m.set_shader_parameter("damp_h", 0.75)
+	return m
+
+static func _corbels(tools: Dictionary, at: Vector3) -> void:
+	for sx: float in [-1.0, 1.0]:
+		for z: float in [0.9, 1.9]:
+			_bx(tools, "kit_ashlar", Vector3(0.24, 0.2, 0.4), at + Vector3(sx * 2.78, 2.6, z))
+			_bx(tools, "kit_ashlar", Vector3(0.13, 0.15, 0.32), at + Vector3(sx * 2.835, 2.425, z))
+
+## (v10) A soft dark blot on the floor: what stands or sits there shades the stone under it (the vaults keep the sun
+## off, so nothing else did). court_decal.gdshader; `size` across x and z.
+static func _blot(n: Node3D, nm: String, at: Vector3, size: Vector2, strength: float, tone: Color = Color(0.035, 0.033, 0.03), more: Array = []) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# (more: further [at, size, strength, colour] in the same draw)
+	for b: Array in [[at, size, strength, tone]] + more:
+		var h: Vector2 = (b[1] as Vector2) * 0.5
+		var c: Array = [[Vector3(-h.x, 0, -h.y), Vector2(0, 0)], [Vector3(h.x, 0, -h.y), Vector2(1, 0)], [Vector3(h.x, 0, h.y), Vector2(1, 1)], [Vector3(-h.x, 0, h.y), Vector2(0, 1)]]
+		var col: Color = b[3]
+		col.a = float(b[2])
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			st.set_color(col)
+			st.set_normal(Vector3.UP)
+			st.set_uv(c[i][1])
+			st.add_vertex((b[0] as Vector3) + (c[i][0] as Vector3))
+	var mi := MeshInstance3D.new()
+	mi.name = nm
+	mi.mesh = st.commit()
+	mi.material_override = CourtDress.mat("decal")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 45.0
+	n.add_child(mi)
+
 ## (v8) A raked wall: upright, from `a` to `b` along its foot, `ha` high (world y) over `a` and `hb` over `b`, `deep`
 ## thick (a vector across it).
 static func _raked(tools: Dictionary, slot: String, a: Vector3, b: Vector3, ha: float, hb: float, deep: Vector3) -> void:
-	if not tools.has(slot):
-		var st0 := SurfaceTool.new()
-		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tools[slot] = st0
-	var st: SurfaceTool = tools[slot]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var p: Array = [a, Vector3(a.x, ha, a.z), Vector3(b.x, hb, b.z), b]
 	var q: Array = []
 	for v: Vector3 in p:
@@ -223,15 +326,29 @@ static func _raked(tools: Dictionary, slot: String, a: Vector3, b: Vector3, ha: 
 			st.set_normal(nrm)
 			st.set_uv(Vector2((cs[i] as Vector3).x + (cs[i] as Vector3).z, -(cs[i] as Vector3).y) * 0.25)
 			st.add_vertex(cs[i])
+	_append(tools, slot, st)
+
+## (v10) Custom faces into a slot's tool. A slot's tool is indexed once a box is appended to it (Future._box:
+## SurfaceTool.append_from), and vertices added to it one at a time after that were never drawn: the guardhouse's
+## gables and the stair's raked flank walls were missing (the sky through the gable, the treads' bare sides). They go
+## in as an indexed mesh of their own.
+static func _append(tools: Dictionary, slot: String, st: SurfaceTool) -> void:
+	if not tools.has(slot):
+		var st0 := SurfaceTool.new()
+		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools[slot] = st0
+	st.index()
+	st.generate_tangents()
+	(tools[slot] as SurfaceTool).append_from(st.commit(), 0, Transform3D.IDENTITY)
 
 ## (v6) One roof slate: a box without its underside, each its own tone (the vertex colour) and its own piece of the
 ## stone's maps. Its `size` is down the slope, thick, along the eave.
-static func _slate(tools: Dictionary, size: Vector3, at: Vector3, basis: Basis, rng: RandomNumberGenerator) -> void:
-	if not tools.has("kit_slate"):
+static func _slate(tools: Dictionary, size: Vector3, at: Vector3, basis: Basis, rng: RandomNumberGenerator, slot: String = "kit_slate") -> void:
+	if not tools.has(slot):
 		var st0 := SurfaceTool.new()
 		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tools["kit_slate"] = st0
-	var st: SurfaceTool = tools["kit_slate"]
+		tools[slot] = st0
+	var st: SurfaceTool = tools[slot]
 	var h := size * 0.5
 	var v := rng.randf_range(0.72, 1.18)
 	var col := Color(v * rng.randf_range(0.95, 1.05), v, v * rng.randf_range(0.94, 1.08))
@@ -254,11 +371,8 @@ static func _slate(tools: Dictionary, size: Vector3, at: Vector3, basis: Basis, 
 ## A gable: an upright wall, `half` to each side, upright for `shoulder` at its sides and then raked to its point at
 ## `rise`; `deep` thick along z.
 static func _gable(tools: Dictionary, slot: String, at: Vector3, half: float, shoulder: float, rise: float, deep: float) -> void:
-	if not tools.has(slot):
-		var st0 := SurfaceTool.new()
-		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
-		tools[slot] = st0
-	var st: SurfaceTool = tools[slot]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var a := Vector3(-half, 0, 0)
 	var a1 := Vector3(-half, shoulder, 0)
 	var b := Vector3(half, 0, 0)
@@ -275,6 +389,7 @@ static func _gable(tools: Dictionary, slot: String, at: Vector3, half: float, sh
 			st.set_normal(nrm)
 			st.set_uv(Vector2((f[i] as Vector3).x + (f[i] as Vector3).z, -(f[i] as Vector3).y) * 0.25)
 			st.add_vertex(at + (f[i] as Vector3))
+	_append(tools, slot, st)
 
 ## Section 0 (v3): the causeway from the chamber's door to the outer wall. The ground, the ravine, the water, what lies
 ## by the road and where are the route's own (CourtRoute._hill); what is built is the kit's: the door stands in a
@@ -455,7 +570,7 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	while t0 < 0.999:
 		var l := minf(crng.randf_range(0.8, 1.3) / 15.21, 1.0 - t0)
 		var tm := t0 + l * 0.5
-		_bx(bx, "kit_cope", Vector3(0.52 + crng.randf_range(-0.02, 0.03), 0.14, l * 15.21 - 0.03), Vector3(11.81, lerpf(3.85, 8.45, tm) + 0.07 + crng.randf_range(-0.008, 0.008), lerpf(-95.0, -109.5, tm)), Basis(Vector3.RIGHT, ra))
+		_slate(bx, Vector3(0.52 + crng.randf_range(-0.02, 0.03), 0.14, l * 15.21 - 0.05), Vector3(11.81, lerpf(3.85, 8.45, tm) + 0.07 + crng.randf_range(-0.008, 0.008), lerpf(-95.0, -109.5, tm)), Basis(Vector3.RIGHT, ra) * Basis(Vector3.UP, crng.randf_range(-0.012, 0.012)), crng, "kit_copev")
 		t0 += l
 	_raked(bx, "kit_wall", Vector3(5.0, 4.2, -114.5), Vector3(12.0, 4.2, -114.5), 5.15, 8.45, Vector3(0, 0, 0.36))
 	var rb := atan(3.3 / 7.0)
@@ -463,7 +578,7 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	while t0 < 0.999:
 		var l := minf(crng.randf_range(0.8, 1.3) / 7.74, 1.0 - t0)
 		var tm := t0 + l * 0.5
-		_bx(bx, "kit_cope", Vector3(l * 7.74 - 0.03, 0.14, 0.5 + crng.randf_range(-0.02, 0.03)), Vector3(lerpf(5.0, 12.0, tm), lerpf(5.15, 8.45, tm) + 0.07 + crng.randf_range(-0.008, 0.008), -114.32), Basis(Vector3.BACK, rb))
+		_slate(bx, Vector3(l * 7.74 - 0.05, 0.14, 0.5 + crng.randf_range(-0.02, 0.03)), Vector3(lerpf(5.0, 12.0, tm), lerpf(5.15, 8.45, tm) + 0.07 + crng.randf_range(-0.008, 0.008), -114.32), Basis(Vector3.BACK, rb) * Basis(Vector3.UP, crng.randf_range(-0.012, 0.012)), crng, "kit_copev")
 		t0 += l
 	for st: int in 23:
 		_bx(bx, "kit_cope", Vector3(2.5, 0.06, 0.06), Vector3(13.25, lerpf(3.2, 7.8, float(st) / 22.0) - 0.04, lerpf(-95.0, -109.5, float(st) / 23.0) + 0.0), Basis(Vector3.RIGHT, PI * 0.25))
@@ -495,7 +610,14 @@ static func outer(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 		route._occluder(n, gh + Vector3(4.0, 2.0, z5), Vector3(0.3, 4.0, 3.8))
 	route._occluder(n, gh + Vector3(4.0, 3.7, 0), Vector3(0.3, 0.8, 2.4))
 	route._occluder(n, gh + Vector3(0, 4.4, 0), Vector3(9.0, 0.3, 11.0), Basis(Vector3.RIGHT, 0.04))
-	_boxes_commit(n, bx, "KitOuter")
+	# (v10) earth and wet trodden off the stair onto the flags at the foot of each flight
+	var dirt := Color(0.07, 0.058, 0.045)
+	_blot(n, "KitStairFoot", Vector3(13.25, CourtRoute.built_y(13.25, -93.9) + 0.015, -93.9), Vector2(3.4, 2.6), 0.75, dirt,
+		[[Vector3(3.9, CourtRoute.built_y(3.9, -115.75) + 0.015, -115.75), Vector2(2.8, 3.6), 0.75, dirt]])
+	# (v10: the stair's coping stones each their own tone (the vertex colour, as a roof's slates): it read as one pale slab)
+	var cope := WorldKit.material("kit_cope", "fortress", true).duplicate() as ShaderMaterial
+	cope.set_shader_parameter("vcol", 1.0)
+	_boxes_commit(n, bx, "KitOuter", {"kit_wall": _damp_wall(3.2), "kit_copev": cope})
 	# the fallen head in the rubble (where the Witness is found), a wreck
 	await route._prop(n, "statue_head", 2.4, CourtRoute.MONUMENT + Vector3(0.6, 0, -0.4), -50.0, 0.04, 1)
 	await route._prop(n, "fu_wreck", 2.4, Vector3(6.5, 3.2, -82.5), 140.0, 0.05, 1)
@@ -572,6 +694,9 @@ static func barbican(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 	# the banner that still flies beside the gate (the barbican's officer stands under it)
 	# (v2: on the west tower's face, clear of the masonry; in v1 it hung inside the gatehouse's wall)
 	await route._prop(n, "banner", 4.6, Vector3(-7.0, COURT + 3.4, -125.3), 0.0, 0.0, 0)
+	var cb := {}
+	_corbels(cb, Vector3(0, COURT, -126.0))
+	_boxes_commit(n, cb, "KitCorbels")
 	s = WorldKit.Set.new(n)
 	s.add("hr_tech_conduit_4m", Vector3(-8.0, COURT + 8.15, -125.36), 0.0, 0.5)
 	s.commit()
@@ -660,7 +785,10 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 		# (v8: its face out to the corbels' own, z -156.95, and up into them: seen from below the band was still a beam)
 		_bx(wb, "kit_wall", Vector3(12.2, 9.3, 2.5), Vector3(sx * 10.5, YARD + 4.65, -158.2))
 		_bx(wb, "kit_cope", Vector3(12.2, 0.5, 2.7), Vector3(sx * 10.5, YARD + 0.25, -158.2))
-	_boxes_commit(n, wb, "KitWinchStraps")
+	_corbels(wb, Vector3(0, YARD, -156.9))
+	_boxes_commit(n, wb, "KitWinchStraps", {"kit_wall": _damp_wall(YARD)})
+	# (v10) the passage floor under the guardian's seat (CourtRoute.ENCOUNTERS, stop 4) and his feet
+	_blot(n, "KitSeatShade", Vector3(1.6, CourtRoute.built_y(1.6, -167.3) + 0.015, -167.3), Vector2(2.6, 3.2), 0.8)
 	s.add("hr_fort_well", Vector3(8.2, YARD, -144.5))
 	# the gate passage: three bays, the first with the doorway into the murder hole (local -Y of the bay is east here)
 	s.add("hr_fort_vault_bay_door", Vector3(0, YARD, -159.5), 90.0)
@@ -758,6 +886,31 @@ static func after(n: Node3D) -> void:
 ## The far layer's part: the Ring's standing stones on the high ground beyond the keep, forty of them, a hundred
 ## metres high (docs/STORY_BIBLE.md; the far layer's own keep and sky stay).
 static func far(host: Node3D) -> void:
+	# (v10) the orbital ring's built arc (Future.sky: plates and gaps) read over the fortress as a dashed white line
+	# drawn out of the winch yard's machinery: here it is one soft continuous band, and fainter
+	var orbit := host.get_node_or_null("FuOrbit") as MeshInstance3D
+	if orbit != null and orbit.mesh is ArrayMesh:
+		var am := orbit.mesh as ArrayMesh
+		var soft := ArrayMesh.new()
+		for si in am.get_surface_count():
+			var arr := am.surface_get_arrays(si)
+			var uv2: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV2]
+			var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+			for i in uv2.size():
+				if uv2[i].x > 0.5 and uv2[i].x < 1.5:
+					uv2[i].x = 0.0
+					cols[i].a *= 0.45
+			arr[Mesh.ARRAY_TEX_UV2] = uv2
+			arr[Mesh.ARRAY_COLOR] = cols
+			soft.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		orbit.mesh = soft
+	# (v10) the pale citadel's spires behind the gate: toward the air's colour, their shading flattened
+	# (court_stone.gdshader `haze`; the material is every court wall's, so a copy)
+	var pale := host.get_node_or_null("Fu_pale_far") as MeshInstance3D
+	if pale != null and pale.material_override is ShaderMaterial:
+		var hm := pale.material_override.duplicate() as ShaderMaterial
+		hm.set_shader_parameter("haze", 0.55)
+		pale.material_override = hm
 	var m := WorldKit.mesh("hr_ring_standing_stone")
 	if m == null:
 		return
@@ -1003,7 +1156,14 @@ static func ivy_flush(parent: Node3D) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "KitIvy"
 	mi.mesh = st.commit()
-	mi.material_override = WorldKit.material("kit_veg_a", "fortress")
+	# (v10: a card's foot ragged, not the atlas cell's straight edge (kit_foliage.gdshader `ragged`, the vertex colour's
+	# green: 0 at its head, 1 at its foot), and a leaf flat on a wall leaned less to the sky: in the sun the lower strands
+	# read a pale lime against the shaded ones over them)
+	var im := WorldKit.material("kit_veg_a", "fortress").duplicate() as ShaderMaterial
+	im.set_shader_parameter("ragged", 1.0)
+	im.set_shader_parameter("lean", 0.25)
+	im.set_shader_parameter("tint", Vector3(0.42, 0.5, 0.34))
+	mi.material_override = im
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = 90.0
 	mi.layers = LightProbes.FAR
@@ -1021,7 +1181,7 @@ static func _ivy_card(st: SurfaceTool, at: Vector3, right: Vector3, down: Vector
 	for i: int in [0, 1, 2, 0, 2, 3]:
 		st.set_normal(nrm)
 		st.set_uv(c[i][1])
-		st.set_color(Color(float(c[i][2]), 0, 0))
+		st.set_color(Color(float(c[i][2]), 0.0 if i == 0 or i == 1 else 1.0, 0))
 		st.add_vertex(c[i][0])
 
 ## A dead tree of the kit where the route stood its own model: `h` high at `pos`.

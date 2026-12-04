@@ -967,6 +967,21 @@ func gate_open(gate: String) -> bool:
 	return g != null and is_instance_valid(g) and bool(g.get_meta("open", false))
 
 # ================================================================ the far layer (built once, always there)
+## (World Builder v10) The far hills' height. `terrain` rises without end to the west (860 m at the field's edge), so
+## the field's straight far edge stood in the sky as a hard-edged sheet of haze over the hill. Beyond the near hill the
+## land now tops out in a ridge of its own height and falls away behind it and toward the field's ends.
+static func _far_h(x: float, z: float) -> float:
+	var h := terrain(x, z)
+	var w := maxf(0.0, -x - 96.0)
+	if w <= 0.0:
+		return h
+	var crest := 95.0 + 45.0 * _nz(z * 0.25, 300.0) + 18.0 * _nz(z * 0.9 + 40.0, 520.0)
+	var capped := minf(h, crest)
+	capped -= (capped - 15.0) * 0.85 * smoothstep(140.0, 300.0, w)
+	var ends := minf(smoothstep(-360.0, -270.0, z), 1.0 - smoothstep(40.0, 120.0, z))
+	capped = lerpf(15.0, capped, ends)
+	return lerpf(h, capped, smoothstep(0.0, 50.0, w))
+
 func _far_layer() -> void:
 	# the sea: a plane from the foot of the cliff to the horizon
 	var sea := ShaderMaterial.new()
@@ -998,7 +1013,7 @@ func _far_layer() -> void:
 			var z := 120.0 - j * cell
 			if x > -96.0 and x + cell < 50.0 and z < 74.0 and z - cell > -262.0:
 				continue
-			var q := [Vector3(x, terrain(x, z), z), Vector3(x + cell, terrain(x + cell, z), z), Vector3(x + cell, terrain(x + cell, z - cell), z - cell), Vector3(x, terrain(x, z - cell), z - cell)]
+			var q := [Vector3(x, _far_h(x, z), z), Vector3(x + cell, _far_h(x + cell, z), z), Vector3(x + cell, _far_h(x + cell, z - cell), z - cell), Vector3(x, _far_h(x, z - cell), z - cell)]
 			for k2: int in [0, 2, 1, 0, 3, 2]:
 				sf.add_vertex(q[k2])
 	sf.generate_normals()

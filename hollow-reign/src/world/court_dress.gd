@@ -1616,14 +1616,26 @@ static func _air_cards(d: Node3D, sec: int) -> void:
 		mm.mesh = pl
 		mm.instance_count = pools.size() * layers.size()
 		var n := 0
+		var kit := WorldKit.on() and WorldKit.available()
 		for mp: Array in pools:
 			var y := _gy(float(mp[0]), float(mp[1]))
+			# (World Builder v10) under the rebuilt fortress's two vaults only the lowest sheet: the upper two stood at a
+			# seated guardian's shins and drew over them in front
+			var vault := kit and ((float(mp[1]) < -124.0 and float(mp[1]) > -140.0) or (float(mp[1]) < -156.0 and float(mp[1]) > -176.0))
 			for ly: Array in layers:
+				if vault and float(ly[0]) > 0.2:
+					continue
 				mm.set_instance_transform(n, Transform3D(Basis(Vector3.UP, n * 0.12) * Basis.from_scale(Vector3(float(mp[2]) * 2.0, 1.0, float(mp[3]) * 2.0)), Vector3(float(mp[0]), y + float(ly[0]), float(mp[1]))))
 				mm.set_instance_color(n, Color(1, 1, 1, float(mp[4]) * float(ly[1])))
 				n += 1
+		if n < mm.instance_count:
+			mm.visible_instance_count = n
 		_air_mmi(d, "Dress_mist", mm, "mist", 95.0)
 	var shafts: Array = P.get("shafts", [])
+	if sec == 3 and WorldKit.on() and WorldKit.available():
+		# (World Builder v10) the rebuilt inner wall is whole up to its wall-head (v7): there is no gap for these to fall
+		# through, and their cards stood in the west wall as a lit rectangle with a hard edge
+		shafts = []
 	if not shafts.is_empty():
 		var fall := -_to_sun()
 		var mm2 := MultiMesh.new()

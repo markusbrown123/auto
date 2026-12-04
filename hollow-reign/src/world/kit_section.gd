@@ -848,16 +848,18 @@ static func ivy_flush(parent: Node3D) -> void:
 			if rng.randf() < 0.8:
 				var cw := rng.randf_range(0.8, 1.15)
 				_ivy_card(st, left + ru * x - du * rng.randf_range(0.12, 0.3), ru * cw, du * cw * 1.05, face * rng.randf_range(0.04, 0.09), Rect2(0.5, 0.0, 0.34, 0.5), rng.randf_range(-0.12, 0.12), 0.25)
-			# (the strand under it: full length for one in three, the rest shorter)
-			var len := drop * (rng.randf_range(0.75, 1.0) if rng.randf() < 0.34 else rng.randf_range(0.3, 0.62))
-			len = clampf(len, 0.6, 2.6)
-			var u0 := rng.randf_range(0.0, 0.3)
-			var sw := len * rng.randf_range(0.38, 0.5)
-			_ivy_card(st, left + ru * x - du * 0.05, ru * sw, du * len, face * rng.randf_range(0.02, 0.07), Rect2(u0, 0.5, 0.2, 0.5), rng.randf_range(-0.06, 0.06), 0.7)
-			# (where the drop is long, a thin runner beyond the strand's end)
-			if drop > 2.8 and rng.randf() < 0.4:
-				var rl := rng.randf_range(0.9, 1.5)
-				_ivy_card(st, left + ru * (x + rng.randf_range(-0.2, 0.2)) + du * (len * 0.75), ru * rl * 0.42, du * rl, face * 0.03, Rect2(0.85, 0.08, 0.15, 0.4), rng.randf_range(-0.1, 0.1), 1.0)
+			# (the strands under it, one hung from the last: all the way down for one in three, the rest give out sooner.
+			# Each is a card of about a metre, so a leaf is the same size at the foot of a long drop as at an eave.)
+			var reach := drop * (rng.randf_range(0.75, 1.0) if rng.randf() < 0.34 else rng.randf_range(0.3, 0.62))
+			var y := 0.05
+			var xs := x
+			while y < reach:
+				var len := minf(rng.randf_range(0.9, 1.35), maxf(reach - y, 0.7))
+				var thin := y + len >= reach - 0.05 and rng.randf() < 0.5      # (its end: sometimes a thin runner)
+				var uv := Rect2(0.85, 0.08, 0.15, 0.4) if thin else Rect2(rng.randf_range(0.0, 0.3), 0.5, 0.2, 0.5)
+				_ivy_card(st, left + ru * xs + du * y, ru * len * (0.4 if thin else rng.randf_range(0.4, 0.5)), du * len, face * rng.randf_range(0.02, 0.07), uv, rng.randf_range(-0.07, 0.07), minf(1.0, 0.5 + y * 0.2))
+				y += len * rng.randf_range(0.6, 0.75)
+				xs += rng.randf_range(-0.15, 0.15)
 	_ivy.clear()
 	var mi := MeshInstance3D.new()
 	mi.name = "KitIvy"

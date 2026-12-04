@@ -967,6 +967,12 @@ func _opp_figure(room: float) -> Array:
 			for part: Array in (c as FighterRig).silhouette():
 				out.append([part[0], part[1], float(part[2]) + room])
 	return out
+const STAND_RISE := 24.0     # 1/s a foe's blade is stood up at
+const THRUST_SHORT := 0.05   # metres short of his arm or leg as drawn a foe's thrust stops
+var turned := 0.0            # seconds since the knight turned, took or slipped this foe's blow, counted down (set by the duel)
+var landed := 0.0            # seconds left of the hold after this foe's blow landed on the knight (set by the duel)
+const STAND_OVER := 0.2      # and how far past what is needed it is taken
+static var old_rise: bool = OS.get_cmdline_user_args().has("--oldrise")      # (dev: feel pass 10's rise, a steady 12/s from the recovery on, to compare)
 const STAND_CLEAR := 0.01    # about radians of picture kept between that blade and the knight's figure
 static var stand_wide: bool = not OS.get_cmdline_user_args().has("--oldstand")      # (dev: the trunk-only clearance, to compare)
 const STAND_ROOM := 0.35     # metres a foe's blade, out of its blow, is kept from the knight's trunk and head
@@ -1783,6 +1789,7 @@ func _pose() -> void:
 		_pdt_frame = fr
 		if skin:
 			skin.xf_drawn = true
+			skin.xf_steady = owned and feel and not old_clear
 	body.position = _root + _lag + Vector3(0, _dock_lift - (0.022 * _impact_s if loco else 0.032 * _impact), 0)      # (a footfall has weight: the body gives a little as the foot lands)
 	body.rotation.y = _lag_yaw + _face_off
 	var pel := Vector3(0, 0.96 - _crouch * 0.6, 0)
@@ -2048,6 +2055,19 @@ func _fit_props(hands: Dictionary) -> void:
 		# a foe's change of pose: the blade stays rigid in the hand and turns as the eased wrist turns (two directions
 		# slerped apart from the hand swung a long blade through the wielder's own head and flipped it about the hand)
 		dir = carried
+	elif skin.xf_u() < 1.0 and _pin_t <= 0.0 and owned and polish and feel and mirror > 0.0 and not old_clear:
+		# (the knight's blade goes the same way round for the whole change of pose: toward a wound-up pose nearly opposite
+		# the one it left, the shortest way round changed sides as the clip moved on, a greatsword's point 0.7 m in a
+		# frame at 0.65 of the change: CF15, feel pass 12)
+		var ang := _xf_dir_r.angle_to(dir)
+		var ax := _xf_dir_r.cross(dir)
+		if ax.length() > 0.001:
+			ax = ax.normalized()
+			if _xf_axis != Vector3.ZERO and ax.dot(_xf_axis) < 0.0 and ang > 1.9:
+				ax = -ax
+				ang = TAU - ang
+			_xf_axis = ax
+			dir = _xf_dir_r.rotated(ax, ang * skin.xf_u()).normalized()
 	elif skin.xf_u() < 1.0 and _pin_t <= 0.0:
 		dir = _xf_dir_r.slerp(dir, skin.xf_u()) if _xf_dir_r.dot(dir) > -0.99 else dir
 	var raw := dir
@@ -2056,13 +2076,15 @@ func _fit_props(hands: Dictionary) -> void:
 		dir = _clear_blade(hands.r, dir, weapon_len, caps + ([] if two_handed else _arm_caps("Left")) + ([_arm_caps("Right")[0]] if parts != null and not two_handed else []))
 	if shield and _pin_t <= 0.0:
 		dir = _clear_shield(hands.r, dir, weapon_len)
-	if owned and mirror < 0.0 and polish and feel and _pin_t <= 0.0 and mode != Mode.DEAD:
+	if owned and polish and feel and _pin_t <= 0.0 and mode != Mode.DEAD and (mirror < 0.0 or not old_clear):
 		# the turn the clearances of the wielder's own body give a foe's blade changes no faster than CLEAR_RATE: two of
 		# them pushing a wind-up's blade different ways, one after the other, swung its point 0.45 m in a frame (feel pass
 		# 4, CF21: the Hollow Soldier's ss_cut_r2 coming past its own arm)
 		var dev := Quaternion(raw.normalized(), dir.normalized()) if raw.dot(dir) > -0.99 else _clear_q
 		var step := (_clear_q.inverse() * dev).get_angle()
-		var most := CLEAR_RATE * _pdt
+		# (the knight's too, at CLEAR_OWN: a greatsword raised past his helmet in a chained cut's change of pose was put
+		# from one side of it to the other in a frame, its point 0.6-0.7 m: CF15, feel pass 12)
+		var most := (CLEAR_RATE if mirror < 0.0 else CLEAR_OWN) * _pdt
 		if step > most:
 			dev = _clear_q.slerp(dev, most / step)
 		_clear_q = dev
@@ -2078,7 +2100,14 @@ func _fit_props(hands: Dictionary) -> void:
 		# chain gathered from where the first ended, low through his shoulder, CF42, feel pass 10. Only out of the
 		# figure itself, not a pace wide of it and not by the picture, and laid back on the clip's line before the blow)
 		var wind := mode in [Mode.WINDUP, Mode.THRUST_WINDUP] and not old_wind
-		if wind or not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST, Mode.DEAD]):
+		# (and one whose blow was turned, taken on the shield or slipped, and is no longer held where it was met, FOLLOW:
+		# the stand began a frame or two later, with the recovery, the blade still in his arm. Not one whose blow landed:
+		# that blade is in him, as struck, `landed`: feel pass 12)
+		landed = maxf(0.0, landed - _pdt)
+		turned = maxf(0.0, turned - _pdt)
+		var quick := landed <= 0.0 and not old_rise and not old_wind
+		var after := mode == Mode.FOLLOW and quick and turned > 0.0
+		if wind or after or not (mode in [Mode.WINDUP, Mode.STRIKE, Mode.FOLLOW, Mode.THRUST_WINDUP, Mode.THRUST, Mode.DEAD]):
 			# (nor beside it: 0.2-0.5 m to the knight's side, a long blade still crossed his waist or helmet in the picture
 			# through a whole flurry, feel pass 8; so it is stood up until it passes STAND_ROOM clear of trunk and head)
 			var opp: Array = []
@@ -2121,10 +2150,20 @@ func _fit_props(hands: Dictionary) -> void:
 				_hand_in = move_toward(_hand_in, 0.0, _pdt * (0.8 if deep > -1.0 else 3.0))
 			if _hand_in > 0.0:
 				hands.r = skin.reach_hand("Right", hands.r + Vector3(0.0, 0.0, _hand_in * (1.0 - _sheath_w)))
-		_stand_w = move_toward(_stand_w, need, _pdt * (7.0 if need > _stand_w else 2.5) if old_wind else _pdt * (12.0 if need > _stand_w else (8.0 if wind or mode in [Mode.STRIKE, Mode.THRUST] else 2.5)))
+		if not quick or need <= _stand_w:
+			_stand_w = move_toward(_stand_w, need, _pdt * (7.0 if need > _stand_w else 2.5) if old_wind else _pdt * (12.0 if need > _stand_w else (8.0 if wind or mode in [Mode.STRIKE, Mode.THRUST] else 2.5)))
+		else:
+			# (up quickly at first and settling, a little past what is needed: at a steady 12/s each step of the need was
+			# one frame's jump of the point, 0.45-0.5 m, six times in the Soldier's latency section: feel pass 12)
+			var top := minf(need + STAND_OVER, 1.6)
+			_stand_w = minf(move_toward(lerpf(_stand_w, top, 1.0 - exp(-_pdt * STAND_RISE)), top, _pdt * 0.5), top)
 		_dir_r_unstood = dir
 		if _stand_w > 0.0:
 			dir = _stood(dir, _stand_w)
+	elif owned and mirror < 0.0 and polish and feel and not old_rise and not old_wind:
+		# (held where it was met, the blade is not stood: the stand it had before is not put back whole on the frame it
+		# is let go, the point 0.4-0.6 m in that frame; it rises again from where the blade is)
+		_stand_w = 0.0
 	if polish and feel and _pin_t <= 0.0 and mode != Mode.DEAD:
 		# a blade turns no faster than its point can travel: where two poses' clearances of the wielder's own body
 		# disagreed (a long blade brought round from behind the back, or lifted past the head), it flipped 50-130 deg in
@@ -2137,6 +2176,10 @@ func _fit_props(hands: Dictionary) -> void:
 			# at a cut's pace the change of aim half-way through the change of pose was a 0.5-1.0 m jump of the point
 			# in one frame: CF15, feel pass 9)
 			most = GUARD_TIP_MAX / maxf(weapon_len, 0.5) * _pdt
+		elif owned and feel and mirror > 0.0 and mode == Mode.WINDUP and not old_clear:
+			# (nor is a blow in the rise before his cut: th_cut_d's own hand turns the greatsword 43 degrees between two
+			# frames as it comes over the head, its point 0.7 m in one frame of a chained cut: CF15, feel pass 12)
+			most = WIND_TIP_MAX / maxf(weapon_len, 0.5) * _pdt
 		if turn > most and turn < PI - 0.01:
 			dir = _last_dir_r.slerp(dir, most / turn)
 	dir = _off_floor(hands.r, dir, weapon_len, _pommel)
@@ -2628,6 +2671,9 @@ const BOW_STRAIGHT := 0.35    # radians a clip bowed past that is straightened a
 var _clear_q := Quaternion.IDENTITY      # the turn a foe's own-body clearances last gave its blade
 var _dir_r_unstood := Vector3.ZERO      # a foe's blade this frame before it was stood out of the knight's way
 const CLEAR_RATE := 6.0       # rad/s that turn may change by
+const CLEAR_OWN := 10.0       # and the knight's own
+var _xf_axis := Vector3.ZERO  # the way round the knight's blade is going in this change of pose
+static var old_clear: bool = OS.get_cmdline_user_args().has("--oldclear")      # (dev: the knight's clearances unlimited and changes of pose by the shortest way, feel pass 11's, to compare)
 var _pin_out := 1.0           # 0..1 over CLASH_IN after a foe's pin is let go
 var _pin_out_hand := Vector3.ZERO
 var _pin_out_blade := Vector3.UP
@@ -2698,6 +2744,7 @@ var _xf_dir_l := Vector3.UP
 var _last_dir_r := Vector3.UP
 var _stand_w := 0.0           # how far a foe's blade is stood up out of the knight's body (0: where its pose puts it)
 const TIP_SPEED_MAX := 50.0   # m/s (per scale) the point of a blade may move by turning about the hand
+const WIND_TIP_MAX := 18.0    # m/s the knight's point in the rise before a cut
 const GUARD_TIP_MAX := 18.0   # m/s (per scale): and the knight's on its way back to guard
 var _last_dir_l := Vector3.UP
 
@@ -2745,6 +2792,9 @@ func _xfade(dur: float) -> void:
 		# from a hit back to guard, CF24)
 		_xf_dir_r = raw
 	_xf_dir_l = _drawn_dir_l if mid else _last_dir_l
+	_xf_axis = Vector3.ZERO
+	if owned and polish and feel and mirror > 0.0:
+		_clear_q = Quaternion.IDENTITY      # (the knight's change of pose starts from his blade as cleared: nothing is owed on top of it)
 	skin.crossfade(dur)
 
 ## `strike_from` and `hit_at`: seconds from now at which the blade starts into the blow and at which it lands.
@@ -3165,7 +3215,11 @@ func _au_update(dt: float) -> void:
 			ha = bow * ha
 		if _au.has("pc"):
 			hp += _au_reach()      # (and carried toward the body, as drawn)
-		if _blade_in(hp, ha, targets, 0.75 if thrust else 0.3, 0.35 if thrust else 0.3):
+		# (a foe's thrust stops in his arm or shoulder too, the figure as drawn: aimed past the narrow trunk it went on
+		# through his shoulder, the point out behind his back for five frames before he turned it, the Hollow Soldier's
+		# ss_thrust2 and the Pike Sergeant's th_combo_thrust: CF42, feel pass 12)
+		var in_fig := thrust and owned and feel and mirror < 0.0 and not old_rise and _blade_in(hp, ha, _opp_figure(THRUST_SHORT), 0.75, 0.0)
+		if in_fig or _blade_in(hp, ha, targets, 0.75 if thrust else 0.3, 0.35 if thrust else 0.3):
 			_au.freeze = ct
 			if foe_spent:
 				_au.freeze_t = _au_t      # (the follow-through met the body after the rules' hit: it stops there)
@@ -3699,6 +3753,8 @@ var _scab_frame := -1
 ## The scabbard at the hip for a one-handed sword: the blade put away goes into it, and it hangs there empty while the
 ## sword is in the hand (PT03: a sheathed sword hung bare at the hip, its point near the ground).
 var _scabbard: Node3D
+const SCAB_EMPTY := 0.72      # share of the blade's length an empty scabbard is drawn at (combat feel pass)
+var _scab_len := 1.0
 func _fit_scabbard() -> void:
 	var want := skin != null and skin.ok and _weapon_kind == "sword" and not dual and not two_handed and not _recalls()
 	if not want:
@@ -3753,6 +3809,11 @@ func _fit_scabbard() -> void:
 			_scabbard.add_child(m)
 	_scabbard.visible = true
 	_scabbard.transform = Transform3D(_basis_y(d, Vector3(0, 0, -1) if absf(d.z) < 0.9 else Vector3.RIGHT), hpos)
+	if owned and feel:
+		# (empty, it is drawn SCAB_EMPTY of the blade's length: as long as the blade, a metre and more, it trailed along
+		# the back leg in a lunge and reached the calf: CF36. It is the blade's length again before the blade goes back in)
+		_scab_len = move_toward(_scab_len, 1.0 if (_sheath_w > 0.0 or _draw_dir != 0) else SCAB_EMPTY, _pdt * 3.0)
+		_scabbard.transform = _scabbard.transform.scaled_local(Vector3(1.0, _scab_len, 1.0))
 
 func _fit_sheath() -> void:
 	if _sheath_w <= 0.0 and _draw_dir == 0:

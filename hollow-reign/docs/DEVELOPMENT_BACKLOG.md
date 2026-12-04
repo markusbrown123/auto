@@ -89,9 +89,14 @@ Order of work:
   over 120 degrees a second 188 -> 0, wind-up readable 93.2% -> 95.5%. World-space totals, the punish matrix (98 of
   98) and the seven switch-off traces unchanged. Dev: `--oldlens`, `--lenslog`. Evidence:
   `marketing/combat_feel_pass/feel11_*`, `rtx_before11_*`, `rtx_after11_*`. `docs/CAMERA_BIBLE.md` not yet updated.
-- [open] CF43 residue: the Rampart Breaker's weapon arm still crosses the knight on 42-128 frames a fight; the figures
-  are smaller than in pass 10 and the blade-lock shot crops the knight's feet. CF15 remaining knight pops (a greatsword
-  hand jump; cause not found). CF36 the scabbard's length. Not yet felt on a phone.
+- [done 2026-12-04, pass 12, stopped early on the owner's usage cut] The blade-lock shot from the duel station, the
+  TAP ring over the crossing (feet out of the frame 277 -> 6). CF42 a foe's thrust no longer runs through the knight's
+  shoulder, a turned blow is stood out of him sooner and without the stepped jumps (48 fights 285 -> 160). CF15 the
+  greatsword hand jump (changes of pose keep one way round) and the wind-up pop. CF36 the empty scabbard at 0.72 of the
+  blade. `docs/CAMERA_BIBLE.md` has the duel lens. Dev: `--oldrise`, `--oldclear`. Evidence: `feel12_*`.
+- [open] CF43 the Rampart Breaker's weapon arm over the knight's (three approaches tried, none kept: see the register;
+  recommended to accept). Pass 12 has no RTX strip yet for the scabbard, the thrust or the pops, and its punish matrix
+  was not completed. Not yet felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

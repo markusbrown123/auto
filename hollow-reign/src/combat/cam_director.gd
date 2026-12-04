@@ -728,6 +728,7 @@ const BEAR_STEP := 2.0        # degrees between the stations tried
 const APART_FROM := 2.1       # metres between the two from which the circle grows
 const APART_GAIN := 0.6
 const APART_MAX := 1.8
+const LOCK_PAN := 0.3         # share of the way the aim goes across to locked blades
 const TURN_MAX := 90.0        # degrees a second the view turns, at most
 const HEAD_ROOM := 0.4        # metres (a man-sized foe's) of room over the foe's head
 const HEAD_BACK := 0.3        # m/s that room comes down after the foe has stood taller
@@ -948,6 +949,15 @@ func _shot_clash() -> Dictionary:
 
 ## Blade lock: close two-shot from the side at blade height.
 func _shot_struggle() -> Dictionary:
+	if _duel_lens():
+		# (from the duel lens's own station, where the two stand apart and whole in the frame: the close shot from the side
+		# pushed in until the knight was cut off at the shins for the whole lock, 264 frames of the 48 coverage fights. The
+		# aim goes a little way across to the crossing, and the TAP ring is drawn over it: `Duel._struggle_tick`)
+		var c := _combat(0.0, 0.0, 0.0, 0.0)
+		var at: Vector3 = _ring(duel.to_local(duel._struggle_pt))
+		c.look = (c.look as Vector3).lerp(Vector3(at.x, (c.look as Vector3).y, at.z), LOCK_PAN)
+		c.rate = 5.0
+		return c
 	var m := _mid(1.15 + 0.1 * (_S - 1.0))
 	return {"pos": m + Vector3(2.1 + 0.7 * _big, -0.15, 0.45), "look": m, "fov": 48.0, "roll": -0.03, "rate": 5.0}
 

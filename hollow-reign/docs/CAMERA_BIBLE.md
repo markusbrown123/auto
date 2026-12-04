@@ -101,6 +101,34 @@ Training and lesson duels end without a finisher and stay on COMBAT.
 
 reveal 6 (intro only) › struggle 5 = story_beat 5 › clash 4 › phase 3 › base state (opening › guard › combat) with exchange/reposition as modifiers. Stage shots (intro, finisher, death) ignore fight cues.
 
+## The duel lens (combat feel pass 11 and 12, behind Settings > In testing > "Combat feel pass")
+With `FighterRig.feel` on, the fight's own shots (combat, guard, opening, clash, phase and the blade lock) are all staged
+from one station, `CamDirector._duel_station`. With the switch off, or with `--oldlens`, the rows above apply unchanged.
+
+- **Station.** The lens stands on a circle about the midpoint of the two fighters, placed by its bearing: degrees round
+  from the line between them (0 behind the knight, 90 square from the side). Radius 3.5 m (a giant: 3.5 x (0.5 + 0.5 x
+  scale)), plus 0.6 m for each metre the two stand further apart than 2.1 m (at most 1.8 m more). Height 1.0 m (giant 0.9).
+- **Angles.** Rest 56 degrees. It goes further round only while the two figures would otherwise meet on the picture,
+  in 2 degree steps until 0.18 rad of frame is clear between them (`SEPARATE`): to at most 64 while the foe can strike
+  (a blade carried to one side must still cross the frame) and to at most 82 while the foe is open. An opening starts
+  8 degrees further round. Out at 9/s, back at 1.3/s (8/s back to 64 when a wind-up begins), never faster than 50
+  degrees a second round the circle.
+- **Framing rules** (solved every frame, the field of view is the result, 30 to 70 degrees, from a base of 44 / 48):
+  the knight's feet are 0.76 of the half-frame under the middle; the foe's head (with 0.4 m of room, and a blade raised
+  in a wind-up) is at most 0.88 of the half-frame over it; the knight is at most 0.7 of the frame's height; both are
+  within 0.86 of the half-frame across; the aim across is midway between the knight's outer side and 0.9 m behind the foe.
+- **Turn clamp.** The view never turns faster than 90 degrees a second (`TURN_MAX`; 63 with reduce motion). Punch-ins,
+  shots easing in and a roll's swing are followed at that pace. `tests/feel.gd` (`_lens_report`) checks the clamp, the
+  knight's feet, the foe's head, the knight's height and the two bodies standing apart.
+- **Cued shots from the station.** Opening: back -0.15, 8 degrees round, fov -2, no push-in. Clash: back -0.2 (-0.3
+  perfect), fov -3, the aim 0.15 of the way to the blades. Phase: back +0.3, 0.5 m lower, fov +3, roll 0.04. Blade lock
+  (pass 12): the plain station, the aim 0.3 of the way across to the crossing (`LOCK_PAN`), no push-in and no roll; the
+  HUD's TAP ring is drawn over the crossing as the lens shows it (`Duel._struggle_tick` -> `DuelHud.struggle_at`),
+  kept whole on the screen. The side-on lock shot of the table above cut the knight off at the shins.
+- **Dev.** `--oldlens` films the pass-10 lens at the same build; `--lenslog` prints one `LENSLOG` line a frame (gap,
+  bearing, knight's height, feet and head in frame, the view's turn, whether a wind-up can be read). `HR_DUEL` =
+  r,y,fov,rest,read,open,top overrides the station's row.
+
 ## Dev hooks (capture only)
 
 - `HR_CAM="side,back,y,fov,look_h,look_x"` overrides the class row.

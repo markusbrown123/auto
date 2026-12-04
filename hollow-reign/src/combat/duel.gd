@@ -301,6 +301,9 @@ func _struggle_tick(dt: float) -> void:
 		on_foe = Geometry3D.get_closest_point_to_segment(_struggle_pt, foe_rig.weapon_r.global_position.lerp(foe_rig.blade_tip(), 0.25), foe_rig.blade_tip())
 	_struggle_fitted = true
 	player_rig.bind(on_foe, push, 0.2, dt <= 0.0)
+	if FighterRig.feel and director != null and director._duel_lens() and cam != null and not cam.is_position_behind(_struggle_pt):
+		# (the TAP target over the crossing of the blades, as the duel lens shows it; eased, so the tremor is not in it)
+		hud.struggle_at(cam.unproject_position(_struggle_pt), 1.0 - exp(-dt * 12.0))
 
 ## The knight's own voice (the owner's pack takes, one pool per body): "effort", "pain" or "breath". Sfx lets one be
 ## heard at a time and none within 0.45 s of the last, so a flurry is not a grunt on every blow.
@@ -1534,6 +1537,8 @@ func _on_strike(d: Dictionary) -> void:
 	hud.cue.clear()
 	_set_foe_blade_warning(false)
 	var meet := player_rig.chest_point().lerp(foe_rig.blade_mid(), 0.45) + Vector3(0, 0.1, 0)
+	if FighterRig.feel and foe_rig is FighterRig and str(d.result) != "hit":
+		(foe_rig as FighterRig).turned = 0.6      # (turned, taken on the shield or slipped: its blade is stood out of him as soon as it is let go)
 	if foe_rig is FighterRig and str(d.result) in ["parried", "blocked", "guard_break"] and str(a.get("kind", "")) not in ["thrust", "lunge"]:
 		foe_rig.halt(0.3 if d.result == "parried" else 0.2)
 	if foe_rig is FighterRig:
@@ -1599,6 +1604,8 @@ func _on_strike(d: Dictionary) -> void:
 			hitstop(0.09)
 			Game.haptic(70, 1.0)
 		"hit":
+			if FighterRig.feel and foe_rig is FighterRig:
+				(foe_rig as FighterRig).landed = 0.3      # (its blade is in him, as struck: not stood out of him at once)
 			director.cue("exchange")
 			sparks(player_rig.chest_point(), _deflect_dir(a), 12, Color(0.8, 0.12, 0.08), 3.5)
 			fx.dust(_feet(player_rig), 7 if heavy else 4)

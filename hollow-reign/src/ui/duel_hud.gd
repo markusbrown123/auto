@@ -216,6 +216,7 @@ class Struggle extends Control:
 	var total := 1.0
 	var left := 0.0
 	var active := false
+	var at := Vector2(-1.0, -1.0)      # where the locked blades cross on the screen (combat feel pass; negative: the fixed place)
 	var _kick := 0.0
 	func _ready() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -256,6 +257,9 @@ class Struggle extends Control:
 			return
 		var c := size * Vector2(0.5, 0.6)
 		var r := minf(size.x, size.y) * 0.17 + 8.0 * _kick
+		if at.x >= 0.0:
+			# (over the crossing of the blades as the lens shows it, kept whole on the screen and under the foe's bar)
+			c = Vector2(clampf(at.x, r + 24.0, size.x - r - 24.0), clampf(at.y, r + 70.0, size.y - r - 24.0))
 		var hot := Color(1.0, 0.9, 0.58)
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 70.0)
 		draw_circle(c, r, Color(0.03, 0.03, 0.04, 0.5))
@@ -819,11 +823,17 @@ func update_bars(sim: DuelSim, dt: float) -> void:
 ## Blade struggle: show the one big TAP target; `on_tap` is called for every touch in its area.
 func struggle_begin(need: int, time: float, on_tap: Callable) -> void:
 	_struggle_cb = on_tap
+	struggle.at = Vector2(-1.0, -1.0)
 	cue.clear()
 	struggle.begin(need, time)
 
 func struggle_progress(n: int) -> void:
 	struggle.progress(n)
+
+## The TAP target follows the crossing of the locked blades (`screen`: where it is on the picture).
+func struggle_at(screen: Vector2, ease: float) -> void:
+	var p := struggle.get_global_transform().affine_inverse() * screen
+	struggle.at = p if struggle.at.x < 0.0 else struggle.at.lerp(p, ease)
 
 func struggle_end() -> void:
 	_struggle_cb = Callable()

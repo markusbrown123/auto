@@ -315,6 +315,11 @@ var _xf_hips := Vector3.ZERO
 ## (`xf_drawn`, set by the rig with the polish on: a change begun after this frame's first drive() eases from the pose
 ## as last drawn, kept at that first drive, not from one taken mid-frame and never shown, CF24)
 var xf_drawn := false
+## (`xf_steady`, set by the rig in the combat feel pass: each bone turns the same way round for the whole change. By the
+## shortest way each frame, a sword arm going from overhead to the guard, half a turn at the shoulder, went one way round
+## until the pose it was going to had moved past the half turn and then the other: the hand 0.9 m in a frame, CF15)
+var xf_steady := false
+var _xf_to := {}              # bone name -> the rotation it was last eased toward (the same way round as the frame before)
 var _drawn_rot := {}
 var _drawn_hips := Vector3.ZERO
 var _drive_frame := -1
@@ -322,6 +327,7 @@ var _drive_frame := -1
 func crossfade(dur: float) -> void:
 	var mid := xf_drawn and _drive_frame == Engine.get_process_frames() and not _drawn_rot.is_empty()
 	_xf_rot.clear()
+	_xf_to.clear()
 	for b: String in CLIP_BONES:
 		if bone.has(b):
 			_xf_rot[b] = _drawn_rot[b] if mid and _drawn_rot.has(b) else skel.get_bone_pose_rotation(bone[b])
@@ -342,6 +348,14 @@ func _xf_apply(dt: float, skip_r: bool = false, skip_l: bool = false) -> void:
 		if _is_arm(b) and ((skip_r and b.begins_with("Right")) or (skip_l and b.begins_with("Left"))):
 			continue
 		var i: int = bone[b]
+		if xf_steady:
+			var from: Quaternion = _xf_rot[b]
+			var to := skel.get_bone_pose_rotation(i)
+			if to.dot(_xf_to[b] if _xf_to.has(b) else from) < 0.0:
+				to = -to
+			_xf_to[b] = to
+			skel.set_bone_pose_rotation(i, from.slerpni(to, u).normalized())
+			continue
 		skel.set_bone_pose_rotation(i, (_xf_rot[b] as Quaternion).slerp(skel.get_bone_pose_rotation(i), u))
 	var hi: int = bone["Hips"]
 	skel.set_bone_pose_position(hi, _xf_hips.lerp(skel.get_bone_pose_position(hi), u))

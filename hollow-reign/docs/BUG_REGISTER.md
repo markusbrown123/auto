@@ -539,3 +539,5 @@ Pass 3 (6c39a1a), same seed: `rtx_after3_sentinel_sword_6c39a1a.jpg`, 12.5-14 s 
 `1204_012908_feel_after3_sentinel_sword`).
 Pass 4 (3279394, camera 0.07 rad), same seed, low resolution: `rtx_after4_sentinel_cam_3279394_12-14s.jpg` (job
 `1204_025601_feel_after4_sentinel_cam`); with `SEPARATE` 0.18 (final): `after4_sentinel_cam_sep018_12-14s.jpg` (local 640x360).
+Pass 4 final (b7d9a49), same seed, 1920x1080: `rtx_after4_sentinel_sword_b7d9a49.jpg`, 12-14 s at 10 fps in
+`rtx_after4_sentinel_sword_b7d9a49_12-14s.jpg` (job `1204_033826_feel_after4_sentinel_sword`).

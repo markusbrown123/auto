@@ -2,11 +2,12 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T16:27:26Z",
+ "updated_utc": "2026-12-04T16:29:27Z",
  "state": "working",
- "job": "1204_161952_feel10_a_colossus_great_m",
+ "job": "1204_161954_feel10_a_sentinel_twin_m",
  "attempt": 1,
- "claimed": false,
- "stage": "upload",
- "stage_started_utc": "2026-12-04T16:27:24Z"
+ "claimed": true,
+ "priority": 8,
+ "stage": "import",
+ "stage_started_utc": "2026-12-04T16:27:36Z"
 }

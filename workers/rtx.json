@@ -2,12 +2,15 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T19:12:55Z",
+ "updated_utc": "2026-12-04T19:14:07Z",
  "state": "working",
  "job": "1204_190643_feel12_b_pike_axe_f",
  "attempt": 1,
  "claimed": true,
  "priority": 9,
- "stage": "import",
- "stage_started_utc": "2026-12-04T19:11:05Z"
+ "stage": "render",
+ "stage_started_utc": "2026-12-04T19:14:06Z",
+ "total": 679,
+ "unit": "frames",
+ "phase": "scene_init"
 }

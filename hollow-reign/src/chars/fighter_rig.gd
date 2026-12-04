@@ -973,6 +973,34 @@ func body_radius() -> float:
 
 const BODY_ARMOUR := 0.1      # metres of pauldron, plate and cloth outside the shoulder joints
 
+## The figure as the camera sees it, without the forearms and the weapon (a cut crossing the other body is the hit):
+## [world point, radius] for the trunk, head, shoulders and legs, armour included.
+const SIL_JOINTS := {"Hips": 0.15, "Spine2": 0.15, "Neck": 0.12, "Head": 0.13, "LeftArm": BODY_ARMOUR, "RightArm": BODY_ARMOUR,
+	"LeftUpLeg": 0.1, "RightUpLeg": 0.1, "LeftLeg": 0.09, "RightLeg": 0.09, "LeftFoot": 0.08, "RightFoot": 0.08}
+func silhouette() -> Array:
+	var out: Array = []
+	if skin and skin.ok:
+		var g := body.global_transform
+		for n: String in SIL_JOINTS:
+			out.append([g * skin.point(n), float(SIL_JOINTS[n]) * scale.x])
+	else:
+		var l := trunk_line()
+		out.append([l[0], body_radius()])
+		out.append([l[1], body_radius()])
+	return out
+
+## The clear angle (radians) between two silhouettes as seen from `eye`: the nearest any part of one comes to any part
+## of the other on the screen, each a ball of its radius; negative: they overlap on screen.
+static func screen_gap(eye: Vector3, a: Array, b: Array) -> float:
+	var best := INF
+	for p: Array in a:
+		var va: Vector3 = (p[0] as Vector3) - eye
+		var wa := atan(float(p[1]) / maxf(va.length(), 0.3))
+		for q: Array in b:
+			var vb: Vector3 = (q[0] as Vector3) - eye
+			best = minf(best, va.angle_to(vb) - wa - atan(float(q[1]) / maxf(vb.length(), 0.3)))
+	return best
+
 ## The trunk as drawn, hips to neck, in world space.
 func trunk_line() -> Array:
 	if skin and skin.ok:

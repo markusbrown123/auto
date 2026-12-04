@@ -575,21 +575,24 @@ const SEPARATE_MAX := 1.6     # metres the lens may go sideways for it
 func _separate(pos: Vector3) -> Vector3:
 	if old_roll or not FighterRig.owned or not (duel.player_rig is FighterRig) or not (duel.foe_rig is FighterRig) or duel.stage != Duel.Stage.FIGHT:
 		return pos
-	var pr := duel.player_rig as FighterRig
-	var fr := duel.foe_rig as FighterRig
-	var rk := pr.body_radius()
-	var rf := fr.body_radius()
-	var lk: Array = pr.trunk_line()
-	var lf: Array = fr.trunk_line()
-	var kb := _ring(((lk[0] as Vector3) + (lk[1] as Vector3)) * 0.5)      # (the trunks as drawn: a cut leans the knight in)
-	var fb := _ring(((lf[0] as Vector3) + (lf[1] as Vector3)) * 0.5)
+	# (the whole figures as drawn, legs and hips included: a lunge put the knight's legs against the Sentinel's while
+	# the trunks alone stood 0.07-0.15 rad apart, feel pass 5)
+	var sk: Array = (duel.player_rig as FighterRig).silhouette()
+	var sf: Array = (duel.foe_rig as FighterRig).silhouette()
+	var to_w := Basis(Vector3.UP, duel.ring_cam)
+	var kb := _ring(sk[0][0] as Vector3)
 	var way := signf(pos.x - kb.x) if absf(pos.x - kb.x) > 0.01 else 1.0
-	for i: int in int(SEPARATE_MAX / 0.05):
-		var tk := Vector2(kb.x - pos.x, kb.z - pos.z)
-		var tf := Vector2(fb.x - pos.x, fb.z - pos.z)
-		if absf(tk.angle_to(tf)) - atan(rk / maxf(tk.length(), 0.3)) - atan(rf / maxf(tf.length(), 0.3)) >= SEPARATE:
+	var best := pos
+	var best_gap := -INF
+	for i: int in int(SEPARATE_MAX / 0.05) + 1:
+		var g := FighterRig.screen_gap(to_w * pos, sk, sf)
+		if g > best_gap + 0.002:
+			best_gap = g
+			best = pos
+		if g >= SEPARATE:
 			break
 		pos.x += 0.05 * way
+	pos = best      # (out of reach: the nearest station that shows them furthest apart)
 	return pos
 
 ## Turns the aim toward the knight just enough that a sidestep or a shove never carries them out of the frame.

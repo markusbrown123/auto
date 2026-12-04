@@ -2,15 +2,11 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T18:17:20Z",
+ "updated_utc": "2026-12-04T18:17:47Z",
  "state": "working",
  "job": "1204_180605_feel11_video_sentinel_sword_m",
  "attempt": 1,
- "claimed": true,
- "priority": 9,
- "stage": "render",
- "stage_started_utc": "2026-12-04T18:17:19Z",
- "total": 629,
- "unit": "frames",
- "phase": "scene_init"
+ "claimed": false,
+ "stage": "upload",
+ "stage_started_utc": "2026-12-04T18:17:46Z"
 }

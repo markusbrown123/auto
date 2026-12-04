@@ -2,15 +2,11 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T06:30:04Z",
+ "updated_utc": "2026-12-04T06:30:21Z",
  "state": "working",
  "job": "1204_062034_feel_after5_sentinel_surge_fin",
  "attempt": 1,
- "claimed": true,
- "priority": 7,
- "stage": "render",
- "stage_started_utc": "2026-12-04T06:30:03Z",
- "total": 399,
- "unit": "frames",
- "phase": "scene_init"
+ "claimed": false,
+ "stage": "upload",
+ "stage_started_utc": "2026-12-04T06:30:20Z"
 }

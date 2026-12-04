@@ -534,7 +534,8 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	# (v2, the Courtyard is Fallen: this half run is down to its lower courses, what fell lies at its foot)
 	s.add("fort_thin_straight_04_broken", Vector3(-17.56, YARD, -145.0), -90.0)
 	s.shadows = true
-	_heap(s, "fort_thin_straight_04_rubble", Vector3(-15.5, YARD, -142.0), -90.0, 0.62)
+	# (v7: what fell here is a broken length of the wall and its blocks; the kit's rubble heap read as a brown lump)
+	s.add("fort_fallen_c", Vector3(-15.3, YARD, -141.6), -65.0, 0.7)
 	s.add("fort_walkway_straight_01", Vector3(-15.5, YARD, -157.0), -90.0)
 	s.add("fort_thin_gate_01", Vector3(-16.25, YARD, -135.6))
 	s.add("fort_thin_straight_04", Vector3(-10.25, YARD, -135.6))
@@ -580,6 +581,20 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	route._lamp(n, Vector3(4.0, YARD + 3.0, -156.1), Color("#ffd9a0"), 1.3, 7.0)
 	# the winch (its wheel where the knight turns it) and the well
 	s.add("hr_fort_winch", Vector3(-8.8, YARD, -144.5))
+	# (v7) the back and sides of its counterweight housing were a blank pale slab: bronze straps as on its face, a
+	# band at half height, and a boarded hatch with its own straps
+	var wb := {}
+	var wo := Vector3(-8.8, YARD, -144.5)
+	for x: float in [-0.6, 0.0, 0.6]:
+		_bx(wb, "kit_bronze", Vector3(0.1, 2.14, 0.06), wo + Vector3(x, 1.23, -1.53))
+	_bx(wb, "kit_bronze", Vector3(2.26, 0.12, 0.07), wo + Vector3(0, 1.3, -1.535))
+	_bx(wb, "kit_timber", Vector3(0.5, 0.9, 0.05), wo + Vector3(0.3, 0.68, -1.525))
+	for y: float in [0.42, 0.94]:
+		_bx(wb, "kit_bronze", Vector3(0.54, 0.05, 0.07), wo + Vector3(0.3, y, -1.535))
+	for sx: float in [-1.0, 1.0]:
+		_bx(wb, "kit_bronze", Vector3(0.06, 2.14, 0.1), wo + Vector3(sx * 1.13, 1.23, -1.12))
+		_bx(wb, "kit_bronze", Vector3(0.07, 0.12, 0.8), wo + Vector3(sx * 1.135, 1.3, -1.12))
+	_boxes_commit(n, wb, "KitWinchStraps")
 	s.add("hr_fort_well", Vector3(8.2, YARD, -144.5))
 	# the gate passage: three bays, the first with the doorway into the murder hole (local -Y of the bay is east here)
 	s.add("hr_fort_vault_bay_door", Vector3(0, YARD, -159.5), 90.0)
@@ -601,7 +616,7 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	rocks.add("boulder_b", Vector3(-12.9, YARD - 0.35, -139.6), 15.0, 0.95)
 	rocks.add("boulder_c", Vector3(10.6, YARD - 0.5, -138.6), 250.0, 0.7)
 	rocks.commit()
-	_blocks(n, YARD, [[-14.6, -143.0, 7, 1.8], [11.6, -141.6, 7, 1.7], [10.8, -155.0, 6, 1.6], [-6.5, -154.5, 6, 1.8], [5.8, -154.6, 5, 1.5],
+	_blocks(n, YARD, [[-14.6, -143.0, 11, 1.6], [11.6, -141.6, 7, 1.7], [10.8, -155.0, 6, 1.6], [-6.5, -154.5, 6, 1.8], [5.8, -154.6, 5, 1.5],
 		[-10.5, -150.0, 5, 2.0], [4.5, -148.0, 3, 2.5]], 33, 3.3, [Vector3(-8.8, 0, -144.5), Vector3(8.2, 0, -144.5), Vector3(8.8, 0, -152.6)])
 	_solid(n, [[Vector3(-11.2, 6.0, -149.4), Vector3(2.6, 1.2, 3.0)], [Vector3(-11.4, 6.6, -155.7), Vector3(4.2, 2.4, 2.4)], [Vector3(-16.5, 9.0, -148.0), Vector3(2.0, 7.0, 18.0)], [Vector3(-14.4, 8.5, -151.0), Vector3(2.2, 6.2, 12.0)],
 		[Vector3(13.0, 9.0, -147.0), Vector3(2.0, 7.0, 20.0)], [Vector3(-10.5, 9.0, -158.3), Vector3(12.0, 7.0, 2.6)],

@@ -147,7 +147,8 @@ void fragment() {
 		r = mix(r, 0.95, mossy * 0.7);
 		// damp, and standing water in the hollows: it fills the joints first and stands round the stones before it
 		// covers them (the higher a stone's number the prouder it stands), so a pool's edge is the paving's own
-		float level = ((a1 + a2) * 0.5 - worn * 0.003 - 0.5295) / 0.016;
+		// (v7: the walked way drains: under a gate it was water with stones in it)
+		float level = ((a1 + a2) * 0.5 - worn * 0.011 - 0.5295) / 0.016;
 		float damp = smoothstep(0.0, 0.3, level);
 		// (v6) far off a pool's edge is drawn softer and its mirror dimmer and less sharp: at a low angle the water showed
 		// the whole sky, and a far pool, most of all one lying in shadow, was a pale blue cut-out with a hard edge

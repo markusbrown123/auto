@@ -2541,6 +2541,9 @@ const AU_AIM_Y := 1.3         # metres above the floor a foe's blow is aimed thr
 const AU_PITCH_PIVOT := 1.1   # body-space height a foe bows about (the lower spine)
 const AU_PITCH_MAX := 0.6     # radians a fighter may bow into a blow
 const AU_PITCH_MIN := -0.2    # and straighten up for a taller opponent
+const BOW_TRUNK := 0.75       # radians the knight's trunk, hips to neck, is bowed in a cut at most, the clip's own pitch counted (43 degrees)
+const BOW_SHARE := 0.6        # share of a bow about the lower spine that shows in the line from hips to neck
+const BOW_STRAIGHT := 0.35    # radians a clip bowed past that is straightened at the spine
 var _clear_q := Quaternion.IDENTITY      # the turn a foe's own-body clearances last gave its blade
 var _dir_r_unstood := Vector3.ZERO      # a foe's blade this frame before it was stood out of the knight's way
 const CLEAR_RATE := 6.0       # rad/s that turn may change by
@@ -2839,6 +2842,19 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 		var d := maxf(Vector2(pc.x, pc.z).length(), 0.3)
 		var aim_y := _aim_height()
 		_au.pitch = clampf(atan2(pc.y - AU_PITCH_PIVOT, d) - atan2(aim_y - AU_PITCH_PIVOT, d), AU_PITCH_MIN, AU_PITCH_MAX)
+		if mirror > 0.0:
+			# (the knight's trunk, hips to neck, is bowed no further than BOW_TRUNK in all, the clip's own pitch counted: a
+			# clip that bows 45 degrees by itself is not bowed 25 more at a man-sized foe's chest, and one bowed past it
+			# is straightened at the spine; the hands come down to the body instead, `_au_reach`. The greatsword's cuts
+			# stood at 56-64 degrees on the Soldier and the Banneret: CF37, feel pass 9)
+			var own := 0.0
+			for dtc: float in [-0.2, -0.1, 0.0, 0.1]:
+				var hd: Dictionary = skin.clip_hand(n, clampf(tc + dtc, ts, te), "Right", float(_au.roll))
+				if hd.has("trunk"):
+					own = maxf(own, atan2(-(hd.trunk as Vector3).z, (hd.trunk as Vector3).y))
+			_au.pitch = maxf(minf(float(_au.pitch), (BOW_TRUNK - own) / BOW_SHARE), minf(float(_au.pitch), -BOW_STRAIGHT))
+			if OS.has_environment("BOWDBG"):
+				print("BOWDBG f%d clip %s tc %.2f own %.0f deg bow %.0f deg aim_y %.2f" % [Engine.get_process_frames(), n, tc, rad_to_deg(own), rad_to_deg(float(_au.pitch)), aim_y])
 		if mirror > 0.0:
 			# where the blade meets at contact, as drawn (bowed): the hands are carried from there to the body (`_au_reach`)
 			var bow := Basis(Vector3.RIGHT, -float(_au.pitch))
@@ -3346,7 +3362,18 @@ func _hit_begin(blow: Vector2, amount: float, by: Dictionary = {}, heavy: bool =
 		_hit_end = maxf(minf(_hit_end, float(by.get("next", 99.0)) - 0.05), _hit_from + 0.25)      # (not on into the reaction to a chain's next cut)
 		_hit_body = two_handed and not re.begins_with("th_")
 		_hit_new = true
-		return
+		# (a reaction that ends on the floor is played only while the body is still on its feet, and not at all when
+		# that is under a quarter of a second of it: the rules give the struck party its blade back in 0.42 s, and the
+		# knight thrown flat by the Sentinel's thrust cut from the paving, on his feet again in four frames: feel pass 9)
+		var down := SkinDriver.clip_down_at(re, _hit_from) if feel else -1.0
+		if down < 0.0 or down - _hit_from >= 0.25:
+			if down >= 0.0:
+				_hit_end = minf(_hit_end, down)
+			return
+		_hit_n = ""
+		_hit_pair = false
+		_hit_body = false
+		_hit_new = false
 	var x := blow.x * mirror      # toward the fighter's own right
 	var side := "f"
 	if absf(x) > 0.5 and absf(x) >= absf(blow.y):
@@ -4004,6 +4031,7 @@ func _feet_pass() -> void:
 		3: _feet_walk(dt)
 		4: _feet_clip(dt)
 	_feet_short()
+	_feet_clear(dt)
 
 ## A lunge's leading foot stays behind the place its blade meets the body (CF27): the packs' twin-blade cuts stride
 ## 0.9 m out from the hips with the hands 0.4 m behind the toes, so a knight who keeps his legs out of a giant's (the
@@ -4090,6 +4118,82 @@ func _feet_short() -> void:
 			if c != self and c is FighterRig and (c as FighterRig).skin and (c as FighterRig).skin.ok and (c as FighterRig).visible:
 				d = minf(d, maxf(body_gap(self, c as FighterRig) - DRIVE_ROOM, 0.0))      # (never into the other's trunk)
 		skin.lean_hips(minf(_cut_lean, maxf(TRUNK_MAX - trunk_pitch(), 0.0)), d)
+
+## A foe's feet stay out of the knight's legs (feel pass 9, CF39): a foe steps to its striking distance by its trunk,
+## and a broad one's wind-up stance then stood its leading foot 0.2-0.3 m past the knight's and in it (the Rampart
+## Brute for a third of its wind-ups, the Hollow Soldier). Its foot, as the clip has it, is drawn back along the line
+## between the two until TOE_ROOM of floor is left before the knight's nearest leg; the hips ride higher by what keeps
+## that knee as bent as the clip has it, and the other foot comes in under them if its leg would no longer reach. The
+## trunk and the blow are where they were.
+const TOE_ROOM := 0.05        # metres (per scale) of floor left between a foe's foot and the knight's legs
+const TOE_MAX := 0.4          # metres (body space) a foot may be drawn back for it
+const TOE_RATE := 2.5         # m/s (body space) into and out of it
+var _toe := {"Left": 0.0, "Right": 0.0}
+func _feet_clear(dt: float) -> void:
+	if not (owned and feel and mirror < 0.0 and combat_steps) or skin == null or not skin.ok or cfg.get("wraith", false):
+		return
+	var want := {"Left": 0.0, "Right": 0.0}
+	var u := Vector3.ZERO
+	var g := body.global_transform
+	if mode != Mode.DEAD and mode != Mode.ROAR and get_parent() != null:
+		for c: Node in get_parent().get_children():
+			var k := c as FighterRig
+			if k == null or k == self or k.mirror < 0.0 or k.skin == null or not k.skin.ok or not k.visible or k.mode == Mode.DEAD:
+				continue
+			u = k.global_position - global_position
+			u.y = 0.0
+			var sh := leg_shapes(true)      # (this pose's own shins and feet, at their armour's size)
+			_sil_frame = -1
+			_legs_frame = -1
+			if u.length() < 0.01 or k.leg_shapes().size() < 8 or sh.size() < 8:
+				continue
+			u = u.normalized()
+			var lim := k.leg_back(u) - TOE_ROOM * scale.x
+			for i: int in 2:
+				var e := -1e9
+				for j: int in [4 + i, 6 + i]:
+					e = maxf(e, maxf((sh[j][0] as Vector3).dot(u), (sh[j][1] as Vector3).dot(u)) + float(sh[j][2]))
+				# (and its knee: a foot drawn back brings the knee back by about half as much)
+				var th := maxf((sh[2 + i][0] as Vector3).dot(u), (sh[2 + i][1] as Vector3).dot(u)) + float(sh[2 + i][2])
+				want["Left" if i == 0 else "Right"] = clampf(maxf(e - lim, 2.0 * (th - lim)) / maxf(scale.x, 0.01), 0.0, TOE_MAX)
+	var any := false
+	for side: String in ["Left", "Right"]:
+		_toe[side] = move_toward(float(_toe[side]), float(want[side]), TOE_RATE * dt)
+		any = any or float(_toe[side]) > 0.001
+	if not any or u == Vector3.ZERO:
+		return
+	var back := (g.basis.inverse() * -u)
+	back.y = 0.0
+	back = back.normalized()
+	var rise := 0.0
+	var put := {}
+	for side: String in ["Left", "Right"]:
+		if float(_toe[side]) <= 0.001:
+			continue
+		var hip := skin.point(side + "UpLeg")
+		var an := skin.point(side + "Foot")
+		var an2 := an + back * float(_toe[side])
+		var dy := hip.y - an.y
+		var h0 := Vector2(an.x - hip.x, an.z - hip.z).length_squared()
+		var h1 := Vector2(an2.x - hip.x, an2.z - hip.z).length_squared()
+		rise = maxf(rise, sqrt(maxf(dy * dy + h0 - h1, dy * dy)) - dy)
+		put[side] = an2
+	skin.shift_hips(Vector3(0, rise, 0))
+	for side: String in ["Left", "Right"]:
+		var an3: Vector3 = put.get(side, skin.point(side + "Foot"))
+		var hip2 := skin.point(side + "UpLeg")
+		var far := skin.leg_len(side) * 0.98
+		var flat := Vector2(an3.x - hip2.x, an3.z - hip2.z)
+		var room := far * far - (an3.y - hip2.y) * (an3.y - hip2.y)
+		if flat.length_squared() > room:
+			# (a leg that would no longer reach: its foot comes in under the hips)
+			flat = flat.normalized() * sqrt(maxf(room, 0.0))
+			an3 = Vector3(hip2.x + flat.x, an3.y, hip2.z + flat.y)
+		elif not put.has(side):
+			continue
+		skin.move_foot(side, an3)
+	_sil_frame = -1      # (the figure as now drawn is measured afresh)
+	_legs_frame = -1
 
 func _feet_step(dt: float) -> void:
 	var xf := body.global_transform

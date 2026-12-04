@@ -412,6 +412,9 @@ func clip_hand(cn: String, t: float, side: String = "Right", roll: float = 0.0, 
 			plain_par = cb * d * _canon
 		if b == "Hips" or b == "Spine2":
 			out["hips" if b == "Hips" else "chest"] = (_back.basis.orthonormalized() * (d_par * (to_skel.basis.orthonormalized() * Vector3(0, 0, -1)))).normalized()
+		if b == "Spine2" and rest.has("Neck"):
+			# (the trunk's own line in the clip, hips to neck, without the roll: how far the clip itself is bowed)
+			out["trunk"] = (_back.basis.orthonormalized() * (plain + plain_par * (rest["Neck"].origin - rest[b].origin) - hips_o)).normalized()
 		prev = b
 	if placed:
 		var want: Vector3 = hips_o + cb * (a.position_track_interpolate(map["@" + side + "Hand"], t) as Vector3) * h
@@ -1384,6 +1387,29 @@ static func clip_travel_frac(cn: String, t: float) -> float:
 		return u
 	var p: Vector3 = a.position_track_interpolate(ti, clampf(t, 0.0, a.length))
 	return clampf(Vector2(p.x - p0.x, p.z - p0.z).dot(all) / all.length_squared(), 0.0, 1.0)
+
+## The clip time from `from` on at which a clip's hips first sink under `share` of where they are at its start (the
+## body is going down), or -1 when they never do.
+static var _down := {}
+static func clip_down_at(cn: String, from: float = 0.0, share: float = 0.7) -> float:
+	if not has_clip(cn):
+		return -1.0
+	var a: Animation = _lib.get_animation(cn)
+	var ti := a.find_track(NodePath("S:Hips"), Animation.TYPE_POSITION_3D)
+	if ti < 0:
+		return -1.0
+	if not _down.has(cn):
+		var ys := PackedFloat32Array()
+		var t := 0.0
+		while t <= a.length:
+			ys.append(a.position_track_interpolate(ti, t).y)
+			t += 0.02
+		_down[cn] = ys
+	var ys2: PackedFloat32Array = _down[cn]
+	for i: int in range(int(ceil(from / 0.02)), ys2.size()):
+		if ys2[i] < share * ys2[0]:
+			return i * 0.02
+	return -1.0
 
 ## Metres of ground one whole cycle of an in-place walk clip covers on this skeleton: what each foot sweeps back
 ## under the body while it is down, both feet together.

@@ -121,6 +121,7 @@ func _take(name: String, dur: float, params: Dictionary) -> void:
 
 func update(delta: float, trauma: float, clock: float) -> void:
 	_calm = bool(Game.settings.get("reduce_motion", false))
+	_dt = delta
 	_context()
 	_cue_left = maxf(0.0, _cue_left - delta)
 	_tight_left = maxf(0.0, _tight_left - delta)
@@ -563,13 +564,27 @@ func _combat_move(c: Dictionary, back: float, round: float, lift: float, dfov: f
 	# to one side of the aim, where the frame's lower edge meets the floor further out, and a tumbling body is long.)
 	look.y = lerpf(look.y, minf(look.y, pos.y - 0.1), w)
 	pos = _separate(pos)
-	_floor = lerpf(REST_MIN, maxf(MOVE_MIN, _feet_dist(pos, look, fov) * 1.3 + (0.4 if _calm else 0.6)), w)
+	var rest := REST_MIN
+	if FighterRig.feel and FighterRig.owned:
+		# (the two far apart, the foe walked off out of its opening or the knight shoved back by a blow: the lens stands
+		# off with the distance between them, eased, as it does for a sidestep. At the close station the knight then
+		# stood 1.1-1.2 frames tall beside a distant foe, cut off at mid-thigh by the frame's lower edge: CF35)
+		_far = lerpf(_far, clampf(((_KB - _FB).length() - FAR_FROM) * FAR_GAIN, 0.0, FAR_MAX), 1.0 - exp(-_dt * FAR_RATE))
+		rest = maxf(REST_MIN, FAR_BASE + _far)
+	_floor = lerpf(rest, maxf(MOVE_MIN, _feet_dist(pos, look, fov) * 1.3 + (0.4 if _calm else 0.6)), w)
 	pos = _stand_off(pos, _floor)
 	return {"pos": pos, "look": _keep_knight(pos, look, fov), "fov": fov, "rate": lerpf(6.0, 12.0, w)}
 
 ## The lens goes further out to the knight's side until the two bodies stand apart on the screen (`SEPARATE` between
 ## their silhouettes, a shoulder's width each, `FighterRig.body_radius`): stepped in to cut, the knight otherwise stood
 ## in front of the foe, and read as pressed into him though a hand's width of floor was between them (feel pass 4).
+const FAR_FROM := 2.8         # metres between the two bodies from which the lens stands further off the knight
+const FAR_GAIN := 0.7         # metres further for each metre they are further apart
+const FAR_MAX := 1.4
+const FAR_BASE := 2.0         # metres from the lens to the knight at the close station (the class rows': 1.9 and 0.7, 1.85 and 0.9)
+const FAR_RATE := 7.0         # 1/s
+var _far := 0.0
+var _dt := 0.0
 const SEPARATE := 0.18        # radians of clear screen between the knight's body and the foe's (0.07 still read as pressed together, arms and pauldrons over the gap)
 const SEPARATE_MAX := 1.6     # metres the lens may go sideways for it
 func _separate(pos: Vector3) -> Vector3:

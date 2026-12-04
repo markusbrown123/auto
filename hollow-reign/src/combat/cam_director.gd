@@ -168,7 +168,7 @@ func update(delta: float, trauma: float, clock: float) -> void:
 		_started = true
 	var was_x := _pos.x
 	_pos = _pos.lerp(pos, k)
-	if FighterRig.feel and shot in ["combat", "opening", "guard", "clash"]:
+	if FighterRig.feel and not _duel_lens() and shot in ["combat", "opening", "guard", "clash"]:
 		# (a floor on the eased pose too, as far as the shot's own station and no further: easing in after a parry, the
 		# clash shot stood the knight in front of the foe)
 		var fx := _separate(_pos).x
@@ -202,10 +202,28 @@ func update(delta: float, trauma: float, clock: float) -> void:
 	var shake := trauma * trauma * float(Game.settings.shake)
 	var off := Vector3(_noise.get_noise_2d(clock * 60.0, 0.0), _noise.get_noise_2d(0.0, clock * 60.0), 0) * 0.16 * shake
 	cam.position = wp + off
-	cam.look_at(turn * _look + off * 0.5)
+	var aim := turn * _look
+	if _duel_lens() and duel.stage == Duel.Stage.FIGHT:
+		# (the view never turns faster than `TURN_MAX`: a punch-in, a shot easing in or a roll's swing is followed at that
+		# pace and no faster, so nothing snaps)
+		var want := (aim - wp).normalized()
+		if _fwd != Vector3.ZERO and not cut:
+			var ang := _fwd.angle_to(want)
+			var most := deg_to_rad(TURN_MAX * (0.7 if _calm else 1.0)) * delta
+			if ang > most and ang > 0.0001:
+				want = _fwd.slerp(want, most / ang).normalized()
+		turn_now = rad_to_deg(_fwd.angle_to(want)) / delta if (_fwd != Vector3.ZERO and delta > 0.0 and not cut) else 0.0
+		_fwd = want
+		aim = wp + want * maxf((aim - wp).length(), 1.0)
+	else:
+		_fwd = Vector3.ZERO
+		turn_now = 0.0
+	cam.look_at(aim + off * 0.5)
 	cam.rotation.z += _roll + _noise.get_noise_2d(clock * 50.0, 9.0) * 0.035 * shake
 	if _log != null:
 		_log_frame(delta)
+	if _lens_log:
+		_lens_frame(delta)
 
 
 # ================================================================ rolls and sidesteps
@@ -367,6 +385,104 @@ func _log_frame(delta: float) -> void:
 	_log_n += 1
 	_log_p = cam.global_position
 	_log_yaw = yaw
+
+
+## (dev, `--lenslog`) one line a frame of the fight (LENSLOG): what the player sees of the two. `gap` the clear angle
+## between the two figures as drawn (`FighterRig.screen_gap`, negative: one over the other), `gapw` the same as a share of
+## the frame's width, `bear` degrees the lens stands round from the line between them (0 behind the knight, 90 square
+## from the side), `kd` metres from the lens to the knight, `kh` the knight's height as a share of the frame's, `kfeet` /
+## `fhead` whether the knight's feet and the foe's head are in the frame, `yv` degrees a second the view turns, `cv` m/s
+## the lens moves, and while the foe winds up `read` 1 when the wind-up can be read: its weapon hand and the blade's
+## point in the frame, the blade not over the knight's figure, and the lens no further round than `READ_BEAR` (a blade
+## carried to one side still crosses the frame, not only toward or away from the lens), and `why` not (round: the lens
+## too far round; side, top, under: the hand or the point past that edge of the frame; knight: the blade over the knight's
+## figure); `pair` the parts that stand over each other and `core` the clear angle without the upper arms.
+static var _lens_log := OS.get_cmdline_user_args().has("--lenslog")
+const READ_BEAR := 70.0
+var _ll_p := Vector3.ZERO
+var _ll_fwd := Vector3.ZERO
+var _ll_n := 0
+## What the player sees of the two this frame (the measures above), for the log and for `tests/feel.gd`. Empty outside the fight.
+func lens_seen() -> Dictionary:
+	if duel.stage != Duel.Stage.FIGHT or not (duel.player_rig is FighterRig) or not (duel.foe_rig is FighterRig):
+		return {}
+	var k: FighterRig = duel.player_rig
+	var f: FighterRig = duel.foe_rig
+	var sk: Array = k.silhouette()
+	var sf: Array = f.silhouette()
+	var eye := cam.global_position
+	var gap := FighterRig.screen_gap(eye, sk, sf)
+	var th := tan(deg_to_rad(cam.fov) * 0.5)
+	var tw := th * _aspect()
+	var inv := cam.global_transform.affine_inverse()
+	var k_lo := 9.0
+	var k_hi := -9.0
+	for c: Array in sk:
+		for e: int in 2:
+			var l: Vector3 = inv * (c[e] as Vector3)
+			var z := maxf(-l.z, 0.3)
+			k_lo = minf(k_lo, (l.y - float(c[2])) / (z * th))
+			k_hi = maxf(k_hi, (l.y + float(c[2])) / (z * th))
+	var fh: Vector3 = inv * (duel.to_global(Basis(Vector3.UP, duel.ring_cam) * _foe_head()))
+	var fhead := -fh.z > 0.3 and absf(fh.y / (-fh.z * th)) < 0.96 and absf(fh.x / (-fh.z * tw)) < 0.98
+	var line := Vector2(_KB.x - _FB.x, _KB.z - _FB.z)
+	var m := (_KB + _FB) * 0.5
+	var ring_eye := _ring(eye)
+	var bear := rad_to_deg(absf(line.angle_to(Vector2(ring_eye.x - m.x, ring_eye.z - m.z))))
+	var read := -1
+	var why := "-"
+	if duel.sim.b_state == DuelSim.B.WINDUP:
+		var a0: Vector3 = f.weapon_r.global_position
+		var a1: Vector3 = f.blade_tip()
+		if bear > READ_BEAR:
+			why = "round"
+		for p: Vector3 in [a0, a1]:
+			var l: Vector3 = inv * p
+			if -l.z <= 0.3 or absf(l.x / (-l.z * tw)) >= 0.98:
+				why = "side"
+			elif absf(l.y / (-l.z * th)) >= 0.98:
+				why = "top" if l.y > 0.0 else "under"
+		if why == "-" and FighterRig.screen_gap(eye, sk, [[a0.lerp(a1, 0.25), a1, 0.04 * f.scale.x]]) <= 0.0:
+			why = "knight"
+		read = 1 if why == "-" else 0
+	var pair := "-"
+	# (and without the upper arms: an arm reaching for the other is over them from any side while a blow is struck)
+	var core := gap
+	if gap < 0.0:
+		var ck: Array = []
+		var cf: Array = []
+		for i: int in sk.size():
+			if not str(FighterRig.SIL_PARTS[i][0]).ends_with("Arm"):
+				ck.append(sk[i])
+		for j: int in sf.size():
+			if not str(FighterRig.SIL_PARTS[j][0]).ends_with("Arm"):
+				cf.append(sf[j])
+		core = FighterRig.screen_gap(eye, ck, cf)
+		# (which parts stand over each other)
+		var worst := 0.0
+		for i: int in sk.size():
+			for j: int in sf.size():
+				var g := FighterRig.screen_gap(eye, [sk[i]], [sf[j]])
+				if g < worst:
+					worst = g
+					pair = "%s/%s" % [FighterRig.SIL_PARTS[i][0], FighterRig.SIL_PARTS[j][0]]
+	return {"gap": gap, "gapw": gap / (2.0 * tw), "bear": bear, "kd": Vector2(ring_eye.x - _KB.x, ring_eye.z - _KB.z).length(), "klo": k_lo,
+		"kh": (k_hi - k_lo) * 0.5, "kfeet": k_lo >= -1.0, "fhead": fhead, "read": read, "why": why, "pair": pair, "core": core}
+
+func _lens_frame(delta: float) -> void:
+	var s := lens_seen()
+	if s.is_empty() or delta <= 0.0:
+		return
+	var eye := cam.global_position
+	var fwd := -cam.global_basis.z
+	if _ll_n > 0:
+		print("LENSLOG f%d t %.2f %s p %s shot %s: gap %.3f gapw %.3f bear %.1f kd %.2f klo %.2f kh %.2f kfeet %d fhead %d yv %.1f cv %.2f fov %.1f read %d pair %s core %.3f why %s" % [
+			Engine.get_process_frames(), duel.sim.time, DuelSim.B.keys()[duel.sim.b_state], DuelSim.P.keys()[duel.sim.p_state], shot,
+			s.gap, s.gapw, s.bear, s.kd, s.klo, s.kh, 1 if s.kfeet else 0, 1 if s.fhead else 0,
+			rad_to_deg(_ll_fwd.angle_to(fwd)) / delta, eye.distance_to(_ll_p) / delta, cam.fov, s.read, s.pair, s.core, s.why])
+	_ll_n += 1
+	_ll_p = eye
+	_ll_fwd = fwd
 
 
 ## Dev only (capture harness): HR_CAM_DEV="shot=struggle" holds a shot during the fight;
@@ -540,7 +656,7 @@ func _combat(back: float, round: float, lift: float, dfov: float) -> Dictionary:
 	if OS.has_environment("HR_CAM"):      # dev tuning: side,back,y,fov,look_h,look_x
 		var v := OS.get_environment("HR_CAM").split_floats(",")
 		c = {"side": v[0], "back": v[1], "y": v[2], "fov": v[3], "look_h": v[4], "look_x": v[5]}
-	if duel.sim.b_far:
+	if duel.sim.b_far and not _duel_lens():
 		dfov -= 5.0      # it has backed off: hold it large with the lens, not by chasing it
 	if not old_roll:
 		return _combat_move(c, back - 0.18 * _tight, round, lift, dfov - 2.5 * _tight)
@@ -555,6 +671,8 @@ func _combat(back: float, round: float, lift: float, dfov: float) -> Dictionary:
 ## the knight sideways. While the knight moves (`_wide`) the lens stands further off from where their body really
 ## is, far enough that their feet are in the frame, opens a little, and turns its aim to hold the whole figure.
 func _combat_move(c: Dictionary, back: float, round: float, lift: float, dfov: float) -> Dictionary:
+	if _duel_lens():
+		return _duel_station(back, round, lift, dfov)
 	var w := smoothstep(0.0, 1.0, _wide)
 	var pos := Vector3(float(c.side) + round, float(c.y) + lift, duel.gap * 0.5 + duel.p_back + float(c.back) + back)
 	var look := Vector3(float(c.look_x), _H * float(c.look_h), _F.z + duel.f_back * 0.4)
@@ -574,6 +692,110 @@ func _combat_move(c: Dictionary, back: float, round: float, lift: float, dfov: f
 	_floor = lerpf(rest, maxf(MOVE_MIN, _feet_dist(pos, look, fov) * 1.3 + (0.4 if _calm else 0.6)), w)
 	pos = _stand_off(pos, _floor)
 	return {"pos": pos, "look": _keep_knight(pos, look, fov), "fov": fov, "rate": lerpf(6.0, 12.0, w)}
+
+## The duel lens (feel pass 11, CF43): the pass-10 lens stood 1.9 m to the knight's side and slid further out, at most
+## 1.6 m, when the two figures met on the picture; on a broad foe it ran out of travel, and pushed in behind a cutting
+## knight it saw the gap between the two end on. This one stands on a circle about the middle of the two and is placed
+## by its bearing: degrees round from the line between them (0 behind the knight, 90 square from the side).
+##  - It rests `rest` round: over the knight's sword shoulder still, but far enough round that floor shows between them.
+##  - It goes further round while the figures would otherwise meet on the picture (`SEPARATE` of clear angle), as far as
+##    `read` while the foe winds up (a blade carried to one side must still cross the frame, not only come toward the
+##    lens) and as far as `open` while the foe is open and the knight is cutting.
+##  - It goes out quickly and comes back slowly, so a run of exchanges is one move, not a swing for each blow.
+##  - Its aim puts the knight's feet just inside the frame's lower edge and it opens until the foe's head is inside the
+##    upper (CF35: the knight is never cut at the knees, and stands 0.5-0.6 of the frame high).
+##  - The view never turns faster than `TURN_MAX` degrees a second.
+## `--oldlens` films the pass-10 lens.
+static var old_lens: bool = OS.get_cmdline_user_args().has("--oldlens")
+const DUEL := {
+	"humanoid": {"r": 3.5, "y": 1.0, "fov": 44.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.5},
+	"giant": {"r": 3.1, "y": 0.9, "fov": 48.0, "rest": 56.0, "read": 64.0, "open": 82.0, "top": 1.5},
+}
+const AIM := 0.0              # the aim's lean toward the knight (share of the angle the two take up; negative: toward the foe)
+const FEET := 0.72            # the knight's feet this share of the half-frame under its middle
+const HEAD := 0.88            # the foe's head (`top` of its nominal height) this share above, at most
+const REACH := 0.9            # metres (a man-sized foe's) kept in the frame behind the foe: a blade drawn back
+const HEAVY := 0.06           # more room over its head for each degree a shot asks the lens to open (a heavy blow's wind-up)
+const SIDES := 0.84           # and both of them within this share of the half-frame across
+const FOV_MOST := 70.0
+const BEAR_OUT := 9.0         # 1/s the lens goes round to part them
+const BEAR_BACK := 1.3        # 1/s it comes back
+const BEAR_READ := 5.0        # 1/s it comes back to where a wind-up can be read
+const BEAR_TURN := 50.0       # degrees a second it goes round, at most
+const BEAR_STEP := 2.0        # degrees between the stations tried
+const APART_FROM := 2.1       # metres between the two from which the circle grows
+const APART_GAIN := 0.6
+const APART_MAX := 1.8
+const TURN_MAX := 90.0        # degrees a second the view turns, at most
+var _bear := 0.0              # degrees, eased
+var _fwd := Vector3.ZERO      # the view's direction as last drawn (world)
+var turn_now := 0.0           # degrees a second the view turned this frame (before any shake)
+
+func _duel_lens() -> bool:
+	return FighterRig.feel and FighterRig.owned and not old_roll and not old_lens and (duel.player_rig is FighterRig) and (duel.foe_rig is FighterRig)
+
+func _duel_at(bear: float, r: float, y: float) -> Vector3:
+	var b := deg_to_rad(bear)
+	return Vector3(r * sin(b), y, (_K.z + _F.z) * 0.5 + r * cos(b))
+
+func _duel_station(back: float, round: float, lift: float, dfov: float) -> Dictionary:
+	var c: Dictionary = DUEL["giant" if cls == "giant" else "humanoid"]
+	if OS.has_environment("HR_DUEL"):      # dev tuning: r,y,fov,rest,read,open,top
+		var v := OS.get_environment("HR_DUEL").split_floats(",")
+		c = {"r": v[0], "y": v[1], "fov": v[2], "rest": v[3], "read": v[4], "open": v[5], "top": v[6]}
+	var w := smoothstep(0.0, 1.0, _wide)
+	var opening := round > 0.3 or duel.sim.boss_open()
+	_far = lerpf(_far, clampf(((_KB - _FB).length() - APART_FROM) * APART_GAIN, 0.0, APART_MAX), 1.0 - exp(-_dt * FAR_RATE))
+	var r := float(c.r) * (0.5 + 0.5 * _S if cls == "giant" else 1.0) + back + _far
+	var y := float(c.y) + lift
+	# the bearing: from rest, round until the two stand apart on the picture
+	var most := float(c.open) if opening else float(c.read)
+	var want := float(c.rest) + (8.0 if opening else 0.0)
+	if duel.stage == Duel.Stage.FIGHT:
+		var sk: Array = (duel.player_rig as FighterRig).silhouette()
+		var sf: Array = (duel.foe_rig as FighterRig).silhouette()
+		var to_w := Basis(Vector3.UP, duel.ring_cam)
+		var best := want
+		var best_gap := -INF
+		var b := want
+		while b <= most + 0.01:
+			var g := FighterRig.screen_gap(to_w * _duel_at(b, r, y), sk, sf)
+			if g > best_gap + 0.002:
+				best_gap = g
+				best = b
+			if g >= SEPARATE:
+				break
+			b += BEAR_STEP
+		want = best
+	if _bear <= 0.0:
+		_bear = want
+	# (back at once to where a wind-up can be read; otherwise out quickly and back slowly)
+	var to := lerpf(_bear, want, 1.0 - exp(-_dt * (BEAR_OUT if want > _bear else (BEAR_READ if _bear > most else BEAR_BACK))))
+	var pace := float(OS.get_environment("HR_BEAR_TURN")) if OS.has_environment("HR_BEAR_TURN") else BEAR_TURN
+	_bear = move_toward(_bear, to, pace * (0.7 if _calm else 1.0) * _dt)
+	var pos := _duel_at(_bear, r, y)
+	var fov := float(c.fov) + dfov
+	# the aim across: midway between the knight's outer side and the foe's, so the frame is shared by the two
+	var to_k := Vector2(-pos.x, _K.z - pos.z)
+	var to_f := Vector2(-pos.x, _F.z - pos.z)
+	# (angles from the lens's own way across the line, toward the knight positive)
+	var a_k := atan2(to_k.y, -to_k.x) + atan(0.45 / maxf(to_k.length(), 0.5))
+	var a_f := atan2(to_f.y, -to_f.x) - atan(REACH * _S / maxf(to_f.length(), 0.5))
+	var mid_a := clampf((a_k + a_f) * 0.5 + (a_k - a_f) * AIM, -1.2, 1.2)
+	var look := Vector3(0.0, 0.0, pos.z + pos.x * tan(mid_a))
+	# the aim's height: the knight's feet just inside the lower edge, and the lens opens until the foe's head is inside the upper
+	var a_feet := atan2(-pos.y, maxf(Vector2(pos.x, pos.z - _K.z).length(), 0.5))
+	var a_top := atan2(_H * (float(c.top) + maxf(dfov, 0.0) * HEAVY) - pos.y, maxf(Vector2(pos.x, pos.z - _F.z).length(), 0.5))
+	fov = maxf(fov, rad_to_deg(2.0 * (a_top - a_feet) / (FEET + HEAD)))
+	# (and across: both of them inside the frame's sides when they stand far apart)
+	var across := absf(a_f - a_k) * (0.5 + absf(AIM)) / SIDES
+	fov = clampf(maxf(fov, rad_to_deg(2.0 * atan(tan(minf(across, 1.2)) / _aspect()))), 30.0, FOV_MOST)
+	look.y = pos.y + tan(a_feet + deg_to_rad(fov) * 0.5 * FEET) * Vector2(pos.x - look.x, pos.z - look.z).length()
+	fov += 0.0 if _calm else 4.0 * w
+	look.y = lerpf(look.y, minf(look.y, pos.y - 0.1), w)
+	_floor = lerpf(FAR_BASE, maxf(MOVE_MIN, _feet_dist(pos, look, fov) * 1.3 + (0.4 if _calm else 0.6)), w)
+	pos = _stand_off(pos, _floor)
+	return {"pos": pos, "look": _keep_knight(pos, look, fov), "fov": fov, "rate": lerpf(7.0, 12.0, w)}
 
 ## The lens goes further out to the knight's side until the two bodies stand apart on the screen (`SEPARATE` between
 ## their silhouettes, a shoulder's width each, `FighterRig.body_radius`): stepped in to cut, the knight otherwise stood
@@ -610,6 +832,13 @@ func _separate(pos: Vector3) -> Vector3:
 	pos = best      # (out of reach: the nearest station that shows them furthest apart)
 	return pos
 
+func _aspect() -> float:
+	var vp := cam.get_viewport()
+	if vp == null:
+		return 16.0 / 9.0
+	var sz := vp.get_visible_rect().size
+	return sz.x / maxf(sz.y, 1.0)
+
 const KEEP_IN := 0.72
 ## Turns the aim toward the knight just enough that a sidestep or a shove never carries them out of the frame.
 func _keep_knight(pos: Vector3, look: Vector3, fov: float) -> Vector3:
@@ -644,6 +873,11 @@ func _shot_guard() -> Dictionary:
 
 ## The foe is open: swing further round to the knight's side and push in, so the knight's cuts read across the frame.
 func _shot_opening() -> Dictionary:
+	if _duel_lens():
+		# (the duel lens goes round to the side for the knight's cuts and does not push in: both stay whole in the frame)
+		var o := _combat(-0.15, 0.55, 0.0, -2.0)
+		o.rate = lerpf(6.0, 7.0, smoothstep(0.0, 1.0, _wide))
+		return o
 	var s := _combat(-0.35, 0.55, 0.12, -5.0)
 	var look := Vector3(-0.1, _H * 0.82, _F.z + 0.3)
 	var rate := 3.5
@@ -668,6 +902,12 @@ func _shot_story_beat() -> Dictionary:
 func _shot_clash() -> Dictionary:
 	var s := _shot_combat()
 	var at: Vector3 = _ring(_cue_params.get("at", duel.player_rig.chest_point()))
+	if _duel_lens():
+		# (a short push toward the blades along the lens's own line: it does not leave its station or swing its aim)
+		var c := _combat(-0.3 if _cue_params.get("perfect", false) else -0.2, 0.0, 0.0, -3.0)
+		c.look = (c.look as Vector3).lerp(Vector3(at.x, (c.look as Vector3).y, at.z), 0.15)
+		c.rate = 9.0
+		return c
 	var strong := 0.36 if _cue_params.get("perfect", false) else 0.28
 	s.pos = _separate((s.pos as Vector3).lerp(at + Vector3(0.5, -0.1, 0.3), strong))
 	s.look = (s.look as Vector3).lerp(at, 0.45)
@@ -683,6 +923,12 @@ func _shot_struggle() -> Dictionary:
 ## Phase change: a low hero angle on the foe, from the ground at the knight's flank: the foe towers, and the knight
 ## (whose fight goes on through it) stays in the near corner of the frame, never behind the lens.
 func _shot_phase() -> Dictionary:
+	if _duel_lens():
+		# (the duel lens stays at its station, where the two stand apart, and goes down to the paving for the foe to tower)
+		var c := _combat(0.3, 0.0, -0.5, 3.0)
+		c.roll = 0.04
+		c.rate = 4.5
+		return c
 	return {"pos": _K + Vector3(0.9 + 0.2 * _big, 0.3, 1.5 + 0.3 * _big), "look": _F + Vector3(0, _H * 0.95, 0),
 		"fov": 54.0, "roll": 0.05, "rate": 4.5}
 

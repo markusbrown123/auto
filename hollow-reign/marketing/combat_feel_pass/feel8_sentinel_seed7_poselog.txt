@@ -1,0 +1,106 @@
+seed-7 Ashen Sentinel bot fight, headless 30 fps, --bladelog --leglog --poselog. BEFORE = db46a86 (pass 7) with the log added, AFTER = 7fea0ed.
+Posture while cutting (POSELOG):
+  BEFORE sword.log swing frames 166 trunk max 87 >35deg: 128 >45deg: 91 head min 0.85 tip<0.3: 10
+  AFTER  sword.log swing frames 166 trunk max 41 >35deg: 17 >45deg: 0 head min 1.25 tip<0.3: 1
+  BEFORE twin.log swing frames 28 trunk max 73 >35deg: 11 >45deg: 7 head min 1.10 tip<0.3: 2
+  AFTER  twin.log swing frames 28 trunk max 33 >35deg: 0 >45deg: 0 head min 1.29 tip<0.3: 0
+Legs and bodies (LEGLOG), AFTER:
+a5_sword.log
+  f0-9999 (n 430) floor between legs min 0.05 (f389), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.21, frames<0: 0 | centres min 1.47 | trunks min 0.26
+  f354-378 (n 25) floor between legs min 0.16 (f366), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.36, frames<0: 0 | centres min 1.89 | trunks min 0.85
+  f360-402 (n 43) floor between legs min 0.05 (f389), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.22, frames<0: 0 | centres min 1.53 | trunks min 0.58
+a5_twin.log
+  f0-9999 (n 430) floor between legs min 0.01 (f120), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.13, frames<0: 0 | centres min 2.09 | trunks min 0.54
+  f354-378 (n 25) floor between legs min 1.80 (f378), frames<0: 0, < -0.1: 0 | nearest parts 3D min 1.84, frames<0: 0 | centres min 2.87 | trunks min 1.71
+  f360-402 (n 43) floor between legs min 1.40 (f386), frames<0: 0, < -0.1: 0 | nearest parts 3D min 1.50, frames<0: 0 | centres min 2.82 | trunks min 1.66
+BEFORE:
+b_sword.log
+  f0-9999 (n 430) floor between legs min -0.03 (f220), frames<0: 1, < -0.1: 0 | nearest parts 3D min 0.12, frames<0: 0 | centres min 1.47 | trunks min 0.33
+  f354-378 (n 25) floor between legs min 0.09 (f354), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.27, frames<0: 0 | centres min 1.84 | trunks min 0.79
+  f360-402 (n 43) floor between legs min 0.09 (f389), frames<0: 0, < -0.1: 0 | nearest parts 3D min 0.21, frames<0: 0 | centres min 1.49 | trunks min 0.68
+b_twin.log
+  f0-9999 (n 430) floor between legs min -0.08 (f120), frames<0: 2, < -0.1: 0 | nearest parts 3D min 0.05, frames<0: 0 | centres min 2.04 | trunks min 0.53
+  f354-378 (n 25) floor between legs min 1.79 (f378), frames<0: 0, < -0.1: 0 | nearest parts 3D min 1.83, frames<0: 0 | centres min 2.87 | trunks min 1.71
+  f360-402 (n 43) floor between legs min 1.40 (f386), frames<0: 0, < -0.1: 0 | nearest parts 3D min 1.50, frames<0: 0 | centres min 2.82 | trunks min 1.66
+Foe's blade over the knight's figure on screen (FOEBLADE; frames of 430): sword --oldstand 145 (7 inside his figure in the world), now 29 (0); twin 41 -> 13 (0 -> 0)
+
+AFTER, sword, f354-402 (11.8-13.4 s):
+POSELOG f353 t 11.02 IDLE p SWING clip th_cut_u@0.17: trunk 7 deg, hips 1.00 head 1.56 hand 1.04 tip 1.23 m up, lean 0.00 drive 0.19
+POSELOG f354 t 11.05 IDLE p SWING clip th_cut_u@0.25: trunk 9 deg, hips 0.96 head 1.55 hand 1.06 tip 0.54 m up, lean 0.00 drive 0.16
+POSELOG f355 t 11.08 IDLE p SWING clip th_cut_u@0.33: trunk 15 deg, hips 0.94 head 1.54 hand 1.50 tip 1.27 m up, lean 0.00 drive 0.10
+POSELOG f356 t 11.12 IDLE p SWING clip th_cut_u@0.33: trunk 15 deg, hips 0.94 head 1.54 hand 1.50 tip 1.27 m up, lean 0.00 drive 0.07
+POSELOG f357 t 11.15 IDLE p SWING clip th_cut_u@0.33: trunk 15 deg, hips 0.94 head 1.54 hand 1.50 tip 1.27 m up, lean 0.00 drive 0.04
+POSELOG f358 t 11.18 IDLE p FREE clip th_cut_u@0.33: trunk 15 deg, hips 0.94 head 1.54 hand 1.50 tip 1.27 m up, lean 0.00 drive 0.01
+POSELOG f359 t 11.22 STAGGER p SWING clip ss_cut_l@0.44: trunk 15 deg, hips 0.94 head 1.54 hand 1.50 tip 1.27 m up, lean 0.00 drive 0.00
+POSELOG f360 t 11.23 STAGGER p SWING clip ss_cut_l@0.48: trunk 17 deg, hips 0.93 head 1.52 hand 1.51 tip 1.28 m up, lean 0.00 drive 0.04
+POSELOG f361 t 11.24 STAGGER p SWING clip ss_cut_l@0.49: trunk 18 deg, hips 0.92 head 1.50 hand 1.50 tip 1.24 m up, lean 0.00 drive 0.08
+POSELOG f362 t 11.25 STAGGER p SWING clip ss_cut_l@0.50: trunk 19 deg, hips 0.90 head 1.48 hand 1.46 tip 1.15 m up, lean 0.00 drive 0.12
+POSELOG f363 t 11.26 STAGGER p SWING clip ss_cut_l@0.51: trunk 21 deg, hips 0.88 head 1.45 hand 1.42 tip 1.09 m up, lean 0.00 drive 0.16
+POSELOG f364 t 11.27 STAGGER p SWING clip ss_cut_l@0.53: trunk 23 deg, hips 0.86 head 1.42 hand 1.36 tip 1.02 m up, lean 0.00 drive 0.21
+POSELOG f365 t 11.29 STAGGER p SWING clip ss_cut_l@0.54: trunk 29 deg, hips 0.84 head 1.36 hand 1.25 tip 0.93 m up, lean 0.07 drive 0.25
+POSELOG f366 t 11.30 STAGGER p SWING clip ss_cut_l@0.55: trunk 32 deg, hips 0.82 head 1.33 hand 1.18 tip 0.96 m up, lean 0.14 drive 0.28
+POSELOG f367 t 11.31 STAGGER p SWING clip ss_cut_l@0.56: trunk 32 deg, hips 0.80 head 1.32 hand 1.16 tip 1.11 m up, lean 0.21 drive 0.28
+POSELOG f368 t 11.32 STAGGER p SWING clip ss_cut_l@0.57: trunk 32 deg, hips 0.80 head 1.31 hand 0.97 tip 1.03 m up, lean 0.26 drive 0.28
+POSELOG f369 t 11.33 STAGGER p SWING clip ss_cut_l@0.59: trunk 33 deg, hips 0.78 head 1.29 hand 1.09 tip 1.24 m up, lean 0.24 drive 0.28
+POSELOG f370 t 11.34 STAGGER p SWING clip ss_cut_l@0.60: trunk 34 deg, hips 0.77 head 1.28 hand 1.05 tip 1.26 m up, lean 0.23 drive 0.28
+POSELOG f371 t 11.34 STAGGER p SWING clip ss_cut_l@0.61: trunk 35 deg, hips 0.77 head 1.27 hand 1.01 tip 1.19 m up, lean 0.21 drive 0.28
+POSELOG f372 t 11.35 STAGGER p SWING clip ss_cut_l@0.61: trunk 35 deg, hips 0.77 head 1.27 hand 1.00 tip 1.19 m up, lean 0.21 drive 0.27
+POSELOG f373 t 11.36 STAGGER p SWING clip ss_cut_l@0.61: trunk 35 deg, hips 0.77 head 1.27 hand 1.00 tip 1.18 m up, lean 0.20 drive 0.27
+POSELOG f374 t 11.37 STAGGER p SWING clip ss_cut_l@0.62: trunk 36 deg, hips 0.76 head 1.26 hand 1.00 tip 1.12 m up, lean 0.19 drive 0.27
+POSELOG f375 t 11.40 STAGGER p SWING clip ss_cut_l@0.63: trunk 36 deg, hips 0.76 head 1.25 hand 0.99 tip 1.05 m up, lean 0.17 drive 0.27
+POSELOG f376 t 11.44 STAGGER p SWING clip ss_c8_2@0.30: trunk 36 deg, hips 0.75 head 1.25 hand 0.96 tip 0.83 m up, lean 0.12 drive 0.27
+POSELOG f377 t 11.47 STAGGER p SWING clip ss_c8_2@0.30: trunk 33 deg, hips 0.85 head 1.36 hand 1.08 tip 0.84 m up, lean 0.07 drive 0.24
+POSELOG f378 t 11.50 STAGGER p SWING clip ss_c8_2@0.34: trunk 32 deg, hips 1.02 head 1.54 hand 1.20 tip 1.76 m up, lean 0.26 drive 0.28
+POSELOG f379 t 11.54 STAGGER p SWING clip ss_c8_2@0.37: trunk 32 deg, hips 1.04 head 1.57 hand 1.18 tip 1.91 m up, lean 0.26 drive 0.28
+POSELOG f380 t 11.57 STAGGER p SWING clip ss_c8_2@0.41: trunk 32 deg, hips 1.04 head 1.57 hand 1.30 tip 1.77 m up, lean 0.26 drive 0.28
+POSELOG f381 t 11.60 STAGGER p SWING clip ss_c8_2@0.44: trunk 32 deg, hips 1.03 head 1.56 hand 1.33 tip 1.81 m up, lean 0.26 drive 0.28
+POSELOG f382 t 11.60 STAGGER p SWING clip ss_c8_2@0.47: trunk 32 deg, hips 1.03 head 1.55 hand 1.30 tip 1.84 m up, lean 0.26 drive 0.28
+POSELOG f383 t 11.60 STAGGER p SWING clip ss_c8_2@0.47: trunk 32 deg, hips 1.03 head 1.54 hand 1.30 tip 1.84 m up, lean 0.26 drive 0.28
+POSELOG f384 t 11.61 STAGGER p SWING clip ss_c8_2@0.48: trunk 32 deg, hips 1.03 head 1.54 hand 1.30 tip 1.84 m up, lean 0.26 drive 0.28
+POSELOG f385 t 11.64 STAGGER p SWING clip ss_c8_2@0.48: trunk 32 deg, hips 1.03 head 1.54 hand 1.30 tip 1.84 m up, lean 0.26 drive 0.28
+POSELOG f386 t 11.67 STAGGER p SWING clip th_cut_d@0.22: trunk 32 deg, hips 1.02 head 1.52 hand 1.20 tip 1.84 m up, lean 0.26 drive 0.28
+POSELOG f387 t 11.71 STAGGER p SWING clip th_cut_d@0.22: trunk 32 deg, hips 1.04 head 1.54 hand 1.32 tip 2.01 m up, lean 0.21 drive 0.25
+POSELOG f388 t 11.74 STAGGER p SWING clip th_cut_d@0.25: trunk 26 deg, hips 1.06 head 1.58 hand 1.63 tip 2.60 m up, lean 0.16 drive 0.22
+POSELOG f389 t 11.77 STAGGER p SWING clip th_cut_d@0.29: trunk 22 deg, hips 0.93 head 1.47 hand 1.64 tip 2.48 m up, lean 0.11 drive 0.19
+POSELOG f390 t 11.81 STAGGER p SWING clip th_cut_d@0.32: trunk 29 deg, hips 0.87 head 1.38 hand 1.31 tip 2.30 m up, lean 0.06 drive 0.18
+POSELOG f391 t 11.84 STAGGER p SWING clip th_cut_d@0.36: trunk 36 deg, hips 0.84 head 1.33 hand 1.01 tip 1.83 m up, lean 0.06 drive 0.28
+POSELOG f392 t 11.84 STAGGER p SWING clip th_cut_d@0.39: trunk 40 deg, hips 0.83 head 1.29 hand 0.84 tip 1.36 m up, lean 0.04 drive 0.28
+POSELOG f393 t 11.84 STAGGER p SWING clip th_cut_d@0.39: trunk 40 deg, hips 0.83 head 1.29 hand 0.83 tip 1.35 m up, lean 0.04 drive 0.28
+POSELOG f394 t 11.87 STAGGER p SWING clip th_cut_d@0.39: trunk 40 deg, hips 0.83 head 1.29 hand 0.83 tip 1.33 m up, lean 0.04 drive 0.28
+POSELOG f395 t 11.91 STAGGER p SWING clip th_cut_u@0.19: trunk 37 deg, hips 0.83 head 1.31 hand 0.80 tip 1.32 m up, lean 0.01 drive 0.28
+POSELOG f396 t 11.94 STAGGER p SWING clip th_cut_u@0.19: trunk 31 deg, hips 0.87 head 1.38 hand 0.84 tip 1.40 m up, lean 0.00 drive 0.25
+POSELOG f397 t 11.97 STAGGER p SWING clip th_cut_u@0.23: trunk 32 deg, hips 0.93 head 1.43 hand 0.88 tip 1.66 m up, lean 0.20 drive 0.28
+POSELOG f398 t 12.01 STAGGER p SWING clip th_cut_u@0.27: trunk 28 deg, hips 0.95 head 1.48 hand 0.94 tip 1.05 m up, lean 0.26 drive 0.28
+POSELOG f399 t 12.04 STAGGER p SWING clip th_cut_u@0.31: trunk 29 deg, hips 0.95 head 1.49 hand 1.15 tip 0.95 m up, lean 0.26 drive 0.28
+POSELOG f400 t 12.07 STAGGER p SWING clip th_cut_u@0.35: trunk 32 deg, hips 0.93 head 1.45 hand 1.23 tip 1.27 m up, lean 0.26 drive 0.28
+POSELOG f401 t 12.08 STAGGER p SWING clip th_cut_u@0.39: trunk 32 deg, hips 0.93 head 1.43 hand 1.27 tip 1.50 m up, lean 0.26 drive 0.28
+
+AFTER, twin, f104-131 (3.5-4.4 s):
+POSELOG f103 t 3.36 RECOVER p HURT clip -@0.00: trunk 29 deg, hips 0.86 head 1.36 hand 1.21 tip 1.26 m up, lean 0.00 drive 0.00
+POSELOG f104 t 3.39 RECOVER p HURT clip -@0.00: trunk 34 deg, hips 0.85 head 1.32 hand 1.15 tip 1.87 m up, lean 0.00 drive 0.00
+POSELOG f105 t 3.43 RECOVER p HURT clip -@0.00: trunk 36 deg, hips 0.85 head 1.30 hand 1.17 tip 1.90 m up, lean 0.00 drive 0.00
+POSELOG f106 t 3.46 RECOVER p FREE clip -@0.00: trunk 35 deg, hips 0.86 head 1.33 hand 1.16 tip 1.93 m up, lean 0.00 drive 0.00
+POSELOG f107 t 3.49 RECOVER p SWING clip dw_cut_r@0.54: trunk 33 deg, hips 0.80 head 1.29 hand 1.07 tip 1.76 m up, lean 0.00 drive 0.00
+POSELOG f108 t 3.53 RECOVER p SWING clip dw_cut_r@0.59: trunk 26 deg, hips 0.97 head 1.51 hand 1.27 tip 2.00 m up, lean 0.09 drive 0.12
+POSELOG f109 t 3.56 RECOVER p SWING clip dw_cut_r@0.64: trunk 23 deg, hips 1.01 head 1.57 hand 1.35 tip 1.98 m up, lean 0.26 drive 0.23
+POSELOG f110 t 3.59 RECOVER p SWING clip dw_cut_r@0.68: trunk 24 deg, hips 1.00 head 1.54 hand 1.32 tip 1.88 m up, lean 0.26 drive 0.28
+POSELOG f111 t 3.60 RECOVER p SWING clip dw_cut_r@0.72: trunk 23 deg, hips 0.98 head 1.51 hand 1.16 tip 1.67 m up, lean 0.21 drive 0.28
+POSELOG f112 t 3.63 RECOVER p SWING clip dw_cut_dr@0.14: trunk 23 deg, hips 0.98 head 1.51 hand 1.15 tip 1.67 m up, lean 0.21 drive 0.28
+POSELOG f113 t 3.66 RECOVER p SWING clip dw_cut_dr@0.14: trunk 30 deg, hips 1.00 head 1.51 hand 1.34 tip 1.94 m up, lean 0.16 drive 0.25
+POSELOG f114 t 3.70 RECOVER p SWING clip dw_cut_dr@0.20: trunk 27 deg, hips 0.97 head 1.52 hand 1.74 tip 2.20 m up, lean 0.11 drive 0.22
+POSELOG f115 t 3.73 RECOVER p SWING clip dw_cut_dr@0.26: trunk 27 deg, hips 0.92 head 1.48 hand 1.61 tip 2.20 m up, lean 0.06 drive 0.22
+POSELOG f116 t 3.76 RECOVER p SWING clip dw_cut_dr@0.32: trunk 32 deg, hips 0.88 head 1.41 hand 1.14 tip 1.52 m up, lean 0.18 drive 0.28
+POSELOG f117 t 3.76 RECOVER p SWING clip dw_cut_dr@0.36: trunk 32 deg, hips 0.86 head 1.39 hand 0.93 tip 0.97 m up, lean 0.13 drive 0.26
+POSELOG f118 t 3.80 IDLE p SWING clip th_cut_u@0.17: trunk 32 deg, hips 0.86 head 1.39 hand 0.92 tip 0.95 m up, lean 0.13 drive 0.26
+POSELOG f119 t 3.83 IDLE p SWING clip th_cut_u@0.17: trunk 32 deg, hips 0.96 head 1.47 hand 0.98 tip 1.14 m up, lean 0.08 drive 0.23
+POSELOG f120 t 3.86 IDLE p SWING clip th_cut_u@0.23: trunk 14 deg, hips 0.98 head 1.55 hand 1.09 tip 0.93 m up, lean 0.03 drive 0.20
+POSELOG f121 t 3.90 IDLE p SWING clip th_cut_u@0.29: trunk 12 deg, hips 0.97 head 1.57 hand 1.33 tip 1.18 m up, lean 0.00 drive 0.17
+POSELOG f122 t 3.93 IDLE p SWING clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.51 m up, lean 0.00 drive 0.11
+POSELOG f123 t 3.96 IDLE p SWING clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.51 m up, lean 0.00 drive 0.08
+POSELOG f124 t 4.00 IDLE p FREE clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.51 m up, lean 0.00 drive 0.05
+POSELOG f125 t 4.03 IDLE p FREE clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.51 m up, lean 0.00 drive 0.02
+POSELOG f126 t 4.06 IDLE p FREE clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.51 m up, lean 0.00 drive 0.00
+POSELOG f127 t 4.10 IDLE p FREE clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.51 m up, lean 0.00 drive 0.00
+POSELOG f128 t 4.13 IDLE p FREE clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.51 m up, lean 0.00 drive 0.00
+POSELOG f129 t 4.16 IDLE p FREE clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.50 m up, lean 0.00 drive 0.00
+POSELOG f130 t 4.20 IDLE p FREE clip th_cut_u@0.35: trunk 17 deg, hips 0.93 head 1.52 hand 1.24 tip 1.51 m up, lean 0.00 drive 0.00

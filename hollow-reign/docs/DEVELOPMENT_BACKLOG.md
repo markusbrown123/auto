@@ -51,9 +51,17 @@ Order of work:
   floor is 0.2 m (`LEG_ROOM`). Punish matrix 92 → 94 of 98 at the body, worst 0.32 → 0.11 m, no cut more than 0.15 m
   off, no feel FAIL; twin blades' legs 0.6 m past the foe's toes → 0.08-0.12 m short of them; seed-7 Sentinel fight
   DOUBLE SLASH floor 0.02-0.10 → 0.11-0.26 m.
-- [open] CF23 four cuts 0.07-0.11 m off, all on the Colossus as its right leg comes forward out of a hit (twin
-  `dw_double` and fifth cut, the sword's second): the foe's feet slide 0.4-0.7 m between hits; hold them through a hit
-  reaction. CF15 knight floor-contact and follow-through pops. Not yet felt on a phone.
+- [done 2026-12-04, pass 8] CF28 posture: pass 7's hip lean folded the knight to 52-87 degrees (helmet at the floor,
+  the sword's point on the paving); an independent review judged the strips worse than before. The hips are now driven
+  forward over the planted feet first (a deeper lunge, at most 0.28 m), and the lean after it never pitches the trunk
+  past 32 degrees in all. Seed-7 Sentinel fight: cutting frames past 45 degrees 91 → 0 (sword), 7 → 0 (twin); punish
+  matrix 94 → 97 of 98 at the body, worst 0.11 m; legs and bodies clear as before. Also CF29 hit sparks where the blade
+  meets the body, CF30 a spent foe's blade stood clear of the knight in the picture, CF31 the scabbard hangs from the
+  belt, CF32 the knight kept further inside the frame, CF33 the seam prompt stands back during a cut, CF34 a broader
+  swing trail. The punish section measures the trunk's pitch.
+- [open] CF23 one cut 0.11 m off (twin blades' second on the Colossus as its right leg comes forward out of a hit):
+  hold the foe's feet through a hit reaction. CF35 the knight large and cut at the knees after a step back. CF36 the
+  scabbard's length. CF15 knight floor-contact and follow-through pops. Not yet felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

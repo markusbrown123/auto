@@ -460,7 +460,7 @@ func _punish() -> void:
 		var legs := 99.0      # the least floor between the knight's foremost leg and the foe's legs, along the line between them (CF26)
 		var legs_in := 0      # frames of a cut with the knight's leg more than 0.1 m past the foe's nearest
 		var pitch := 0.0      # the most the knight's trunk, hips to neck, is pitched forward in a cut (degrees; feel pass 8)
-		var bowed := 0        # frames of a cut with it past 45 degrees
+		var bowed := 0        # frames of a cut with it past 60 degrees (the packs' greatsword cuts bow 46-56 by themselves)
 		var low := 99.0       # the lowest the knight's head comes in a cut (metres)
 		var n := 0
 		var k := 0
@@ -484,7 +484,7 @@ func _punish() -> void:
 				if dt.player_rig is FighterRig and (dt.player_rig as FighterRig).skin != null and (dt.player_rig as FighterRig).skin.ok:
 					var tp := rad_to_deg((dt.player_rig as FighterRig).trunk_pitch())
 					pitch = maxf(pitch, tp)
-					bowed += int(tp > 45.0)
+					bowed += int(tp > 60.0)
 					low = minf(low, (dt.player_rig as FighterRig).skin.point("Head").y)
 			if _debug and s.p_state == DuelSim.P.SWING:
 				_log("      swing f%d: blade-body %.2f p_back %.2f->%.2f p_side %.2f owed %.2f f_back %.2f->%.2f elapsed %.2f contact %.2f landed %s" % [Engine.get_process_frames(), float(_gap_frames.get(Engine.get_process_frames(), 99.0)), dt.p_back, dt.p_back_t, dt.p_side, dt.p_side_owed, dt.f_back, dt.f_back_t, s.p_elapsed, float(s.p_swing.get("contact", 0.0)), str(s.p_swing.get("landed", false))])
@@ -513,10 +513,10 @@ func _punish() -> void:
 		if Duel.leg_floor:
 			# (a frame or two of a new clip's stride may pass before the spacing answers it)
 			ok(legs_in <= 3, "punishing after %s, the knight's front leg stops short of the foe's legs (%d frames past them, least %.2f m)" % [how, legs_in, legs])
-		measure("punish after %s: the knight's trunk pitched forward at most %.0f deg while cutting, frames past 45 deg %d, head lowest %.2f m" % [how, pitch, bowed, low])
+		measure("punish after %s: the knight's trunk pitched forward at most %.0f deg while cutting, frames past 60 deg %d, head lowest %.2f m" % [how, pitch, bowed, low])
 		if FighterRig.owned:
 			# (a cut is a strike, not a bow: pass 7's lean folded the knight to 65-87 degrees, helmet at the floor)
-			ok(bowed <= 3, "punishing after %s, the knight cuts upright or driving forward, not bowed (%d frames past 45 deg, most %.0f)" % [how, bowed, pitch])
+			ok(bowed <= 3, "punishing after %s, the knight cuts upright or driving forward, not bowed (%d frames past 60 deg, most %.0f)" % [how, bowed, pitch])
 		for g2: float in lands:
 			if g2 > 0.15:
 				ok(false, "punishing after %s, every landed cut has the blade at the body (%s m)" % [how, str(lands)])

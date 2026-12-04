@@ -2056,6 +2056,11 @@ func _fit_props(hands: Dictionary) -> void:
 		# Gate Colossus' wind-up)
 		var turn := _last_dir_r.angle_to(dir)
 		var most := TIP_SPEED_MAX / maxf(weapon_len, 0.5) * _pdt
+		if owned and feel and mirror > 0.0 and mode == Mode.GUARD and _au.is_empty():
+			# (the knight's blade on its way back to guard, out of a cut's follow-through or a parry: no blow is in it, and
+			# at a cut's pace the change of aim half-way through the change of pose was a 0.5-1.0 m jump of the point
+			# in one frame: CF15, feel pass 9)
+			most = GUARD_TIP_MAX / maxf(weapon_len, 0.5) * _pdt
 		if turn > most and turn < PI - 0.01:
 			dir = _last_dir_r.slerp(dir, most / turn)
 	dir = _off_floor(hands.r, dir, weapon_len, _pommel)
@@ -2617,6 +2622,7 @@ var _xf_dir_l := Vector3.UP
 var _last_dir_r := Vector3.UP
 var _stand_w := 0.0           # how far a foe's blade is stood up out of the knight's body (0: where its pose puts it)
 const TIP_SPEED_MAX := 50.0   # m/s (per scale) the point of a blade may move by turning about the hand
+const GUARD_TIP_MAX := 18.0   # m/s (per scale): and the knight's on its way back to guard
 var _last_dir_l := Vector3.UP
 
 func _au_label() -> String:
@@ -2853,8 +2859,6 @@ func _au_build(spec: Array, label: String, strike_from: float, hit_at: float) ->
 				if hd.has("trunk"):
 					own = maxf(own, atan2(-(hd.trunk as Vector3).z, (hd.trunk as Vector3).y))
 			_au.pitch = maxf(minf(float(_au.pitch), (BOW_TRUNK - own) / BOW_SHARE), minf(float(_au.pitch), -BOW_STRAIGHT))
-			if OS.has_environment("BOWDBG"):
-				print("BOWDBG f%d clip %s tc %.2f own %.0f deg bow %.0f deg aim_y %.2f" % [Engine.get_process_frames(), n, tc, rad_to_deg(own), rad_to_deg(float(_au.pitch)), aim_y])
 		if mirror > 0.0:
 			# where the blade meets at contact, as drawn (bowed): the hands are carried from there to the body (`_au_reach`)
 			var bow := Basis(Vector3.RIGHT, -float(_au.pitch))
@@ -4195,6 +4199,7 @@ func _feet_clear(dt: float) -> void:
 	_sil_frame = -1      # (the figure as now drawn is measured afresh)
 	_legs_frame = -1
 
+const HIT_HOLD := 0.5         # metres (rig) a reeling foe's planted foot may be from the reaction's own before it steps
 func _feet_step(dt: float) -> void:
 	var xf := body.global_transform
 	var inv := xf.affine_inverse()
@@ -4226,7 +4231,12 @@ func _feet_step(dt: float) -> void:
 			if e > worst_e:
 				worst_e = e
 				worst = side
-	if worst != "" and dt > 0.0 and worst_e > ((0.05 if combat_steps else 0.025) if _ft_still > 0.3 else 0.17) and (not busy or worst_e > 0.42):
+	# (a foe reeling from a cut keeps its feet where they stand: the paired reactions change the leading leg from one
+	# cut to the next, 0.4-0.7 m of floor each way, and the leg that came forward put the knight back half a metre
+	# through the leg floor in the middle of a flurry, the next cut landing 0.11 m off: CF23, feel pass 9. A foot
+	# left more than HIT_HOLD behind still steps)
+	var hold := owned and feel and combat_steps and mirror < 0.0 and _hit_n != "" and _au.is_empty()
+	if worst != "" and dt > 0.0 and worst_e > (HIT_HOLD if hold else ((0.05 if combat_steps else 0.025) if _ft_still > 0.3 else 0.17)) and (not busy or worst_e > 0.42):
 		var f2: Dictionary = _ft[worst]
 		f2.step = true
 		f2.t = 0.0

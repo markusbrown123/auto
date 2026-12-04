@@ -490,6 +490,15 @@ func _punish() -> void:
 					pitch = maxf(pitch, tp)
 					bowed += int(tp > 60.0)
 					low = minf(low, (dt.player_rig as FighterRig).skin.point("Head").y)
+			if _debug and dt.foe_rig is FighterRig and (dt.foe_rig as FighterRig).skin != null and (dt.foe_rig as FighterRig).skin.ok:
+				# (the foe's feet over the floor, from the knight along the line between them: CF23)
+				var fr2: FighterRig = dt.foe_rig
+				var u2: Vector3 = (fr2.global_position - dt.player_rig.global_position)
+				u2.y = 0.0
+				u2 = u2.normalized()
+				var gl: Vector3 = fr2.body.global_transform * fr2.skin.point("LeftFoot") - dt.player_rig.global_position
+				var gr: Vector3 = fr2.body.global_transform * fr2.skin.point("RightFoot") - dt.player_rig.global_position
+				_log("      feet f%d: foe %s hit %s L %.2f R %.2f m from the knight (lifted %.2f %.2f), centre %.2f, f_back %.2f p_back %.2f, b=%s p=%s" % [Engine.get_process_frames(), FighterRig.Mode.keys()[fr2.mode], fr2._hit_n, gl.dot(u2), gr.dot(u2), gl.y, gr.y, (fr2.global_position - dt.player_rig.global_position).dot(u2), dt.f_back, dt.p_back, DuelSim.B.keys()[s.b_state], DuelSim.P.keys()[s.p_state]])
 			if _debug and s.p_state == DuelSim.P.SWING:
 				_log("      swing f%d: blade-body %.2f p_back %.2f->%.2f p_side %.2f owed %.2f f_back %.2f->%.2f elapsed %.2f contact %.2f landed %s" % [Engine.get_process_frames(), float(_gap_frames.get(Engine.get_process_frames(), 99.0)), dt.p_back, dt.p_back_t, dt.p_side, dt.p_side_owed, dt.f_back, dt.f_back_t, s.p_elapsed, float(s.p_swing.get("contact", 0.0)), str(s.p_swing.get("landed", false))])
 			var pp: Vector3 = dt.player_rig.global_position - dt.foe_rig.global_position

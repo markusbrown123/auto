@@ -65,9 +65,18 @@ Order of work:
   positions, blades, clips, lens and hit-stop, every rules event) are identical line for line to 9c68a31's; on, to
   3452e26's. The feel suite and `tools/test.sh` turn it on; RTX jobs of the combat feel pass at a later commit need
   `--combat_feel` among their game arguments.
-- [open] CF23 one cut 0.11 m off (twin blades' second on the Colossus as its right leg comes forward out of a hit):
-  hold the foe's feet through a hit reaction. CF35 the knight large and cut at the knees after a step back. CF36 the
-  scabbard's length. CF15 knight floor-contact and follow-through pops. Not yet felt on a phone.
+- [done 2026-12-04, pass 9] Coverage beyond the three first foes: 48 seeded fights (six Chapter I foes, four weapons,
+  both bodies) with the pose, leg and blade logs. CF39 a struck knight is no longer thrown flat and left cutting from
+  the paving (trunk 97 -> 40 degrees), CF40 a foe's wind-up stride stays out of the knight's legs (frames with legs
+  crossed 702 -> 87, parts inside 138 -> 11), CF37 the clip's own pitch is counted in the bow (cutting frames past
+  45 degrees 167 -> 0), CF35 the lens stands off with the distance between the two, CF23 a reeling foe keeps its feet
+  (punish matrix on the first three foes 98 of 98, worst 0.06 m; body f 94 of 98, worst 0.14), CF15 the return to
+  guard's point held to 18 m/s (partly). All behind `FighterRig.feel`; the seven switch-off traces still equal 9c68a31.
+  Evidence: `marketing/combat_feel_pass/feel9_*`, `rtx_before9_*`, `rtx_after9_*`.
+- [open] CF41 twin blades off the body on the Banneret and the Pike Sergeant (two feel FAILs, there before this
+  pass). CF42 a foe's blade inside the knight's figure in locked blades and wind-ups. CF43 the Rampart Breaker and the
+  knight crowded on screen. CF15 remaining knight pops (a greatsword hand jump). CF36 the scabbard's length. Not yet
+  felt on a phone.
 
 ## M. Revised Chapter I presentation (step 5, after combat and the Courtyard)
 - [measured 2026-12-03] All of Chapter I v2 is about 6.7 minutes of dialogue (5,611 characters, 35 scenes); most

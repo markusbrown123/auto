@@ -1,0 +1,23 @@
+{
+ "name": "feel9_a1_brute_sword_m",
+ "kind": "film",
+ "frames": 450,
+ "res": "960x540",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "552e9ac",
+ "wav": false,
+ "args": [
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--combat_feel",
+  "--demo=rampart_brute",
+  "--body=m",
+  "--gear=w_rusted_sword"
+ ],
+ "priority": 8
+}

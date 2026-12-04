@@ -1,0 +1,7 @@
+{
+ "name": "hw_probe",
+ "kind": "probe",
+ "tag": "rtx",
+ "sha": "2ca1b3114da748c827e4d3a405d47e72d4bbade5",
+ "priority": 5
+}

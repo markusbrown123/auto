@@ -1,0 +1,10 @@
+{
+ "id": "1204_205357_hw_probe",
+ "ok": false,
+ "cancelled": true,
+ "stage": "queue",
+ "reason": "cancelled",
+ "error": "cancelled by the coordinator: old worker ran the probe as a plain game launch (no quit): window left on the loading screen",
+ "was": "claimed",
+ "finished_utc": "2026-12-04T21:26:28Z"
+}

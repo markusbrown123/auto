@@ -103,7 +103,8 @@ static func _boxes_commit(n: Node3D, tools: Dictionary, nm: String) -> void:
 		var am := ArrayMesh.new()
 		var mats: Array = []
 		for slot: String in tools:
-			if (slot == "kit_glow" or slot == "kit_dark") == low:
+			# (v6: a roof's slates cast nothing either: the boards under them cast the roof's shadow)
+			if (slot == "kit_glow" or slot == "kit_dark" or slot == "kit_slate") == low:
 				(tools[slot] as SurfaceTool).commit(am)
 				mats.append(WorldKit.material(slot, "fortress", not low))
 		if mats.is_empty():
@@ -131,63 +132,114 @@ static func _roof(tools: Dictionary, at: Vector3, half: float, length: float, pi
 	var hz := length * 0.5
 	# the boards' upper face at |x|
 	var top := func(ax: float) -> float: return lift + (half - ax) * t
+	# (v6) the gables stand a hand above the slates and are coped; what lies between them is `in_z` to each side
+	var in_z := hz - 0.5
 	for sx: float in [-1.0, 1.0]:
 		var turn := Basis(Vector3.BACK, -sx * p)          # local x runs down (east) or up (west) the slope
-		_bx(tools, "kit_ashlar", Vector3(0.62, lift - 0.04, length + 0.3), at + Vector3(sx * (half - 0.2), (lift - 0.04) * 0.5, 0))
+		_bx(tools, "kit_cope", Vector3(0.62, lift - 0.04, length + 0.3), at + Vector3(sx * (half - 0.2), (lift - 0.04) * 0.5, 0))
 		var run := eave / cos(p)
 		# boards, and the rafters under them (their feet show under the eave)
-		_bx(tools, "kit_timber", Vector3(run, 0.04, length + 0.7), at + Vector3(sx * eave * 0.5, float(top.call(eave * 0.5)) - 0.02 / cos(p), 0), turn)
-		var nr := int(ceil((length + 0.6) / 1.15))
+		_bx(tools, "kit_timber", Vector3(run, 0.04, in_z * 2.0 + 0.1), at + Vector3(sx * eave * 0.5, float(top.call(eave * 0.5)) - 0.02 / cos(p), 0), turn)
+		var nr := int(ceil(in_z * 2.0 / 1.15))
 		for i in nr + 1:
-			var z := lerpf(-hz - 0.3, hz + 0.3, float(i) / nr)
+			var z := lerpf(-in_z + 0.1, in_z - 0.1, float(i) / nr)
 			_bx(tools, "kit_timber", Vector3(run + 0.1, 0.17, 0.13), at + Vector3(sx * eave * 0.5, float(top.call(eave * 0.5)) - 0.13 / cos(p), z), turn)
-		# the slates: courses from the eave up, each lapping the one below, broken along their length
-		var expo := 0.52
+		# the slates: courses from the eave up, each lapping the one below and bedded on it, broken along their length
+		# and out of bond with the course below; each a thick split stone of its own tone, its lower edge ragged
+		var expo := 0.36
+		var th := 0.07
 		var nc := int(floor(run / expo))
-		var lay := Basis(Vector3.BACK, -sx * (p - 0.075))
+		var lay := Basis(Vector3.BACK, -sx * (p - atan(th / expo) * 0.9))
 		for c in nc:
 			var ax := eave + 0.06 - (c + 0.5) * expo * cos(p)
-			var z0 := -hz - 0.38
-			while z0 < hz + 0.37:
-				var w := minf(rng.randf_range(0.7, 1.6), hz + 0.38 - z0)
-				var gone := rng.randf() < 0.035 or (sx > 0.0 and c < 3 and z0 < -hz + 1.6 and rng.randf() < 0.75) or (sx < 0.0 and c > nc - 4 and z0 > hz - 2.6 and rng.randf() < 0.6)
-				var slip := rng.randf() < 0.06
-				if not gone and w > 0.12:
-					var d := expo * 1.34
-					var off := Vector3(sx * (ax + (0.09 if slip else 0.0)), float(top.call(ax)) + 0.05 / cos(p) + rng.randf_range(-0.006, 0.008), z0 + w * 0.5)
-					_bx(tools, "kit_slate", Vector3(d, 0.045, w - 0.015), at + off, lay * Basis(Vector3.UP, sx * (rng.randf_range(-0.012, 0.012) + (0.09 if slip else 0.0))))
+			var z0 := -in_z - 0.06
+			var w := rng.randf_range(0.2, 0.62)
+			while z0 < in_z + 0.05:
+				w = minf(w, in_z + 0.06 - z0)
+				var gone := rng.randf() < 0.03 or (sx > 0.0 and c < 4 and z0 < -in_z + 1.5 and rng.randf() < 0.75) or (sx < 0.0 and c > nc - 5 and z0 > in_z - 2.5 and rng.randf() < 0.6)
+				var slip := rng.randf() < 0.05
+				if not gone and w > 0.1:
+					var d := expo * 1.3 + rng.randf_range(-0.03, 0.035)
+					var off := Vector3(sx * (ax + (0.09 if slip else 0.0)), float(top.call(ax)) + 0.075 / cos(p) + rng.randf_range(-0.006, 0.008), z0 + w * 0.5)
+					_slate(tools, Vector3(d, th * rng.randf_range(0.8, 1.15), w - 0.014), at + off, lay * Basis(Vector3.UP, sx * (rng.randf_range(-0.014, 0.014) + (0.09 if slip else 0.0))), rng)
 				z0 += maxf(w, 0.02)
+				w = rng.randf_range(0.4, 0.72)
 	# the ridge: dressed stones cut to sit astride it, one or two missing
-	var z1 := -hz - 0.4
-	while z1 < hz + 0.39:
-		var w1 := minf(rng.randf_range(0.6, 0.95), hz + 0.4 - z1)
+	var z1 := -in_z
+	while z1 < in_z - 0.01:
+		var w1 := minf(rng.randf_range(0.6, 0.95), in_z - z1)
 		if rng.randf() > 0.1 and w1 > 0.2:
-			_bx(tools, "kit_ashlar", Vector3(0.3, 0.3, w1 - 0.02), at + Vector3(0, float(top.call(0.0)) + 0.06 + rng.randf_range(-0.01, 0.01), z1 + w1 * 0.5), Basis(Vector3.BACK, PI * 0.25))
+			_bx(tools, "kit_cope", Vector3(0.3, 0.3, w1 - 0.02), at + Vector3(0, float(top.call(0.0)) + 0.08 + rng.randf_range(-0.01, 0.01), z1 + w1 * 0.5), Basis(Vector3.BACK, PI * 0.25))
 		z1 += maxf(w1, 0.02)
-	_bx(tools, "kit_timber", Vector3(0.16, 0.24, length + 0.7), at + Vector3(0, float(top.call(0.0)) - 0.2, 0))
-	# the gables
+	_bx(tools, "kit_timber", Vector3(0.16, 0.24, in_z * 2.0 + 0.1), at + Vector3(0, float(top.call(0.0)) - 0.2, 0))
+	# the gables, their shoulders upright over the walls' faces, and the coping on their rakes: a kneeler at each foot,
+	# stones up the rake (one gone), an apex stone
+	var up := lift + 0.28                    # the rake over the boards
 	for sz: float in [-1.0, 1.0]:
-		_gable(tools, "kit_wall", at + Vector3(0, 0, sz * (hz - 0.25)), half + 0.3, float(top.call(0.0)) + 0.3 * t - 0.09, 0.5)
+		var gz := sz * (hz - 0.25)
+		_gable(tools, "kit_wall", at + Vector3(0, 0, gz), half, up, up + half * t, 0.5)
+		for sx: float in [-1.0, 1.0]:
+			var turn := Basis(Vector3.BACK, -sx * p)
+			_bx(tools, "kit_cope", Vector3(0.5, 0.36, 0.68), at + Vector3(sx * (half + 0.08), up - 0.02, gz))
+			var x0 := half - 0.12
+			while x0 > 0.3:
+				var l := minf(rng.randf_range(0.8, 1.25), x0 - 0.16)
+				var xm := x0 - l * 0.5
+				if rng.randf() > 0.08 or x0 > half - 0.2:
+					_bx(tools, "kit_cope", Vector3(l / cos(p) - 0.02, 0.15, 0.64 + rng.randf_range(-0.02, 0.02)), at + Vector3(sx * xm, up + (half - xm) * t + 0.065 / cos(p), gz), turn)
+				x0 -= l
+		_bx(tools, "kit_cope", Vector3(0.36, 0.36, 0.7), at + Vector3(0, up + half * t + 0.02, gz), Basis(Vector3.BACK, PI * 0.25))
 	# the stack on the north gable, off the ridge
 	var st := at + Vector3(-half * 0.42, 0, -hz + 0.45)
 	var sh := float(top.call(half * 0.42)) + 1.5
 	_bx(tools, "kit_wall", Vector3(1.0, sh, 0.9), st + Vector3(0, sh * 0.5, 0))
-	_bx(tools, "kit_ashlar", Vector3(1.2, 0.16, 1.1), st + Vector3(0, sh + 0.08, 0))
+	_bx(tools, "kit_cope", Vector3(1.2, 0.16, 1.1), st + Vector3(0, sh + 0.08, 0))
 	_bx(tools, "kit_dark", Vector3(0.5, 0.02, 0.45), st + Vector3(0, sh + 0.17, 0))
 
-## A gable: an upright triangle of wall, `half` to each side at its foot, `rise` to its point, `deep` thick along z.
-static func _gable(tools: Dictionary, slot: String, at: Vector3, half: float, rise: float, deep: float) -> void:
+## (v6) One roof slate: a box without its underside, each its own tone (the vertex colour) and its own piece of the
+## stone's maps. Its `size` is down the slope, thick, along the eave.
+static func _slate(tools: Dictionary, size: Vector3, at: Vector3, basis: Basis, rng: RandomNumberGenerator) -> void:
+	if not tools.has("kit_slate"):
+		var st0 := SurfaceTool.new()
+		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools["kit_slate"] = st0
+	var st: SurfaceTool = tools["kit_slate"]
+	var h := size * 0.5
+	var v := rng.randf_range(0.72, 1.18)
+	var col := Color(v * rng.randf_range(0.95, 1.05), v, v * rng.randf_range(0.94, 1.08))
+	var uo := Vector2(rng.randf(), rng.randf())
+	# [the face's outward direction, its two in-plane axes]
+	for f: Array in [[Vector3.UP, Vector3.RIGHT, Vector3.BACK], [Vector3.RIGHT, Vector3.BACK, Vector3.UP], [Vector3.LEFT, Vector3.FORWARD, Vector3.UP], [Vector3.BACK, Vector3.LEFT, Vector3.UP], [Vector3.FORWARD, Vector3.RIGHT, Vector3.UP]]:
+		var o: Vector3 = f[0]
+		var u: Vector3 = f[1]
+		var w: Vector3 = f[2]
+		var cs: Array = [o - u - w, o - u + w, o + u + w, o + u - w]
+		if (cs[1] - cs[0]).cross(cs[2] - cs[0]).dot(o) > 0.0:
+			cs.reverse()
+		for i: int in [0, 1, 2, 0, 2, 3]:
+			var q: Vector3 = (cs[i] as Vector3) * h
+			st.set_normal(basis * o)
+			st.set_color(col)
+			st.set_uv(uo + Vector2(q.dot(u), q.dot(w)) / 1.5)
+			st.add_vertex(at + basis * q)
+
+## A gable: an upright wall, `half` to each side, upright for `shoulder` at its sides and then raked to its point at
+## `rise`; `deep` thick along z.
+static func _gable(tools: Dictionary, slot: String, at: Vector3, half: float, shoulder: float, rise: float, deep: float) -> void:
 	if not tools.has(slot):
 		var st0 := SurfaceTool.new()
 		st0.begin(Mesh.PRIMITIVE_TRIANGLES)
 		tools[slot] = st0
 	var st: SurfaceTool = tools[slot]
 	var a := Vector3(-half, 0, 0)
+	var a1 := Vector3(-half, shoulder, 0)
 	var b := Vector3(half, 0, 0)
+	var b1 := Vector3(half, shoulder, 0)
 	var c := Vector3(0, rise, 0)
 	var dz := Vector3(0, 0, deep * 0.5)
 	# [three or four corners, wound clockwise seen from outside (as the engine's own boxes are)]
-	var faces: Array = [[a + dz, c + dz, b + dz], [b - dz, c - dz, a - dz], [a - dz, c - dz, c + dz, a + dz], [b + dz, c + dz, c - dz, b - dz]]
+	var faces: Array = [[a + dz, a1 + dz, b1 + dz, b + dz], [a1 + dz, c + dz, b1 + dz], [b - dz, b1 - dz, a1 - dz, a - dz], [b1 - dz, c - dz, a1 - dz],
+		[a1 - dz, c - dz, c + dz, a1 + dz], [b1 + dz, c + dz, c - dz, b1 - dz], [a - dz, a1 - dz, a1 + dz, a + dz], [b + dz, b1 + dz, b1 - dz, b - dz]]
 	for f: Array in faces:
 		var nrm := -((f[1] as Vector3) - (f[0] as Vector3)).cross((f[2] as Vector3) - (f[0] as Vector3)).normalized()
 		var idx: Array = [0, 1, 2] if f.size() == 3 else [0, 1, 2, 0, 2, 3]

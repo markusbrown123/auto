@@ -41,6 +41,7 @@ uniform float ground_blend = 0.0;        // and how far up the rock the turf and
 uniform float yard = 0.0;            // (v4) a yard's paving: grime, a walked way, moss in the joints, damp and standing water,
 uniform sampler2D yard_tex : filter_linear_mipmap, repeat_enable;   // from the world's x and z (broad noise: this texture's alpha)
 uniform float spec_level = 0.5;       // (a roof's slates lower it: tilted to the sun, their sheen was all that showed)
+uniform float vcol = 0.0;             // (v6) a roof's slates: each its own tone, in the vertex colour
 uniform float way_x = 0.0;
 uniform float water_sky = 0.3;        // how much of the sky standing water mirrors (it has only the sky to mirror, not the walls round it)           // where the walked way runs (world x)
 uniform vec3 emissive : source_color = vec3(0.0);
@@ -67,7 +68,7 @@ void fragment() {
 		TANGENT = normalize((VIEW_MATRIX * vec4(su, 0.0)).xyz);
 		BINORMAL = normalize((VIEW_MATRIX * vec4(sv, 0.0)).xyz);
 	}
-	vec3 alb = texture(albedo_tex, uv).rgb * tint;
+	vec3 alb = texture(albedo_tex, uv).rgb * tint * mix(vec3(1.0), COLOR.rgb, vcol);
 	vec3 orm = texture(orm_tex, uv).rgb;
 	vec3 nm = texture(normal_tex, uv).rgb;
 	float r = orm.g + rough_add;

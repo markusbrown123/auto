@@ -1523,8 +1523,9 @@ func _journey_bot() -> void:
 						b.pressed.emit()
 					break
 
+var _splitting := false
 func _process(delta: float) -> void:
-	if _shot_dir == "":
+	if _shot_dir == "" or _splitting:
 		return
 	_t += delta
 	if not _shots.is_empty() and _t >= _shots[0]:
@@ -1533,17 +1534,57 @@ func _process(delta: float) -> void:
 		var frame: Image = get_viewport().get_texture().get_image()
 		if frame:                        # (none when headless: the numbers below are still wanted)
 			frame.save_png("%s/%s_%04.1f.png" % [_shot_dir, _args.get("name", "shot"), t])
-		_cam_n += 1
 		print("render t=%.1f draw_calls=%d primitives=%d objects=%d video_mem=%.1fMB nodes=%d texture_mem=%.1fMB" % [t,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+		if _args.has("split"):
+			_splitting = true
+			await _split_cost(str(_args.split))
+			_splitting = false
+		_cam_n += 1
 		if _args.has("meshes"):
 			_dump_cost()
 		if _args.has("casters"):
 			_dump_casters()
 		if _shots.is_empty():
 			get_tree().quit()
+
+## Dev (`--split=a,b,~c` with --shots): what each group of the frame costs. For each pattern, every mesh whose node path
+## contains it is hidden (`~pattern`: only its shadow is turned off) for two frames, and the frame's primitives and
+## objects are printed against the whole frame's; then it is put back. Patterns are matched against the path below the
+## scene root, so `Section3/Dress`, `KitIvy` or `Armature` all work.
+func _split_cost(spec: String) -> void:
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var p0: int = Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+	var o0: int = Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+	for pat: String in spec.split(","):
+		var shadow_only := pat.begins_with("~")
+		var key := pat.trim_prefix("~")
+		var hit: Array = []
+		for g: GeometryInstance3D in find_children("*", "GeometryInstance3D", true, false):
+			if not str(get_path_to(g)).contains(key):
+				continue
+			if shadow_only:
+				if g.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+					hit.append([g, g.cast_shadow])
+					g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			elif g.visible:
+				hit.append([g, true])
+				g.visible = false
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		var p1: int = Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		var o1: int = Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+		print("split %-28s nodes=%4d primitives=%7d objects=%4d" % [pat, hit.size(), p0 - p1, o0 - o1])
+		for h: Array in hit:
+			if shadow_only:
+				(h[0] as GeometryInstance3D).cast_shadow = h[1]
+			else:
+				(h[0] as GeometryInstance3D).visible = true
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
 
 ## Dev (`--meshes` with --shots): what the frame is made of. The heaviest meshes by triangle count (and whether they
 ## cast shadows, which draws them again), and how video memory divides between textures and buffers.

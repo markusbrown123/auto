@@ -1,0 +1,24 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 960×540 @ 30 FPS...
+--------------------------------------------------------------------------------
+Done recording movie at path: ~\hr-worker\tmp\1204_101449_feel_after7_sentinel_sword\movie.avi
+420 frames at 30 FPS (movie length: 00:00:14:00), recorded in 00:00:13 (107% of real-time speed).
+CPU render time: 0.18 seconds (average: 0.44 ms/frame)
+GPU render time: 0.12 seconds (average: 0.28 ms/frame)
+Encoding time: 2.23 seconds (average: 5.30 ms/frame)
+--------------------------------------------------------------------------------
+
+---stderr---
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+   at: cleanup (core/object/object.cpp:2641)
+ERROR: 10 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:810)
+
+---worker---
+1204_101449_feel_after7_sentinel_sword on rtx (Windows AMD64), ok
+limits (s): {"checkout": 900, "encode": 120, "import": 600, "render": 300, "texture_import": 900, "upload": 600}
+[attempt 1] import: exit code 0 after 187.9 s
+[attempt 1] render: exit code 0 after 14.4 s
+[attempt 1] encode: exit code 0 after 3.0 s

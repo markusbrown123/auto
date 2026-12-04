@@ -2,11 +2,8 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T02:59:31Z",
- "state": "working",
- "job": "1204_025601_feel_after4_sentinel_cam",
- "attempt": 1,
- "claimed": false,
- "stage": "upload",
- "stage_started_utc": "2026-12-04T02:59:30Z"
+ "updated_utc": "2026-12-04T03:14:59Z",
+ "state": "idle",
+ "last_job": "1204_025601_feel_after4_sentinel_cam",
+ "last_result": "ok"
 }

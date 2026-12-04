@@ -1,0 +1,50 @@
+Godot Engine v4.6.stable.official.89cea1439 - https://godotengine.org
+Vulkan 1.4.341 - Forward Mobile - Using Device #0: NVIDIA - NVIDIA GeForce RTX 5080 Laptop GPU
+
+render t=3.0 draw_calls=264 primitives=511863 objects=264 video_mem=496.3MB nodes=959 texture_mem=266.6MB
+split Section0                     nodes=  78 primitives=      0 objects=   0
+split Section1                     nodes=  55 primitives=  50697 objects=  13
+split Section2                     nodes=  36 primitives=  57313 objects=  29
+split Section3                     nodes=  88 primitives= 112802 objects=  39
+split Section4                     nodes=  58 primitives=  38288 objects=  28
+split Section5                     nodes=   0 primitives=   6970 objects=   3
+split Far                          nodes=  21 primitives=  15560 objects=  18
+split Armature                     nodes=  10 primitives= 189527 objects=  18
+split Props                        nodes= 206 primitives= 129524 objects= 107
+split Dress                        nodes= 102 primitives=  41160 objects=  41
+split Section3/Dress               nodes=  19 primitives=  24284 objects=  15
+split Section2/Dress               nodes=  16 primitives=   5020 objects=  11
+split Section1/Dress               nodes=  19 primitives=    780 objects=   3
+split KitIvy                       nodes=   5 primitives=   2030 objects=   3
+split Tufts                        nodes=   2 primitives=   1500 objects=   1
+split JointTurf                    nodes=   4 primitives=   1428 objects=   2
+split KitFootTurf                  nodes=   3 primitives=   3672 objects=   1
+split Kit_far                      nodes=   1 primitives= -52738 objects= -29
+split Kit_low                      nodes=   3 primitives=  10623 objects=   1
+split Kit_shadow                   nodes=   2 primitives=  14924 objects=   2
+split Kit_cast                     nodes=   2 primitives=  30943 objects=   2
+split Rocks                        nodes=  16 primitives=  20400 objects=   5
+split Section3/Rocks               nodes=   0 primitives=      0 objects=   0
+split Winch                        nodes=  10 primitives=   4668 objects=  10
+split Section3/cliff               nodes=   9 primitives=   9998 objects=   2
+split Section3/rock_face           nodes=   6 primitives=      0 objects=   0
+split Section3/boulder             nodes=   6 primitives=      0 objects=   0
+split Section3/fort_               nodes=  17 primitives=      0 objects=   0
+split Section3/hr_                 nodes=  10 primitives=      0 objects=   0
+split Section3/Ground              nodes=   1 primitives=   2814 objects=   1
+split Section4/Fu_                 nodes=  14 primitives=  23506 objects=  15
+split ~Section1                    nodes=  14 primitives=   8894 objects=   4
+split ~Section2                    nodes=  10 primitives=   6454 objects=   7
+split ~Section3                    nodes=  29 primitives=   2044 objects=   8
+split ~Armature                    nodes=   8 primitives=  66273 objects=   7
+split ~Props                       nodes= 112 primitives=  47721 objects=  67
+split ~Winch                       nodes=   9 primitives=   4440 objects=   9
+split ~Section4                    nodes=  15 primitives=  10976 objects=   9
+
+---stderr---
+
+---worker---
+1204_120145_wb_v12split_g on rtx (Windows AMD64), ok
+limits (s): {"checkout": 900, "encode": 120, "import": 600, "render": 240, "texture_import": 900, "upload": 600}
+[attempt 1] import: exit code 0 after 180.6 s
+[attempt 1] render: all 1 stills written, then no exit for 45 s: closed by the worker after 55.8 s

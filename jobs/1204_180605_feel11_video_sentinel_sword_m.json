@@ -1,0 +1,23 @@
+{
+ "name": "feel11_video_sentinel_sword_m",
+ "kind": "film",
+ "frames": 630,
+ "res": "1280x720",
+ "fps": 30,
+ "tag": "rtx",
+ "sha": "ea2a415",
+ "wav": false,
+ "args": [
+  "--bot=3",
+  "--skip_intro",
+  "--seed=7",
+  "--newtiming",
+  "--newfoes",
+  "--rigpass",
+  "--combat_feel",
+  "--demo=ashen_sentinel",
+  "--body=m",
+  "--gear=w_rusted_sword"
+ ],
+ "priority": 9
+}

@@ -770,8 +770,8 @@ static func _ravine(route: CourtRoute, n: Node3D) -> void:
 			if not greyed.has(sm):
 				var g := sm.duplicate() as ShaderMaterial
 				var t: Variant = g.get_shader_parameter("tint")
-				if t is Vector3:
-					g.set_shader_parameter("tint", (t as Vector3) * Vector3(0.62, 0.64, 0.68))
+				if t is Color:
+					g.set_shader_parameter("tint", Color((t as Color).r * 0.62, (t as Color).g * 0.64, (t as Color).b * 0.68))
 				greyed[sm] = g
 			mi.set_surface_override_material(si, greyed[sm])
 	_feet_flush(route, n, 4109)

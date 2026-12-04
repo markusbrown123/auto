@@ -164,7 +164,7 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		# (tuned on the real-GPU frames, marketing/world_builder/rtx: the software renderer's stills read darker, and
 		# the first tint, set on them, was a pale lime in sunlight on a GPU)
 		var vt: Color = (reg.get("veg", Color(0.52, 0.6, 0.42) if slot == "kit_veg_a" else Color(0.95, 1.0, 0.85)) as Color)
-		f.set_shader_parameter("tint", Vector3(vt.r, vt.g, vt.b))
+		f.set_shader_parameter("tint", Color(vt.r, vt.g, vt.b))
 		f.set_shader_parameter("batched", 1.0 if world_uv else 0.0)
 		# (v5: the ivy's leaves drawn closer to one another in tone, and greyer: on a wall they were dark green cut-outs)
 		f.set_shader_parameter("soften", 0.4 if slot == "kit_veg_a" else 0.0)
@@ -195,7 +195,10 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 		if slot == "kit_plaster":
 			tint = tint * Color(1.22, 1.2, 1.14)
 			s.set_shader_parameter("normal_scale", 0.55)
-		s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+		# (v12: a Color, not a Vector3: Godot 4.6 drops a Vector3 set on a `source_color` uniform from the material and
+		# from its copy when the material is duplicated, and every shared surface something duplicated (the yards'
+		# paving, the rubble and dressed stone built in code, their coping) was drawn at white, the region's tint lost)
+		s.set_shader_parameter("tint", Color(tint.r, tint.g, tint.b))
 		s.set_shader_parameter("tile_m", maxf(float(d.get("tile_m", 4.0)), 0.5))
 		s.set_shader_parameter("world_uv", 1.0 if world_uv else 0.0)
 		if src == "kit_pave":
@@ -220,7 +223,7 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			# (v10) rubble built in code (the guardhouse, the guard post, the stair's flanks, the inner wall's head) has no
 			# piece's mask to dirty it, and read as yellow sand beside the curtain's grey: the same grey, its mortar deeper
 			s.set_shader_parameter("desat", 0.6)
-			s.set_shader_parameter("tint", Vector3(0.68, 0.67, 0.66))
+			s.set_shader_parameter("tint", Color(0.68, 0.67, 0.66))
 			s.set_shader_parameter("normal_scale", 1.5)
 			s.set_shader_parameter("ao_light", 0.7)
 		if slot == "kit_marble" and region == "relic":
@@ -235,11 +238,11 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 			# (v12) the makers' housings in the yards (the winch's, the engine's) weathered as the stone round them, and a
 			# little darker: clean, they were plain white panels, the cheapest-looking thing in the winch yard
 			s.set_shader_parameter("wear", 0.9)
-			s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * 0.8)
+			s.set_shader_parameter("tint", Color(tint.r * 0.8, tint.g * 0.8, tint.b * 0.8))
 		if slot == "kit_cope":
-			# (v12: darker, near the rubble's own tone: in the sun the guardhouse's quoins and the stair's coping read as
-			# white blocks)
-			s.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b) * 0.62)
+			# (v12: the region's 0.3 never reached it (the tint note above), and the quoins and the stair's coping read as
+			# white blocks; at 0.3 they were near black. A little lighter than the rubble round them)
+			s.set_shader_parameter("tint", Color(tint.r * 1.5, tint.g * 1.5, tint.b * 1.5))
 			s.set_shader_parameter("desat", 0.8)
 			s.set_shader_parameter("wear", 1.0)
 			s.set_shader_parameter("rough_add", 0.2)

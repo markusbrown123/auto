@@ -2,8 +2,12 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "47c190ca66",
- "updated_utc": "2026-12-04T19:03:40Z",
- "state": "idle",
- "last_job": "1204_180605_feel11_video_sentinel_sword_m",
- "last_result": "ok"
+ "updated_utc": "2026-12-04T19:06:55Z",
+ "state": "working",
+ "job": "1204_190638_feel12_b_banneret_great_m",
+ "attempt": 1,
+ "claimed": true,
+ "priority": 9,
+ "stage": "checkout",
+ "stage_started_utc": "2026-12-04T19:06:55Z"
 }

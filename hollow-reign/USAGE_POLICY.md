@@ -56,3 +56,12 @@ Raise reasoning effort only for the second attempt at a failed fix.
   `~/hr-worker/gpu_busy` and unloads any Ollama model from video memory; local AI tools wait for the flag to clear.
 - Cloud work stays on Sonnet. Routine work goes to scripts first, then the local model where it has proved reliable
   (`docs/LOCAL_MODEL.md`). Local AI edits only on `local/<task>` branches, through normal review and tests.
+- **Delegating to the local model** (Qwen2.5-Coder 14B, Ollama on the PC): write a task file like
+  `tools/llm_tasks/*.json` (instruction, the few line ranges it needs, the files it may edit, the checks), push, run
+  `tools/llm_run.sh TASK.json`. Suited: Python utilities, log reading, regression tests, docs, contained one-function
+  fixes. Not suited: combat architecture, rig/animation, anything spanning several systems. A task that fails its checks
+  after its attempts, or twice in a row as a kind, goes back to Sonnet. A change is accepted only after its checks pass
+  on the PC **and** `tools/test_brief.sh` here. Results in `LOCAL_AI_LOG.jsonl`.
+- **Never a paid API:** `tools/hr_llm.py` talks only to 127.0.0.1:11434 and refuses Ollama cloud models.
+- **GPU sharing:** jobs run one at a time on the worker (renders and local AI never overlap); each job starts by
+  unloading the model; `play.bat` pauses the worker and unloads the model while the game is played.

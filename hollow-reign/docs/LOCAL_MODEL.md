@@ -2,7 +2,9 @@
 
 Status 2026-12-04: Windows RTX 5080 PC only (the Mac is out of the workflow). Probe run on the PC (job
 1204_213517): **RTX 5080 Laptop, 16 GB video memory (1.4 GB in use at idle), 32 GB RAM, 24 threads, 211 GB free,
-Ollama not installed.** Waiting on the owner to install Ollama and pull the two candidates below.
+Ollama installed (2026-12-05): qwen2.5-coder:14b, 9.5 GB, 100 % GPU.** Integration: job kind `llm`
+(`tools/hr_llm.py`, `tools/llm_run.sh`); benchmark tasks in `tools/llm_tasks/` queued 2026-12-05 (results below when
+the PC is back online). The larger model is not needed unless the 14B proves insufficient.
 
 ## Choice for this PC
 - **Primary: `qwen2.5-coder:14b`** (4-bit, about 9 GB): fits wholly in video memory with room for a long context.

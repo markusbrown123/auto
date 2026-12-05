@@ -15,6 +15,10 @@ Updated 2026-12-04. Branch `claude/hollow-reign-game-dev-srhrwr` of `markusbrown
   workflow; Mac/iPhone builds deferred until needed, iOS compatibility kept. GPU priority: renders > tests > local AI
   (`USAGE_POLICY.md` section 7). Cloud work on Sonnet.
 
+- Local AI: Qwen2.5-Coder 14B on the PC via the queue (`USAGE_POLICY.md` 7); benchmarks queued. Play the game with
+  `hollow-reign\play.bat` (pauses the worker, frees the GPU). Queue branch history wiped 2026-12-05 (old logs held
+  local paths); uploads now scrub account and computer names.
+
 ## Where each line of work stands
 | Line | State | Last commits |
 |---|---|---|

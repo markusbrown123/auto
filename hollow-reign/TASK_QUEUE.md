@@ -14,8 +14,8 @@ Rules: at most two in progress. Each entry: owner model, files, acceptance. Take
 4. Fortress leftovers from v13's report (`src/world/kit_section.gd`, `court_dress.gd`, `court_route.gd`). Accept:
    budgets as in 2, one still per fixed fault.
 5. Regression test for RI1 (a chest/winch/shrine cannot be begun twice) in `tests/integration.gd`. Haiku/Sonnet.
-6. Local model (`docs/LOCAL_MODEL.md`): hardware probe queued on the PC's worker; then pick the model, the owner
-   installs Ollama (free) and pulls it, then the six-task benchmark.
+6. Local model benchmarks (queued on the PC): grade, record in `docs/LOCAL_MODEL.md`, then route suitable tasks.
+   Next local tasks if reliable: the RI1 regression test, contact-sheet tool, log summaries.
 7. When the owner's iPhone report arrives: read the performance reports, decide which switches become defaults
    (Opus, planning only).
 

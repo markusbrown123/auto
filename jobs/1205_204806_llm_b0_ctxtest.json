@@ -1,0 +1,25 @@
+{
+ "name": "llm_b0_ctxtest",
+ "kind": "llm",
+ "task": {
+  "id": "b0_ctxtest",
+  "mode": "ctxtest",
+  "sizes": [
+   4096,
+   8192,
+   16384,
+   24576,
+   32768
+  ],
+  "timeout": 1800,
+  "num_ctx": 16384
+ },
+ "tag": "rtx",
+ "sha": "cafc68163373c549a3d4559d8e08e7735aaba268",
+ "priority": 3,
+ "timeout": 1800,
+ "godot_args": [
+  "--quit-after",
+  "30"
+ ]
+}

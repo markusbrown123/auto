@@ -260,6 +260,11 @@ def scrub(s):
     for h in (home, home.replace("\\", "\\\\"), home.replace("\\", "/")):
         if len(h) > 3:
             s = s.replace(h, "~")
+    # nor the account or computer name (2026-12-05: a probe listed local program paths)
+    for k in ("USERNAME", "USER", "COMPUTERNAME", "USERDOMAIN"):
+        v = os.environ.get(k, "")
+        if len(v) > 2:
+            s = re.sub(re.escape(v), "<%s>" % k.lower(), s, flags=re.I)
     return s
 
 
@@ -471,6 +476,11 @@ class Worker:
 
     def next_job(self):
         self.sync_queue()
+        # someone is playing the game on this machine (play.bat): no job takes the GPU until they stop
+        p = self.root / "pause"
+        if p.exists() and time.time() - p.stat().st_mtime < 6 * 3600:
+            self.hb = {"state": "paused", "why": "the game is being played here"}
+            return None
         jobs = []
         for j in (self.queue / "jobs").glob("*.json") if (self.queue / "jobs").exists() else []:
             try:
@@ -835,18 +845,31 @@ class Worker:
 
         override = game / "override.cfg"
         def s_probe():
-            # kind "probe": a read-only hardware report (tools/local_llm_probe.py) for choosing a local AI model; no
-            # Godot, nothing installed or changed
-            r = subprocess.run([sys.executable, str(game / "tools" / "local_llm_probe.py")], capture_output=True,
-                               text=True, timeout=180)
-            (out / "probe.json").write_text(r.stdout or "{}", encoding="utf-8")
+            # kind "probe": a read-only hardware report (tools/local_llm_probe.py); kind "llm": a task for the local
+            # model (tools/hr_llm.py, Ollama on this machine only), with its compile and test checks
+            if kind == "probe":
+                cmd, name, lim_s = [sys.executable, str(game / "tools" / "local_llm_probe.py")], "probe.json", 180
+            else:
+                (tmp / "task.json").write_text(json.dumps(spec.get("task", {})), encoding="utf-8")
+                cmd = [sys.executable, str(game / "tools" / "hr_llm.py"), str(tmp / "task.json"), str(out), self.o.godot]
+                name, lim_s = "", int(spec.get("timeout") or 2400)
+            r = subprocess.run(cmd, cwd=str(game), capture_output=True, text=True, timeout=lim_s)
+            if name:
+                (out / name).write_text(scrub(r.stdout or "{}"), encoding="utf-8")
+            for f in out.glob("*.*"):
+                if f.suffix in (".json", ".txt", ".md", ".patch", ".py", ".gd"):
+                    f.write_text(scrub(f.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
+            git("checkout", "-q", "--", ".", cwd=self.repo, check=False)     # the model's edits never stay
+            git("clean", "-q", "-fd", "--", "hollow-reign/tools", "hollow-reign/tests", "hollow-reign/src", cwd=self.repo, check=False)
             if r.returncode != 0:
-                raise StageError("render", "exit_code", (r.stderr or "")[-600:])
+                raise StageError("render", "exit_code", scrub(r.stderr or "")[-600:], retry=False)
 
         stages = [("checkout", s_checkout), ("import", s_import), ("texture_import", s_texture_import),
                   ("render", s_render), ("encode", s_encode)]
         if kind == "probe":
             stages = [("checkout", s_checkout), ("render", s_probe)]
+        elif kind == "llm":
+            stages = [("checkout", s_checkout), ("import", s_import), ("render", s_probe)]
         i = 0
         try:
             while i < len(stages):

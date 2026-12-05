@@ -8,6 +8,7 @@ the development checkout.
     hr_jobs.py shots NAME --at 3,4.5 [--res 1280x720] [--tag m5] -- <game args...>
     hr_jobs.py bench [--tag rtx]              # the standard 30 s benchmark (same as hr_worker.py --bench)
     hr_jobs.py probe [--tag rtx]              # read-only hardware report (tools/local_llm_probe.py) -> probe.json
+    hr_jobs.py llm TASK.json [--tag rtx]      # a task for the PC's local model; result.json, answer.md / change.patch
     hr_jobs.py status [--open]               # every job (or only the unfinished ones): queued / CLAIMED / STALE /
                                              # DONE / CANCELLED, then each worker's last heartbeat, stage and progress
     hr_jobs.py next [N]                      # the next N jobs (default 15) in the order the workers take them
@@ -322,6 +323,11 @@ def main():
         # instead of leaving the game's window open for the 30-minute limit, which happened on 2026-12-04)
         submit({"name": "hw_probe", "kind": "probe", "tag": o.tag, "sha": o.sha, "priority": 5,
                 "godot_args": ["--quit-after", "30"]})
+    elif o.cmd == "llm":
+        # a task for the PC's local model (tools/hr_llm.py): NAME is a task file, e.g. tools/llm_tasks/b6_contact_sheet.json
+        t = json.loads(Path(o.name).read_text(encoding="utf-8"))
+        submit({"name": "llm_" + t["id"], "kind": "llm", "task": t, "tag": o.tag, "sha": o.sha, "priority": o.priority or 3,
+                "timeout": int(t.get("timeout", 2400)), "godot_args": ["--quit-after", "30"]})
     elif o.cmd == "status":
         status(o.open)
     elif o.cmd == "next":

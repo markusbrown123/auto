@@ -1,0 +1,88 @@
+== integration
+  ok    road: the remark takes no touches and sits above the cards
+  ok    road: a remark still being made is not yet counted as heard
+  ok    road: choosing a way ends the remark, and it will be said another time
+  ok    an ordinary line is back at the foot of the screen
+  ok    road: a remark heard to its end is not repeated
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    the Witness's first scene cuts between 4 set-ups (7 cuts: ["hatch", "instrument", "knight", "instrument", "knight", "instrument", "pair", "pair"])
+  ok    pouch: found once and paid
+  ok    pouch: the same one pays nothing a second time
+  ok    pouch (O7): after a defeat the pouch already taken has not come back (0 here, 1 before)
+  ok    pouch (O7): it lies where it lay before the defeat (the seed has no death count in it)
+  ok    save version 5: a new journey has no road in progress and no pouches taken
+  ok    road (O5): the stop reached is in the save
+  ok    road (O5): Continue stands the knight at that stop with the health they had, and gives nothing
+  ok    road (O5): the router's Continue opens the road at stop 3, not the sanctuary
+  ok    road: a defeat ends the road in the save too (the route resets, as it always has)
+  ok    road: turning back leaves no road to resume
+  ok    save_v3: brought to version 5 with no road and no pouches taken, nothing else changed
+  ok    save_v4 (fixture): a road in progress and its taken pouches are read back whole
+  ok    save_v4: pouch indexes are whole numbers again after JSON
+  ok    save_v4: resumed at the gate passage, its first pouch already taken
+  ok    a road the data does not know is not resumed
+  ok    nor a stop the road does not have
+  ok    continuous: the road opens at the winch yard
+  ok    continuous: the knight stands at the anchor of the stop reached (run.stage)
+  ok    continuous: the sections either side are built, the hillside far behind is not ([3, 2, 4, 1])
+  ok    continuous: chests, the winch and the shrine stand in the place before they are used
+  ok    continuous: the knight walks to the winch and it can be pulled
+  ok    continuous: and the way on is offered
+  ok    continuous: the walk ends at the next stop
+  ok    continuous: the same screen and place, at the gate passage (nothing rebuilt, no fade)
+  ok    continuous: the stop reached is saved
+  ok    continuous: the murder hole is offered at the gate passage
+  ok    continuous: the knight goes in through the gap to the chest in the hidden room
+  ok    continuous: standing in the murder hole ((5.0, 5.7, -163.4))
+  ok    continuous: inside the murder hole the camera is in the room with the knight, not behind the jamb
+  ok    continuous: out of the room and back to the passage's mouth, where its holder still stands
+  ok    continuous: and the only way on now is through them (["The Gate Passage"])
+  ok    continuous: down the passage to the chapel
+  ok    continuous: the yard far behind has been freed ([1])
+  ok    continuous: the chapel is a checkpoint, passed
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  FAIL  continuous: Retry stands the knight at the checkpoint's anchor (false <null> 6 )
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    continuous: Continue stands the knight at the anchor of the stop saved
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+  ok    continuous: Turn Back leaves for the sanctuary
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:265)
+ERROR: Parameter "material" is null.
+integration: FAIL

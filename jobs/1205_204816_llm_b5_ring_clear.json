@@ -1,0 +1,47 @@
+{
+ "name": "llm_b5_ring_clear",
+ "kind": "llm",
+ "task": {
+  "id": "b5_ring_clear",
+  "mode": "edit",
+  "edit": [
+   "src/ui/duel_hud.gd"
+  ],
+  "context": [
+   "src/ui/duel_hud.gd:212-285"
+  ],
+  "task": "In class Struggle, _draw(): in the `if at.x >= 0.0:` branch the TAP ring's centre is clamped to be at least `r + 70.0` from the top of the screen, which lets the ring touch the 'BLADES LOCKED' caption drawn at the top. Change only that minimum so the ring's outer edge (radius r + 12) stays at least 100 px below the top: use `r + 112.0`. Nothing else changes.",
+  "checks": [
+   {
+    "cmd": [
+     "{godot}",
+     "--headless",
+     "--path",
+     ".",
+     "--import"
+    ],
+    "timeout": 900
+   },
+   {
+    "cmd": [
+     "{godot}",
+     "--headless",
+     "--path",
+     ".",
+     "res://tests/tests.tscn"
+    ],
+    "timeout": 1200
+   }
+  ],
+  "num_ctx": 16384,
+  "reply": "func"
+ },
+ "tag": "rtx",
+ "sha": "cafc68163373c549a3d4559d8e08e7735aaba268",
+ "priority": 3,
+ "timeout": 2400,
+ "godot_args": [
+  "--quit-after",
+  "30"
+ ]
+}

@@ -555,6 +555,10 @@ class Worker:
         git("fetch", "-q", "origin", DEV, cwd=self.repo, timeout=timeout)
         git("-c", "advice.detachedHead=false", "checkout", "-q", "--force", sha or ("origin/" + DEV), cwd=self.repo, timeout=timeout)
         git("clean", "-q", "-fd", "hollow-reign/src", "hollow-reign/assets", "hollow-reign/data", cwd=self.repo, timeout=timeout)
+        # only code already on the development branch runs here (pushing there needs write access to the repository):
+        # a job naming any other commit is refused
+        if git("merge-base", "--is-ancestor", "HEAD", "origin/" + DEV, cwd=self.repo, check=False).returncode != 0:
+            raise RuntimeError("refused: %s is not on the development branch" % (sha or "HEAD"))
         return git("rev-parse", "HEAD", cwd=self.repo).stdout.strip()
 
     def godot_cmd(self, spec, extra):
@@ -850,17 +854,38 @@ class Worker:
             if kind == "probe":
                 cmd, name, lim_s = [sys.executable, str(game / "tools" / "local_llm_probe.py")], "probe.json", 180
             else:
-                (tmp / "task.json").write_text(json.dumps(spec.get("task", {})), encoding="utf-8")
-                cmd = [sys.executable, str(game / "tools" / "hr_llm.py"), str(tmp / "task.json"), str(out), self.o.godot]
-                name, lim_s = "", int(spec.get("timeout") or 2400)
-            r = subprocess.run(cmd, cwd=str(game), capture_output=True, text=True, timeout=lim_s)
+                # the task is read from the development branch (tools/llm_tasks/<id>.json), never from the queue, and
+                # run in its own working copy with a bare environment: no home folder, app data or credentials
+                tid = re.sub(r"[^a-z0-9_]", "", str(spec.get("task", {}).get("id", "")).lower())
+                ws = self.root / "llm_ws"
+                if not (ws / ".git").exists():
+                    git("worktree", "add", "-f", "--detach", str(ws), "HEAD", cwd=self.repo)
+                git("-c", "advice.detachedHead=false", "checkout", "-q", "--force", meta["commit"], cwd=ws)
+                git("clean", "-q", "-fd", "--", "hollow-reign/tools", "hollow-reign/tests", "hollow-reign/src", cwd=ws, check=False)
+                wgame = ws / "hollow-reign"
+                task = wgame / "tools" / "llm_tasks" / (tid + ".json")
+                if not tid or not task.exists():
+                    raise StageError("render", "error", "refused: no task file tools/llm_tasks/%s.json on the branch" % tid, retry=False)
+                box = self.root / "llm_box"
+                for d in ("home", "tmp", "appdata", "local"):
+                    (box / d).mkdir(parents=True, exist_ok=True)
+                env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "COMSPEC", "PATHEXT", "NUMBER_OF_PROCESSORS",
+                                                  "PROCESSOR_ARCHITECTURE", "OS", "WINDIR") if k in os.environ}
+                env.update({"HOME": str(box / "home"), "USERPROFILE": str(box / "home"), "TEMP": str(box / "tmp"),
+                            "TMP": str(box / "tmp"), "APPDATA": str(box / "appdata"), "LOCALAPPDATA": str(box / "local"),
+                            "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0", "PYTHONNOUSERSITE": "1"})
+                cmd = [sys.executable, "-I", str(game / "tools" / "hr_llm.py"), str(task), str(out), self.o.godot]
+                name, lim_s, game_cwd = "", int(spec.get("timeout") or 2400), wgame
+            r = subprocess.run(cmd, cwd=str(game_cwd if kind == "llm" else game), capture_output=True, text=True,
+                               timeout=lim_s, env=env if kind == "llm" else None)
             if name:
                 (out / name).write_text(scrub(r.stdout or "{}"), encoding="utf-8")
             for f in out.glob("*.*"):
                 if f.suffix in (".json", ".txt", ".md", ".patch", ".py", ".gd"):
                     f.write_text(scrub(f.read_text(encoding="utf-8", errors="replace")), encoding="utf-8")
-            git("checkout", "-q", "--", ".", cwd=self.repo, check=False)     # the model's edits never stay
-            git("clean", "-q", "-fd", "--", "hollow-reign/tools", "hollow-reign/tests", "hollow-reign/src", cwd=self.repo, check=False)
+            if kind == "llm":           # the model's edits never stay
+                git("checkout", "-q", "--force", "--", ".", cwd=self.root / "llm_ws", check=False)
+                git("clean", "-q", "-fd", "--", "hollow-reign/tools", "hollow-reign/tests", "hollow-reign/src", cwd=self.root / "llm_ws", check=False)
             if r.returncode != 0:
                 raise StageError("render", "exit_code", scrub(r.stderr or "")[-600:], retry=False)
 

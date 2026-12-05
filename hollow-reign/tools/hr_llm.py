@@ -27,6 +27,18 @@ FORMAT = ("\n\nReply with each changed file IN FULL, nothing else, exactly like:
           "...the whole file...\n>>>END\nOnly these files may be written: %s")
 
 
+# generated code is refused before it runs if it reaches for the network, the user's files, credentials or the system
+DENY = re.compile(r"\b(socket|urllib|http\.client|requests|ftplib|smtplib|paramiko|winreg|ctypes|_winapi|os\.environ|getenv|"
+                  r"expanduser|Path\.home|USERPROFILE|APPDATA|\.ssh|credential|keyring|OS\.execute|OS\.shell_open|"
+                  r"OS\.create_process|HTTPRequest|HTTPClient|StreamPeerTCP|PacketPeerUDP|os\.system|rmtree|os\.remove|"
+                  r"unlink|DirAccess\.remove|eval\(|exec\()")
+
+
+def refused(text):
+    m = DENY.search(text)
+    return m.group(0) if m else ""
+
+
 def api(path, body=None, timeout=1800):
     req = urllib.request.Request(URL + path, data=json.dumps(body).encode() if body is not None else None,
                                  headers={"Content-Type": "application/json"})
@@ -133,6 +145,8 @@ def main():
         return ctxtest(spec, out)
     edit = spec.get("edit", [])
     if spec.get("base_sha"):        # the task starts from an older version of the files it edits (a bug since fixed)
+        if subprocess.run(["git", "merge-base", "--is-ancestor", spec["base_sha"], "HEAD"]).returncode != 0:
+            raise SystemExit("refused: base_sha is not in this branch's history")
         subprocess.run(["git", "checkout", spec["base_sha"], "--", *edit], check=True)
     fmt = (FUNC_FORMAT if spec.get("reply") == "func" else FORMAT) % ", ".join(edit)
     prompt = ctx_text(spec) + "\n\n## Task\n" + spec["task"] + (fmt if spec.get("mode") == "edit" else "")
@@ -161,8 +175,13 @@ def main():
             if f in edit:
                 os.makedirs(os.path.dirname(f) or ".", exist_ok=True)
                 open(f, "w", encoding="utf-8", newline="\n").write(body.rstrip("\n") + "\n")
-        ok, log = (False, [{"error": "no file in the reply" if not files else "files outside the allowed list: %s" % bad}]) \
-            if not files or bad else run_checks(spec, godot)
+        why = refused(reply) if spec.get("reply") == "func" else refused("\n".join(b for _, b in files))
+        if why:
+            ok, log = False, [{"error": "refused before running: the code uses %s (network, personal files, credentials "
+                                         "or system calls are not allowed)" % why}]
+        else:
+            ok, log = (False, [{"error": "no file in the reply" if not files else "files outside the allowed list: %s" % bad}]) \
+                if not files or bad else run_checks(spec, godot)
         m.update({"checks": log, "ok": ok})
         res["attempts"].append(m)
         if ok:

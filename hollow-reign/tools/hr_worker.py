@@ -452,6 +452,8 @@ class Worker:
         try:
             self.sync_queue()
             d = {"worker": self.o.name, "host": self.host, "version": SELF_HASH[:10], "updated_utc": utc_now()}
+            if getattr(self, "rejected", None):
+                d["rejected_update"] = self.rejected
             d.update({k: v for k, v in self.hb.items() if v is not None})
             (self.queue / "workers").mkdir(exist_ok=True)
             (self.queue / "workers" / (self.o.name + ".json")).write_text(json.dumps(d, indent=1), encoding="utf-8")
@@ -1069,6 +1071,7 @@ class Worker:
             say("A NEW WORKER VERSION (%s) FAILED ITS SELF-CHECK AND WAS NOT INSTALLED. Still running the old one. "
                 "Tell Claude:\n%s" % (h[:10], scrub(why)))
             self.hb["rejected_update"] = h[:10]
+            self.rejected = {"version": h[:10], "why": scrub(why)[-400:]}      # kept in every heartbeat from now on
             return
         shutil.copy(str(here), str(here.parent / "hr_worker_prev.py"))
         here.write_bytes(r.stdout)

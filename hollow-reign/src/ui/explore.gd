@@ -1330,6 +1330,8 @@ var _in_duel := false             # this screen is held under a duel fought wher
 var _meet_cam := false            # the camera is watching a meeting, not following the walk
 var _meet_foe: Node3D
 var _shake := 0.0
+var _room_exit_t := 0.0            # seconds the follow camera glides out of a room before it may cut to a clear place
+var _exit_gate := {}               # the doorway the lens passes out through after a room ("at", "t"), camera only
 var _room := {}                   # the authored camera of a room the knight is in (guardhouse, murder hole)
 var _reach: RouteKit.Reach
 
@@ -1827,6 +1829,14 @@ func _open_side(yaw: float) -> float:
 func _route_cam() -> void:
 	var rig := backdrop.rig
 	var dt := get_process_delta_time()
+	if not _exit_gate.is_empty():
+		_exit_gate.t = float(_exit_gate.t) - dt
+		if backdrop.cam and backdrop.cam.global_position.distance_to(_exit_gate.at) > 0.7 and float(_exit_gate.t) > 0.0:
+			backdrop.cam_speed = 4.0
+			backdrop.move_camera(_exit_gate.at, rig.position + Vector3(0, 1.25, 0))
+			return
+		_exit_gate = {}
+		_room_exit_t = 1.2
 	if _cam_off != 0.0 and _shot_ok(rig.rotation.y + _cam_off * 0.5):
 		_cam_off = move_toward(_cam_off, 0.0, dt * 0.9)      # (round behind again as soon as there is room there)
 	var behind := rig.rotation.y + _cam_off
@@ -1894,7 +1904,8 @@ func _route_cam() -> void:
 		backdrop.cam_speed = 7.0 if _cam_pull > 0.8 else 24.0
 	# where the lens, still gliding, has already gone behind a wall (rounding a corner), it cuts to the clear place
 	# instead of sliding along inside the wall (a full frame of stone: PT03 winch gate)
-	if not _snap_cam and backdrop.cam and not CamFollow.sight_clear(rig, [head], backdrop.cam.global_position) \
+	_room_exit_t -= get_process_delta_time()
+	if not _snap_cam and _room_exit_t <= 0.0 and backdrop.cam and not CamFollow.sight_clear(rig, [head], backdrop.cam.global_position) \
 			and CamFollow.sight_clear(rig, [head], eye):
 		_snap_cam = true
 	backdrop.move_camera(eye, look, _snap_cam)
@@ -2197,7 +2208,16 @@ func _room_cam_tick() -> void:
 		var look: Vector3 = chest.lerp(_room.look, 0.25 if not _walk.is_empty() else 0.6)
 		backdrop.cam_fov = 54.0
 		backdrop.cam_speed = 3.0
-		backdrop.move_camera(_room.eye, look, first)
+		# (in through the doorway itself, then on to the corner: the straight glide from the road went through the jamb)
+		var gate_in := Vector3(door.x, rig.position.y + 1.7, door.z) - inward * 0.2
+		_room["gate_in_t"] = float(_room.get("gate_in_t", 0.0)) + get_process_delta_time()
+		if not bool(_room.get("gated", false)):
+			if backdrop.cam and backdrop.cam.global_position.distance_to(gate_in) > 0.7 and float(_room.gate_in_t) < 1.5:
+				backdrop.cam_speed = 4.0
+				backdrop.move_camera(gate_in, look)
+				return
+			_room["gated"] = true
+		backdrop.move_camera(_room.eye, look)
 		return
 	if bool(_room.get("in", false)):
 		# on the way out: the room's camera watches them go through the door for as long as it can see them (the
@@ -2207,11 +2227,15 @@ func _room_cam_tick() -> void:
 		if out < 2.4 and CamFollow.sight_clear(rig, [head, rig.position + Vector3(0, 1.0 * rig.scale.y, 0)], _room.eye):
 			backdrop.move_camera(_room.eye, rig.position + Vector3(0, 1.25, 0))
 			return
+		# (a straight glide from the corner to the road's camera goes through the wall beside the door, or is cut
+		# short by the wall guard: the lens goes out through the doorway itself first, then the follow camera has it)
+		# (the room itself is left at once as before, the road's logic reads it; only the lens takes the doorway)
+		_exit_gate = {"at": Vector3(door.x, rig.position.y + 1.7, door.z) - inward * 0.2, "t": 1.5}
 		_room = {}
 		_cam_off = _open_side(rig.rotation.y)
 		_cam_yaw = rig.rotation.y + _cam_off
 		_cam_pull = 1.0
-		_snap_cam = true
+		_room_exit_t = 1.2
 		return
 	if not _walk.is_empty():
 		_route_cam()

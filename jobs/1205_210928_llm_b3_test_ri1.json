@@ -1,0 +1,38 @@
+{
+ "name": "llm_b3_test_ri1",
+ "kind": "llm",
+ "task": {
+  "id": "b3_test_ri1",
+  "mode": "edit",
+  "edit": [
+   "tests/ri1_guard.gd"
+  ],
+  "context": [
+   "src/ui/explore.gd:710-730"
+  ],
+  "task": "Write tests/ri1_guard.gd, a Godot 4 command-line test run as `godot --headless --path . -s res://tests/ri1_guard.gd`. It must `extends SceneTree` and do its work in `func _initialize() -> void:`. Create `var e := Explore.new()` (do not add it to the tree), set `e._using = true`, call `e._interact({}, 0)`: with the guard it returns at once without touching `e.layer` (which is null). Then print exactly `ri1: PASS`, free e, and call `quit(0)`. If e.layer was touched an error is raised and the line is never printed.",
+  "checks": [
+   {
+    "cmd": [
+     "{godot}",
+     "--headless",
+     "--path",
+     ".",
+     "-s",
+     "res://tests/ri1_guard.gd"
+    ],
+    "expect": "ri1: PASS",
+    "timeout": 300
+   }
+  ],
+  "num_ctx": 16384
+ },
+ "tag": "rtx",
+ "sha": "20aabcf7eb00ebc20b1c8ee27e638fbe69ecf755",
+ "priority": 3,
+ "timeout": 2400,
+ "godot_args": [
+  "--quit-after",
+  "30"
+ ]
+}

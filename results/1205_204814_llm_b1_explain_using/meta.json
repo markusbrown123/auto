@@ -1,0 +1,10 @@
+{
+ "id": "1205_204814_llm_b1_explain_using",
+ "ok": false,
+ "cancelled": true,
+ "stage": "queue",
+ "reason": "cancelled",
+ "error": "cancelled by the coordinator: requeued at 20aabcf (safety)",
+ "was": "queued",
+ "finished_utc": "2026-12-05T21:09:13Z"
+}

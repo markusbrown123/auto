@@ -1,0 +1,28 @@
+{
+ "id": "1205_210921_llm_b4_log",
+ "name": "llm_b4_log",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "llm",
+ "method": "mobile",
+ "priority": 3,
+ "started_utc": "2026-12-05T21:18:55Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 2400,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "20aabcf7eb00ebc20b1c8ee27e638fbe69ecf755",
+ "import_s": 215.4,
+ "render_s": 8.2,
+ "godot_rc": 0,
+ "ok": true,
+ "attempts": 1,
+ "total_s": 224.9,
+ "finished_utc": "2026-12-05T21:22:40Z"
+}

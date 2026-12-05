@@ -1,0 +1,120 @@
+diff --git a/hollow-reign/src/combat/cam_director.gd b/hollow-reign/src/combat/cam_director.gd
+index 30b938f..ea29799 100644
+--- a/hollow-reign/src/combat/cam_director.gd
++++ b/hollow-reign/src/combat/cam_director.gd
+@@ -175,6 +175,8 @@ func update(delta: float, trauma: float, clock: float) -> void:
+ 		_pos.x = clampf(fx, minf(_pos.x, maxf(pos.x, was_x)), maxf(_pos.x, minf(pos.x, was_x))) if signf(fx - _pos.x) == signf(pos.x - _pos.x) else _pos.x
+ 	_look = _look.lerp(look, k)
+ 	_roll = lerpf(_roll, float(s.get("roll", 0.0)), k)
++	cam.fov -= _wall_dfov      # (the wall test's widening, taken off to ease the shot's own fov, put back below)
++	_wall_dfov = 0.0
+ 	cam.fov = lerpf(cam.fov, float(s.fov), k)
+ 	var at := _pos
+ 	if _moving():
+@@ -199,6 +201,8 @@ func update(delta: float, trauma: float, clock: float) -> void:
+ 	if flat.length() > ARENA_R:
+ 		flat = flat.normalized() * ARENA_R
+ 	wp = Vector3(flat.x, maxf(wp.y, MIN_Y), flat.y)
++	if _duel_lens() and duel.stage == Duel.Stage.FIGHT:
++		wp = _wall(wp, turn, delta)
+ 	var shake := trauma * trauma * float(Game.settings.shake)
+ 	var off := Vector3(_noise.get_noise_2d(clock * 60.0, 0.0), _noise.get_noise_2d(0.0, clock * 60.0), 0) * 0.16 * shake
+ 	cam.position = wp + off
+@@ -740,6 +744,97 @@ var _bear := 0.0              # degrees, eased
+ var _fwd := Vector3.ZERO      # the view's direction as last drawn (world)
+ var turn_now := 0.0           # degrees a second the view turned this frame (before any shake)
+ 
++## The wall test (the duel lens only). Nothing here has colliders, so the rays go against the drawn meshes within 12 m of the
++## duel (the kit's pieces, rocks and rubble, and its invisible `KitSolid` boxes), their upright faces only, gathered once a fight. From a
++## point between the fighters at chest height to the wanted lens: if stone is in the way the lens is drawn in along the
++## ray to `WALL_MARGIN` in front of it (never nearer the fighters than `WALL_MIN`) and the field of view opens to keep
++## them in frame. The draw-in goes in at `WALL_IN` and comes out at `WALL_OUT` a second, so it never snaps; the view's
++## own turn clamp then follows the new position. Without the fortress kit there is nothing to hit and nothing changes.
++const WALL_H := 1.2           # metres up: where the ray starts
++const WALL_MARGIN := 0.45     # metres in front of the stone
++const WALL_MIN := 1.7         # metres: the nearest the lens is drawn in to the fighters
++const WALL_IN := 14.0          # 1/s
++const WALL_OUT := 1.2         # 1/s
++var _wall_tris := PackedVector3Array()
++var _wall_ready := false
++var _wall_grid := {}          # 2 m cells -> the triangles in them
++var _wall_f := 1.0            # the share of the way out to the wanted lens that is kept
++var _wall_dfov := 0.0
++
++func _wall_load() -> void:
++	_wall_ready = true
++	if duel.place.is_empty() or not duel.is_inside_tree():
++		return
++	var xf: Transform3D = duel.place.xf
++	var inv := xf.affine_inverse()
++	var box := AABB(xf.origin - Vector3(12, 12, 12), Vector3(24, 24, 24))
++	for n: Node in duel.get_tree().root.find_children("*", "MeshInstance3D", true, false):
++		var mi := n as MeshInstance3D
++		if mi == null or mi.mesh == null or duel.is_ancestor_of(mi):
++			continue
++		var nm := str(mi.name)
++		if nm != "KitSolid" and (not mi.is_visible_in_tree() or nm.ends_with("_sh") or nm.contains("_lod")):
++			continue
++		var g := mi.global_transform
++		var bb := g * mi.get_aabb()
++		if not bb.intersects(box) or (nm != "KitSolid" and bb.size.length() > 60.0):
++			continue
++		var f := mi.mesh.get_faces()
++		for i: int in f.size() / 3:
++			var a := inv * (g * f[i * 3])
++			var b := inv * (g * f[i * 3 + 1])
++			var c := inv * (g * f[i * 3 + 2])
++			if minf(a.x, minf(b.x, c.x)) > 8.0 or maxf(a.x, maxf(b.x, c.x)) < -8.0 or minf(a.z, minf(b.z, c.z)) > 8.0 or maxf(a.z, maxf(b.z, c.z)) < -8.0:
++				continue
++			if absf((c - a).cross(b - a).normalized().y) > 0.8:      # (floors and ledges' tops are not walls)
++				continue
++			var k := _wall_tris.size() / 3
++			_wall_tris.append(a)
++			_wall_tris.append(b)
++			_wall_tris.append(c)
++			for cx: int in range(floori(minf(a.x, minf(b.x, c.x)) / 2.0), floori(maxf(a.x, maxf(b.x, c.x)) / 2.0) + 1):
++				for cz: int in range(floori(minf(a.z, minf(b.z, c.z)) / 2.0), floori(maxf(a.z, maxf(b.z, c.z)) / 2.0) + 1):
++					var key := Vector2i(cx, cz)
++					if not _wall_grid.has(key):
++						_wall_grid[key] = PackedInt32Array()
++					(_wall_grid[key] as PackedInt32Array).append(k)
++	if OS.get_cmdline_user_args().has("--lenslog"):
++		print("WALL %d triangles" % (_wall_tris.size() / 3))
++
++func _wall(wp: Vector3, turn: Basis, delta: float) -> Vector3:
++	if not _wall_ready:
++		_wall_load()
++	if _wall_tris.is_empty():
++		return wp
++	# (kept in the duel's own frame: the triangles were brought into it)
++	var o := turn * _mid(0.0) + Vector3(0, WALL_H, 0)
++	var full := o.distance_to(wp)
++	var want := 1.0
++	if full > 0.01:
++		var hit := Vector3.INF
++		var seen := {}
++		for cx: int in range(floori(minf(o.x, wp.x) / 2.0), floori(maxf(o.x, wp.x) / 2.0) + 1):
++			for cz: int in range(floori(minf(o.z, wp.z) / 2.0), floori(maxf(o.z, wp.z) / 2.0) + 1):
++				for i: int in (_wall_grid.get(Vector2i(cx, cz), PackedInt32Array()) as PackedInt32Array):
++					if seen.has(i):
++						continue
++					seen[i] = true
++					var h: Variant = Geometry3D.segment_intersects_triangle(o, wp, _wall_tris[i * 3], _wall_tris[i * 3 + 1], _wall_tris[i * 3 + 2])
++					if h != null and (hit == Vector3.INF or o.distance_squared_to(h) < o.distance_squared_to(hit)):
++						hit = h
++		if hit != Vector3.INF:
++			want = clampf((o.distance_to(hit) - WALL_MARGIN) / full, minf(WALL_MIN / full, 1.0), 1.0)
++	_wall_f = lerpf(_wall_f, want, 1.0 - exp(-delta * (WALL_IN if want < _wall_f else WALL_OUT)))
++	if _wall_f > 0.999 and want >= 1.0:
++		_wall_f = 1.0
++	if _wall_f >= 1.0:
++		return wp
++	# (in closer, the picture opens by as much as the distance shrank, to the lens's widest)
++	var t := tan(deg_to_rad(cam.fov) * 0.5) / _wall_f
++	_wall_dfov = clampf(rad_to_deg(2.0 * atan(t)), cam.fov, 70.0) - cam.fov
++	cam.fov += _wall_dfov
++	return o.lerp(wp, _wall_f)
++
+ func _duel_lens() -> bool:
+ 	return FighterRig.feel and FighterRig.owned and not old_roll and not old_lens and (duel.player_rig is FighterRig) and (duel.foe_rig is FighterRig)
+ 

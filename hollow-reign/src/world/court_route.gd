@@ -118,7 +118,7 @@ static func encounter(stage: int, foe_id: String = "") -> Dictionary:
 	var out := e.duplicate()
 	out.erase("by_foe")
 	if out.has("kit_meet"):
-		if WorldKit.on() and WorldKit.available():
+		if WorldKit.on() and WorldKit.available() and not OS.get_cmdline_user_args().has("--oldmeet"):      # (dev: --oldmeet films the old place)
 			out.meet = out.kit_meet
 		out.erase("kit_meet")
 	if foe_id != "" and (e.get("by_foe", {}) as Dictionary).has(foe_id):

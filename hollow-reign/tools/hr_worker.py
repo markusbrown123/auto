@@ -1055,7 +1055,7 @@ class Worker:
             return
         h = hashlib.sha1(r.stdout).hexdigest()
         here = Path(__file__).resolve()
-        bad = here.parent / "rejected.txt"
+        bad = here.parent / "rejected.txt"     # a version rejected once is never retried: a one-off failure needs a new version
         if bad.exists() and h in bad.read_text():
             return
         new = here.parent / "hr_worker_new.py"

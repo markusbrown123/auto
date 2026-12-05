@@ -1,0 +1,51 @@
+{
+ "name": "llm_b2_fix_ri1",
+ "kind": "llm",
+ "task": {
+  "id": "b2_fix_ri1",
+  "mode": "edit",
+  "base_sha": "103d566~1",
+  "edit": [
+   "src/ui/explore.gd"
+  ],
+  "context": [
+   "src/ui/explore.gd:700-770",
+   "src/ui/explore.gd:880-905"
+  ],
+  "task": "Bug: Explore._interact can be entered a second time for the same stop while the first use (a chest, the winch, a shrine) is still running; the second use frees the knight's Reach node under the first, giving SCRIPT ERRORs. Fix it with the smallest change: a member `var _using := false`; at the start of _interact return if _using, else set it true; clear it in the Onward callback of Overlays.message in _resolve, and in _open_stop. Also connect the action button's pressed handler with CONNECT_ONE_SHOT.",
+  "checks": [
+   {
+    "cmd": [
+     "{godot}",
+     "--headless",
+     "--path",
+     ".",
+     "--import"
+    ],
+    "timeout": 900
+   },
+   {
+    "cmd": [
+     "{godot}",
+     "--headless",
+     "--path",
+     ".",
+     "res://tests/integration.tscn"
+    ],
+    "expect": "integration: PASS",
+    "timeout": 1500
+   }
+  ],
+  "timeout": 3000,
+  "num_ctx": 16384,
+  "reply": "func"
+ },
+ "tag": "rtx",
+ "sha": "cafc68163373c549a3d4559d8e08e7735aaba268",
+ "priority": 3,
+ "timeout": 3000,
+ "godot_args": [
+  "--quit-after",
+  "30"
+ ]
+}

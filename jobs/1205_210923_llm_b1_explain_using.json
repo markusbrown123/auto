@@ -1,0 +1,22 @@
+{
+ "name": "llm_b1_explain_using",
+ "kind": "llm",
+ "task": {
+  "id": "b1_explain_using",
+  "mode": "answer",
+  "context": [
+   "src/ui/explore.gd:686-790",
+   "src/ui/explore.gd:856-910"
+  ],
+  "task": "Explain, in under 200 words, how Explore._choose, _interact and _resolve work together when the player chooses a chest, the winch or a shrine, and exactly what the _using flag prevents and where it is cleared. Name the functions and lines you rely on. Do not guess beyond the code shown.",
+  "num_ctx": 16384
+ },
+ "tag": "rtx",
+ "sha": "20aabcf7eb00ebc20b1c8ee27e638fbe69ecf755",
+ "priority": 3,
+ "timeout": 2400,
+ "godot_args": [
+  "--quit-after",
+  "30"
+ ]
+}

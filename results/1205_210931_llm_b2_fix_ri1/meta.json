@@ -1,0 +1,28 @@
+{
+ "id": "1205_210931_llm_b2_fix_ri1",
+ "name": "llm_b2_fix_ri1",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "llm",
+ "method": "mobile",
+ "priority": 3,
+ "started_utc": "2026-12-05T21:34:45Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 3000,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "20aabcf7eb00ebc20b1c8ee27e638fbe69ecf755",
+ "import_s": 205.8,
+ "render_s": 7.4,
+ "godot_rc": 0,
+ "ok": true,
+ "attempts": 1,
+ "total_s": 214.5,
+ "finished_utc": "2026-12-05T21:38:19Z"
+}

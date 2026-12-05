@@ -19,6 +19,11 @@ Rules: at most two in progress. Each entry: owner model, files, acceptance. Take
 7. When the owner's iPhone report arrives: read the performance reports, decide which switches become defaults
    (Opus, planning only).
 
+## Parked
+- Duel-lens wall test (cam_director.gd): Sonnet failed twice with a pull-in (7d85c4b, sheets and patch in
+  marketing/combat_feel_pass/duel_wall_*). Next approach: swing the bearing toward the open side as well as pulling
+  in. Low priority: the only arena seen blocked (gate fight) is fixed by `kit_meet`; film other arenas first.
+
 ## Waiting on the owner
 - iPhone playtest of `9c68a31` (`docs/IPHONE_BUILD_4.md`): deferred with the Mac (owner, 2026-12-04).
 - Narrative revisions (no narrative changes until then).

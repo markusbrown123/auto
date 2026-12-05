@@ -2,9 +2,9 @@
  "worker": "rtx",
  "host": "rtx (Windows AMD64)",
  "version": "1b1330a343",
- "updated_utc": "2026-12-05T23:41:12Z",
+ "updated_utc": "2026-12-05T23:56:19Z",
  "state": "idle",
  "last_job": "1205_210931_llm_b2_fix_ri1",
  "last_result": "ok",
- "rejected_update": "564f777dc0"
+ "rejected_update": "fbc4596028"
 }

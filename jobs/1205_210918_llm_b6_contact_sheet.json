@@ -1,0 +1,79 @@
+{
+ "name": "llm_b6_contact_sheet",
+ "kind": "llm",
+ "task": {
+  "id": "b6_contact_sheet",
+  "mode": "edit",
+  "edit": [
+   "tools/contact_sheet.py"
+  ],
+  "context": [],
+  "task": "Write tools/contact_sheet.py (Python 3.9+, standard library only, ffmpeg on PATH via subprocess). Usage: `python tools/contact_sheet.py VIDEO --from F --to T [--cols 6] [--tile 640x360] --out SHEET.jpg`. It takes frames F..T inclusive (0-based frame numbers) and tiles them left to right, top to bottom, cols per row, each scaled to the tile size, into one JPEG, using one ffmpeg command (select filter with between(n,F,T), scale, tile=COLSxROWS, -frames:v 1). Rows = ceil(count/cols). Exit code 0 on success; print the output path. `--help` works.",
+  "checks": [
+   {
+    "cmd": [
+     "{python}",
+     "-m",
+     "py_compile",
+     "tools/contact_sheet.py"
+    ]
+   },
+   {
+    "cmd": [
+     "{python}",
+     "tools/contact_sheet.py",
+     "--help"
+    ]
+   },
+   {
+    "cmd": [
+     "ffmpeg",
+     "-y",
+     "-loglevel",
+     "error",
+     "-f",
+     "lavfi",
+     "-i",
+     "testsrc=size=320x180:rate=30",
+     "-t",
+     "2",
+     "_t.mp4"
+    ]
+   },
+   {
+    "cmd": [
+     "{python}",
+     "tools/contact_sheet.py",
+     "_t.mp4",
+     "--from",
+     "5",
+     "--to",
+     "16",
+     "--cols",
+     "4",
+     "--tile",
+     "160x90",
+     "--out",
+     "_t.jpg"
+    ]
+   },
+   {
+    "cmd": [
+     "{python}",
+     "-c",
+     "import os,struct;d=open('_t.jpg','rb').read();assert d[:2]==b'\\xff\\xd8' and len(d)>2000;print('sheet ok')"
+    ],
+    "expect": "sheet ok"
+   }
+  ],
+  "num_ctx": 16384
+ },
+ "tag": "rtx",
+ "sha": "20aabcf7eb00ebc20b1c8ee27e638fbe69ecf755",
+ "priority": 3,
+ "timeout": 2400,
+ "godot_args": [
+  "--quit-after",
+  "30"
+ ]
+}

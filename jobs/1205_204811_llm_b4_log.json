@@ -1,0 +1,21 @@
+{
+ "name": "llm_b4_log",
+ "kind": "llm",
+ "task": {
+  "id": "b4_log",
+  "mode": "answer",
+  "context": [
+   "tools/llm_tasks/fixtures/integration_one_fail.log"
+  ],
+  "task": "This is the output of one test suite. In at most 5 lines: which suite, which check failed (quote its name), what values it printed, and which earlier checks passed just before it that narrow down the cause. No speculation beyond the log.",
+  "num_ctx": 16384
+ },
+ "tag": "rtx",
+ "sha": "cafc68163373c549a3d4559d8e08e7735aaba268",
+ "priority": 3,
+ "timeout": 2400,
+ "godot_args": [
+  "--quit-after",
+  "30"
+ ]
+}

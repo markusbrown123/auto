@@ -1,0 +1,28 @@
+{
+ "id": "1205_210923_llm_b1_explain_using",
+ "name": "llm_b1_explain_using",
+ "machine": "rtx (Windows AMD64)",
+ "godot": "4.6.stable.official.89cea1439",
+ "res": "1280x720",
+ "fps": 30,
+ "kind": "llm",
+ "method": "mobile",
+ "priority": 3,
+ "started_utc": "2026-12-05T21:22:59Z",
+ "limits_s": {
+  "checkout": 900,
+  "import": 600,
+  "texture_import": 900,
+  "render": 2400,
+  "encode": 120,
+  "upload": 600
+ },
+ "commit": "20aabcf7eb00ebc20b1c8ee27e638fbe69ecf755",
+ "import_s": 213.2,
+ "render_s": 7.5,
+ "godot_rc": 0,
+ "ok": true,
+ "attempts": 1,
+ "total_s": 221.9,
+ "finished_utc": "2026-12-05T21:26:41Z"
+}

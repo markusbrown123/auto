@@ -1101,13 +1101,13 @@ func _far_layer() -> void:
 	Future.spire(k, Vector3(-62, 18, -170), 60.0, 5.6, true, false, 0.4)
 	Future.spire(k, Vector3(-48, 14, -90), 34.0, 3.8, true, true, 1.1)
 	# the broken tether far out in the sea
-	var at := Vector3(240, SEA, -300)
+	# (v14: under the rebuilt fortress the tether stands out in the sea, twice as far and well to the side of the wall line
+	# (it is the story's landmark, kept), in the alloy's darker stone under kit_far's veil: at 240 m / 310 m off it read as a
+	# stray pale column standing on the north-east wall-head)
+	var at := Vector3(560, SEA, -330) if WorldKit.on() else Vector3(240, SEA, -300)
 	var y := 0.0
-	# (v14: under the rebuilt fortress the tether is left out: 310 m off over the north-east wall it read as a stray pale
-	# column, a pillar standing on the wall-head, whatever its tint)
-	var tether_parts: Array = [] if WorldKit.on() else [[10.0, 6.0, 90.0], [6.0, 3.6, 130.0], [3.6, 2.6, 120.0]]
-	for t: Array in tether_parts:
-		Highland._prism(k.pale(true), at + Vector3(0, y, 0), float(t[0]), float(t[1]), float(t[2]), 6, 0.3)
+	for t: Array in [[10.0, 6.0, 90.0], [6.0, 3.6, 130.0], [3.6, 2.6, 120.0]]:
+		Highland._prism(k.alloy(true) if WorldKit.on() else k.pale(true), at + Vector3(0, y, 0), float(t[0]), float(t[1]), float(t[2]), 6, 0.3)
 		y += float(t[2])
 		Highland._prism(k.alloy(true), at + Vector3(0, y - 1.0, 0), float(t[1]) * 1.2, float(t[1]) * 1.2, 2.0, 6, 0.3)
 	k.commit()

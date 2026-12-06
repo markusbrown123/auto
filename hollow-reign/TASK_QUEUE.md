@@ -8,6 +8,8 @@ Rules: at most two in progress. Each entry: owner model, files, acceptance. Take
 
 Done: World Builder v14 (22fa3b0, 12dca53): stair-foot light, engine bars, tether moved out to sea (kept: story
 landmark). RI2 guardhouse door camera (5fd7c67, fa58354): 6.5 m snap to 0.55 m a frame at 30 fps.
+Technology evaluation (`docs/TECH_EVALUATION.md`, lab abc21ea): Jolt, navigation, Effekseer and Terrain3D not adopted now
+(reasons and revisit conditions there). Terrain3D far-mountain backdrop waits for the iPhone test.
 
 ## Next (Sonnet unless noted)
 3. Combat leftovers from pass 12's report (CF43: recommended accept; the ring over BLADES LOCKED is local benchmark b5),
@@ -25,6 +27,7 @@ landmark). RI2 guardhouse door camera (5fd7c67, fa58354): 6.5 m snap to 0.55 m a
   in. Low priority: the only arena seen blocked (gate fight) is fixed by `kit_meet`; film other arenas first.
 
 ## Waiting on the owner
-- iPhone playtest of `9c68a31` (`docs/IPHONE_BUILD_4.md`): deferred with the Mac (owner, 2026-12-04).
+- iPhone playtest of `9c68a31` (`docs/IPHONE_BUILD_4.md`): deferred with the Mac (owner, 2026-12-04). When the Mac
+  returns, also build Terrain3D for iOS and test one region with its lightweight shader (`hollow-reign-lab/terrain3d/REPORT.md`).
 - Narrative revisions (no narrative changes until then).
 - `/usage` figures at the start of a session, for `USAGE_LOG.jsonl`.

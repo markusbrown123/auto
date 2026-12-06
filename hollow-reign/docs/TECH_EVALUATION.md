@@ -39,6 +39,26 @@ for Windows, Linux, macOS, iOS, Android, Web).
 (already budgeted for phones). Revisit only for one-off spectacles (a dragon's breath, a boss's signature attack) if an
 effects artist is engaged to author them in the Effekseer editor; then prototype one effect in the lab project first.
 
-## Terrain3D: prototype in progress
-Isolated lab project `hollow-reign-lab/terrain3d/` (its own `project.godot`; nothing added to `hollow-reign/`). The
-existing Highland headland and the fortress are untouched. Results and recommendation: `hollow-reign-lab/terrain3d/REPORT.md`.
+## Terrain3D: not adopted for Highland; candidate for a future large outdoor area
+Prototype in the isolated lab project `hollow-reign-lab/terrain3d/` (abc21ea; its own `project.godot`, nothing added to
+`hollow-reign/`). Built from source at 69699ff (Linux and Windows release libraries; iOS needs a Mac). Highland's own height
+field on its 4 m grid, plus a 6 x 5 km mountain massif and a sea cliff (30 regions, 2.9 MB), five texture layers from the
+game's textures, 43k instanced grass and heath cards and 160 crags with Highland's meshes. Full figures and the migration
+estimate: `hollow-reign-lab/terrain3d/REPORT.md`; sheet `contact_sheet.jpg` (rows road / overview / far, Highland | Terrain3D).
+
+| Measure (software rendering, relative only) | Highland (ours) | Terrain3D |
+|---|---|---|
+| Visual quality, same three cameras | tuned: tinted turf, laid road with kerb, surf, cloud shadow, sky, far hills | worse out of the box: heath cards solid blobs, road stair-stepped (1 control pixel per 4 m), mountains pale and spiky, no sky/surf |
+| Frame time (Compatibility GL) | 1075 / 612 / 997 ms | 1005 / 960 / 1072 ms (about equal) |
+| Draw calls / primitives | 72-93 / 214k-318k | 108-143 / 330k-409k (1.3-1.5x) |
+| Video memory | 59.6 MB | 100.5 MB (uncompressed textures; VRAM compression would cut it) |
+| Load to first frame | 4.8 s (in the game, autoloads included) | 1.6 s (lab) |
+| Disk | code only, no data | 2.9 MB regions, 7.2 MB textures, 4.9 MB (Linux) / 3.8 MB (Windows) library |
+| Mobile renderer | runs | **unverified**: its shader crashes the software Vulkan driver here; needs an iPhone test of the lightweight shader |
+| Effort | existing | lab 601 lines, about 1.5 h; migrating Highland about 7-10 days (custom shader, 1-2 m control maps, grass shader, gameplay height lookups, iOS build) |
+
+**Decision: not adopted for Highland.** Our terrain looks better for this 520 x 720 m headland, has no native dependency
+and is already tuned for phones. Terrain3D's real gain is scale: km of mountains and coast for almost no work. **Revisit**
+for a new large outdoor environment (a mountain pass, a coast road), only after an iPhone test of one region with the
+lightweight shader. A cheaper first step for "real mountains behind the headland" is a second, low-resolution Terrain3D
+node (16 m spacing) used only as distant scenery, leaving Highland's ground unchanged; that also waits for the iPhone test.

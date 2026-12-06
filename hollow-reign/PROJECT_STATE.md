@@ -27,6 +27,7 @@ Updated 2026-12-04. Branch `claude/hollow-reign-game-dev-srhrwr` of `markusbrown
 | Road interactions | RI1 winch double-use fixed | 103d566 |
 | Loading | the 30-min "stuck" window was the worker running the probe as a plain launch; loading now logs every stage, caps background loads at 30 s, shows "Still loading" after 15 s; PC launch reaches the title | c12eb29 |
 | Progression v2, revised Chapter I | behind switches; untouched since 2026-12-03 | — |
+| Technology evaluation | Jolt, navigation, Effekseer, Terrain3D: none adopted now; Terrain3D lab built and measured, far-mountain backdrop waits for an iPhone test (`docs/TECH_EVALUATION.md`) | 20ef474, abc21ea |
 | Narrative | frozen until the owner and Connor return revisions (snapshot at b3737fb) | — |
 | Character Builder | frozen | — |
 

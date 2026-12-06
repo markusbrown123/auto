@@ -1067,7 +1067,8 @@ static func barbican(route: CourtRoute, n: Node3D, k: Future.Kit) -> void:
 		route._lamp(n, Vector3(sx * 3.95, COURT + 3.0, -125.2), Color("#ffd9a0"), 1.2, 7.0)
 		# the braziers either side of the gate, burning (the old barbican's own, built by the route's kit)
 		Future.beacon(k, Vector3(sx * 5.7, COURT, -122.4), 2.5, sx * 20.0)
-		route._lamp(n, Vector3(sx * 5.7, COURT + 2.1, -122.4), Color(route.arena.theme.fire), 1.8, 8.0, true)
+		# (v14: the stair foot's first step glowed salmon: the fire's own red-orange on a near-grey step. A yellower, weaker light: firelit stone)
+		route._lamp(n, Vector3(sx * 5.7, COURT + 2.1, -122.4), Color("#ffbf78"), 1.35, 8.0, true)
 	# what fell from the east tower's head lies at its foot
 	_heap(s, "fort_thin_straight_04_rubble", Vector3(10.4, COURT, -123.6), 200.0, 0.55)
 	s.commit()
@@ -1126,14 +1127,14 @@ static func winch(route: CourtRoute, n: Node3D) -> void:
 	for z: float in [-143.0, -149.0, -155.0]:
 		s.add("hr_fort_pier", Vector3(12.0, YARD, z), -90.0)
 	s.shadows = false
-	s.add("hr_tech_seam_panel", Vector3(12.0, YARD, -146.0), -90.0)
-	s.add("hr_tech_junction", Vector3(12.0, YARD + 5.0, -146.0), -90.0)
-	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 5.0, -148.3), -90.0, 0.42)
-	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 5.0, -145.4), -90.0, 0.42)
-	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 3.9, -154.2), -90.0)
-	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 3.9, -142.2), -90.0, 1.0)
+	s.add("hr_tech_seam_panel", Vector3(12.0, YARD, -146.0), -90.0, 1.0, "fortress_engine")
+	s.add("hr_tech_junction", Vector3(12.0, YARD + 5.0, -146.0), -90.0, 1.0, "fortress_engine")
+	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 5.0, -148.3), -90.0, 0.42, "fortress_engine")
+	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 5.0, -145.4), -90.0, 0.42, "fortress_engine")
+	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 3.9, -154.2), -90.0, 1.0, "fortress_engine")
+	s.add("hr_tech_conduit_4m", Vector3(12.0, YARD + 3.9, -142.2), -90.0, 1.0, "fortress_engine")
 	s.shadows = true
-	s.add("hr_tech_engine_node", Vector3(8.8, YARD, -152.6), 20.0)
+	s.add("hr_tech_engine_node", Vector3(8.8, YARD, -152.6), 20.0, 1.0, "fortress_engine")
 	# north: the inner wall, its gatehouse, the towers at its ends
 	s.add("hr_fort_gatehouse", Vector3(0, YARD, -156.9))
 	s.shadows = false

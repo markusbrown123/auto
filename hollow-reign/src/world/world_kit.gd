@@ -155,6 +155,18 @@ static func material(slot: String, region: String = "fortress", world_uv: bool =
 				(dm as ShaderMaterial).set_shader_parameter("moss", float(mv) * 0.2)
 		_mats[key] = dm
 		return dm
+	if region == "fortress_engine":
+		# (v14) the engine in the winch yard: its housing was darkened in v13 and its light bars left at full glow (white
+		# strips on a weathered barrel). Same teal, a third of the light, a darker lens beneath it.
+		if slot != "kit_glow":
+			return material(slot, "fortress", world_uv)
+		var eg := StandardMaterial3D.new()
+		eg.albedo_color = Color(0.2, 0.26, 0.24)
+		eg.emission_enabled = true
+		eg.emission = Color(0.5, 0.82, 0.72)
+		eg.emission_energy_multiplier = 0.55
+		_mats[key] = eg
+		return eg
 	var reg: Dictionary = REGIONS.get(region, REGIONS.fortress)
 	var m: Material
 	if slot == "kit_glow":

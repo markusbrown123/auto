@@ -1103,7 +1103,10 @@ func _far_layer() -> void:
 	# the broken tether far out in the sea
 	var at := Vector3(240, SEA, -300)
 	var y := 0.0
-	for t: Array in [[10.0, 6.0, 90.0], [6.0, 3.6, 130.0], [3.6, 2.6, 120.0]]:
+	# (v14: under the rebuilt fortress the tether is left out: 310 m off over the north-east wall it read as a stray pale
+	# column, a pillar standing on the wall-head, whatever its tint)
+	var tether_parts: Array = [] if WorldKit.on() else [[10.0, 6.0, 90.0], [6.0, 3.6, 130.0], [3.6, 2.6, 120.0]]
+	for t: Array in tether_parts:
 		Highland._prism(k.pale(true), at + Vector3(0, y, 0), float(t[0]), float(t[1]), float(t[2]), 6, 0.3)
 		y += float(t[2])
 		Highland._prism(k.alloy(true), at + Vector3(0, y - 1.0, 0), float(t[1]) * 1.2, float(t[1]) * 1.2, 2.0, 6, 0.3)

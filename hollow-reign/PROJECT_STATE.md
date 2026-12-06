@@ -23,7 +23,7 @@ Updated 2026-12-04. Branch `claude/hollow-reign-game-dev-srhrwr` of `markusbrown
 | Line | State | Last commits |
 |---|---|---|
 | Combat feel (switch `combat_feel`) | passes 1-12 accepted (lock shot whole, small TAP ring above the blades; CF42 285→160; CF15 fixed in logs). Open: CF43, ring touches the BLADES LOCKED label, after strips for thrust/scabbard/greatsword | 54e0333, 890c4c3 |
-| Fortress / World Builder (switch `worldkit`) | v13 accepted (gate fight out of the piers, ravine, tints, doors); open: brazier-lit step, engine light bars, far column, guardhouse-door camera jump, duel camera has no wall test | 0e8c011 |
+| Fortress / World Builder (switch `worldkit`) | v13 accepted (gate fight out of the piers, ravine, tints, doors); v14 closed brazier-lit step, engine light bars, far column (WB section 20); open: duel camera has no wall test | 0e8c011 |
 | Road interactions | RI1 winch double-use fixed | 103d566 |
 | Loading | the 30-min "stuck" window was the worker running the probe as a plain launch; loading now logs every stage, caps background loads at 30 s, shows "Still loading" after 15 s; PC launch reaches the title | c12eb29 |
 | Progression v2, revised Chapter I | behind switches; untouched since 2026-12-03 | — |

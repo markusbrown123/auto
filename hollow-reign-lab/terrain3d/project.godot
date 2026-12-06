@@ -1,0 +1,22 @@
+; Hollow Reign terrain lab: Terrain3D prototype. Separate from the game; nothing here is used by it.
+config_version=5
+
+[application]
+config/name="HR Terrain3D Lab"
+run/main_scene="res://lab.tscn"
+config/features=PackedStringArray("4.6", "Mobile")
+config/icon="res://icon.svg"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+
+[editor_plugins]
+enabled=PackedStringArray()
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=2048
+anti_aliasing/quality/msaa_3d=1

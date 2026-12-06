@@ -1,0 +1,8 @@
+# built by ../../build_terrain3d.sh; only the release libraries (each under 15 MB) are committed
+bin/*debug*
+bin/*.obj
+bin/*.lib
+bin/*.exp
+bin/*.pdb
+# editor-only brush images (not needed to run); restored from the pinned source by build_terrain3d.sh
+brushes/

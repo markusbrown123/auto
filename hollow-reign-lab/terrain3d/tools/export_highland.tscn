@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="/home/user/auto/hollow-reign-lab/terrain3d/tools/export_highland.gd" id="1"]
+
+[node name="Export" type="Node"]
+script = ExtResource("1")

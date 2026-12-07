@@ -3,11 +3,14 @@
 Rules: at most two in progress. Each entry: owner model, files, acceptance. Take the first open item.
 
 ## In progress
-1. **Road camera clipping audit** (explore camera, both bodies, worldkit on/off), Sonnet.
+1. **Road camera: Murder Hole passage and winch-swing cut** (RI3 residue; Sonnet tried four approaches, so Fable
+   debugger per policy). Measure: `tools/cam_clear.py`.
 2. **Premium parry and impact effects** in `Fx`, behind the combat-feel switch, Sonnet.
 
 Suspended with the PC (2026-12-07, `docs/MAC_WORKFLOW.md`): local model benchmarks, the render worker. Not waited on.
 
+Done: road camera audit (d5aaa61, RI3): `tools/cam_clear.py` measure; Murder Hole room eye out of the wall
+(wall frames 394 -> 132 with the rebuilt fortress).
 Done: combat pass 13 (49745eb): TAP ring clear of BLADES LOCKED (`r + 170`; 112 did not clear), CF36 and CF15
 looked at and accepted, CF43 accepted. RI1 regression test `_road_interact_once` (064179d).
 Done: World Builder v14 (22fa3b0, 12dca53): stair-foot light, engine bars, tether moved out to sea (kept: story

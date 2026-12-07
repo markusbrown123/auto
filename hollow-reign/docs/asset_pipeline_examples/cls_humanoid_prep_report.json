@@ -1,0 +1,58 @@
+{
+ "file": "cls_humanoid.glb",
+ "meshes": 1,
+ "armature": true,
+ "tris_before": 31503,
+ "size_before_m": [
+  0.2231,
+  0.5649,
+  0.9995
+ ],
+ "has_uv": true,
+ "materials": [
+  "tripo_material_5ea8b1a5-7bc5-494f-aa65-63c54a283db7"
+ ],
+ "tris_after": 31503,
+ "size_after_m": [
+  0.2231,
+  0.5649,
+  0.9995
+ ],
+ "textures": [
+  {
+   "name": "Color_5ea8b1a5-7bc5-494f-aa65-63c54a283db7",
+   "px": [
+    1024,
+    1024
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "name": "NormalGL_5ea8b1a5-7bc5-494f-aa65-63c54a283db7",
+   "px": [
+    1024,
+    1024
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "name": "ORM_5ea8b1a5-7bc5-494f-aa65-63c54a283db7",
+   "px": [
+    1024,
+    1024
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  }
+ ],
+ "out": "humanoid_prep.glb",
+ "out_bytes": 3041152
+}

@@ -31,3 +31,4 @@ Command-line forms: `--newtiming --newfoes --rigpass --combat_feel --worldkit`. 
 | Wait for renders, no polling | `python3 -B tools/hr_jobs.py wait ID... ` as a background shell command |
 | Local renders | `flock -o /tmp/hr_render.lock tools/shoot.sh ...` |
 | Usage totals from local records | `python3 -B tools/usage_audit.py --since=YYYY-MM-DD` |
+| Asset pipeline: concept → Tripo → Blender prep and render (handoff for Jarvis) | `docs/ASSET_PIPELINE_HANDOFF.md`; kit in `tools/asset_kit/` |

@@ -1,0 +1,60 @@
+{
+ "file": "w_twin_fangs.glb",
+ "meshes": 1,
+ "armature": false,
+ "tris_before": 5716,
+ "size_before_m": [
+  0.1375,
+  0.2606,
+  1.0
+ ],
+ "has_uv": true,
+ "materials": [
+  "tripo_material_11490891-89aa-4a95-9a82-2de296eceefe"
+ ],
+ "loose_verts_removed": 0,
+ "non_manifold_edges": 12,
+ "tris_after": 2998,
+ "size_after_m": [
+  0.1026,
+  0.1954,
+  0.75
+ ],
+ "textures": [
+  {
+   "name": "Color_11490891-89aa-4a95-9a82-2de296eceefe",
+   "px": [
+    512,
+    512
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "name": "NormalGL_11490891-89aa-4a95-9a82-2de296eceefe",
+   "px": [
+    512,
+    512
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  },
+  {
+   "name": "ORM_11490891-89aa-4a95-9a82-2de296eceefe",
+   "px": [
+    512,
+    512
+   ],
+   "was": [
+    2048,
+    2048
+   ]
+  }
+ ],
+ "out": "fang_prep.glb",
+ "out_bytes": 456696
+}

@@ -31,3 +31,5 @@ Godot keeps them in `~/Library/Application Support/Godot/app_userdata/Hollow Rei
   The 2026-12-05 `llm` jobs ran on the old worker as plain renders (no model output), so the benchmarks have never run.
 - To resume: fix the self-check rejection (`rejected.txt` on the PC; reason only on its console), restart the worker,
   then `tools/llm_run.sh` per task. `play.bat` and `add_desktop_shortcut.bat` stay for the PC.
+- Benchmark b5 (`b5_ring_clear`) is spent: the ring fix was made by hand (49745eb, `r + 170`). Replace it with another
+  one-function task before the benchmarks run.

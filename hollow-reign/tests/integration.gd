@@ -27,6 +27,7 @@ func _ready() -> void:
 	ok(t.menu.get_child_count() >= 3, "title screen builds")
 	t.queue_free()
 	await _slice_qa()
+	await _road_interact_once()
 	Game.profile.gold = 9000
 	Game.profile.shards = 99
 	Game.profile.attr_points = 2
@@ -444,6 +445,47 @@ func _gear_on_rig() -> void:
 	for r: Node in [plain, spiky, great, twin]:
 		r.queue_free()
 	Game.profile = keep
+
+## RI1: a chest, the winch or a shrine on the road is begun once. A second _interact while one is in use returns, so
+## one button, one message and no freed reach (it was 36 script errors at the winch).
+func _road_interact_once() -> void:
+	Game.start_run("courtyard")
+	var ex := Explore.new()
+	add_child(ex)
+	await get_tree().process_frame
+	var o := {}
+	for stage in Game.run_region().stages.size():
+		for cand: Dictionary in Game.run_region().stages[stage].options:
+			if o.is_empty() and cand.type == "lever":
+				o = cand
+				Game.run.stage = stage
+	ok(not o.is_empty(), "RI1: the courtyard has a winch to pull")
+	if o.is_empty():
+		ex.queue_free()
+		return
+	ex._interact(o, 0)
+	ex._interact(o, 0)
+	for _i in 600:
+		await get_tree().process_frame
+		if ex._action != null:
+			break
+	var buttons := ex.find_children("*", "Button", true, false).filter(func(b): return b.text.to_lower() == "pull")
+	ok(buttons.size() == 1, "RI1: begun twice, the winch stands one PULL button (%d)" % buttons.size())
+	for b: Button in buttons:
+		b.pressed.emit()
+		b.pressed.emit()
+	for _i in 600:
+		await get_tree().process_frame
+		if not ex.find_children("*", "Button", true, false).filter(func(b): return b.text.to_lower() == "onward").is_empty():
+			break
+	for _i in 30:
+		await get_tree().process_frame
+	var onward := ex.find_children("*", "Button", true, false).filter(func(b): return b.text.to_lower() == "onward")
+	ok(onward.size() == 1, "RI1: and one message with one Onward (%d)" % onward.size())
+	ok(ex._using, "RI1: the winch stays in use until Onward")
+	ex.queue_free()
+	await get_tree().process_frame
+	Game.run = {}
 
 ## Slice QA (docs/BUG_REGISTER.md, "Slice QA"): the defects a first-time player met, held fixed.
 func _slice_qa() -> void:

@@ -3,14 +3,16 @@
 Rules: at most two in progress. Each entry: owner model, files, acceptance. Take the first open item.
 
 ## In progress
-1. **Road camera: Murder Hole passage and winch-swing cut** (RI3 residue; Sonnet tried four approaches, so Fable
-   debugger per policy). Measure: `tools/cam_clear.py`.
+1. **Road camera, default (non-worldkit) road**: the winch swing is still a 6.2 m snap (a glide needs a waypoint through the
+   yard) and its passage has wall 98 / sight 64 frames. Worldkit road is clean at stops 3-4 (RI3, e256c24, 38c48d0); stops 0-2
+   keep 7 wall / 7-9 sight frames. Measure: `tools/cam_clear.py`. Low priority: the rebuilt fortress is the road going forward.
 2. **Premium parry and impact effects** in `Fx`, behind the combat-feel switch, Sonnet.
 
 Suspended with the PC (2026-12-07, `docs/MAC_WORKFLOW.md`): local model benchmarks, the render worker. Not waited on.
 
-Done: road camera audit (d5aaa61, RI3): `tools/cam_clear.py` measure; Murder Hole room eye out of the wall
-(wall frames 394 -> 132 with the rebuilt fortress).
+Done: road camera RI3 (d5aaa61, e256c24, 38c48d0): `tools/cam_clear.py` measure; with the rebuilt fortress the Murder Hole
+passage is led from ahead and the winch swing glides (wall/body/sight/cut 132/0/62/2 -> 7/0/7/0 male, 113/1/59/2 -> 7/0/9/0 female).
+Asset pipeline handoff for Jarvis (d64ab73, `docs/ASSET_PIPELINE_HANDOFF.md`).
 Done: combat pass 13 (49745eb): TAP ring clear of BLADES LOCKED (`r + 170`; 112 did not clear), CF36 and CF15
 looked at and accepted, CF43 accepted. RI1 regression test `_road_interact_once` (064179d).
 Done: World Builder v14 (22fa3b0, 12dca53): stair-foot light, engine bars, tether moved out to sea (kept: story

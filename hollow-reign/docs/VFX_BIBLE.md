@@ -50,6 +50,25 @@ Dust is soft billboards (growing to at most 44 cm), alpha-blended, peak alpha 0.
 Chips are small lit boxes in the floor colour, thrown up 1.8-4.4 m/s under 12 m/s2 gravity.
 Pools: 3 dust emitters, 2 chip emitters.
 
+## Combat-feel cards (parry flare, perfect-parry ring)
+
+Only with the combat feel pass on (`FighterRig.feel`, `--combat_feel`); with it off the effects above are exactly as before.
+Two small pooled quads inside `Fx` (`flare`, `shock_ring`), animated in `Fx._process` with no allocation after first use.
+Textures are drawn once in code (`Fx._card_tex`, 64x64). Dev switch `--fxbase` turns just these off, for before/after captures
+(`--fine` with `--shots` names frames to the millisecond, so consecutive frames are kept).
+
+| Element | Trigger (`src/combat/duel.gd`) | Shape | Life | Pool | Particle setting |
+|---|---|---|---|---|---|
+| Contact flare | `_on_strike` `parried` at `meet` (power 0.35, perfect 1.0); `boss_hit` that is a crit or lands with weapon weight >= 0.6 | camera-facing 4-point star over a soft core, additive, over-bright warm gold (additive on a pale sky only shows if saturated); 0.6 m to 1.8 m | 0.11 s (0.16 s at full power) | 2 | smaller at Balanced; on above 0 |
+| Shock ring | `_on_strike` `parried` with `d.perfect` at `meet` | camera-facing thin ring, additive, 0.46 m growing to 2.1 m | 0.2 s | 1 | off on Performance |
+
+Measured (1280x720 software render, `--demo=ashen_sentinel --seed=7 --combat_feel`): perfect parry +2 draw calls (flare, ring), normal parry and heavy cut +1, no particles added, 2 triangles per card.
+Hit-stop and camera shake already existed (`Duel.hitstop`, `Duel.shake`, tuned per result and weapon weight) and are unchanged.
+
+Tried and cut: a flat dust ring on the floor for a heavy cut, and a heavier dust puff at the foe's feet. The game camera looks along the floor, so a
+flat ring is a thin dark line and the dust (peak alpha 0.13 by design) is invisible at that size; neither read in the captures.
+A ground-level element for heavy blows needs a vertical shape (a standing dust wall), not a flat card.
+
 ## Elemental effects
 
 Triggered in `_on_strike` when the foe's attack data has `element` (any result except a dodge), at `meet`

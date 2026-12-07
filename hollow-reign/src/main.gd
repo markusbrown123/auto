@@ -1536,11 +1536,11 @@ func _process(delta: float) -> void:
 		await RenderingServer.frame_post_draw
 		var frame: Image = get_viewport().get_texture().get_image()
 		if frame:                        # (none when headless: the numbers below are still wanted)
-			frame.save_png("%s/%s_%04.1f.png" % [_shot_dir, _args.get("name", "shot"), t])
-		print("render t=%.1f draw_calls=%d primitives=%d objects=%d video_mem=%.1fMB nodes=%d texture_mem=%.1fMB" % [t,
+			frame.save_png(("%s/%s_%06.3f.png" if _args.has("fine") else "%s/%s_%04.1f.png") % [_shot_dir, _args.get("name", "shot"), t])      # (`--fine`: a frame apart is told apart)
+		print("render t=%.1f draw_calls=%d primitives=%d objects=%d video_mem=%.1fMB nodes=%d texture_mem=%.1fMB f=%d" % [t,
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
 			Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME), Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
-			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0])
+			Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0, Engine.get_process_frames()])
 		if _args.has("split"):
 			_splitting = true
 			await _split_cost(str(_args.split))

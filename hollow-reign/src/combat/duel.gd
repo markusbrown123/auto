@@ -1381,6 +1381,8 @@ func _on_ev(n: StringName, d: Dictionary) -> void:
 			foe_rig.flash(1.0 if crit else 0.6)
 			var wt := weapon_weight()
 			var fw := FighterRig.feel      # (the weight is the combat feel pass's; without it every weapon lands alike)
+			if fw and (crit or wt >= 0.6):
+				fx.flare(at, 0.3 + 0.4 * wt)      # (a heavy blow: a flash at the cut)
 			if foe_rig is FighterRig:
 				(foe_rig as FighterRig).flinch(cut, (0.75 if crit else 0.55) * (lerpf(0.85, 1.25, wt) if fw else 1.0), player_rig.cut_now())      # the body gives to the cut (the packs' hit reactions)
 			Sfx.play("hit_armor", (-2.0 if crit else -5.0) + (2.0 * wt if fw else 0.0), (1.0 + 0.04 * int(d.get("combo", 1))) * (lerpf(1.12, 0.86, wt) if fw else 1.0))
@@ -1567,6 +1569,10 @@ func _on_strike(d: Dictionary) -> void:
 			player_rig.guard()
 			player_rig.clash(meet, 0.3 if d.perfect else 0.22)
 			sparks(meet, _deflect_dir(a), Fx.BUDGET.perfect if d.perfect else Fx.BUDGET.parry, Color(1.0, 0.82, 0.5), 6.5 if d.perfect else 5.0)
+			if FighterRig.feel:
+				fx.flare(meet, 1.0 if d.perfect else 0.35)      # (the combat feel pass: a star at the contact, and a ring on a perfect parry)
+				if d.perfect:
+					fx.shock_ring(meet)
 			Sfx.play("clash", 0.0)
 			shake(0.35 if d.perfect else 0.2)
 			hitstop(0.13 if d.perfect else 0.085)      # (long enough for the crossed blades to be seen)

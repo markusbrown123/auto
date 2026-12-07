@@ -19,6 +19,11 @@ var _arc_mesh: ImmediateMesh
 var _arc_jobs: Array = []                  # [from, to, seed]
 var _arc_t := 0.0
 var _arc_col := Color(0.7, 0.9, 1.0)
+# combat-feel cards (flare, shock ring): a fixed pool of quads, built on first use, animated in _process
+static var base_only := OS.get_cmdline_user_args().has("--fxbase")      # (dev) the combat-feel cards off, for before/after captures
+const CARDS := {"flare": 2, "shock": 1}
+var _cards: Array = []                     # [{kind, node, mat, t, life, s0, s1, a}] (slots are reused, never freed)
+var _card_n := {}
 
 static var _res := {}
 
@@ -319,6 +324,110 @@ func arcs(at: Vector3, n: int = 3, reach: float = 0.55, color: Color = Color(0.6
 	_arc_t = 0.14
 	_arc_col = color
 
+# ---------------------------------------------------------------- combat-feel cards
+## Procedural 64x64 textures, built once: a 4-point star over a soft core, and a thin ring.
+static func _card_tex(kind: String) -> ImageTexture:
+	var key := "tex_" + kind
+	if _res.has(key):
+		return _res[key]
+	var n := 64
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var u := (x + 0.5) / n * 2.0 - 1.0
+			var v := (y + 0.5) / n * 2.0 - 1.0
+			var r := sqrt(u * u + v * v)
+			var a := 0.0
+			match kind:
+				"star":
+					var core := exp(-r * r * 9.0)
+					var spike := exp(-absf(u) * 38.0) * exp(-absf(v) * 2.2) + exp(-absf(v) * 38.0) * exp(-absf(u) * 2.2)
+					var diag := (exp(-absf(u - v) * 26.0) + exp(-absf(u + v) * 26.0)) * exp(-r * 4.0) * 0.28
+					a = clampf(core * 1.5 + spike * 1.2 + diag, 0.0, 1.0)
+				"ring":
+					a = exp(-pow((r - 0.84) / 0.045, 2.0))
+			a *= clampf((1.0 - r) * 6.0, 0.0, 1.0)      # nothing at the card's edge
+			img.set_pixel(x, y, Color(1, 1, 1, a))
+	var t := ImageTexture.create_from_image(img)
+	_res[key] = t
+	return t
+
+func _card(kind: String) -> Dictionary:
+	var made := 0
+	for c: Dictionary in _cards:
+		if c.kind == kind:
+			made += 1
+	if made < int(CARDS[kind]):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.albedo_texture = _card_tex("star" if kind == "flare" else "ring")
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.disable_fog = true
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.no_depth_test = true      # (a small mark at the contact point; the blades must not hide it)
+		var q := MeshInstance3D.new()
+		q.mesh = _quad(1.0)
+		q.material_override = m
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		q.top_level = true
+		q.visible = false
+		add_child(q)
+		var c := {"kind": kind, "node": q, "mat": m, "t": 1.0, "life": 0.1, "s0": 1.0, "s1": 1.0, "a": 1.0}
+		_cards.append(c)
+		return c
+	# oldest of its kind
+	var best: Dictionary = {}
+	for c: Dictionary in _cards:
+		if c.kind == kind and (best.is_empty() or float(c.t) / float(c.life) > float(best.t) / float(best.life)):
+			best = c
+	return best
+
+func _card_go(kind: String, at: Vector3, color: Color, s0: float, s1: float, life: float, a: float) -> void:
+	var c := _card(kind)
+	var q: MeshInstance3D = c.node
+	c.t = 0.0
+	c.life = life
+	c.s0 = s0
+	c.s1 = s1
+	c.a = a
+	(c.mat as StandardMaterial3D).albedo_color = Color(color.r, color.g, color.b, a)
+	q.global_position = at
+	q.scale = Vector3.ONE * s0
+	q.visible = true
+
+## A bright star card at the blade contact point, 4-5 frames. `power` 0..1 is the parry's quality.
+## Low particle setting: smaller, no extra layers. Nothing at 0.
+func flare(at: Vector3, power: float = 0.5, color: Color = Color(1.9, 1.35, 0.62)) -> void:      # (over-bright warm gold: additive on a pale sky only shows if it is saturated)
+	var k := pscale()
+	if k <= 0.0 or base_only or not is_inside_tree():
+		return
+	var size := lerpf(0.6, 1.8, clampf(power, 0.0, 1.0)) * lerpf(0.75, 1.0, k)
+	_card_go("flare", at, color, size * 0.6, size, lerpf(0.11, 0.16, power), 1.0)
+
+## A thin ring opening out from a perfect parry, facing the camera. Not on the Performance setting.
+func shock_ring(at: Vector3, size: float = 2.1, color: Color = Color(1.0, 0.93, 0.72)) -> void:
+	if pscale() < 0.6 or base_only or not is_inside_tree():
+		return
+	_card_go("shock", at, color, size * 0.22, size, 0.2, 0.7)
+
+func _step_cards(delta: float) -> void:
+	for c: Dictionary in _cards:
+		if float(c.t) >= float(c.life):
+			continue
+		c.t = float(c.t) + delta
+		var q: MeshInstance3D = c.node
+		var u := clampf(float(c.t) / float(c.life), 0.0, 1.0)
+		if u >= 1.0:
+			q.visible = false
+			continue
+		var grow := 1.0 - pow(1.0 - u, 3.0 if c.kind == "shock" else 2.0)
+		q.scale = Vector3.ONE * lerpf(float(c.s0), float(c.s1), grow)
+		var m: StandardMaterial3D = c.mat
+		var al := float(c.a) * (1.0 - u * u if c.kind == "shock" else 1.0 - u)
+		m.albedo_color.a = al
+
 ## The duel's key light: a spot that stays over the camera's right shoulder and aims between the two
 ## fighters wherever the fight drifts, so both are always lit from the side the player sees.
 var _key: SpotLight3D
@@ -346,6 +455,8 @@ func _aim_key(k: float) -> void:
 
 func _process(delta: float) -> void:
 	_aim_key(1.0 - exp(-delta * 3.0))
+	if not _cards.is_empty():
+		_step_cards(delta)
 	if _arc == null or (_arc_t <= 0.0 and _arc_jobs.is_empty()):
 		return
 	_arc_t -= delta

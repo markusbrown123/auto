@@ -261,7 +261,7 @@ class Struggle extends Control:
 			# (over the crossing of the blades as the lens shows it, kept whole on the screen and under the foe's bar)
 			# (a small ring held clear above the crossing, so the knight's head, body and the crossed blades stay in view)
 			r = minf(size.x, size.y) * 0.07 + 6.0 * _kick
-			c = Vector2(clampf(at.x, r + 24.0, size.x - r - 24.0), clampf(at.y - size.y * 0.24, r + 70.0, size.y - r - 24.0))
+			c = Vector2(clampf(at.x, r + 24.0, size.x - r - 24.0), clampf(at.y - size.y * 0.24, r + 170.0, size.y - r - 24.0))
 		var hot := Color(1.0, 0.9, 0.58)
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 70.0)
 		draw_circle(c, r, Color(0.03, 0.03, 0.04, 0.5))

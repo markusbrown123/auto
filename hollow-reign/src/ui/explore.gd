@@ -1330,6 +1330,7 @@ var _in_duel := false             # this screen is held under a duel fought wher
 var _meet_cam := false            # the camera is watching a meeting, not following the walk
 var _meet_foe: Node3D
 var _shake := 0.0
+static var _old_room_cam := OS.get_cmdline_user_args().has("--oldroomcam")      # dev captures: the road camera as it was before RI3 (the winch swing, the Murder Hole passage)
 var _room_exit_t := 0.0            # seconds the follow camera glides out of a room before it may cut to a clear place
 var _exit_gate := {}               # the doorway the lens passes out through after a room ("at", "t"), camera only
 var _room := {}                   # the authored camera of a room the knight is in (guardhouse, murder hole)
@@ -1529,6 +1530,8 @@ func _walk_path(points: Array, then: Callable) -> void:
 	pts = _around(pts)
 	if not _room.is_empty():
 		_interacted = false
+		if _room.has("lead") and bool(_room.get("in", false)):
+			_room["leaving"] = true
 	_path = CourtRoute.path(pts)
 	_path_cum = PackedFloat32Array()
 	var d := 0.0
@@ -1547,7 +1550,14 @@ func _walk_path(points: Array, then: Callable) -> void:
 		_cam_off = _open_side(atan2(-d0.x, -d0.z))
 		_cam_yaw = atan2(-d0.x, -d0.z) + _cam_off
 		_cam_pull = 1.0
-		_snap_cam = true
+		# (a lens that is already near where the follow camera goes, with nothing between, glides there: at the winch the
+		# swing back to the follow camera was a 1.6 m cut in one frame; RI3)
+		var lens := rig.position + Vector3(0, 99.0, 0)
+		if backdrop.cam:
+			lens = backdrop.cam.global_position
+		var go := rig.position + Basis(Vector3.UP, _cam_yaw) * Vector3(1.05 * _cam_x, 1.55, 3.9)
+		_snap_cam = _old_room_cam or not (lens.distance_to(go) < 3.0 and CamFollow._first_hit(rig, lens, go) < 0.0 \
+				and CamFollow.sight_clear(rig, [rig.position + Vector3(0, 1.6 * rig.scale.y, 0)], lens))
 	rig.walking = true
 	rig.footsteps = true
 	_walk = {"u": 0.0}
@@ -2046,6 +2056,10 @@ func _route_interact(o: Dictionary, index: int) -> Node3D:
 	if sp.has("room"):
 		_room = (sp.room as Dictionary).duplicate()
 		_room["stand"] = stand
+		if _old_room_cam or not WorldKit.on():      # (the default road's passage is a closed wall mesh the knight walks through: no lens sees them in it)
+			for lk: String in ["lead", "deep", "swing", "back", "out"]:
+				_room.erase(lk)
+		_room["gated"] = _room.has("lead")      # (a lead camera is already ahead of them: no gate point to glide in through)
 	_path_then_is_interaction = true
 	_walk_path(walk, Callable())
 	await _path_done
@@ -2204,7 +2218,9 @@ func _room_cam_tick() -> void:
 	var door: Vector3 = _room.door
 	var stand: Vector3 = _room.stand
 	var inward := Vector3(stand.x - door.x, 0, stand.z - door.z).normalized()
-	var inside := Vector3(rig.position.x - door.x, 0, rig.position.z - door.z).dot(inward) > 0.25
+	var inside := Vector3(rig.position.x - door.x, 0, rig.position.z - door.z).dot(inward) > float(_room.get("deep", 0.25))
+	if _room.has("lead") and _lead_cam(inside):
+		return
 	if inside:
 		var first := not bool(_room.get("in", false))
 		_room["in"] = true
@@ -2243,6 +2259,66 @@ func _room_cam_tick() -> void:
 		return
 	if not _walk.is_empty():
 		_route_cam()
+
+## The Murder Hole's passage is 0.9 m wide and 2 m long: no lens behind the knight in it is clear of the walls (RI3).
+## The lens goes ahead of them instead, on the path they walk, looking back: it swings round them in the yard before
+## the door, leads them through it and waits in the room; on the way out it trails them along the way they take, then
+## the follow camera has them in the yard. Returns whether it placed the lens this frame.
+func _lead_cam(inside: bool) -> bool:
+	var rig := backdrop.rig
+	if _path_cum.is_empty() or backdrop.cam == null:
+		return false
+	var k := rig.position
+	var chest := k + Vector3(0, 1.25 * rig.scale.y, 0)
+	if bool(_room.get("leaving", false)):
+		if _walk.is_empty() or _path_d >= float(_room.out):
+			_room = {}
+			_cam_off = _open_side(rig.rotation.y)
+			_cam_yaw = rig.rotation.y + _cam_off
+			_cam_pull = 1.0
+			_room_exit_t = 1.2
+			return true
+		var behind := _path_at(_path_d - float(_room.back), 1.6)
+		behind.y = k.y + 1.7
+		backdrop.cam_fov = 46.0
+		backdrop.cam_speed = 5.0
+		backdrop.move_camera(behind, chest)
+		return true
+	if inside or _walk.is_empty():
+		return false
+	var total: float = _path_cum[_path_cum.size() - 1]
+	var left := total - _path_d
+	var sw: Array = _room.swing
+	if left > float(sw[0]):
+		return false
+	var ahead := _path_at(_path_d + float(_room.lead), 1.4)
+	ahead.y = k.y + 1.7
+	if not _room.has("from"):
+		_room["from"] = backdrop.cam.global_position - k
+	var rel0: Vector3 = _room["from"]
+	var relt := ahead - k
+	var w := smoothstep(0.0, 1.0, clampf((float(sw[0]) - left) / (float(sw[0]) - float(sw[1])), 0.0, 1.0))
+	# (round them on the side the yard is open: the other way is the wall)
+	var a0 := atan2(rel0.z, rel0.x)
+	var da := wrapf(atan2(relt.z, relt.x) - a0, -PI, PI)
+	var da2 := da - signf(da) * TAU
+	if Vector2.from_angle(a0 + da2 * 0.5).x < Vector2.from_angle(a0 + da * 0.5).x:
+		da = da2
+	var ang := a0 + da * w
+	var r := lerpf(Vector2(rel0.x, rel0.z).length(), Vector2(relt.x, relt.z).length(), w)
+	backdrop.cam_fov = 48.0
+	backdrop.move_camera(k + Vector3(cos(ang) * r, lerpf(rel0.y, relt.y, w), sin(ang) * r), chest, true)
+	return true
+
+## A point of the walk's own path, carried on straight past either end by at most `cap`.
+func _path_at(d: float, cap: float) -> Vector3:
+	var total: float = _path_cum[_path_cum.size() - 1]
+	if d >= 0.0 and d <= total:
+		return _sample(d)
+	var e := _sample(0.0 if d < 0.0 else total)
+	var dir := e - _sample(minf(0.6, total) if d < 0.0 else maxf(total - 0.6, 0.0))
+	dir.y = 0.0
+	return e + dir.normalized() * minf(absf(d if d < 0.0 else d - total), cap)
 
 # ---------------------------------------------------------------- the knight's hands on what it uses
 ## The knight uses the thing in front of it: the sword put up, the hand to the lid, the crank or the stone, and what it

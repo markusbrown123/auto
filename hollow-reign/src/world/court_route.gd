@@ -166,7 +166,11 @@ const SPOTS := {
 	"3|Turn the Winch": {"prop": [-6.6, -144.5], "stand": [-5.65, -144.75], "via": []},
 	"3|The Well": {"prop": [6.6, -144.5], "stand": [5.0, -144.5], "via": []},
 	"4|The Murder Hole": {"prop": [6.7, -163.4], "stand": [5.0, -163.4], "via": [[1.5, -158.0], [2.0, -163.3], [3.4, -163.3]],
-		"room": {"door": [3.4, -163.3], "eye": [4.6, 7.45, -165.0], "look": [6.3, 6.1, -163.2]}},
+		"room": {"door": [3.4, -163.3], "eye": [4.6, 7.45, -165.0], "look": [6.3, 6.1, -163.2],
+			# the passage is 0.9 m wide: the lens leads the knight through it (explore.gd `_lead_cam`, RI3): metres ahead on the path,
+			# metres past the door before the room's own corner, path metres left over which it swings round them in the yard,
+			# metres behind on the way out, and the metre of the way out at which the follow camera has them
+			"lead": 2.4, "deep": 0.9, "swing": [9.5, 6.0], "back": 1.8, "out": 6.0}},
 	# (stood 2.45 m from the stone: at 2 m the point of the carried sword came down inside the plinth's lowest step)
 	"5|Kneel": {"prop": [-8.7, -187.0], "stand": [-6.3, -186.5], "via": []},
 }
@@ -239,6 +243,9 @@ static func spot(stage: int, label: String) -> Dictionary:
 		var r: Dictionary = s.room
 		out["room"] = {"door": Vector3(float(r.door[0]), 0, float(r.door[1])), "eye": Vector3(float(r.eye[0]), float(r.eye[1]), float(r.eye[2])),
 			"look": Vector3(float(r.look[0]), float(r.look[1]), float(r.look[2]))}
+		for key: String in ["lead", "deep", "back", "out", "swing"]:
+			if r.has(key):
+				out.room[key] = r[key]
 	return out
 
 ## The floor rectangle under (x, z), or an empty array.

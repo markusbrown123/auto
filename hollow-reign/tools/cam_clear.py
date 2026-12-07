@@ -6,7 +6,7 @@ args = sys.argv[1:]
 body = next((a for a in args if a.startswith("--body=")), "--body=m")
 kit = ["--worldkit"] if "--worldkit" in args else []
 cmd = [".tools/Godot_v4.6-stable_linux.x86_64", "--headless", "--path", ".", "--fixed-fps", "30", "--quit-after", "14000", "--",
-       "--screen=routewalk", body, "--nohud", "--camclear", "--skip_intro"] + kit + [a for a in args if a.startswith(("--from", "--until", "--pick", "--want"))]
+       "--screen=routewalk", body, "--nohud", "--camclear", "--skip_intro"] + kit + [a for a in args if a.startswith(("--from", "--until", "--pick", "--want", "--oldroomcam"))]
 out = subprocess.run(cmd, capture_output=True, text=True).stdout
 rows = []
 frames = collections.defaultdict(set)

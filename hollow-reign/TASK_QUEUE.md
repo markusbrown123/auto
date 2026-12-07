@@ -3,8 +3,10 @@
 Rules: at most two in progress. Each entry: owner model, files, acceptance. Take the first open item.
 
 ## In progress
-1. **Local model benchmarks**: the PC worker rejects every new version's self-check (564f777dc0, fbc4596028; passes
-   here, reason only on the PC's console). Owner asked to paste it and restart the worker by hand. Then b0-b6, grade, `docs/LOCAL_MODEL.md`, routing.
+1. **Combat leftovers** (item 3 below), Sonnet.
+2. **RI1 regression test** (item 5 below), Sonnet.
+
+Suspended with the PC (2026-12-07, `docs/MAC_WORKFLOW.md`): local model benchmarks, the render worker. Not waited on.
 
 Done: World Builder v14 (22fa3b0, 12dca53): stair-foot light, engine bars, tether moved out to sea (kept: story
 landmark). RI2 guardhouse door camera (5fd7c67, fa58354): 6.5 m snap to 0.55 m a frame at 30 fps.
@@ -16,8 +18,6 @@ Technology evaluation (`docs/TECH_EVALUATION.md`, lab abc21ea): Jolt, navigation
    one fault per task (`src/chars/fighter_rig.gd` by function,
    `src/combat/duel.gd`, `tests/feel.gd`). Accept: the fault's own feel-suite number, plus switch-off trace check.
 5. Regression test for RI1 (a chest/winch/shrine cannot be begun twice) in `tests/integration.gd`. Haiku/Sonnet.
-6. Local model benchmarks (queued on the PC): grade, record in `docs/LOCAL_MODEL.md`, then route suitable tasks.
-   Next local tasks if reliable: the RI1 regression test, contact-sheet tool, log summaries.
 7. When the owner's iPhone report arrives: read the performance reports, decide which switches become defaults
    (Opus, planning only).
 

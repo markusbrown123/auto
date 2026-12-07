@@ -10,7 +10,12 @@ Updated 2026-12-04. Branch `claude/hollow-reign-game-dev-srhrwr` of `markusbrown
 - Owner direction: `docs/OWNER_DECISIONS_2026-11-30.md` "Later decisions" (Infinity Blade I model, combat first, no
   purchases) and `USAGE_POLICY.md` (2026-12-04).
 
-## Infrastructure (owner, 2026-12-04)
+## Infrastructure (owner, 2026-12-07)
+- **The Mac M5 Pro is the only machine**; the Windows PC is suspended (display fault). `docs/MAC_WORKFLOW.md`: play with
+  `play_mac.command`, status with `tools/mac_status.sh`, iPhone with `docs/IPHONE_BUILD_4.md`. Cloud sessions keep
+  coding, testing and rendering. Local AI on the Mac optional, not a blocker.
+
+## Infrastructure before the PC fault (owner, 2026-12-04; suspended)
 - One machine: the **Windows RTX 5080 PC** (development, renders, Blender, tests, local AI). The Mac is out of the
   workflow; Mac/iPhone builds deferred until needed, iOS compatibility kept. GPU priority: renders > tests > local AI
   (`USAGE_POLICY.md` section 7). Cloud work on Sonnet.

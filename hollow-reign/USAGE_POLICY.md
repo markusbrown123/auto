@@ -48,7 +48,14 @@ Raise reasoning effort only for the second attempt at a failed fix.
   totals, and outcomes (commits, verified bugs fixed from `docs/BUG_REGISTER.md`, features done, builds delivered,
   hours lost to repeated failures). Adjust this policy from it.
 
-## 7. One machine: the Windows RTX 5080 PC (owner, 2026-12-04)
+## 7a. One machine: the Mac M5 Pro (owner, 2026-12-07; overrides 7 while the PC is under repair)
+- The PC and its worker, queue jobs and local-AI benchmarks are suspended, kept intact for later. Do not wait for it or
+  ask the owner to restart it.
+- Cloud sessions keep doing code, headless tests and low-resolution renders. The Mac plays, measures and builds for
+  iPhone: `docs/MAC_WORKFLOW.md` (`play_mac.command`, `tools/mac_status.sh`, `tools/mac_bench.sh`).
+- Local AI on the Mac is optional (36 GB or more only) and never blocks development.
+
+## 7. One machine: the Windows RTX 5080 PC (owner, 2026-12-04; suspended 2026-12-07)
 - The PC does Godot development, rendering (`tools/hr_worker.py --name rtx`), Blender processing, automated tests and
   local AI. The Mac is out of the active workflow; Mac and iPhone builds are deferred until asked for. iOS
   compatibility is kept: Mobile renderer, no Windows-only code in the game, `docs/IOS_BUILD.md` left intact.

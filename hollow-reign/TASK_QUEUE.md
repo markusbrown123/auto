@@ -6,10 +6,13 @@ Rules: at most two in progress. Each entry: owner model, files, acceptance. Take
 1. **Road camera, default (non-worldkit) road**: the winch swing is still a 6.2 m snap (a glide needs a waypoint through the
    yard) and its passage has wall 98 / sight 64 frames. Worldkit road is clean at stops 3-4 (RI3, e256c24, 38c48d0); stops 0-2
    keep 7 wall / 7-9 sight frames. Measure: `tools/cam_clear.py`. Low priority: the rebuilt fortress is the road going forward.
-2. **Premium parry and impact effects** in `Fx`, behind the combat-feel switch, Sonnet.
+2. **Equipment and progression** (next candidate; read `docs/EQUIPMENT_DESIGN_BIBLE.md` and the Progression v2 switch), Sonnet.
 
 Suspended with the PC (2026-12-07, `docs/MAC_WORKFLOW.md`): local model benchmarks, the render worker. Not waited on.
 
+Done: premium parry effects (b202163): contact flare on every parry and heavy cut, shock ring on perfect parries, behind
+`combat_feel`; +1 / +2 draw calls, no particles (software render, not a device). Ground dust ring cut: invisible at the duel
+camera (`docs/VFX_BIBLE.md`). Sheets in `marketing/combat_feel_pass/fx_premium/`.
 Done: road camera RI3 (d5aaa61, e256c24, 38c48d0): `tools/cam_clear.py` measure; with the rebuilt fortress the Murder Hole
 passage is led from ahead and the winch swing glides (wall/body/sight/cut 132/0/62/2 -> 7/0/7/0 male, 113/1/59/2 -> 7/0/9/0 female).
 Asset pipeline handoff for Jarvis (d64ab73, `docs/ASSET_PIPELINE_HANDOFF.md`).

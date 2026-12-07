@@ -166,7 +166,7 @@ const SPOTS := {
 	"3|Turn the Winch": {"prop": [-6.6, -144.5], "stand": [-5.65, -144.75], "via": []},
 	"3|The Well": {"prop": [6.6, -144.5], "stand": [5.0, -144.5], "via": []},
 	"4|The Murder Hole": {"prop": [6.7, -163.4], "stand": [5.0, -163.4], "via": [[1.5, -158.0], [2.0, -163.3], [3.4, -163.3]],
-		"room": {"door": [3.4, -163.3], "eye": [4.2, 7.45, -165.65], "look": [6.3, 6.1, -163.2]}},
+		"room": {"door": [3.4, -163.3], "eye": [4.6, 7.45, -165.0], "look": [6.3, 6.1, -163.2]}},
 	# (stood 2.45 m from the stone: at 2 m the point of the carried sword came down inside the plinth's lowest step)
 	"5|Kneel": {"prop": [-8.7, -187.0], "stand": [-6.3, -186.5], "via": []},
 }

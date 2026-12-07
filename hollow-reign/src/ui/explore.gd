@@ -1347,6 +1347,10 @@ func _route_ready() -> void:
 		var au := CamAudit.new()      # (dev) the road camera's audit without the slice bot
 		au._own = self
 		add_child(au)
+	if OS.get_cmdline_user_args().has("--camclear"):
+		var cc := CamClear.new()      # (dev) per-frame clearance of the road camera: tools/cam_clear.py
+		cc._own = self
+		add_child(cc)
 	angle = CourtRoute.anchor_yaw(stage)
 	origin = CourtRoute.anchor(stage)
 	var how: Dictionary = arrive

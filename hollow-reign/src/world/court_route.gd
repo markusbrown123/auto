@@ -170,7 +170,7 @@ const SPOTS := {
 			# the passage is 0.9 m wide: the lens leads the knight through it (explore.gd `_lead_cam`, RI3): metres ahead on the path,
 			# metres past the door before the room's own corner, path metres left over which it swings round them in the yard,
 			# metres behind on the way out, and the metre of the way out at which the follow camera has them
-			"lead": 2.4, "deep": 0.9, "swing": [9.5, 6.0], "back": 1.8, "out": 6.0}},
+			"lead": 2.4, "deep": 0.9, "swing": [9.5, 6.0], "back": 2.6, "out": 6.0}},
 	# (stood 2.45 m from the stone: at 2 m the point of the carried sword came down inside the plinth's lowest step)
 	"5|Kneel": {"prop": [-8.7, -187.0], "stand": [-6.3, -186.5], "via": []},
 }

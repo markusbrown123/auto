@@ -2278,7 +2278,18 @@ func _lead_cam(inside: bool) -> bool:
 			_cam_pull = 1.0
 			_room_exit_t = 1.2
 			return true
-		var behind := _path_at(_path_d - float(_room.back), 1.6)
+		# (as far behind as the picture is clear at: nearer where the wall of the door would stand between)
+		var head := k + Vector3(0, 1.6 * rig.scale.y, 0)
+		var want := float(_room.back) * 0.4
+		for a: float in [1.0, 0.75, 0.55]:
+			var p := _path_at(_path_d - float(_room.back) * a, 1.7)
+			p.y = k.y + 1.7
+			var side := (p - k).cross(Vector3.UP).normalized() * 0.45
+			if CamFollow.sight_clear(rig, [head, chest], p) and CamFollow.sight_clear(rig, [head], p + side) and CamFollow.sight_clear(rig, [head], p - side):
+				want = float(_room.back) * a
+				break
+		_room["b"] = move_toward(float(_room.get("b", float(_room.back) * 0.65)), want, get_process_delta_time() * 5.0)
+		var behind := _path_at(_path_d - float(_room.b), 1.7)
 		behind.y = k.y + 1.7
 		backdrop.cam_fov = 46.0
 		backdrop.cam_speed = 5.0
@@ -2291,7 +2302,19 @@ func _lead_cam(inside: bool) -> bool:
 	var sw: Array = _room.swing
 	if left > float(sw[0]):
 		return false
-	var ahead := _path_at(_path_d + float(_room.lead), 1.4)
+	# (how far ahead: the full lead where the knight is whole in the picture with a clear lens, nearer where the wall of
+	# the door stands between, so the lens is never behind the pier that the knight is coming round)
+	var head := k + Vector3(0, 1.6 * rig.scale.y, 0)
+	var want := float(_room.lead) * 0.45
+	for a: float in [1.0, 0.8, 0.6]:
+		var p := _path_at(_path_d + float(_room.lead) * a, 1.4)
+		p.y = k.y + 1.7
+		var side := (p - k).cross(Vector3.UP).normalized() * 0.45
+		if CamFollow.sight_clear(rig, [head, chest], p) and CamFollow.sight_clear(rig, [head], p + side) and CamFollow.sight_clear(rig, [head], p - side):
+			want = float(_room.lead) * a
+			break
+	_room["a"] = move_toward(float(_room.get("a", float(_room.lead))), want, get_process_delta_time() * 1.6)
+	var ahead := _path_at(_path_d + float(_room.a), 1.4)
 	ahead.y = k.y + 1.7
 	if not _room.has("from"):
 		_room["from"] = backdrop.cam.global_position - k
